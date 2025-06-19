@@ -1,0 +1,469 @@
+.payment-setting {
+    z-index: 10;
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    align-items: flex-start;
+}
+
+.bank-card-list {
+    z-index: 10;
+    width: 100%;
+    height: fit-content;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    padding: 20px;
+    box-sizing: border-box;
+    gap: 10px;
+}
+
+.bank-card-info {
+    width: 350px;
+    height: 220px;
+    border-radius: 10px;
+    display: flex;
+    gap: 10px;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: rgb(255, 255, 255);
+    color: rbg(51, 51, 51);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    justify-content: space-between;
+
+    .bank-card-info-body {
+        position: relative;
+        width: 100%;
+        padding: 20px 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: start;
+        gap: .8em;
+
+        .bank-card-info-title {
+            position: absolute;
+            width: 100%;
+            top: -60px;
+            left: 0;
+            padding: 0 30px;
+            z-index: 20;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: flex-start;
+            box-sizing: border-box;
+
+            .info-title-content {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 10px;
+                width: 100%;
+
+                p {
+                    font-size: 18px;
+                    margin: 0;
+                    font-weight: 500;
+                    color: rgb(255, 255, 255);
+                }
+
+                .verified {
+                    display: inline-flex;
+                    gap: 5px;
+                    font-size: 14px;
+                    color: #00bfa5;
+                    font-weight: 400;
+                }
+
+            }
+
+            img {
+                width: 50px;
+                height: 50px;
+                border-radius: 5px;
+                object-fit: cover;
+                margin-right: 10px;
+                background-color: #fff;
+            }
+        }
+    }
+
+    .bank-card-info-footer {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        box-sizing: border-box;
+    }
+
+    .bank-card-info-body h2 {
+        margin: 0;
+        letter-spacing: 4px;
+        font-weight: 100;
+        font-size: 24px;
+        color: rgb(85, 85, 85);
+    }
+
+    .bank-card-info-body h3 {
+        text-transform: uppercase;
+        margin: 0;
+        font-size: 16px;
+        color: rgb(85, 85, 85);
+    }
+
+    .bank-card-info-header {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 80px;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        background-color: rgb(109, 109, 109);
+
+
+        h3 {
+            position: absolute;
+            z-index: 0;
+            left: 200px;
+            bottom: 8%;
+            transform: translateY(-50%);
+            color: rgb(126, 126, 126);
+            font-size: 80px;
+            line-height: 23.4px;
+            font-weight: 500;
+            margin: 0;
+        }
+    }
+}
+
+.bank-card-add {
+    width: 350px;
+    height: 220px;
+    border-radius: 10px;
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgb(117, 117, 117);
+    background-color: rgb(255, 255, 255);
+    color: rbg(51, 51, 51);
+    border: 1px dashed rgba(0, 0, 0, 0.14);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.bank-card-add:hover {
+    color: rgb(64, 208, 189);
+
+    border: 1px dashed rgb(64, 208, 189);
+}
+
+.badge {
+    width: fit-content;
+    display: inline-block;
+    height: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+//addBankModal
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+
+    .modal-box {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        height: fit-content;
+        background-color: #fff;
+        border-radius: 4px;
+        padding: 20px;
+        box-sizing: border-box;
+        z-index: 1001;
+        gap: 10px;
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border: 0;
+
+            h1 {
+                margin: 0;
+                font-size: 18px;
+                color: rgb(51, 51, 51);
+            }
+
+            .modal-close-button {
+                background-color: transparent;
+                border: none;
+                font-size: 24px;
+                cursor: pointer;
+                color: rgb(51, 51, 51);
+            }
+        }
+
+        .modal-footer {
+            display: flex;
+            width: 100%;
+            flex-direction: row;
+            justify-content: space-between;
+            padding: 0;
+            margin-top: 30px;
+            height: 35px;
+
+            .btn-group {
+                display: flex;
+                flex-direction: row;
+                gap: 10px;
+                height: 35px;
+            }
+
+            .delete {
+                background-color: #fff;
+                color: #333;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+                height: 35px;
+                border: 1px solid rgba(0, 0, 0, 0.1);
+            }
+
+            .cancel {
+                background-color: #fff;
+                color: #333;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+                height: 35px;
+                border: 1px solid rgba(0, 0, 0, 0.1);
+            }
+
+            .save {
+                min-width: 100px;
+                background-color: #BF9B30;
+                color: #fff;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+                height: 35px;
+            }
+        }
+    }
+
+
+    .modal-content {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        gap: 30px;
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin: 5px 0;
+            text-align: left;
+        }
+
+        .left-column {
+            width: 50%;
+            display: flex;
+            justify-content: start;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: start;
+
+            p {
+                font-size: 14px;
+                color: rgb(51, 51, 51);
+                margin: 0;
+            }
+
+            .title {
+                font-size: 10px;
+                color: rgb(117, 117, 117);
+
+                h2 {
+                    font-size: 10px;
+                    color: rgb(117, 117, 117);
+                    margin: 0;
+                }
+            }
+
+        }
+
+        .right-column {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: start;
+
+            p {
+                font-size: 14px;
+                color: rgb(51, 51, 51);
+                margin: 0;
+            }
+
+            .title {
+                font-size: 10px;
+                color: rgb(117, 117, 117);
+
+                h2 {
+                    font-size: 10px;
+                    color: rgb(117, 117, 117);
+                    margin: 0;
+                }
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            height: 38px;
+            padding: 0 20px;
+
+            label {
+                font-size: 14px;
+                color: rgb(117, 117, 117);
+                width: 40%;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+            }
+
+            .input-box {
+                width: 60%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border: 1px solid rgba(0, 0, 0, 0.1);
+                border-radius: 3px;
+                padding: 0 5px;
+                box-sizing: border-box;
+                background-color: #fff;
+                height: 100%;
+
+                input {
+                    flex: 1;
+                    width: 80%;
+                    border: none;
+                    outline: none;
+                    font-size: 14px;
+                    color: rgb(51, 51, 51);
+                    background-color: transparent;
+                }
+
+                p {
+                    width: 20%;
+                    margin: 0;
+                    font-size: 14px;
+                    color: rgb(117, 117, 117);
+                }
+            }
+
+            .input-box:focus-within {
+                border-color: rgb(51, 51, 51);
+            }
+
+            select {
+                width: 60%;
+                padding: 20px;
+                border-radius: 5px;
+                border: 1px solid rgba(0, 0, 0, 0.1);
+                font-size: 14px;
+                height: 100%;
+                background-color: #fff;
+            }
+
+            input {
+                width: 60%;
+                padding: 10px;
+                border-radius: 5px;
+                border: 1px solid rgba(0, 0, 0, 0.1);
+                font-size: 14px;
+                height: 100%;
+            }
+        }
+
+        .form-group-checkbox {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+
+            p {
+                margin: 0;
+                font-size: 14px;
+                color: rgb(51, 51, 51);
+            }
+
+            input {
+                width: 14px;
+                height: 14px;
+                cursor: pointer;
+            }
+
+            label {
+                font-size: 14px;
+                color: rgb(51, 51, 51);
+            }
+        }
+
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+
+            button {
+                padding: 10px 20px;
+                border-radius: 5px;
+                border: none;
+                cursor: pointer;
+                font-size: 14px;
+
+                &.cancel {
+                    background-color: #f0f0f0;
+                    color: rgb(51, 51, 51);
+                }
+
+                &.save {
+                    background-color: rgb(64, 208, 189);
+                    color: #fff;
+                }
+            }
+        }
+    }
+}

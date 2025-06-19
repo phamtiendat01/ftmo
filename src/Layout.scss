@@ -1,0 +1,48 @@
+.app {
+  &.layout-product-add {
+    .app-content {
+      margin-left: 0;
+    }
+  }
+  .menu-left {
+    height: calc(100vh - 57px);
+    bottom: 0;
+    left: 0;
+    position: fixed;
+  }
+  .app-content {
+    margin-left: 174px;
+    padding: 20px;
+    padding-top: 56px;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .main-logo {
+    height: 100%;
+    object-fit: contain;
+  }
+  .tool-bar {
+    margin-left: auto;
+    .lang {
+      padding: 0 16px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      border: 1px solid#cccccc;
+      opacity: 1;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+  }
+  .inner-24px-sd {
+    overflow: hidden;
+    padding: 24px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+}

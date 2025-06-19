@@ -1,0 +1,131 @@
+.statistic-index-slider-container {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    border-bottom: #53535369 1px solid;
+}
+
+.statistic-index-slider-container-children {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    border-bottom: #53535369 1px solid;
+    z-index: 1;
+}
+
+.statistic-index-slider-item {
+    width: -webkit-fit-content;
+    width: -moz-fit-content;
+    width: fit-content;
+    padding: 0 20px;
+    height: 40px;
+    text-align: center;
+    font-size: 16px;
+    color: #333;
+    cursor: pointer;
+    position: relative;
+    transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    h3 {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    h3:hover {
+        color: #BF9B30;
+        margin: 0;
+        font-size: 16px;
+    }
+}
+
+.statistic-index-slider-child-item {
+    width: -webkit-fit-content;
+    width: -moz-fit-content;
+    width: fit-content;
+    padding: 0 20px;
+    height: 40px;
+    text-align: center;
+    font-size: 16px;
+    color: #333;
+    z-index: 0;
+    cursor: pointer;
+    position: relative;
+    transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    h3 {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    h3:hover {
+        color: #BF9B30;
+        margin: 0;
+        font-size: 16px;
+    }
+}
+
+.statistic-index-slider-active-line {
+    width: var(--active-line-width, 0px);
+    left: var(--active-line-left, 0px);
+    position: absolute;
+    height: 3px;
+    background: #BF9B30;
+    z-index: 1;
+    bottom: 0;
+    transition: left 0.3s, width 0.3s;
+}
+
+.active {
+    color: #BF9B30;
+    text-align: center;
+    z-index: 1;
+
+    h3 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 16px;
+        color: #BF9B30;
+    }
+}
+
+.statistic-index-slider-content {
+    width: 100%;
+    height: -webkit-fill-available;
+    margin-top: 10px;
+    overflow-y: auto;
+    background-color: transparent;
+    transition: height 0.5s ease; 
+    border: 0;
+    border-radius: 0;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.statistic-index-slider-container-children {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+
+}
+
+.statistic-index-slider-content-children {
+    width: 100%;
+    height: fit-content;
+    
+}

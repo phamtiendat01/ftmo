@@ -1,0 +1,72 @@
+.dang-hang-loat-page {
+  margin-top: 16px;
+  .t-ctrl-tab.ant-tabs .ant-tabs-tab .ant-tabs-tab-btn {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .right-column {
+    .ant-card-body {
+      padding: 10px 24px;
+    }
+    .ant-card-head {
+      padding: 24px 24px 16px 24px;
+      .ant-card-head-title {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+      }
+    }
+    .ant-list-item {
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+  }
+}
+.img-w-h-80 {
+  .ant-upload-select {
+    width: 80px !important;
+    height: 80px !important;
+  }
+}
+
+.t-table-input-thuoc-tinh {
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+  .ant-form-item .ant-form-item-label >label {
+    white-space: break-spaces;
+    height: auto;
+    justify-content: center;
+    align-items: center;
+    line-height: 1.2;
+    height: 100%;
+  }
+
+  .input-dattruoc.ant-form-item .ant-form-item-label >label {
+    align-items: start;
+  }
+  .ant-form-item .ant-form-item-label >label::after {
+    display: none !important;
+  }
+  .ant-select.ant-select-in-form-item, input {
+    height: 40px;
+  }
+  .ant-form-horizontal .ant-form-item-label {
+    display: flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  .ant-select-multiple .ant-select-selection-wrap {
+    align-self: center;
+  }
+}
+
+.inner-24px-sd-ovh {
+  padding: 24px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  margin-bottom: 16px;
+  position: relative;
+}

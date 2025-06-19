@@ -1,0 +1,52 @@
+
+.stepDetail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: fit-content;
+    padding: 20px;
+}
+.stepDetail.active p {
+    color: #17c900;
+}
+.stepDetail-stepNumber {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    // background-color: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #00000042;
+    color: #00000042;
+}
+
+.stepDetail.active .stepDetail-stepNumber {
+    background-color: #17c900;
+    color: white;
+}
+
+.stepDetail-stepNumber h2 {
+    margin: 0;
+    font-size: 18px;
+}
+.stepDetail-description {
+    position: absolute;
+    top: 4rem;
+    font-size: 14px;
+    width: fit-content;
+    text-align: center;
+    color: #333;
+    margin-top: 10px;
+}
+
+.otpInput-box {
+    border-bottom: #bdbdbd solid 2px;
+    font-size: 28px;
+}
+
+
+
+             

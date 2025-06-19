@@ -1,0 +1,425 @@
+.t-grid {
+  display: grid;
+  grid-template-areas:
+    "stat-a stat-a stat-a"
+    "stat-b stat-c stat-c"
+    "stat-d stat-e stat-f";
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #eee;
+  border-bottom: none;
+  border-radius: 4px;
+
+  .card {
+    background: #fff;
+    padding: 16px;
+    position: relative;
+    border-bottom: 1px solid #eee;
+    min-width: 170px;
+    &.stat-a {
+      .ctr-w {
+        width: 33.333%;
+        padding-right: 16px;
+      }
+    }
+    &.stat-c {
+      border-top: 1px solid #eee;
+      .ctr-w {
+        width: 50%;
+        padding-right: 16px;
+      }
+    }
+    &.stat-f {
+      border-top: 1px solid #eee;
+      padding-right: 60px;
+    }
+    &.stat-c {
+      &::before {
+        display: none;
+      }
+    }
+    .ctr-w {
+      .label {
+        .ant-typography {
+          text-overflow: ellipsis;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  .card:not(.stat-f):not(.stat-a)::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    margin-top: -34px;
+    height: 68px;
+    width: 1px;
+    background: #e5e5e5;
+  }
+
+  .stat-a { grid-area: stat-a; }
+  .stat-b { grid-area: stat-b; }
+  .stat-c { grid-area: stat-c; }
+  .stat-d { grid-area: stat-d; }
+  .stat-e { grid-area: stat-e; }
+  .stat-f { grid-area: stat-f; }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .value {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 2px 0;
+    align-items: center;
+  }
+
+  .value .prefix,
+  .value .suffix {
+    font-size: 12px;
+  }
+
+  .value .main {
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    color: #888;
+    .ant-typography {
+      font-size: 12px;
+    }
+  }
+}
+
+.dg-1fr-500 {
+  display: grid;
+  grid-template-columns: 1fr 500px;
+}
+
+.title-20-500-16 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  color: #333;
+  text-align: left;
+}
+
+.funnel-overview {
+  .funnel {
+    width: 500px;
+    margin-left: -36px;
+    display: flex;
+  }
+
+  .funnel .rate {
+    position: relative;
+    top: 16px
+  }
+
+  .funnel .rate-item {
+    position: absolute;
+    margin-top: 0
+  }
+
+  .funnel .rate-item-img {
+    height: 71px
+  }
+
+  .funnel .rate-item-content {
+    padding-top: 8px;
+    margin-left: 4px
+  }
+
+  .funnel .rate-item-label {
+    position: relative;
+    width: 124px;
+    z-index: 1
+  }
+
+  .funnel .rate-item-1 {
+    margin-top: 0;
+    top: 50px;
+    margin-left: 5px
+  }
+
+  .funnel .rate-item-2 {
+    margin-left: -10px;
+    top: 160px
+  }
+
+  .funnel .rate-item-3 {
+    top: 10px;
+    margin-left: -12px;
+    position: relative
+  }
+
+  .funnel .rate-item-3 .rate-item-img {
+    max-width: 200px;
+    height: 260px;
+    flex: 0 0 200px;
+    width: 100%;
+  }
+
+  .funnel .rate-item-3 .rate-item-content {
+    position: absolute;
+    bottom: 110px;
+    left: 200px
+  }
+
+  .shape {
+      -ms-flex-negative: 0;
+      flex-shrink: 0;
+      -webkit-transform: translateZ(0)
+  }
+
+  .shape-item {
+      -webkit-transform-origin: top;
+      transform-origin: top;
+      height: 104px;
+      color: #fff;
+      text-align: center;
+      font-size: 14px;
+      -webkit-transform: scaleY(1.13) perspective(100px) rotateX(-8deg);
+      transform: scaleY(1.13) perspective(100px) rotateX(-8deg);
+      position: relative;
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-pack: center;
+      -ms-flex-pack: center;
+      justify-content: center;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center
+  }
+
+  .shape-item:after,.shape-item:before {
+      content: "";
+      display: block;
+      position: absolute;
+      left: 50%;
+      z-index: 2;
+      border-style: solid
+  }
+
+  .shape-item:before {
+      width: 20px;
+      height: 20px;
+      bottom: -20px;
+      margin-left: -10px;
+      border-width: 14px 10px 6px;
+      border-color: #fff transparent transparent;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0)
+  }
+
+  .shape-item:after {
+      bottom: -15px;
+      width: 16px;
+      height: 16px;
+      margin-left: -9px;
+      border-width: 12px 9px 4px
+  }
+
+  .shape-item-label {
+      margin-top: 4px;
+      font-weight: var(--font-weight)
+  }
+
+  .shape-item-1 {
+      z-index: 4;
+      width: 218px;
+      right: 6px;
+      background-color: #367fe3
+  }
+
+  .shape-item-1:after {
+      border-color: #367fe3 transparent transparent
+  }
+
+  .shape-item-2 {
+      z-index: 3;
+      margin-left: 8px;
+      margin-right: 8px;
+      background-color: #72a5eb
+  }
+
+  .shape-item-2:after {
+      border-color: #72a5eb transparent transparent
+  }
+
+  .shape-item-3 {
+      z-index: 2;
+      margin-left: 20px;
+      margin-right: 20px;
+      background-color: #afccf4
+  }
+
+  .shape-item-3:after {
+      border-color: #afccf4 transparent transparent
+  }
+
+  .shape-item-4 {
+      margin-left: 30px;
+      margin-right: 30px;
+      background-color: #fb734b
+  }
+
+  .shape-item-last {
+      background-color: #fb734b
+  }
+
+  .shape-item:last-of-type:after,.shape-item:last-of-type:before {
+      display: none
+  }
+
+  .shape-item svg {
+      width: 24px;
+      height: 24px
+  }
+
+  .rate-item {
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      margin-top: 30px
+  }
+
+  .rate-item-content {
+      padding-top: 15px
+  }
+
+  .rate-item-1 {
+      margin-top: 60px;
+      color: #4c8bf9
+  }
+
+  .rate-item-2 {
+      color: #6da5ff;
+      margin-left: -11px
+  }
+
+  .rate-item-3 {
+      color: #ff6b45;
+      margin-left: -25px
+  }
+
+  .rate-item-content {
+      margin-left: 8px
+  }
+
+  .rate-item-value {
+      font-size: 18px;
+      font-weight: var(--font-weight)
+  }
+
+  .rate-item-label {
+      display: inline-block;
+      font-size: 12px;
+      line-height: 14px;
+      color: #888;
+      margin-bottom: 4px
+  }
+
+  .rate-item-label .title {
+      padding-right: 0
+  }
+
+  .sales-overview {
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex
+  }
+
+  .sales-overview-left {
+      width: 67%;
+      border: 1px solid #eee;
+      border-right: none;
+      border-top: none;
+      border-radius: 4px;
+      -webkit-box-flex: 1;
+      -ms-flex: 1;
+      flex: 1
+  }
+
+  .sales-overview__section {
+      padding-right: 4%;
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center;
+      border-top: 1px solid #eee
+  }
+  .inline-svg-container {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+.t-checkbox-item-chart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #333;
+  padding: 0 20px 0 26px;
+  .ant-checkbox {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    z-index: 1;
+  }
+  .ant-checkbox-label {
+    padding: 0;
+  }
+  :where(.css-dev-only-do-not-override-ut69n1).ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #BF9B30;
+    border-color: #BF9B30;
+  }
+}
+
+.t-checkbox-group-chart {
+  :where(.css-dev-only-do-not-override-ut69n1).ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover .ant-checkbox-checked:not(.ant-checkbox-disabled) .ant-checkbox-inner {
+    background-color: #BF9B30;
+  }
+
+  :where(.css-dev-only-do-not-override-ut69n1).ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover .ant-checkbox-inner,
+  :where(.css-dev-only-do-not-override-ut69n1).ant-checkbox:not(.ant-checkbox-disabled):hover .ant-checkbox-inner {
+    border-color: #BF9B30;
+  }
+}
+
+.t-chart-text-choose {
+  height: 27px;
+  background: #f6f6f6;
+  border-radius: 0 0 4px 4px;
+  font-size: 12px;
+  color: #888;
+  line-height: 31px;
+  padding-left: 16px;
+  margin-top: -3px;
+  border: 1px solid #eee;
+  border-top: none;
+  border-radius: 4px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.t-checkbox-group-chart canvas {
+  width: 100% !important;
+  max-width: 100% !important;
+}

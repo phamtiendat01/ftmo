@@ -1,0 +1,59 @@
+.part-2{
+  position: relative;
+
+  .how-to-scan {
+    width: 400px;
+    position: absolute;
+    top: 7px;
+    left: -420px;
+    box-shadow: 0 3px 10px 0 rgba(0, 0, 0, 0.14);
+    background-color: #fff;
+    border-radius: 4px;
+    padding: 30px 50px;
+    transform: scale(0.8);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+
+    &.show {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .wrap-title {
+      display: flex;
+      justify-content: center;
+      position: relative;
+
+      p {
+        font-size: 20px;
+        color: #222;
+      }
+
+      svg {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        top: 0;
+        right: 0;
+        cursor: pointer;
+      }
+    }
+
+    img {
+      width: 100%;
+      height: 275px;
+      margin-top: 20px;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .intro {
+      margin: 0;
+      margin-top: 20px;
+      padding: 5px 10px;
+      text-align: center;
+    }
+  }
+}

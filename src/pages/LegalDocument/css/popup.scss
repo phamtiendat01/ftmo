@@ -1,0 +1,115 @@
+.wrap-popup{
+  width: 100vw;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+
+  .bg-popup{
+    width: 100%;
+    height: 100%;
+    background-color: black;
+    opacity: 0.35;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .content-popup{
+    max-width: 520px;
+    width: 520px;
+    background-color: #fff;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    .head-popup{
+      padding: 16px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #000000D9;
+      font-weight: 500;
+      line-height: 22px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    p{
+      width: 100%;
+      height: 1px;
+      background-color: #eeeeee;
+      margin: 0;
+    }
+
+    .wrap-img{
+      max-width: 100%;
+      width: 100%;
+      padding: 0 24px 24px 24px;
+
+      img{
+        width: 100%;
+      }
+    }
+
+    .wrap-btn{
+      padding: 24px;
+      
+      button{
+        width: 100%;
+        background-color: #1890ff;
+        border: none;
+        height: 40px;
+        border-radius: 4px;
+        color: white;
+        cursor: pointer;
+      }
+    }
+
+    .wrap-notice{
+      padding: 24px 24px 0px 24px;
+      .notice-block {
+        padding: 15px 15px 15px 24px;
+        display: flex;
+        margin-bottom: 16px;
+        background-color: #fffbe6;
+        margin-top: 16px;
+        border: 1px solid#ffe58f;
+        border-radius: 4px;
+        gap: 16px;
+
+        .left-notice-block {
+          svg {
+            width: 24px;
+            height: 24px;
+            color: #faad14;
+          }
+        }
+
+        .right-notice-block {
+          label {
+            color: #000000D9 !important;
+            font-weight: 700;
+            font-size: 16px;
+          }
+
+          ul {
+            font-size: 14px;
+            margin-top: 10px;
+            padding: 0;
+
+            li {
+              line-height: 22px;
+
+              span {
+                color: #1890FF;
+                cursor: pointer;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
