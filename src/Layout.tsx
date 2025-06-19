@@ -18,13 +18,16 @@ const Layout: React.FC<LayoutProps> = ({ className = '', contentClassName = '', 
   return (
     <>
       <div className={`app menu-collapsed ${className}`}>
-
-        <NavbarHeaderNew></NavbarHeaderNew>
         <div className='app-main'>
           <NavbarHeader></NavbarHeader>
           {/* <Header /> */}
-          <div className={`app-content ${contentClassName}`}>
-            {children}
+          <div className="container" data-container-main>
+            <div className="layout-wrapper">
+              <NavbarHeaderNew></NavbarHeaderNew>
+              <div className={`page ${contentClassName}`}>
+                {children}
+              </div>
+            </div>
           </div>
         </div>
       </div>

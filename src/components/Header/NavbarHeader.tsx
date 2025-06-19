@@ -1,237 +1,206 @@
-import { Breadcrumb, Dropdown, Menu, Space } from 'antd';
-import { RightOutlined, DownOutlined } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from "react";
 
-function NavbarHeader() {
+const NavbarHeader: React.FC = () => {
+    const [showActions, setShowActions] = useState(false);
+    const [showMessages, setShowMessages] = useState(false);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const wrapperRefMessages = useRef<HTMLDivElement>(null);
+    const toggleActions = () => {
+        setShowActions((prev) => !prev);
+    };
+    const toggleMessages = () => {
+        setShowMessages((prev) => !prev);
+    };
+    // Click outside để ẩn
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                wrapperRef.current &&
+                !wrapperRef.current.contains(event.target as Node) &&
+                wrapperRefMessages.current &&
+                !wrapperRefMessages.current.contains(event.target as Node)
+            ) {
+                setShowActions(false);
+                setShowMessages(false);
+            }
+        };
 
-    const menu = (
-        <Menu
-        items={[
-            {
-            key: 'en',
-            label: (
-                <Space>
-                <img src="https://flagcdn.com/w40/gb.png" alt="EN" style={{ width: 20 }} />
-                English
-                </Space>
-            ),
-            },
-            {
-            key: 'vi',
-            label: (
-                <Space>
-                <img src="https://flagcdn.com/w40/vn.png" alt="VI" style={{ width: 20 }} />
-                Tiếng Việt
-                </Space>
-            ),
-            },
-        ]}
-        />
-    );
-
-    const LogoutFuncs = () => {
-        localStorage.removeItem('token')
-        localStorage.removeItem('token_image')
-        window.location.reload()
-    }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
 
     return (
-        <div className="nav-bar">
-            {/* Logo */}
-            <Link
-                to="/"
-                style={{
-                    height: 50,
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    marginTop: 3,
-                    marginBottom: 3,
-                }}
-            >
-                <img className="main-logo" src="https://beta-fileapi.busodevelopers.com/upload/343/2025/4/settings_medias/desktop/6169d863d219331de0e7bd6e46d6130e.webp" alt="Logo" style={{ width: 100 }} />
-            </Link>
+        <nav id="top-bar" className="navbar navbar--fixed navbar--main navbar--expand-lg" data-avatar-with-picture="false" style={{ top: 0 }}>
+            <div className="container">
+                <div className="navbar__content">
+                    <button type="button" className="sidebar-hamburger" data-show-toggle-target="#sidebar-main">
+                        <span className="sidebar-hamburger__icon"></span>
+                    </button>
+                    <a href="/accounts-overview" className="brand__image "></a>
 
-            <Breadcrumb separator={<RightOutlined style={{ fontSize: '12px' }} />}
-                items={[
-                    {
-                        title: <a href="/">Trang chủ</a>,
-                    },
-                    {
-                        title: 'Kênh người bán',
-                    },
-                ]}
-            />
-
-            <div className="tool-bar">
-                <div className="avatar-top tool-group">
-                    <i className="dropdown-button-icon eds-icon" >
-                        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M1 1.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275V1.282c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 2.718 1H1.282c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM1.282 0h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134H1.282c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378C.046 3.325 0 3.164 0 2.718V1.282C0 .836.046.675.134.512A.909.909 0 0 1 .512.134C.675.046.836 0 1.282 0ZM1 7.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275V7.282c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 2.718 7H1.282c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM1.282 6h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134H1.282c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378C.046 9.325 0 9.164 0 8.718V7.282c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378C.675 6.046.836 6 1.282 6ZM1 13.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275v-1.436c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 2.718 13H1.282c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM1.282 12h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134H1.282c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378c-.088-.163-.134-.324-.134-.77v-1.436c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378c.163-.088.324-.134.77-.134ZM7 1.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275V1.282c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 8.718 1H7.282c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM7.282 0h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134H7.282c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378C6.046 3.325 6 3.164 6 2.718V1.282c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378C6.675.046 6.836 0 7.282 0ZM7 7.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275V7.282c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 8.718 7H7.282c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM7.282 6h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134H7.282c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378C6.046 9.325 6 9.164 6 8.718V7.282c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378c.163-.088.324-.134.77-.134ZM7 13.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275v-1.436c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 8.718 13H7.282c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM7.282 12h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134H7.282c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378c-.088-.163-.134-.324-.134-.77v-1.436c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378c.163-.088.324-.134.77-.134ZM13 1.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275V1.282c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 14.718 1h-1.436c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM13.282 0h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134h-1.436c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378c-.088-.163-.134-.324-.134-.77V1.282c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378c.163-.088.324-.134.77-.134ZM13 7.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275V7.282c0-.181-.002-.245-.007-.275A2.248 2.248 0 0 0 14.718 7h-1.436c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM13.282 6h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134h-1.436c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378c-.088-.163-.134-.324-.134-.77V7.282c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378c.163-.088.324-.134.77-.134ZM13 13.282v1.436c0 .181.002.245.007.275.03.005.094.007.275.007h1.436c.181 0 .245-.002.275-.007.005-.03.007-.094.007-.275v-1.436c0-.181-.002-.245-.007-.275a2.248 2.248 0 0 0-.275-.007h-1.436c-.181 0-.245.002-.275.007-.005.03-.007.094-.007.275ZM13.282 12h1.436c.446 0 .607.046.77.134.163.087.291.215.378.378.088.163.134.324.134.77v1.436c0 .446-.046.607-.134.77a.909.909 0 0 1-.378.378c-.163.088-.324.134-.77.134h-1.436c-.446 0-.607-.046-.77-.134a.909.909 0 0 1-.378-.378c-.088-.163-.134-.324-.134-.77v-1.436c0-.446.046-.607.134-.77a.909.909 0 0 1 .378-.378c.163-.088.324-.134.77-.134Z" fillRule="evenodd"></path>
-                        </svg>
-                    </i>
+                    <div className="navbar__buttons">
+                        <span
+                            className="navbar-link nav-item text--medium d-none d-sm-flex cursor-pointer"
+                            onClick={toggleActions}
+                        >phan cao</span>
+                        <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
+                            <img src="" alt="" className="avatar__img d-none" />
+                            <div className="avatar__badge">h</div>
+                        </div>
+                        <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
+                            <div
+                                ref={wrapperRefMessages}
+                                className={`_notificationWrapper_1i6uc_11 ${showMessages ? "_visible_1i6uc_7" : ""
+                                    }`}
+                            >
+                                <div className="_notificationArea_1i6uc_41">
+                                    <div className="_closeIcon_1i6uc_113" data-notifications-target="close" >
+                                        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M12.8536 2.85355C13.0488 2.65829 13.0488 2.34171 12.8536 2.14645C12.6583 1.95118 12.3417 1.95118 12.1464 2.14645L7.5 6.79289L2.85355 2.14645C2.65829 1.95118 2.34171 1.95118 2.14645 2.14645C1.95118 2.34171 1.95118 2.65829 2.14645 2.85355L6.79289 7.5L2.14645 12.1464C1.95118 12.3417 1.95118 12.6583 2.14645 12.8536C2.34171 13.0488 2.65829 13.0488 2.85355 12.8536L7.5 8.20711L12.1464 12.8536C12.3417 13.0488 12.6583 13.0488 12.8536 12.8536C13.0488 12.6583 13.0488 12.3417 12.8536 12.1464L8.20711 7.5L12.8536 2.85355Z"
+                                                fill="currentColor"
+                                                fill-rule="evenodd"
+                                                clip-rule="evenodd"
+                                            ></path>
+                                        </svg>
+                                    </div>
+                                    <div className="_notificationAreaItem_1i6uc_91">
+                                        <span className="_heading_1i6uc_98">Các thông báo</span>
+                                    </div>
+                                    <div data-notifications-target="errorArea"></div>
+                                    <div className="renderIfVisible ">
+                                        <a href="/metrix/1510971109/start" target="_self" data-id="72665760" className="_notificationItem_fdu3h_1" rel="noreferrer">
+                                            <div className="_iconWrapper_fdu3h_44">
+                                                <svg width="33" height="35" viewBox="0 0 33 35" fill="none" xmlns="http://www.w3.org/2000/svg" className="_icon_fdu3h_20">
+                                                    <path
+                                                        d="M11.9786 18.4995L9.74959 10.5582C9.56837 9.92213 9.74959 9.24975 10.2208 8.77727L18.4662 0.508834C19.1549 -0.181717 20.3509 -0.181717 21.0214 0.508834L32.4745 11.9938C32.8188 12.3391 33 12.7934 33 13.284C33 13.7565 32.8007 14.229 32.4745 14.5743L24.229 22.8427C23.8847 23.188 23.4135 23.3697 22.9423 23.3697C22.7792 23.3697 22.6161 23.3515 22.4531 23.297L14.5519 21.0618L8.73476 26.8951L10.6557 28.8214L8.10049 31.3837L6.16145 29.4574L5.1285 30.4933L7.04942 32.4195L4.49423 34.9818L0 30.5114L11.9786 18.4995ZM22.4168 19.5171L28.6326 13.284L19.7529 4.36138L13.5189 10.5945L15.4761 17.5364L22.4168 19.5171Z"
+                                                        fill="currentColor"
+                                                    ></path>
+                                                    <path
+                                                        d="M20.8765 7.28715L25.7151 12.1392C26.2406 12.6662 26.2406 13.5384 25.7151 14.0654C25.4433 14.338 25.0989 14.4652 24.7546 14.4652C24.4103 14.4652 24.066 14.338 23.7942 14.0654L18.9556 9.21342C18.4301 8.68642 18.4301 7.81415 18.9556 7.28715C19.4811 6.76015 20.351 6.74198 20.8765 7.28715Z"
+                                                        fill="currentColor"
+                                                    ></path>
+                                                </svg>
+                                            </div>
+                                            <div className="_preview_fdu3h_67">
+                                                <p className="_text_fdu3h_26">
+                                                    <span className="_heading_fdu3h_29">Bản dùng thử miễn phí</span> Cảm ơn bạn đã tham gia bản Dùng thử miễn phí. Bạn có thể tìm thấy thông tin đăng nhập cho tài khoản của mình trong mục Dành cho khách hàng hoặc
+                                                    trong ứng dụng Account MetriX. Chúc bạn gặp nhiều may mắn trong giao dịch.
+                                                </p>
+                                                <div className="_timestamp_fdu3h_32"><button data-state="closed" className="_button_xdxg0_33">Hôm qua</button></div>
+                                                <button className="_button_1n7ox_1 _primary_1n7ox_14 _button_fdu3h_38">Thông tin đăng nhập</button>
+                                            </div>
+                                            <div className="_indicator_fdu3h_126"></div>
+                                        </a>
+                                    </div>
+                                    <div style={{ height: '1px' }}></div>
+                                </div>
+                                <button className="_scrollToTopButton_1i6uc_151">
+                                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M11.1464 6.85355C11.3417 7.04882 11.6583 7.04882 11.8536 6.85355C12.0488 6.65829 12.0488 6.34171 11.8536 6.14645L7.85355 2.14645C7.65829 1.95118 7.34171 1.95118 7.14645 2.14645L3.14645 6.14645C2.95118 6.34171 2.95118 6.65829 3.14645 6.85355C3.34171 7.04882 3.65829 7.04882 3.85355 6.85355L7.5 3.20711L11.1464 6.85355ZM11.1464 12.8536C11.3417 13.0488 11.6583 13.0488 11.8536 12.8536C12.0488 12.6583 12.0488 12.3417 11.8536 12.1464L7.85355 8.14645C7.65829 7.95118 7.34171 7.95118 7.14645 8.14645L3.14645 12.1464C2.95118 12.3417 2.95118 12.6583 3.14645 12.8536C3.34171 13.0488 3.65829 13.0488 3.85355 12.8536L7.5 9.20711L11.1464 12.8536Z"
+                                            fill="currentColor"
+                                            fill-rule="evenodd"
+                                            clip-rule="evenodd"
+                                        ></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
                     <div
-                        className="eds-popper eds-popover__popper eds-popover__popper--light with-arrow header-bar-account-tooltip"
-                        style={{
-                            maxWidth: "320px",
-                            position: "absolute",
-                            zIndex: 1,
-                            willChange: "top, left",
-                            transformOrigin: "right top",
-                            transform: "translateX(50%)",
-                            top: "64px",
-                            right: "50%",
-                        }}
+                        id="quick-actions-profile"
+                        ref={wrapperRef}
+                        className={`quick-actions transition--fade-in ${showActions ? "faded-in" : ""
+                            }`}
+                        data-top-bar-action=""
+                        data-toggle-on-click-outside=""
                     >
-                    <div className="eds-popover__content">
-                        <div className="subaccount-dropdown">
-                            <div className="subaccount-dropdown-body">
-                                <div className="list-tool">
-                                    <div className="one-item">
-                                        <div className="item-icon">
-                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M7.5 3v1.5h-3V21h15V4.5h-3V3h3A1.5 1.5 0 0 1 21 4.5V21a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 21V4.5A1.5 1.5 0 0 1 4.5 3h3Zm.75 10.5h7.5a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5Zm0-4.5h7.5a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1 0-1.5ZM9 3v1.5h6V3H9Zm0-1.5h6A1.5 1.5 0 0 1 16.5 3v1.5A1.5 1.5 0 0 1 15 6H9a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 9 1.5Z"></path></svg>
-                                        </div>
-                                        <div className="item-name">Tất cả</div>
-                                    </div>
-                                    <div className="one-item">
-                                        <div className="item-icon">
-                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M19.717 1.5a1.5 1.5 0 0 1 1.497 1.393l1.285 18a1.5 1.5 0 0 1-1.39 1.603l-.106.004H4.5A1.5 1.5 0 0 1 3 21l.004-.107 1.286-18A1.5 1.5 0 0 1 5.786 1.5h13.931Zm0 1.5H5.786L4.5 21h16.503L19.717 3ZM16.39 6.03a.75.75 0 0 1 .75.75c0 3.253-1.584 5.25-4.5 5.25s-4.5-1.997-4.5-5.25a.75.75 0 1 1 1.5 0c0 2.491.998 3.75 3 3.75 2.001 0 3-1.259 3-3.75a.75.75 0 0 1 .75-.75Z"></path></svg>
-                                        </div>
-                                        <div className="item-name">Tất Cả Sản Phẩm</div>
-                                    </div>
-                                    <div className="one-item">
-                                        <div className="item-icon">
-                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M11.233 1.656a1.5 1.5 0 0 1 1.065.44l9.295 9.293a1.5 1.5 0 0 1 0 2.122l-8.174 8.173a1.5 1.5 0 0 1-2.121 0L2.004 12.39a1.5 1.5 0 0 1-.44-1.066l.03-8.891a.75.75 0 0 1 .747-.748l8.892-.029Zm.005 1.5-8.147.027-.027 8.146 9.295 9.294 8.173-8.173-9.294-9.294Zm-4.424 1.5a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5Zm0 1.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"></path></svg>
-                                        </div>
-                                        <div className="item-name">Kênh Marketing</div>
-                                    </div>
-                                    <div className="one-item">
-                                        <div className="item-icon">
-                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M16.5 3A1.5 1.5 0 0 1 18 4.5V6h2.788c.419 0 .67.048.932.189.253.135.456.338.591.591.14.262.189.513.189.931V20.79c0 .418-.049.669-.189.931a1.432 1.432 0 0 1-.591.591c-.262.14-.513.189-.931.189H6.633c-1.027 0-1.546-.1-2.087-.39a2.795 2.795 0 0 1-1.158-1.157C3.1 20.413 3 19.893 3 18.866V5.25A2.25 2.25 0 0 1 5.25 3H16.5Zm-12 4.372v11.494c0 .8.055 1.086.212 1.38.126.235.307.416.543.542.293.157.578.212 1.38.212l14.3-.001c.03-.001.048-.003.06-.005l.004-.06L21 16.5h-3.75a2.25 2.25 0 0 1 0-4.5H21l-.001-4.434a.443.443 0 0 0-.005-.06l-.06-.005L5.25 7.5c-.263 0-.515-.045-.75-.128ZM21 13.5h-3.75a.75.75 0 0 0 0 1.5H21v-1.5Zm-4.5-9H5.25a.75.75 0 0 0 0 1.5H16.5V4.5Z"></path></svg>
-                                        </div>
-                                        <div className="item-name">Số dư TK BEQ</div>
-                                    </div>
-                                    <div className="one-item">
-                                        <div className="item-icon">
-                                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M3.75 3a.75.75 0 0 1 .75.75V21h17.25a.75.75 0 0 1 0 1.5h-18a.75.75 0 0 1-.75-.75v-18A.75.75 0 0 1 3.75 3Zm17.727 3.92a.75.75 0 0 1 .178.945l-.076.112-5.4 6.562a.75.75 0 0 1-.99.15l-.112-.089-2.116-2.057-4.882 5.934a.75.75 0 0 1-1.234-.842l.076-.112 5.4-6.562a.75.75 0 0 1 .99-.15l.112.089 2.116 2.057 4.882-5.934a.75.75 0 0 1 1.056-.102Z"></path></svg>
-                                        </div>
-                                        <div className="item-name">Số dư TK BEQ</div>
-                                    </div>
-                                    <div className="one-item">
-                                        <div className="item-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" xmlSpace="preserve"><path d="M31.3 16c0 2-1.5 3.6-3.5 3.8-.2.7-.5 1.2-.8 1.9 1.2 1.5 1.2 3.7-.2 5.2-1.4 1.4-3.6 1.4-5.2.2-.6.3-1.2.6-1.9.8-.2 2-1.8 3.5-3.8 3.5s-3.6-1.5-3.8-3.5c-.7-.2-1.2-.5-1.9-.8-1.5 1.2-3.7 1.2-5.2-.2-1.4-1.4-1.4-3.6-.2-5.2-.3-.6-.6-1.2-.8-1.9C2.3 19.6.7 18 .7 16s1.5-3.6 3.5-3.8c.2-.7.5-1.2.8-1.9-1.2-1.5-1.2-3.7.2-5.1s3.6-1.4 5.2-.2c.6-.3 1.2-.6 1.9-.8.1-2 1.7-3.5 3.7-3.5s3.6 1.5 3.8 3.5c.7.2 1.2.5 1.9.8 1.5-1.2 3.7-1.2 5.2.2 1.4 1.4 1.4 3.6.2 5.2.3.6.6 1.2.8 1.9 1.8.1 3.4 1.7 3.4 3.7zm-5-1.9c-.3-1.4-.9-2.9-1.7-4l.9-.9c.8-.8.8-1.9 0-2.7s-1.9-.8-2.7 0l-.9.9c-1.1-.9-2.6-1.4-4-1.7V4.5c0-1.1-.9-1.9-1.9-1.9s-1.9.9-1.9 1.9v1.1c-1.4.3-2.9.9-4 1.7l-.9-.7c-.8-.8-1.9-.8-2.7 0s-.8 1.9 0 2.7l.9.9c-.9 1.1-1.4 2.6-1.7 4H4.5c-1.1 0-1.9.9-1.9 1.9S3.5 18 4.5 18h1.1c.3 1.4.9 2.9 1.7 4l-.9.9c-.8.8-.8 1.9 0 2.7s1.9.8 2.7 0l.9-.9c1.1.9 2.6 1.4 4 1.7v1.1c0 1.1.9 1.9 1.9 1.9s1.9-.9 1.9-1.9v-1.1c1.4-.3 2.9-.9 4-1.7l.9.9c.8.8 1.9.8 2.7 0s.8-1.9 0-2.7l-.9-.9c.9-1.1 1.4-2.6 1.7-4h1.1c1.1 0 1.9-.9 1.9-1.9s-.9-1.9-1.9-1.9h-1zM16 21.7c-3.2 0-5.7-2.6-5.7-5.7s2.6-5.7 5.7-5.7 5.7 2.6 5.7 5.7-2.5 5.7-5.7 5.7zm0-9.5c-2.1 0-3.8 1.7-3.8 3.8s1.7 3.8 3.8 3.8 3.8-1.7 3.8-3.8-1.7-3.8-3.8-3.8z"></path></svg>
-                                        </div>
-                                        <div className="item-name">Thiết Lập Shop</div>
+                        <div className="quick-actions__content">
+                            <div className="quick-actions__header">
+                                <div className="quick-actions__header-icon">
+                                    <div className="avatar  avatar--xl">
+                                        {/* <img src="" alt="" className="avatar__img d-none" onError={e => {
+                                            const target = e.currentTarget;
+                                            target.onerror = null;
+                                            target.classList.add('d-none');
+                                            target.nextElementSibling?.classList.remove('d-none');
+                                        }} /> */}
+                                        <div className="avatar__badge">h</div>
                                     </div>
                                 </div>
+                                <div className="quick-actions__header-body">
+                                    <div className="quick-actions__header-titletext--contrast">
+                                        phan cao huân
+                                    </div>
+                                    <div className="quick-actions__header-subtitle">
+                                        <i className="fi fi--user fi--primary quick-actions__header-body-icon"></i>
+                                        <span className="text-break" id="quick-actions-profile-email"> phancaohuan1989@gmail.com</span>
+                                    </div>
+                                    <div className="quick-actions__header-subtitle">
+                                        <i className="fi fi--coin-stack fi--primary quick-actions__header-body-icon"></i>
+                                        <span data-testid="points" className="quick-actions-points__total me-1">0</span>
+                                        <span className="">Điểm thưởng</span>
+                                    </div>
+                                </div>
+                                <button type="button" className="btn btn--close top-bar__close top-bar__close--quick-actions" data-fade-in-toggle-target="#quick-actions-profile"></button>
+                            </div>
+                            <div className="quick-actions__body">
+                                <ul className="quick-actions__list">
+                                    <li className="quick-actions__list-item">
+                                        <a href="/profile" className="quick-actions__item-link">
+                                            <i className="fi fi--primary fi--user quick-actions__item-icon"></i>
+                                            <div className="quick-actions__item-body">
+                                                <div className="quick-actions__item-title">
+                                                    Hồ sơ của tôi
+                                                </div>
+                                                <div className="quick-actions__item-subtitle">
+                                                    Các cài đặt tài khoản
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li className="quick-actions__list-item">
+                                        <a href="/billing" className="quick-actions__item-link">
+                                            <i className="fi fi--primary fi--price-tag quick-actions__item-icon"></i>
+                                            <div className="quick-actions__item-body">
+                                                <div className="quick-actions__item-title">
+                                                    Hóa đơn
+                                                </div>
+                                                <div className="quick-actions__item-subtitle">
+                                                    Tài liệu kế toán
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li className="quick-actions__list-item">
+                                        <a href="#personalizationSettingModal" id="personalizationSettingButton" className="quick-actions__item-link" data-bs-toggle="modal">
+                                            <i className="fi fi--primary fi--settings quick-actions__item-icon"></i>
+                                            <div className="quick-actions__item-body">
+                                                <div className="quick-actions__item-title">
+                                                    Cá nhân hóa
+                                                </div>
+                                                <div className="quick-actions__item-subtitle">
+                                                    Các tùy chọn cá nhân hóa
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div className="quick-actions__footer">
+                                <a href="/logout" id="logout_button" className="btn btn-primary w-100" data-clear-local-storage="true">
+                                    Đăng xuất
+                                </a>
                             </div>
                         </div>
-                    </div>
-                    </div>
-                </div>
-                <Dropdown overlay={menu}>
-                    <a onClick={(e) => e.preventDefault()}>
-                        <Space className='lang'>
-                            <img src="https://flagcdn.com/w40/vn.png" alt="VI" style={{ width: 20 }} />
-                            <div style={{
-                                display: "flex",
-                                justifyContent: "center",
-                                alignItems: "center",
-                                fontSize: '14px'
-                            }}>VI</div>
-                            <DownOutlined style={{ fontSize: '12px' }} />
-                        </Space>
-                    </a>
-                </Dropdown>
-                {/* <div className="btn-bc">Báo cáo</div>
-                <img className='img-qr' src="/images/qr.jpg" loading='lazy' alt="" />
-                <Link className='mess-box' rel="stylesheet" to="/">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 512 512"
-                    width="20"
-                    height="20"
-                    fill="currentColor"
-                >
-                    <path d="M450.27,348.569,406.6,267.945V184c0-83.813-68.187-152-152-152s-152,68.187-152,152v83.945L58.928,348.568A24,24,0,0,0,80.031,384h86.935c-.238,2.636-.367,5.3-.367,8a88,88,0,0,0,176,0c0-2.7-.129-5.364-.367-8h86.935a24,24,0,0,0,21.1-35.431ZM310.6,392a56,56,0,1,1-111.419-8H310.018A56.14,56.14,0,0,1,310.6,392ZM93.462,352,134.6,276.055V184a120,120,0,0,1,240,0v92.055L415.736,352Z"></path>
-                </svg>
-                <span className="badge">13</span>
-                </Link> */}
-                <div className="line"></div>
-                <div className="avatar-top">
-                    <img src="/product2.jfif" alt="user name" style={{ width: 32 }} />
-                    <div style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        fontSize: '14px'
-                    }}>phancaohuan123</div>
-                    <DownOutlined style={{ fontSize: '14px' }} />
-
-                    <div
-                        className="eds-popper eds-popover__popper eds-popover__popper--light with-arrow header-bar-account-tooltip"
-                        style={{
-                            maxWidth: "320px",
-                            position: "absolute",
-                            zIndex: 1,
-                            willChange: "top, left",
-                            transformOrigin: "right top",
-                            top: "64px",
-                            right: "16px",
-                        }}
-                    >
-                    <div className="eds-popover__content">
-                        <div className="subaccount-dropdown">
-                        <div className="subaccount-dropdown-body">
-                            <div className="subaccount-dropdown-info">
-                            <img src="/product2.jfif" alt='product' className="account-avatar" /><span className="subaccount-name">phancaohuan123</span>
-                            </div>
-                            <div className="dropdown-splitter"></div>
-                            <ul>
-                                <li className="account-dropdown-item" onClick={() => {
-                                    window.location.href = "/profile";
-                                }}>
-                                    <span className="icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-                                        <path
-                                        d="M12.511598,2 C12.8700652,2 13.1861709,2.2209063 13.3464586,2.59514427 C13.6670798,3.56868766 13.9981268,4.55509674 14.337447,5.54857176 L14.9089309,7.2044263 C14.9753524,7.42013798 15.005709,7.638851 14.9993457,7.85074296 C15.0007808,8.84499173 14.3697016,9.69342869 13.5007727,9.93268797 L13.5,13.9936317 C13.5,14.5459164 13.0522875,14.9936317 12.5,14.9936317 L4.5,14.9936317 C3.94771796,14.9936317 3.5,14.5459164 3.5,13.9936317 L3.50025292,9.93266214 C2.63174808,9.69366875 2.00068004,8.84768336 2.00085744,7.86595439 C1.99437123,7.64222794 2.02481209,7.42117635 2.08783451,7.21423728 L2.66426684,5.55645362 C3.0093422,4.55562481 3.34784733,3.55831209 3.68445158,2.55232419 C3.82842657,2.2209063 4.14453227,2 4.50299942,2 L12.511598,2 Z M11.5006571,9.27323983 C11.1359826,9.71771745 10.6019101,10 10.0006555,10 C9.45952644,10 8.97281475,9.77135114 8.61503599,9.40159718 L8.50065391,9.27323983 L8.38627183,9.40159718 C8.02849307,9.77135114 7.54178138,10 7.00065229,10 C6.39939775,10 5.86532519,9.71771745 5.50065068,9.27323983 C5.24125422,9.589401 4.89614892,9.82349774 4.50212183,9.93231118 L4.50000271,13.9936317 L12.5000027,13.9936317 L12.499186,9.93231118 C12.1051589,9.82349774 11.7600536,9.589401 11.5006571,9.27323983 Z M12.4290973,3 L4.58726795,3 L4.22238212,4.08680034 C3.97656732,4.81432884 3.72550247,5.54820934 3.46837828,6.29061458 L3.04154535,7.51785369 C3.01082655,7.6250196 2.9973892,7.73364451 3.00064744,7.85146463 C3.00064744,8.42885797 3.36910762,8.89376403 3.83513185,8.98409481 C4.07084122,8.96000768 4.29486466,8.89790633 4.50123908,8.80344253 L4.50147507,8.84472135 C4.79721257,8.64742682 5.00065068,8.28049956 5.00065068,7.85146463 C5.00065068,7.18479797 6.00065068,7.18479797 6.00065068,7.85146463 C6.00065068,8.49576621 6.45945279,9 7.00065229,9 C7.5418518,9 8.00065391,8.49576621 8.00065391,7.85146463 C8.00065391,7.18479797 9.00065391,7.18479797 9.00065391,7.85146463 C9.00065391,8.49576621 9.45945602,9 10.0006555,9 C10.541855,9 11.0006571,8.49576621 11.0006571,7.85146463 C11.0006571,7.18479797 12.0006571,7.18479797 12.0006571,7.85146463 C12.0006571,8.28049956 12.2040953,8.64742682 12.4998328,8.84472135 L12.4999153,8.80331959 C12.706088,8.8977261 12.9298806,8.9598314 13.1650243,8.98321328 C13.6321325,8.8936328 14.0002014,8.42746974 13.9995585,7.83689711 C14.0026898,7.7294678 13.9892763,7.6234655 13.9556239,7.5089908 L13.6038525,6.49157789 C13.1928783,5.2973111 12.7986043,4.12639431 12.4290973,3 Z"
-                                        ></path>
-                                    </svg>
-                                    </span>
-                                    <span className="text">Hồ Sơ Shop</span>
-                                </li>
-                                <li className="account-dropdown-item" onClick={() => {
-                                    window.location.href = "/shopsetting";
-                                }}>
-                                    <span className="icon">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-                                        <path
-                                        d="M9.42424101,1 C9.81932838,1 10.13961,1.3135709 10.1396099,1.70022322 L10.1399895,2.88453442 C10.6106121,3.07329231 11.0524792,3.32361449 11.4540715,3.6278745 L12.5025761,3.03605471 C12.8447318,2.84265006 13.2822446,2.95742497 13.4797882,3.29241166 L14.9040326,5.70758834 C15.1015763,6.04257503 14.9843451,6.47092084 14.6423767,6.66421956 L13.597125,7.25562936 C13.6312143,7.50218321 13.6484404,7.7519749 13.6484404,8.00380202 C13.6484404,8.25344794 13.6315115,8.50109498 13.5980064,8.74557215 L14.6421894,9.33567451 C14.9843451,9.52907916 15.1015763,9.95742497 14.9040326,10.2924117 L13.4797882,12.7075883 C13.2822446,13.042575 12.8447318,13.1573499 12.5025518,12.9639316 L11.4605139,12.3748415 C11.057216,12.6813023 10.6131395,12.933298 10.139989,13.1230698 L10.13961,14.2996198 C10.13961,14.6864291 9.81932838,15 9.42424101,15 L6.5757523,15 C6.18066493,15 5.86038334,14.6864291 5.86038348,14.2999832 L5.85951006,13.1228715 C5.38662373,12.9331543 4.94278577,12.68128 4.5396826,12.3749959 L3.49741724,12.9639453 C3.15526154,13.1573499 2.71774876,13.042575 2.52020507,12.7075883 L1.09596072,10.2924117 C0.898417034,9.95742497 1.01564823,9.52907916 1.35781623,9.33566756 L2.4019758,8.74549075 C2.3684781,8.50103998 2.35155288,8.25342021 2.35155288,8.00380202 C2.35155288,7.7520028 2.36877517,7.50223854 2.40285696,7.25571123 L1.35780393,6.66432549 C1.01564823,6.47092084 0.898417034,6.04257503 1.09596072,5.70758834 L2.52020507,3.29241166 C2.71774876,2.95742497 3.15526154,2.84265006 3.49704111,3.03584231 L4.54615772,3.6276958 C4.8672684,3.38443783 5.21412554,3.17566312 5.58084089,3.00527018 L5.85950881,2.88473297 L5.86038334,1.7003802 C5.86038334,1.3135709 6.18066493,1 6.5757523,1 L9.42424101,1 Z M9.11775052,2.00054315 L6.88211751,2.00054315 L6.88094201,3.59268473 L6.53221952,3.70680635 C5.94351231,3.89946447 5.40131662,4.20707002 4.93675049,4.60924875 L4.66150577,4.84753037 L3.25208152,4.0524111 L2.13421884,5.94803799 L3.53958223,6.74331992 L3.46634318,7.09601049 C3.40479888,7.39238372 3.37350853,7.69597076 3.37350853,8.00380202 C3.37350853,8.30976401 3.40441999,8.61153495 3.4652268,8.90620062 L3.53797136,9.25871584 L2.13421884,10.052096 L3.2519732,11.9474052 L4.65565494,11.1542315 L4.93117919,11.3935244 C5.39696126,11.7980563 5.9411393,12.107363 6.53221952,12.3007977 L6.88094068,12.4149189 L6.8821163,13.9994569 L9.11775098,13.9994569 L9.11826129,12.4151275 L9.46719783,12.3009861 C10.0585928,12.1075337 10.603051,11.7980912 11.0690333,11.393334 L11.344618,11.1539583 L12.7480504,11.9473538 L13.8657646,10.0521128 L12.4619891,9.25883747 L12.5347476,8.90629209 C12.5955669,8.61159745 12.6264848,8.30979571 12.6264848,8.00380202 C12.6264848,7.69593887 12.595188,7.39232084 12.533631,7.09591849 L12.4603779,6.74319761 L13.8657646,5.94802122 L12.7479468,4.0524704 L11.3388112,4.84784552 L11.0634968,4.60946867 C10.5987225,4.20705063 10.0562343,3.89929889 9.46719783,3.7066179 L9.11826072,3.59247634 L9.11775052,2.00054315 Z M8,5.20070068 C9.54601033,5.20070068 10.7992993,6.45398967 10.7992993,8 C10.7992993,9.54601033 9.54601033,10.7992993 8,10.7992993 C6.45398967,10.7992993 5.20070068,9.54601033 5.20070068,8 C5.20070068,6.45398967 6.45398967,5.20070068 8,5.20070068 Z M8,6.20070068 C7.00627442,6.20070068 6.20070068,7.00627442 6.20070068,8 C6.20070068,8.99372558 7.00627442,9.79929932 8,9.79929932 C8.99372558,9.79929932 9.79929932,8.99372558 9.79929932,8 C9.79929932,7.00627442 8.99372558,6.20070068 8,6.20070068 Z"
-                                        ></path>
-                                    </svg>
-                                    </span>
-                                    <span className="text">Thiết Lập Shop</span>
-                                </li>
-                            </ul>
-                            <div className="dropdown-splitter"></div>
-                            <ul>
-                                <li className="account-dropdown-item" onClick={() => LogoutFuncs()}>
-                                    <span className="icon logout-icon">
-                                    <svg viewBox="0 0 15 14" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M9 1a1 1 0 0 0-1-1H1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-1.5a.5.5 0 0 0-1 0V13H1V1h7v1.5a.5.5 0 0 0 1 0V1Z"></path>
-                                        <path d="M10.354 3.856a.5.5 0 0 1 .707 0l2.828 2.829a.5.5 0 0 1 0 .707l-.004.004-2.824 2.824a.5.5 0 1 1-.707-.707l2.01-2.01H4.5a.5.5 0 1 1 0-1h7.793l-1.94-1.94a.5.5 0 0 1 0-.707Z"></path>
-                                    </svg>
-                                    </span>
-                                    <span className="text">Đăng xuất</span>
-                                </li>
-                            </ul>
-                        </div>
-                        </div>
-                    </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </nav>
     );
 }
 
