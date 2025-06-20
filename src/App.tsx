@@ -18,16 +18,17 @@ const App: React.FC = () => {
   const token = localStorage.getItem('token')
   const [checkLogin, setCheckLogin] = useState(false)
 
-  // useEffect(() => {
-  //   const notLogin = ['']
-  //   if (notLogin.includes(location.pathname) === false && !token) {
-  //     navigate('/dang-nhap')
-  //   }
-  //   if (notLogin.includes(location.pathname) === true && token) {
-  //     navigate('/')
-  //   }
-  //   setCheckLogin(true)
-  // }, [navigate])
+  useEffect(() => {
+    // const notLogin = ['/dang-nhap']
+    const notLogin = ['']
+    // if (notLogin.includes(location.pathname) === false && !token) {
+    //   navigate('/dang-nhap')
+    // }
+    // if (notLogin.includes(location.pathname) === true && token) {
+    //   navigate('/')
+    // }
+    setCheckLogin(true)
+  }, [navigate])
 
   //test
 
