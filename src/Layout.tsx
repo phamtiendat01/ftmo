@@ -24,6 +24,7 @@ const Layout: React.FC<LayoutProps> = ({ className = '', contentClassName = '', 
           <div className="container" data-container-main>
             <div className="layout-wrapper">
               <NavbarHeaderNew></NavbarHeaderNew>
+              <div className="sidebar__backdrop"></div>
               <div className={`page ${contentClassName}`}>
                 {children}
               </div>

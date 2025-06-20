@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
 import 'antd/dist/reset.css'
 import 'App.scss'
 import Dashboard from 'pages/Dashboard'
+import Profiles from 'pages/Profiles'
 
 declare global {
   interface Window {
@@ -37,6 +38,7 @@ const App: React.FC = () => {
       {checkLogin &&
         <Routes>
           <Route path='/' element={<Dashboard />} />
+          <Route path='/profile' element={<Profiles />} />
         </Routes >
       }
     </>

@@ -1220,3 +1220,10 @@ body {
   background: #BF9B30 !important;
   color: #fff !important;
 }
+
+.profile-bio__modal {
+  display: none;
+  &.show {
+    display: block;
+  }
+}

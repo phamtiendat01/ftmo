@@ -32,7 +32,7 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <div id="sidebar-main" className="sidebar sidebar--expand-lg" style={{ top: 80 }}>
+    <div id="sidebar-main" className="sidebar sidebar--expand-lg">
       <div className="sidebar__content">
         <div className="sidebar__header">
           <div className="sidebar__button-group">

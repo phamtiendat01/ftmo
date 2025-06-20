@@ -43,3 +43,10 @@
     margin-bottom: 16px;
   }
 }
+
+#sidebar-main {
+  top: 80px;
+  @media screen and (max-width: 991px) {
+    top: 60px;
+  }
+}

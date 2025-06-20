@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 const NavbarHeader: React.FC = () => {
     const [showActions, setShowActions] = useState(false);
     const [showMessages, setShowMessages] = useState(false);
+    const [isSidebarShown, setSidebarShown] = useState(false);
+
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
     const toggleActions = () => {
@@ -31,11 +33,30 @@ const NavbarHeader: React.FC = () => {
         };
     }, []);
 
+    const handleToggle = () => {
+        const htmlElement = document.documentElement; // <html>
+        const sidebarElement = document.querySelector('#sidebar-main');
+
+        if (!isSidebarShown) {
+            htmlElement.classList.add('scroll-disabled');
+            sidebarElement?.classList.add('shown');
+        } else {
+            htmlElement.classList.remove('scroll-disabled');
+            sidebarElement?.classList.remove('shown');
+        }
+
+        setSidebarShown(!isSidebarShown);
+    };
+
     return (
         <nav id="top-bar" className="navbar navbar--fixed navbar--main navbar--expand-lg" data-avatar-with-picture="false" style={{ top: 0 }}>
             <div className="container">
                 <div className="navbar__content">
-                    <button type="button" className="sidebar-hamburger" data-show-toggle-target="#sidebar-main">
+                    <button
+                        type="button"
+                        className={`sidebar-hamburger ${isSidebarShown ? 'sidebar-hamburger--active' : ''}`}
+                        onClick={handleToggle}
+                    >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
                     <a href="/accounts-overview" className="brand__image "></a>
@@ -61,8 +82,8 @@ const NavbarHeader: React.FC = () => {
                                             <path
                                                 d="M12.8536 2.85355C13.0488 2.65829 13.0488 2.34171 12.8536 2.14645C12.6583 1.95118 12.3417 1.95118 12.1464 2.14645L7.5 6.79289L2.85355 2.14645C2.65829 1.95118 2.34171 1.95118 2.14645 2.14645C1.95118 2.34171 1.95118 2.65829 2.14645 2.85355L6.79289 7.5L2.14645 12.1464C1.95118 12.3417 1.95118 12.6583 2.14645 12.8536C2.34171 13.0488 2.65829 13.0488 2.85355 12.8536L7.5 8.20711L12.1464 12.8536C12.3417 13.0488 12.6583 13.0488 12.8536 12.8536C13.0488 12.6583 13.0488 12.3417 12.8536 12.1464L8.20711 7.5L12.8536 2.85355Z"
                                                 fill="currentColor"
-                                                fill-rule="evenodd"
-                                                clip-rule="evenodd"
+                                                fillRule="evenodd"
+                                                clipRule="evenodd"
                                             ></path>
                                         </svg>
                                     </div>
@@ -102,8 +123,8 @@ const NavbarHeader: React.FC = () => {
                                         <path
                                             d="M11.1464 6.85355C11.3417 7.04882 11.6583 7.04882 11.8536 6.85355C12.0488 6.65829 12.0488 6.34171 11.8536 6.14645L7.85355 2.14645C7.65829 1.95118 7.34171 1.95118 7.14645 2.14645L3.14645 6.14645C2.95118 6.34171 2.95118 6.65829 3.14645 6.85355C3.34171 7.04882 3.65829 7.04882 3.85355 6.85355L7.5 3.20711L11.1464 6.85355ZM11.1464 12.8536C11.3417 13.0488 11.6583 13.0488 11.8536 12.8536C12.0488 12.6583 12.0488 12.3417 11.8536 12.1464L7.85355 8.14645C7.65829 7.95118 7.34171 7.95118 7.14645 8.14645L3.14645 12.1464C2.95118 12.3417 2.95118 12.6583 3.14645 12.8536C3.34171 13.0488 3.65829 13.0488 3.85355 12.8536L7.5 9.20711L11.1464 12.8536Z"
                                             fill="currentColor"
-                                            fill-rule="evenodd"
-                                            clip-rule="evenodd"
+                                            fillRule="evenodd"
+                                            clipRule="evenodd"
                                         ></path>
                                     </svg>
                                 </button>
@@ -146,7 +167,7 @@ const NavbarHeader: React.FC = () => {
                                         <span className="">Điểm thưởng</span>
                                     </div>
                                 </div>
-                                <button type="button" className="btn btn--close top-bar__close top-bar__close--quick-actions" data-fade-in-toggle-target="#quick-actions-profile"></button>
+                                <button type="button" className="btn btn--close top-bar__close top-bar__close--quick-actions" onClick={toggleActions}></button>
                             </div>
                             <div className="quick-actions__body">
                                 <ul className="quick-actions__list">
