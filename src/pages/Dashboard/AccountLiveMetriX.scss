@@ -6746,7 +6746,10 @@ div[data-radix-popper-content-wrapper] {
 
 ._mobileContainer_nes5f_3 {
     display: flex;
-    flex-direction: column
+    flex-direction: column;
+    @media screen and (min-width: 1400px) {
+        display: none;
+    }
 }
 
 ._detailTableItem_11ccc_3,
@@ -6762,7 +6765,13 @@ div[data-radix-popper-content-wrapper] {
     width: 100%;
     background: var(--ftmo-background-secondary);
     border-radius: 4px;
-    color: var(--ftmo-content-primary)
+    color: var(--ftmo-content-primary);
+}
+
+.dn-1400 {
+    @media screen and (max-width: 1400px) {
+        display: none;
+    }
 }
 
 ._table_11ccc_13 thead tr {
@@ -14926,6 +14935,10 @@ h2.react-datepicker__current-month {
     user-select: auto;
     opacity: 1;
     padding: 0px;
+    input:placeholder-shown ~ & {
+        color: rgb(38, 39, 41);
+        opacity: 1;
+    }
 }
 
 .css-1b33x7g::after {
@@ -14965,5 +14978,123 @@ h2.react-datepicker__current-month {
             background-color: #0781fe;
             color: #fff;
         }
+    }
+}
+
+.flex-grow-1 {
+    flex-grow: 1;
+}
+
+.css-vwm274-control {
+    -webkit-box-align: center;
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    -webkit-box-pack: justify;
+    justify-content: space-between;
+    min-height: 32px;
+    position: relative;
+    transition: none;
+    background-color: rgb(234, 234, 234);
+    border-radius: 5px;
+    box-sizing: border-box;
+    padding: 8px;
+    border: none;
+    outline: 0px !important;
+}
+
+.css-138nhis {
+    -webkit-box-align: center;
+    align-items: center;
+    display: grid;
+    flex: 1 1 0%;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+    padding: 0px;
+    box-sizing: border-box;
+}
+
+.css-yef67a {
+    -webkit-box-align: center;
+    align-items: center;
+    align-self: stretch;
+    display: flex;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    opacity: 1;
+}
+
+.css-ca5q89-singleValue {
+    grid-area: 1 / 1 / 2 / 3;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgb(38, 39, 41);
+    margin-left: 0px;
+    margin-right: 0px;
+    box-sizing: border-box;
+    opacity: 1;
+    font-size: 10px;
+    min-width: 30px;
+    line-height: 12px;
+}
+
+.css-135gybz-control {
+    -webkit-box-align: center;
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    -webkit-box-pack: justify;
+    justify-content: space-between;
+    min-height: 32px;
+    position: relative;
+    transition: none;
+    background-color: rgb(234, 234, 234);
+    border-radius: 5px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    border: none;
+    outline: 0px !important;
+}
+
+.css-14r03ko-placeholder {
+    grid-area: 1 / 1 / 2 / 3;
+    color: rgb(38, 39, 41);
+    margin-left: 2px;
+    margin-right: 2px;
+    box-sizing: border-box;
+    font-size: 10px;
+    line-height: 12px;
+    opacity: 1;
+}
+
+.css-1rdphav {
+    -webkit-box-align: center;
+    align-items: center;
+    align-self: stretch;
+    display: flex;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    opacity: 1;
+}
+
+.py-4px {
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.css-yef67a>div>svg {
+    width: 12px;
+    height: 12px;
+    margin-bottom: 2px;
+}
+
+.column-767 {
+    @media screen and ( max-width: 767px ){
+        flex-direction: column
     }
 }
