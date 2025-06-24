@@ -129,6 +129,24 @@ const NavbarHeader: React.FC = () => {
                                     </svg>
                                 </button>
                             </div>
+                            <span
+                                data-notifications-target="notificationCount"
+                                style={{
+                                    display: "flex",
+                                    width: "18px",
+                                    height: "18px",
+                                    fontSize: "10px",
+                                    backgroundColor: "red",
+                                    borderRadius: "100%",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    right: "-4px",
+                                    top: "-3px",
+                                    position: "absolute",
+                                    pointerEvents: "none",
+                                    userSelect: "none"
+                                }}
+                            >1</span>
                         </div>
                     </div>
 
