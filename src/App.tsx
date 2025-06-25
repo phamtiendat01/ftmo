@@ -4,7 +4,8 @@ import 'antd/dist/reset.css'
 import 'App.scss'
 import Dashboard from 'pages/Dashboard'
 import Profiles from 'pages/Profiles'
-import AccountLiveMetriX from 'pages/Dashboard/AccountLiveMetriX'
+import AccountLiveMetriX from 'pages/Dashboard/AccountMetriXFree'
+import AccountMetriX from 'pages/Dashboard/AccountMetriX'
 
 declare global {
   interface Window {
@@ -40,6 +41,7 @@ const App: React.FC = () => {
           <Route path='/' element={<Dashboard />} />
           <Route path='/profile' element={<Profiles />} />
           <Route path='/account-live-metrics' element={<AccountLiveMetriX />} />
+          <Route path='/account-metrics' element={<AccountMetriX />} />
         </Routes >
       }
     </>

@@ -128,7 +128,7 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">Lịch kinh tế</span>
                       </div>
                     </a>
-                    <a className="sidebar__link " data-testid="navSymbolsUpdates" id="menuSymbolsUpdated" href="https://ftmo.com/vi/symbols/" target="_blank">
+                    <a className="sidebar__link " data-testid="navSymbolsUpdates" id="menuSymbolsUpdated" href="#" target="_blank">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--list-reload"></i>
                         <span className="icon-link__text">Các mã giao dịch & Cập nhật </span>
@@ -272,7 +272,7 @@ const Sidebar: React.FC = () => {
                 </div>
               </a>
             </li>
-            <li className="sidebar__item"><a className="sidebar__link " data-testid="navBackToWebsite" id="menuBackToWebsite" href="https://ftmo.com/vi/">
+            <li className="sidebar__item"><a className="sidebar__link " data-testid="navBackToWebsite" id="menuBackToWebsite" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--exit"></i>
                 <span className="icon-link__text">Quay lại trang web</span>

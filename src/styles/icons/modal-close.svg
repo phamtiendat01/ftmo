@@ -1,0 +1,5 @@
+<svg version="1.1" id="modal_close_btn" xmlns="http://www.w3.org/2000/svg"
+     x="0px" y="0px" viewBox="0 0 50 50" style="enable-background:new 0 0 50 50;" xml:space="preserve"><style type="text/css">.st0{fill:#FF3548;} .st1{fill:none;stroke:#FFFFFF;stroke-width:5;}</style>
+  <path class="st0" d="M5,0h40c2.8,0,5,2.2,5,5v40c0,2.8-2.2,5-5,5H5c-2.8,0-5-2.2-5-5V5C0,2.2,2.2,0,5,0z"/>
+  <path class="st1" d="M37,13L13,37"/>
+  <path class="st1" d="M13,13l24,24"/></svg>

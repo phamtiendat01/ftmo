@@ -3463,7 +3463,7 @@ const AccountLiveMetriX: React.FC = () => {
                                     ></path>
                                   </svg>
                                 </a>
-                                <a href="https://ftmo.com/en/economic-calendar-inflation-can-be-tricky/" className="leading-xs text-content-tertiary" target="_blank" rel="noreferrer">
+                                <a href="#" className="leading-xs text-content-tertiary" target="_blank" rel="noreferrer">
                                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <g clipPath="url(#clip0_6_2784)">
                                       <path
