@@ -3167,7 +3167,7 @@ html.theme-dark {
 }
 
 ._tw .translate-x-\[-7px\] {
-    --tw-translate-x: -7px;
+    --tw-translate-x: -3px;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
 }
 
@@ -3177,7 +3177,7 @@ html.theme-dark {
 }
 
 ._tw .translate-y-\[-2px\] {
-    --tw-translate-y: -2px;
+    --tw-translate-y: -1px;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
 }
 
@@ -4978,35 +4978,35 @@ body {
     color: var(--ftmo-content-tertiary)
 }
 
-._tw .last\: mb-0:last-child {
+._tw .last\:mb-0:last-child {
     margin-bottom: 0
 }
 
-._tw .focus-within\: border-functional-active:focus-within {
+._tw .focus-within\:border-functional-active:focus-within {
     border-color: var(--ftmo-functional-active)
 }
 
-._tw .focus-within\: bg-background-tertiary:focus-within {
+._tw .focus-within\:bg-background-tertiary:focus-within {
     background-color: var(--ftmo-background-tertiary)
 }
 
-._tw .focus-within\: bg-transparent:focus-within {
+._tw .focus-within\:bg-transparent:focus-within {
     background-color: transparent
 }
 
-._tw .hover\: box-border:hover {
+._tw .hover\:box-border:hover {
     box-sizing: border-box
 }
 
-._tw .hover\: cursor-pointer:hover {
+._tw .hover\:cursor-pointer:hover {
     cursor: pointer
 }
 
-._tw .hover\: \!border-order-silver:hover {
+._tw .hover\:\!border-order-silver:hover {
     border-color: var(--ftmo-order-silver) !important
 }
 
-._tw .hover\: \!bg-order-silver:hover {
+._tw .hover\:\!bg-order-silver:hover {
     background-color: var(--ftmo-order-silver) !important
 }
 
@@ -5014,16 +5014,16 @@ body {
     background-color: #0009
 }
 
-._tw .hover\: bg-background-hover:hover {
+._tw .hover\:bg-background-hover:hover {
     background-color: var(--ftmo-background-hover)
 }
 
-._tw .hover\: bg-dark-black-400:hover {
+._tw .hover\:bg-dark-black-400:hover {
     --tw-bg-opacity: 1;
     background-color: rgb(54 55 59 / var(--tw-bg-opacity, 1))
 }
 
-._tw .hover\: bg-transparent:hover {
+._tw .hover\:bg-transparent:hover {
     background-color: transparent
 }
 
@@ -5031,94 +5031,94 @@ body {
     text-decoration-line: underline
 }
 
-._tw .focus\: text-content-secondary:focus {
+._tw .focus\:text-content-secondary:focus {
     color: var(--ftmo-content-secondary)
 }
 
-._tw .focus\: outline-none:focus {
+._tw .focus\:outline-none:focus {
     outline: 2px solid transparent;
     outline-offset: 2px
 }
 
-._tw .active\: \!border-content-active:active {
+._tw .active\:\!border-content-active:active {
     border-color: var(--ftmo-content-active) !important
 }
 
-._tw .active\: \!bg-content-active:active {
+._tw .active\:\!bg-content-active:active {
     background-color: var(--ftmo-content-active) !important
 }
 
-._tw :is(.group:hover .group-hover\: border-symbol-button-danger-hover) {
+._tw :is(.group:hover .group-hover\:border-symbol-button-danger-hover) {
     border-color: var(--ftmo-symbol-button-danger-hover)
 }
 
-._tw :is(.group:hover .group-hover\: bg-background-hover) {
+._tw :is(.group:hover .group-hover\:bg-background-hover) {
     background-color: var(--ftmo-background-hover)
 }
 
-._tw :is(.group:hover .group-hover\: opacity-100) {
+._tw :is(.group:hover .group-hover\:opacity-100) {
     opacity: 1
 }
 
-._tw :is(.group:focus .group-focus\: text-white-500) {
+._tw :is(.group:focus .group-focus\:text-white-500) {
     --tw-text-opacity: 1;
     color: rgb(255 255 255 / var(--tw-text-opacity, 1))
 }
 
-._tw :is(.group:active .group-active\: bg-background-primary) {
+._tw :is(.group:active .group-active\ bg-background-primary) {
     background-color: var(--ftmo-background-primary)
 }
 
-._tw :is(.group:active .group-active\: \!text-white-500) {
+._tw :is(.group:active .group-active\:\!text-white-500) {
     --tw-text-opacity: 1 !important;
     color: rgb(255 255 255 / var(--tw-text-opacity, 1)) !important
 }
 
-._tw :is(.group:active .group-active\: text-white-500) {
+._tw :is(.group:active .group-active\:text-white-500) {
     --tw-text-opacity: 1;
     color: rgb(255 255 255 / var(--tw-text-opacity, 1))
 }
 
-._tw .data-\[disabled\]\: pointer-events-none[data-disabled] {
+._tw .data-\[disabled\]\:pointer-events-none[data-disabled] {
     pointer-events: none
 }
 
-._tw .data-\[state\=checked\]\: translate-x-\[17px\][data-state=checked] {
-    --tw-translate-x: 17px;
+._tw .data-\[state\=checked\]\:translate-x-\[17px\][data-state=checked] {
+    --tw-translate-x: 9px;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
 }
 
-._tw .data-\[state\=checked\]\: translate-x-\[25px\][data-state=checked] {
+._tw .data-\[state\=checked\]\:translate-x-\[25px\][data-state=checked] {
     --tw-translate-x: 25px;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
 }
 
-._tw .data-\[state\=checked\]\: translate-x-\[33px\][data-state=checked] {
+._tw .data-\[state\=checked\]\:translate-x-\[33px\][data-state=checked] {
     --tw-translate-x: 33px;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skew(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
 }
 
-._tw .data-\[state\=checked\]\: border-border-tertiary[data-state=checked] {
+._tw .data-\[state\=checked\]\:border-border-tertiary[data-state=checked] {
     border-color: var(--ftmo-border-tertiary)
 }
 
-._tw .data-\[state\=checked\]\: border-symbol-button-primary-base[data-state=checked] {
+._tw .data-\[state\=checked\]\:border-symbol-button-primary-base[data-state=checked] {
     border-color: var(--ftmo-symbol-button-primary-base)
 }
 
-._tw .data-\[state\=checked\]\: bg-symbol-button-primary-base[data-state=checked] {
-    background-color: var(--ftmo-symbol-button-primary-base)
+._tw .data-\[state\=checked\]\:bg-symbol-button-primary-base[data-state=checked] {
+    background-color: var(--ftmo-symbol-button-primary-base) !important
 }
 
-._tw .data-\[disabled\]\: opacity-25[data-disabled] {
+._tw .data-\[disabled\]\:opacity-25[data-disabled] {
     opacity: .25
 }
 
-._tw :is(.group:hover .group-hover\: data-\[state\=checked\]\:border-symbol-button-primary-hover[data-state=checked]) {
+._tw :is(.group:hover .group-hover\:data-\[state\=checked\]\:border-symbol-button-primary-hover[data-state=checked]) {
     border-color: var(--ftmo-symbol-button-primary-hover)
 }
 
-._tw :is(.group:hover .group-hover\: data-\[state\=checked\]\:bg-symbol-button-primary-hover[data-state=checked]) {
+._tw :is(.group:hover .group-hover\:data-\[state\=checked\]\:bg-symbol-button-primary-hover[data-state=checked]) {
     background-color: var(--ftmo-symbol-button-primary-hover)
 }
 
