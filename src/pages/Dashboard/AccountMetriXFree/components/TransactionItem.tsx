@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 interface TransactionItemProps {
   data: {
@@ -33,44 +33,87 @@ const TransactionItem = (props: TransactionItemProps) => {
 
   const { data } = props
 
-  console.log(data)
+  const [getDate, setGetDate] = useState<string>('')
+  const [getTime, setGetTime] = useState<string>('')
+
+  function formatFullDate(input: string) {
+    const date = new Date(input);
+
+    if (isNaN(date.getTime())) return "";
+
+    const day = date.getDate();
+    const month = date.toLocaleString("en-US", { month: "short" });
+    const year = date.getFullYear();
+
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+
+    setGetDate(`${day} ${month} ${year}`);
+    setGetTime(`${hours}:${minutes}:${seconds}`)
+  }
 
   const [isShowTrade, setShowTrade] = useState<boolean>(false)
+
+  function formatDurationFromNow(isoStart: string): string {
+    const start = new Date(isoStart);
+    const now = new Date();
+
+    if (isNaN(start.getTime())) return "";
+    
+    const diffInSeconds = Math.floor((now.getTime() - start.getTime()) / 1000);
+
+    if (diffInSeconds < 0) return "00:00:00"; // Tương lai
+
+    const days = Math.floor(diffInSeconds / (60 * 60 * 24));
+    const hours = Math.floor((diffInSeconds % (60 * 60 * 24)) / 3600);
+    const minutes = Math.floor((diffInSeconds % 3600) / 60);
+    const seconds = diffInSeconds % 60;
+
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    const timePart = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+    return days > 0 ? `${days}d ${timePart}` : timePart;
+  }
+
+  useEffect(() => {
+    formatFullDate(data.EntryTime)
+  }, [data])
 
   return (
     <>
       <tr className={`${isShowTrade ? 'border-none' : ''}`} data-testid="trades-row-260230978">
         <td style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
           <div>
-            <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">260230978</button></div>
+            <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">{data.Id}</button></div>
             <div className="flex items-center capitalize _buyIcon_1le52_53">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 0 ? 'rotate(90deg)' : '', color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>
                 <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
               </svg>
-              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">buy</span>
+              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">{data.TradeType === 1 ? 'Buy' : 'Sell'}</span>
             </div>
           </div>
         </td>
         <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-          <div className="text-labels-medium text-content-primary"><span>24 thg 6 2025 06:58:46</span></div>
+          <div className="text-labels-medium text-content-primary"><span>{getDate} {getTime}</span></div>
         </td>
-        <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}><div className="text-labels-medium text-content-primary">0.01</div></td>
-        <td style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}><div className="text-labels-medium text-content-primary">AUDNZD</div></td>
+        <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}><div className="text-labels-medium text-content-primary">{data.VolumeInUnits}</div></td>
+        <td style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}><div className="text-labels-medium text-content-primary">{data.SymbolCode}</div></td>
         <td style={{ width: 216, minWidth: 200, maxWidth: 216 }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span className="text-functional-danger">
-              <span>-$0.12</span>
+            <span className={`${data.NetProfit < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
+              <span>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? Number(data.NetProfit)*-1 : data.NetProfit}</span>
             </span>
           </div>
         </td>
         <td style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span className="text-functional-danger">-2.0</span>
+            <span className={`${data.Pips < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>{data.Pips}</span>
           </div>
         </td>
         <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">00:15:34</span></span>
+            <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">{formatDurationFromNow(data.EntryTime)}</span></span>
           </div>
         </td>
         <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
@@ -100,12 +143,12 @@ const TransactionItem = (props: TransactionItemProps) => {
                   <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">{data.TradeType === 1 ? 'BUY' : 'SELL'}</span></span>
                 </div>
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.EntryPrice}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
@@ -117,7 +160,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                     <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08006</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.Symbol.Bid}</span>
                       </span>
                     </span>
                   </div>
@@ -125,7 +168,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                     <span className="flex-1 text-labels-small text-content-tertiary">Ask</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08019</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.Symbol.Ask}</span>
                       </span>
                     </span>
                   </div>
@@ -133,7 +176,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                     <span className="flex-1 text-labels-small text-content-tertiary">Spread</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">0,00013</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.Symbol.Spread}</span>
                       </span>
                     </span>
                   </div>
@@ -154,7 +197,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">Cắt Lỗ</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07575</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.StopLoss}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
@@ -166,7 +209,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">Chốt Lời</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.TakeProfit}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
@@ -189,25 +232,25 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2 mb-1 flex-col">
                   <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-$0.24</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.GrossProfit) < 0 ? Number(data.GrossProfit)*-1 : data.GrossProfit}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
                   <span className="flex-1 text-labels-small text-content-tertiary">Phí qua đêm</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>${data.Swap}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
                   <span className="flex-1 text-labels-small text-content-tertiary">Phí hoa hồng</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>${data.Commissions}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
                   <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-$0.24</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.NetProfit) < 0 ? Number(data.NetProfit)*-1 : data.NetProfit}</span></span>
                   </span>
                 </div>
               </div>
@@ -228,7 +271,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                   <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span>
-                      <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 06:43:48</span></span>
+                      <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{getDate} {getTime}</span></span>
                     </span>
                   </span>
                 </div>

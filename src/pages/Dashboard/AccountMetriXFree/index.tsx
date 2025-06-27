@@ -5,7 +5,24 @@ import ChartLine from './ChartLine'
 import { Tooltip } from 'antd';
 import { mixGetV2 } from 'services/mixin';
 import TransactionItem from './components/TransactionItem';
+import ClosedTradeItem from './components/ClosedTradeItem';
 
+interface dailySummaryProp {
+  date: string
+  trades: number
+  lots: number
+  result: number
+}
+interface journalClosedTradesProps {
+  type: string
+  opentime: string
+  volume: number
+  symbol: string
+  PnL: number
+  pips: number
+  duration: number
+  history_id: string
+}
 interface listDataProps {
   total_trades: number
   consistency_score: number
@@ -15,6 +32,7 @@ interface listDataProps {
   mean_loss: number
   mean_RRR: number
   sum_profitable: number
+  sum_volume: number
   sum_loss: number
   win_rate: number
   profit_factor: number
@@ -25,12 +43,7 @@ interface listDataProps {
     x: string
     y: string
   }
-  daily_summary: {
-    date: string
-    trades: number
-    lots: number
-    result: number
-  }
+  daily_summary: dailySummaryProp[]
   journal_hourly: {
     x: string
     y: number
@@ -47,15 +60,7 @@ interface listDataProps {
     x: string
     y: number
   }
-  journal_closed_trades: {
-    type: string
-    opentime: string
-    volume: number
-    symbol: string
-    PnL: number
-    pips: number
-    duration: number
-  }
+  journal_closed_trades: journalClosedTradesProps[]
 }
 
 interface TransactionItemProps{
@@ -116,6 +121,17 @@ const AccountLiveMetriX: React.FC = () => {
       setListData(res.metrics)
       setListData2(res2.data)
     }
+  }
+
+  function formatDateToDayMonthShort(dateStr: string): string {
+    const date = new Date(dateStr);
+
+    if (isNaN(date.getTime())) return "";
+
+    const day = date.getDate();
+    const month = date.toLocaleString("en-US", { month: "short" });
+
+    return `${day} ${month}`;
   }
 
   useEffect(() => {
@@ -1733,17 +1749,17 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="grid grid-cols-1 gap-3 px-3 pb-3 sm:grid-cols-2 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Vốn chủ sở hữu</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>$9,995.72</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? listData2.equity : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Số dư tài khoản</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>$9,995.00</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? listData2.balance : '-'}</span></div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Tỉ lệ chiến thắng</div>
-                  <div className="text-center text-buttons-large text-functional-success">42.86 %</div>
+                  <div className="text-center text-buttons-large text-functional-success">{listData ? (Number(listData.win_rate)*100).toFixed(2) : '-'} %</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Lợi nhuận trung bình</div>
@@ -1759,7 +1775,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Số lô</div>
-                  <div className="text-center text-buttons-large text-content-primary">0.10</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? listData.sum_volume : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Tỷ lệ Sharpe</div>
@@ -1841,16 +1857,16 @@ const AccountLiveMetriX: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="">
+                      {listData && listData.daily_summary.map((item, index: number) => (<tr key={index} className="">
                         <td style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                          <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">20 thg 6</span></div>
+                          <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{formatDateToDayMonthShort(item.date)}</span></div>
                         </td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">7</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">0.1</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.trades}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.lots}</div></td>
                         <td style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                          <div className="text-right text-labels-medium font-semibold text-functional-danger"><span>-$4.90</span></div>
+                          <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? Number(item.result)*-1 : Number(item.result)}</span></div>
                         </td>
-                      </tr>
+                      </tr>))}
                     </tbody>
                   </table>
                 </div>
@@ -2172,85 +2188,9 @@ const AccountLiveMetriX: React.FC = () => {
                             </th>
                           </tr>
                         </thead>
-                        <tbody>
-                          <tr>
-                            <td style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
-                              <div>
-                                <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">258937104</button></div>
-                                <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
-                                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
-                                    <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
-                                  </svg>
-                                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">buy</span>
-                                </div>
-                              </div>
-                            </td>
-                            <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}><div className="text-labels-medium text-content-primary">20 thg 6 2025 19:29:55</div></td>
-                            <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}><div className="text-labels-medium text-content-primary">0.01</div></td>
-                            <td style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}><div className="text-labels-medium text-content-primary">AUDJPY</div></td>
-                            <td style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
-                              <div
-                                className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium"
-                                data-sentry-component="BoxValueCell"
-                                data-sentry-source-file="BoxValueCell.tsx"
-                              >
-                                <span className="text-functional-danger">
-                                  <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-$0.71</span></span>
-                                </span>
-                              </div>
-                            </td>
-                            <td style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                              <div
-                                className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium"
-                                data-sentry-component="BoxValueCell"
-                                data-sentry-source-file="BoxValueCell.tsx"
-                              >
-                                <span className="text-functional-danger">-10.4</span>
-                              </div>
-                            </td>
-                            <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                              <div
-                                className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium"
-                                data-sentry-component="BoxValueCell"
-                                data-sentry-source-file="BoxValueCell.tsx"
-                              >
-                                <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">01:00:03</span>
-                              </div>
-                            </td>
-                            <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                              <div className="flex w-full items-center justify-end gap-[10px] xl:grid 2xl:flex" data-sentry-component="ActionCell" data-sentry-source-file="ActionCell.tsx">
-                                <a
-                                  href="/live-metrix/1510971109/trade-chart/258937104"
-                                  target="_blank"
-                                  className="_iconButton_1le52_72"
-                                  rel="noreferrer"
-                                  aria-label="open-closed-trader-in-new-tab"
-                                  data-sentry-component="TradeChartTabIcon"
-                                  data-sentry-source-file="ActionCell.tsx"
-                                >
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="NewTabIcon" data-sentry-source-file="ActionCell.tsx">
-                                    <g clipPath="url(#clip0_119_13)">
-                                      <path
-                                        fillRule="evenodd"
-                                        clipRule="evenodd"
-                                        d="M21.5536 4.12064L9.6132 15.7303L7.90162 13.9749L19.7599 2.44506H13.9568V0H24.0038V9.7972H21.5536V4.12064ZM10.6097 3.64755V6.14965H2.5029V21.4979H17.849V14.7043H20.3519V22.7519C20.3519 23.4415 19.7892 24 19.1034 24H1.24848C0.562659 24 0 23.4415 0 22.7519V4.90152C0 4.2062 0.562659 3.64755 1.24848 3.64755H10.6097Z"
-                                        fill="currentColor"
-                                      ></path>
-                                    </g>
-                                    <defs>
-                                      <clipPath id="clip0_119_13"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                    </defs>
-                                  </svg>
-                                </a>
-                                <button type="button" aria-label="open-trade-detail" className="_iconButton_1ljpm_11 _buttonSizeLarge_1ljpm_43 text-content-primary" data-sentry-component="Expander" data-sentry-source-file="Expander.tsx">
-                                  <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_transition_1ljpm_7" data-sentry-element="ChevronDownIcon" data-sentry-source-file="Expander.tsx">
-                                    <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
-                                  </svg>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        </tbody>
+                        {listData && <tbody>
+                          {listData.journal_closed_trades.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))}
+                        </tbody>}
                       </table>
                       <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
                         <div>
