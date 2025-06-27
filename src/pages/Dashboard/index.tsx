@@ -1,12 +1,19 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
 
 const Dashboard: React.FC = () => {
+    const [numberAccount, getNumberAccount] = useState('')
+
+    const saveLocal = () => {
+        localStorage.setItem('account_number', numberAccount)
+    }
+
     return (
         <Layout>
             <div style={{ padding: '20px', margin: '0 auto', textAlign: 'center', height: '100%' }}>
-                content update.....
+                <input type="text" onChange={(e) => getNumberAccount(e.target.value)} style={{ border: '1px solid black', marginRight: '16px' }} />
+                <button onClick={saveLocal}>Submit</button>
             </div>
         </Layout>
     )
