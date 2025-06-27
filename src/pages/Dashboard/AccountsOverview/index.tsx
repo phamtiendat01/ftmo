@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Layout from 'Layout'
 import MiniLineChart from './MiniLineChart'
 import './styles.scss'
@@ -167,6 +167,7 @@ const mockAccounts: Array<{
     },
   ];
 
+const token = ''
 
 const Dashboard: React.FC = () => {
   const [password, setPassword] = useState('');
@@ -183,6 +184,51 @@ const Dashboard: React.FC = () => {
     setIsShowModalCredentials(value);
     setSelectedAccount(accountId);
   }
+
+  useEffect(() => {
+    fetch('http://124.158.12.204:4000/api/v1/trade-accounts',
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token} || ''}`,
+        }
+      }
+    )
+      .then(response => response.json())
+      .then(data => {
+        // Assuming the API returns an array of accounts in data.items
+        const accounts = data.data.items || [];
+        setUserLevelAccounts(accounts.map((account: any, index: number) => ({
+          accountId: account.account_number,
+          index: index,
+          accountBalance: 0,
+          status: "active",
+          accountType: "user",
+          accountLevel: "basic",
+          endDate: new Date(account.created_at),
+          loginCredentials: {
+            loginID: account.account_number,
+            masterPassword: account.account_password,
+            readOnlyPassword: "", // No readonly password in API
+          },
+          currency: "USD",
+          perfomance: {
+            profit: 0,
+            Equity: 0,
+            PnL: 0,
+          },
+          platform: account.platform,
+          user: {
+            userId: account.account_number,
+            userName: "User",
+          }
+        })));
+      })
+      .catch(error => console.error('Error fetching accounts:', error));
+
+
+    // Cleanup function to avoid memory leaks 
+  }, []);
 
   return (
     <Layout>
