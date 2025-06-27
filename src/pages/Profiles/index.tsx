@@ -63,10 +63,10 @@ const Dashboard: React.FC = () => {
             <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
             <li className="breadcrumb-item ">
               <a href="/profile">
-                Hồ sơ
+                Profile
               </a>
             </li>
-            <li className="breadcrumb-item active">Thông tin cá nhân</li>
+            <li className="breadcrumb-item active">Personal Information</li>
           </ul>
           <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
         </nav>
@@ -77,39 +77,39 @@ const Dashboard: React.FC = () => {
               <div className="section-title__icon">
                 <i className="fi fi--user fi--themed"></i>
               </div>
-              <div className="section-title--main">Hồ sơ</div>
+              <div className="section-title--main">Profile</div>
             </div>
           </div>
           <div className="section-header__tabs">
             <ul className="nav nav-tabs">
               <li className="nav-item">
                 <a href="/profile" className="nav-link active">
-                  <span className="nav-link__label">Thông tin cá nhân</span>
+                  <span className="nav-link__label">Personal Information</span>
                 </a>
               </li>
               <li className="nav-item">
                 <a href="/profile/account" className="nav-link ">
-                  <span className="nav-link__label">Thông tin tài khoản</span>
+                  <span className="nav-link__label">Account Information</span>
                 </a>
               </li>
               <li className="nav-item">
                 <a href="/profile/security" className="nav-link ">
-                  <span className="nav-link__label">Bảo mật</span>
+                  <span className="nav-link__label">Security</span>
                 </a>
               </li>
               <li className="nav-item">
                 <a href="/identity" data-notification-target="nav-profile-identity" className="nav-link ">
-                  <span className="nav-link__label">Danh tính FTMO</span>
+                  <span className="nav-link__label">FTMO Identity</span>
                 </a>
               </li>
               <li className="nav-item">
                 <a href="/profile/newsletter" className="nav-link ">
-                  <span className="nav-link__label">Các bản tin email</span>
+                  <span className="nav-link__label">Email Newsletters</span>
                 </a>
               </li>
               <li className="nav-item">
                 <a href="/profile/ftmo-points" className="nav-link">
-                  <span className="nav-link__label">Điểm thưởng</span>
+                  <span className="nav-link__label">FTMO Points</span>
                 </a>
               </li>
             </ul>
@@ -145,7 +145,7 @@ const Dashboard: React.FC = () => {
               <div className="profile-bio__row">
                 <i className="fi fi--coin-stack fi--primary profile-bio__row-icon"></i>
                 <div is="ftmo-points" data-testid="points" className="profile-bio__row-label">0</div>
-                <span className="profile-bio__points-label">Điểm thưởng</span>
+                <span className="profile-bio__points-label">FTMO Points</span>
               </div>
             </div>
             <button
@@ -153,7 +153,7 @@ const Dashboard: React.FC = () => {
               id="editNicknameBtn"
               className="btn btn-secondary profile-bio__edit-info-btn"
               onClick={handleShowModal}
-            >Sửa biệt danh</button>
+            >Edit Nickname</button>
           </div>
         </div>
 
@@ -161,7 +161,7 @@ const Dashboard: React.FC = () => {
           <div className="portlet mb-4">
             <div id="avatar-settings">
               <div className="h6">
-                Cài đặt ảnh đại diện
+                Profile picture settings
               </div>
               <div className="upload_wrapper profile-picture-settings">
                 <div className="row">
@@ -179,7 +179,7 @@ const Dashboard: React.FC = () => {
                           </div>
                         </div>
                         <div className="alert__content-body">
-                          <div>Vui lòng không tải lên các hình ảnh (chẳng hạn như giấy tờ tùy thân) hoặc bất kỳ tài liệu nào chứa dữ liệu nhạy cảm hoặc bị hỏng. Ảnh hồ sơ của bạn có thể hiển thị với người thứ ba khi sử dụng các dịch vụ đã chọn.</div>
+                          <div>Please do not upload pictures (such as ID) or any documents containing sensitive or corrupted data. Your profile picture may be visible to third persons when using selected services.</div>
                         </div>
                       </div>
                     </div>
@@ -198,7 +198,7 @@ const Dashboard: React.FC = () => {
                         <div className={`dz-message avatar-dropzone__area ${dragOver ? 'is-dragover' : ''}`} data-dz-message="">
                           <i className="fi fi--plus-in-circle fi--themed me-2"></i>
                           <span className="">
-                            Kéo và thả tập tin vào đây hoặc nhấp vào để tải lên
+                            Drag and drop files here or click to upload
                           </span>
                         </div>
                         <input
@@ -222,8 +222,8 @@ const Dashboard: React.FC = () => {
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Chỉnh sửa hồ sơ của tôi</h5>
-                <button type="button" className="btn-close" data-bs-dismiss="modal"></button>
+                <h5 className="modal-title">Edit My Profile</h5>
+                <button onClick={handleShowModal} type="button" className="btn-close" data-bs-dismiss="modal"></button>
               </div>
               <div className="modal-body">
                 <div className="row">
@@ -236,26 +236,26 @@ const Dashboard: React.FC = () => {
                           </div>
                         </div>
                         <div className="alert__content-body">
-                          <div>Biệt danh không thể thay đổi. Nếu có bất kỳ thắc mắc hay yêu cầu thay đổi nào, xin vui lòng liên hệ support@ftmo.com.</div>
+                          <div>Nickname cannot be changed. If you have any questions or requests for changes, please contact support@ftmo.com.</div>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   <div className="col-12">
-                    <label htmlFor="nickname" className="form-label">Biệt danh</label>
-                    <input type="text" id="nickname" name="nickname" className="form-control" pattern="^[a-zA-Z0-9_\-\.]{5,20}$" title="Biệt danh phải có ít nhất từ 5 đến 20 ký tự. Chỉ bao gồm chữ, số và các ký tự _ -." />
+                    <label htmlFor="nickname" className="form-label">Nickname</label>
+                    <input type="text" id="nickname" name="nickname" className="form-control" pattern="^[a-zA-Z0-9_\-\.]{5,20}$" title="Nickname must be in range 5-20 characters. Only alphanumeric and _ - . characters." />
                     <div id="nickname-response" className="profile-bio__feedback-message"></div>
                   </div>
                 </div>
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" data-bs-dismiss="modal" onClick={handleShowModal}>
-                  Đóng
+                  Close
                 </button>
                 <input type="hidden" name="csrf-token" />
                 <button type="button" id="save-social" className="btn btn-primary" onClick={handleShowModal}>
-                  Lưu
+                  Save
                 </button>
               </div>
             </div>
@@ -264,53 +264,53 @@ const Dashboard: React.FC = () => {
         <div className={`modal-backdrop fade ${isModalShown ? 'show' : ''}`} onClick={handleShowModal}></div>
 
         <form action="/profile/change_personal_info" method="post" className="needs-validation mt-4" noValidate={true} id="form_profile" data-submit-prevent-message="Biểu mẫu có chứa dữ liệu không được phép gửi đi.">
-          <h6>Khách hàng</h6>
+          <h6>Client</h6>
           <div className="portlet mt-3 mb-4 pt-0">
             <div className="portlet__body">
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="first_name" className="form-label">Tên</label>
+                  <label htmlFor="first_name" className="form-label">First Name</label>
                   <input type="text" id="first_name" name="first_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value="phan cao" />
-                  <div className="invalid-feedback">Tên phải chứa từ 1 đến 50 ký tự và không được bao gồm '.' hoặc là '@'.</div>
+                  <div className="invalid-feedback">First name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="last_name" className="form-label">Họ</label>
+                  <label htmlFor="last_name" className="form-label">Last Name</label>
                   <input type="text" id="last_name" name="last_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value="huân" />
-                  <div className="invalid-feedback">Họ phải chứa từ 1 đến 50 ký tự và không được bao gồm '.' hoặc là '@'.</div>
+                  <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6">
-                  <label htmlFor="title" className="form-label">Danh xưng</label>
+                  <label htmlFor="title" className="form-label">Title</label>
                   <select id="title" name="title" className="form-select " required>
-                    <option value="Mr" selected={true}> Ông </option>
-                    <option value="Mrs"> Bà </option>
-                    <option value="Ms"> Cô. </option>
-                    <option value="Mx"> Không xác định </option>
+                    <option value="Mr" selected={true}> Mr </option>
+                    <option value="Mrs"> Mrs </option>
+                    <option value="Ms"> Ms </option>
+                    <option value="Mx"> Mx </option>
                   </select>
                 </div>
               </div>
             </div>
           </div>
 
-          <h6>Thông tin liên lạc</h6>
+          <h6>Contact Information</h6>
           <div className="portlet mt-3 mb-5 pt-0">
             <div className="portlet__body">
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="phone" className="form-label">Số điện thoại</label>
+                  <label htmlFor="phone" className="form-label">Phone Number</label>
                   <input type="tel" id="phone" name="phone" pattern="^(?=.*\d)[ 0-9\+\-\(\)]{5,20}$" className="form-control " required={true} value="+84909506018" />
-                  <div className="invalid-feedback">Điện thoại chỉ được chứa các số, '+', '-', '(', ')' và phải có độ dài từ 5 đến 20 ký tự.</div>
+                  <div className="invalid-feedback">Phone number must contain only digits, '+', '-', '(', ')' and must be between 5 and 20 characters long.</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="email" className="form-label">Địa chỉ E-mail</label>
+                  <label htmlFor="email" className="form-label">Email Address</label>
                   <input type="email" id="email" name="email" className="form-control form-control--disabled" disabled={true} readOnly={true} value="phancaohuan1989@gmail.com" />
-                  <div className="invalid-feedback">Email là bắt buộc</div>
+                  <div className="invalid-feedback">Email is required</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="country" className="form-label">Quốc gia cư trú</label>
+                  <label htmlFor="country" className="form-label">Country of Residence</label>
                   <select id="country" name="country" className="form-select " required={true}>
                     <option value="AX" data-country-id="9"> Åland Islands </option>
                     <option value="AL" data-country-id="10"> Albania </option>
@@ -567,7 +567,7 @@ const Dashboard: React.FC = () => {
                     <option className="d-none disabled" value="WY" data-country-id="237"> Wyoming </option>
                     <option className="d-none disabled" value="YT" data-country-id="45"> Yukon </option>
                   </select>
-                  <div className="invalid-feedback">Mã tiểu bang không hợp lệ đối với quốc gia đã cho.</div>
+                  <div className="invalid-feedback">Invalid state code for the given country.</div>
                 </div>
               </div>
 
@@ -579,28 +579,30 @@ const Dashboard: React.FC = () => {
                     </div>
                   </div>
                   <div className="alert__content-body">
-                    <div>Để cập nhật địa chỉ của bạn sang Úc, vui lòng liên hệ với đội ngũ Hỗ trợ FTMO của chúng tôi. <a href="/customer-support" target="_blank" className="text--danger"> Liên hệ ngay. </a></div>
+                    <div>To update your address to Australia, please contact our FTMO Support team.
+                      <a href="/customer-support" target="_blank" className="text--danger"> Contact us now. </a>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="city" className="form-label">Thành phố</label>
+                  <label htmlFor="city" className="form-label">City</label>
                   <input type="text" id="city" name="city" pattern="^[^&lt;&gt;]{1,50}$" className="form-control " required={true} value="Hồ Chí Minh" />
-                  <div className="invalid-feedback">Thành phố phải có từ 1 đến 50 ký tự.</div>
+                  <div className="invalid-feedback">City must be between 1 and 50 characters.</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="street" className="form-label">Địa chỉ</label>
+                  <label htmlFor="street" className="form-label">Address</label>
                   <input type="text" id="street" name="street" pattern="^[^&lt;&gt;]{1,100}$" className="form-control " required={true} value="51 Yên Thế" />
-                  <div className="invalid-feedback">Tên đường phải chứa ít nhất 1 ký tự và tối đa 100 ký tự.</div>
+                  <div className="invalid-feedback">Address must be between 1 and 100 characters.</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6">
-                  <label htmlFor="zip_code" className="form-label">Mã bưu điện</label>
+                  <label htmlFor="zip_code" className="form-label">Postal Code</label>
                   <input type="text" id="zip_code" name="zip_code" pattern="^(?!\s)[ a-zA-Z0-9\-\._\/]{3,10}(?&lt;!\s)$" className="form-control " required={true} value="700000" />
-                  <div className="invalid-feedback">Mã bưu điện chỉ được chứa các chữ cái (chữ hoa và chữ thường), các số, '-', '.', '_', '/' và phải có độ dài từ 3 đến 10 ký tự.</div>
+                  <div className="invalid-feedback">Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
                 </div>
               </div>
             </div>
@@ -615,9 +617,8 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="alert__content-body">
                 <div>
-                  Xin lưu ý rằng đăng ký không thể chuyển nhượng hay thay đổi cho người khác. Những thay đổi về thông tin cá nhân của bạn chỉ có thể được chấp nhận trong trường hợp bạn thay đổi địa chỉ hoặc chính thức thay đổi tên riêng của mình
-                  (ví dụ: trong trường hợp kết hôn). Mọi nỗ lực chuyển giao tài khoản cho người khác sẽ được coi là mâu thuẫn với các Điều khoản &amp; Điều kiện và cũng sẽ được coi là một hành vi gian lận dẫn đến việc đăng ký của bạn sẽ bị tạm
-                  dừng.
+                  Please note that registration cannot be transferred or changed to another person. Changes to your personal information can only be accepted in the event that you change your address or officially change your name
+                  (e.g. in the case of marriage). Any attempt to transfer an account to another person will be considered a violation of the Terms &amp; Conditions and will also be considered a fraudulent act leading to your registration being suspended.
                 </div>
               </div>
             </div>
@@ -625,7 +626,7 @@ const Dashboard: React.FC = () => {
           <div className="text-center mb-5">
             <input type="hidden" name="csrf-token" value="e390c6c53614f7733371ba7fb6be2374" />
             <button id="submit-personal-information" type="submit" className="btn-primary btn col-8 mb-3 col-md-4 mx-md-3 my-md-0">
-              Lưu
+              Save
             </button>
           </div>
         </form>
@@ -633,20 +634,17 @@ const Dashboard: React.FC = () => {
         <div className="footer mb-5 mb-md-auto">
           <div className="row my-4 small">
             <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
-              <a href="#" id="ftmo-cookie-settings" className=""> Các cài đặt cookie </a>
+              <a href="#" id="ftmo-cookie-settings" className=""> Cookie Settings </a>
               &nbsp;
-              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Chính sách bảo mật </a>
+              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Privacy Policy </a>
               &nbsp;
-              <a href="#" id="footer__link-terms-conditions"> Điều khoản và điều kiện </a>
+              <a href="#" id="footer__link-terms-conditions"> Terms and Conditions </a>
             </div>
 
             <div className="col-12 small">
               <div className="col-12 small">
                 <p className="text-justify">
-                  Tất cả thông tin liên quan đến giao dịch trên các thị trường tài chính được cung cấp trên trang web này chỉ nhằm mục đích nghiên cứu và không mang tính chất như một khuyến nghị đầu tư, kinh doanh cụ thể. Nó cũng không đóng vai trò
-                  như một phân tích cơ hội đầu tư hay một khuyến nghị chung có liên quan đến giao dịch của các công cụ đầu tư. FTMO chỉ cung cấp cho các nhà giao dịch những dịch vụ giao dịch được mô phỏng và công cụ mang tính giáo dục. Các thông
-                  tin trên trang web này không dành cho các cư dân ở bất kỳ quốc gia hoặc khu vực tài phán nào, nơi mà việc chia sẻ hoặc sử dụng chúng sẽ trái với luật pháp hoặc quy định của địa phương. Các công ty của FTMO không hoạt động như một
-                  nhà môi giới và không chấp nhận bất cứ khoản tiền gửi nào của các khách hàng. Giải pháp kỹ thuật cho các nền tảng giao dịch của FTMO và nguồn dữ liệu được cung cấp bởi các tổ chức cung cấp thanh khoản.
+                  All information related to transactions on financial markets provided on this website is for research purposes only and does not constitute an investment recommendation or specific business advice. It also does not serve as an analysis of investment opportunities or a general recommendation related to the trading of investment instruments. FTMO only provides traders with simulated trading services and educational tools. The information on this website is not intended for residents of any country or jurisdiction where sharing or using it would violate local laws or regulations. FTMO companies do not operate as brokers and do not accept any deposits from clients. Technical solutions for FTMO's trading platforms and data sources are provided by liquidity providers.
                 </p>
               </div>
             </div>

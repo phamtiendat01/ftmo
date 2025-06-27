@@ -2115,3 +2115,99 @@
         background-color: #fff !important;
     }
 }
+
+.floating-label {
+    position: relative;
+    // margin-bottom: 24px;
+}
+
+.floating-label input,
+.floating-label textarea {
+    width: 100%;
+    padding: 10px 0 6px;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    background: transparent;
+    font-size: 14px;
+    outline: none;
+}
+
+.floating-label label {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    font-size: 14px;
+    color: #aaa;
+    pointer-events: none;
+    transition: 0.2s ease all;
+}
+
+.floating-label input:focus+label,
+.floating-label input:not(:placeholder-shown)+label,
+.floating-label textarea:focus+label,
+.floating-label textarea:not(:placeholder-shown)+label {
+    top: -10px;
+    font-size: 12px;
+    color: #1677ff;
+}
+
+.z-1111 {
+    z-index: 1111 !important;
+}
+
+.contact-us-modal {
+    .ant-modal-content {
+        background-color: var(--ftmo-background-secondary) !important;
+    }
+    .ant-modal-header {
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid #eaeaea;
+    }
+    .ant-modal-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #262729;
+        font-family: 'poppins', sans-serif;
+    }
+}
+
+.theme-dark {
+    .contact-us-modal {
+        color: #fff;
+        .ant-modal-content {
+            background-color: var(--ftmo-background-secondary) !important;
+        }
+        .ant-modal-header {
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #343638;
+            background-color: transparent;
+        }
+        .ant-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            font-family: 'poppins', sans-serif;
+        }
+        .anticon, label {
+            color: #fff;
+        }
+        
+        .floating-label input, textarea {
+            color: #fff !important;
+            background-color: #262729 !important;
+            border-color: #343638;
+        }
+    }
+    :where(.css-dev-only-do-not-override-36gkoj).ant-select-outlined:not(.ant-select-customize-input) .ant-select-selector, button {
+        background-color: #262729 !important;
+        border-color: #343638 !important;
+        color: #fff !important;
+    }
+    :where(.css-dev-only-do-not-override-36gkoj).ant-upload-wrapper .ant-upload-list .ant-upload-list-item .ant-upload-icon .anticon,
+    :where(.css-dev-only-do-not-override-36gkoj).ant-upload-wrapper .ant-upload-list .ant-upload-list-item {
+        color: #fff !important;
+    }
+
+}

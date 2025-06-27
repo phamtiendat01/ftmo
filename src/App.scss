@@ -1227,3 +1227,18 @@ body {
     display: block;
   }
 }
+.dark-mode-text {
+  display: block;
+}
+
+.light-mode-text {
+  display: none;
+}
+.theme-dark {
+  .dark-mode-text {
+    display: none !important;
+  }
+  .light-mode-text {
+    display: block !important;
+  }
+}

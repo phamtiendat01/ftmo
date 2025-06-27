@@ -83,7 +83,7 @@ const TradingChart = () => {
 
                 <ReferenceLine y={INITIAL_CAPITAL} stroke="#000" strokeWidth={2}>
                     <Label
-                        value="$10,000.00   Số vốn ban đầu"
+                        value="$10,000.00 Account Size"
                         position="insideLeft"
                         fill="#fff"
                         fontSize={13}
@@ -98,7 +98,7 @@ const TradingChart = () => {
                             <g>
                                 <rect x={viewBox.x} y={viewBox.y - 16} width={180} height={20} rx={4} fill="#000" />
                                 <text x={viewBox.x + 5} y={viewBox.y - 3} fill="#fff" fontSize={13} fontWeight={600}>
-                                    $10,000.00   Số vốn ban đầu
+                                    $10,000.00 Account Size
                                 </text>
                             </g>
                         )}
@@ -107,7 +107,7 @@ const TradingChart = () => {
 
                 <ReferenceLine y={ACCOUNT_BALANCE} stroke="#1890FF" strokeDasharray="3 3">
                     <Label
-                        value={`$${ACCOUNT_BALANCE.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Số dư tài khoản`}
+                        value={`$${ACCOUNT_BALANCE.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Balance`}
                         position="insideLeft"
                         fill="#1890FF"
                         fontSize={13}
@@ -122,7 +122,7 @@ const TradingChart = () => {
                             <g>
                                 <rect x={viewBox.x} y={viewBox.y - 16} width={165} height={20} rx={4} fill="#1890FF" />
                                 <text x={viewBox.x + 5} y={viewBox.y - 3} fill="#fff" fontSize={13} fontWeight={600}>
-                                    ${ACCOUNT_BALANCE.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Số dư tài khoản
+                                    ${ACCOUNT_BALANCE.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Balance
                                 </text>
                             </g>
                         )}
@@ -131,7 +131,7 @@ const TradingChart = () => {
 
                 <ReferenceLine y={OWNER_EQUITY} stroke="#FF4D4F" strokeDasharray="3 3">
                     <Label
-                        value={`$${OWNER_EQUITY.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Vốn chủ sở hữu`}
+                        value={`$${OWNER_EQUITY.toLocaleString(undefined, { minimumFractionDigits: 2 })} Equity`}
                         position="insideLeft"
                         fill="#FF4D4F"
                         fontSize={13}
@@ -146,7 +146,7 @@ const TradingChart = () => {
                             <g>
                                 <rect x={viewBox.x} y={viewBox.y - 16} width={170} height={20} rx={4} fill="#FF4D4F" />
                                 <text x={viewBox.x + 5} y={viewBox.y - 3} fill="#fff" fontSize={13} fontWeight={600}>
-                                    ${OWNER_EQUITY.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Vốn chủ sở hữu
+                                    ${OWNER_EQUITY.toLocaleString(undefined, { minimumFractionDigits: 2 })} Equity
                                 </text>
                             </g>
                         )}
