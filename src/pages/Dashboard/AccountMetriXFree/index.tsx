@@ -120,6 +120,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [accountNumber, setAccountNumber] = useState<string | null>(null)
   const [listData2, setListData2] = useState<listDataProps2>()
   const [liveMetrix, setLiveMetrix] = useState<liveMetrixProps>()
+  const [countSecond, setCountSecond] = useState<number>(3)
 
   const getData = async() => {
 
@@ -151,8 +152,21 @@ const AccountLiveMetriX: React.FC = () => {
   }, [])
 
   useEffect(() => {
-    getData()
-  }, [accountNumber])
+    if (countSecond === 3) {
+      getData()
+    }
+
+    if (countSecond === 0) {
+      setCountSecond(3)
+      return
+    }
+
+    const timer = setTimeout(() => {
+      setCountSecond(prev => prev - 1)
+    }, 1000)
+
+    return () => clearTimeout(timer)
+  }, [countSecond])
 
   useEffect(() => {
     const percentage = Number((Number(listData?.consistency_score)*100).toFixed(0));
@@ -507,7 +521,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </Tooltip>
                   </div>
                   <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                    <span className="text-buttons-large text-content-primary"><span>${listData2 ? listData2.balance : '-'}</span></span>
+                    <span className="text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
                 <div data-testid="equity-card" className="flex-grow">
@@ -533,7 +547,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </Tooltip>
                   </div>
                   <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                    <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.equity) < Number(listData2.balance) ? '#FD3647' : '' }}><span>${listData2 ? listData2.equity : '-'}</span></span>
+                    <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.equity) < Number(listData2.balance) ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
                 <div data-testid="todays-profit-card" className="flex-grow">
@@ -560,7 +574,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                   
                   <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                    <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? listData2.profit : Number(-Number(listData2.profit)) : '-'}</span></span>
+                    <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
               </div>
@@ -1816,11 +1830,11 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="grid grid-cols-1 gap-3 px-3 pb-3 sm:grid-cols-2 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Vốn chủ sở hữu</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? listData2.equity : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Số dư tài khoản</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? listData2.balance : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
@@ -1830,19 +1844,19 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Lợi nhuận trung bình</div>
-                  <div className="text-center text-buttons-large text-functional-success"><span>${listData ? Number(listData.mean_profitable).toFixed(2) : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-functional-success"><span>${listData ? Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Khoản lỗ trung bình</div>
-                  <div className="text-center text-buttons-large text-functional-danger"><span>-${listData ? Number((-Number(listData.mean_loss)).toFixed(2)) : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-functional-danger"><span>-${listData ? Number((-Number(listData.mean_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Số lệnh</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? listData.total_trades : '-'}</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.total_trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Số lô</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? listData.sum_volume : '-'}</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.sum_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Tỷ lệ Sharpe</div>
@@ -1854,7 +1868,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Kỳ vọng</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData ? Number(listData.expectancy).toFixed(2) : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData ? Number(listData.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Hệ số lợi nhuận</div>
@@ -1928,10 +1942,10 @@ const AccountLiveMetriX: React.FC = () => {
                         <td style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
                           <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{formatDateToDayMonthShort(item.date)}</span></div>
                         </td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.trades}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.lots}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                         <td style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                          <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? Number(item.result)*-1 : Number(item.result)}</span></div>
+                          <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? (Number(item.result)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                         </td>
                       </tr>))}
                     </tbody>

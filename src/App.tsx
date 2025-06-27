@@ -42,8 +42,8 @@ const App: React.FC = () => {
         <Routes>
           <Route path='/' element={<Dashboard />} />
           <Route path='/profile' element={<Profiles />} />
-          <Route path='/account-live-metrics' element={<AccountLiveMetriX />} />
-          <Route path='/account-metrics' element={<AccountMetriX />} />
+          <Route path='/account-live-metrix' element={<AccountLiveMetriX />} />
+          <Route path='/account-metrix' element={<AccountMetriX />} />
           <Route path='/accounts-overview' element={<AccountsOverview />} />
           <Route path='/free-trial' element={<FreeTrial />} />
         </Routes >

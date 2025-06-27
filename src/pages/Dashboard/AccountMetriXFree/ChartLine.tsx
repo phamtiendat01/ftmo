@@ -64,7 +64,7 @@ const TradingChart = (props: dataProps) => {
 
     const ACCOUNT_BALANCE = Number(balance);
     const OWNER_EQUITY = Number(equity);  
-    const INITIAL_CAPITAL = balance_init;
+    const INITIAL_CAPITAL = Number(balance_init);
 
     const [handledData, setHandledData] = useState<handledDataProps[] | undefined>()
     const [rawData, setRawData] = useState<rawDataProps[] | undefined>()
@@ -179,7 +179,7 @@ const TradingChart = (props: dataProps) => {
 
                 <ReferenceLine y={ACCOUNT_BALANCE} stroke="#1890FF" strokeDasharray="3 3">
                     <Label
-                        value={`$${ACCOUNT_BALANCE.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Số dư tài khoản`}
+                        value={`$${ACCOUNT_BALANCE.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}   Số dư tài khoản`}
                         position="insideLeft"
                         fill="#1890FF"
                         fontSize={13}
@@ -194,7 +194,7 @@ const TradingChart = (props: dataProps) => {
                             <g>
                                 <rect x={viewBox.x} y={viewBox.y - 16} width={165} height={20} rx={4} fill="#1890FF" />
                                 <text x={viewBox.x + 5} y={viewBox.y - 3} fill="#fff" fontSize={13} fontWeight={600}>
-                                    ${ACCOUNT_BALANCE.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Số dư tài khoản
+                                    ${ACCOUNT_BALANCE.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}   Số dư tài khoản
                                 </text>
                             </g>
                         )}
@@ -203,7 +203,7 @@ const TradingChart = (props: dataProps) => {
 
                 <ReferenceLine y={OWNER_EQUITY} stroke="#FF4D4F" strokeDasharray="3 3">
                     <Label
-                        value={`$${OWNER_EQUITY.toLocaleString(undefined, { minimumFractionDigits: 2 })}   Vốn chủ sở hữu`}
+                        value={`$${OWNER_EQUITY.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}   Vốn chủ sở hữu`}
                         position="insideLeft"
                         fill="#FF4D4F"
                         fontSize={13}

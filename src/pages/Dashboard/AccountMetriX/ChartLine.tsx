@@ -83,7 +83,7 @@ const TradingChart = () => {
 
                 <ReferenceLine y={INITIAL_CAPITAL} stroke="#000" strokeWidth={2}>
                     <Label
-                        value="$10,000.00   Số vốn ban đầu"
+                        value="$10,000.00 Số vốn ban đầu"
                         position="insideLeft"
                         fill="#fff"
                         fontSize={13}
