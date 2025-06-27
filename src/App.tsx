@@ -6,6 +6,8 @@ import Dashboard from 'pages/Dashboard'
 import Profiles from 'pages/Profiles'
 import AccountLiveMetriX from 'pages/Dashboard/AccountMetriXFree'
 import AccountMetriX from 'pages/Dashboard/AccountMetriX'
+import AccountsOverview from 'pages/Dashboard/AccountsOverview'
+import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 
 declare global {
   interface Window {
@@ -42,6 +44,8 @@ const App: React.FC = () => {
           <Route path='/profile' element={<Profiles />} />
           <Route path='/account-live-metrics' element={<AccountLiveMetriX />} />
           <Route path='/account-metrics' element={<AccountMetriX />} />
+          <Route path='/accounts-overview' element={<AccountsOverview />} />
+          <Route path='/free-trial' element={<FreeTrial />} />
         </Routes >
       }
     </>
