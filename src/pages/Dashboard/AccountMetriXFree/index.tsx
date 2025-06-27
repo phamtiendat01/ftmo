@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Layout from 'Layout'
 import './AccountLiveMetriX.scss'
 import ChartLine from './ChartLine'
+import HightChart from './HightChart'
 import { Tooltip } from 'antd';
 import { mixGetV2 } from 'services/mixin';
 import TransactionItem from './components/TransactionItem';
@@ -578,8 +579,9 @@ const AccountLiveMetriX: React.FC = () => {
                 </button>
               </div>
               <div className="h-px bg-separators-primary mb-6"></div>
-              <div className="relative h-[300px] xl:min-h-[300px] xl:flex-grow">
-                <div data-testid="lightweight-chart" className="absolute inset-0">
+              <div className="relative xl:min-h-[300px] xl:flex-grow">
+                <HightChart/>
+                {/* <div data-testid="lightweight-chart" className="absolute inset-0">
                   <div
                     className="tv-lightweight-charts"
                     style={{
@@ -593,7 +595,7 @@ const AccountLiveMetriX: React.FC = () => {
                   >
                     {listData && listData2 && <ChartLine data={listData.timeseries_by_trades} balance={listData2.balance} equity={listData2.equity} />}
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
