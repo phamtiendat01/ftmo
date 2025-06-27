@@ -11,8 +11,6 @@ import {
     Label
 } from 'recharts';
 
-const INITIAL_CAPITAL = 100000;
-
 // const rawData = [
 //     { time: '10:00', value: 10000 },
 //     { time: '10:01', value: 10002 },
@@ -46,6 +44,7 @@ interface dataProps{
     }
     balance: string
     equity: string
+    balance_init: number
 }
 
 interface handledDataProps{
@@ -61,10 +60,11 @@ interface rawDataProps{
 
 const TradingChart = (props: dataProps) => {
 
-    const {data, balance, equity} = props
+    const {data, balance, equity, balance_init} = props
 
     const ACCOUNT_BALANCE = Number(balance);
     const OWNER_EQUITY = Number(equity);  
+    const INITIAL_CAPITAL = balance_init;
 
     const [handledData, setHandledData] = useState<handledDataProps[] | undefined>()
     const [rawData, setRawData] = useState<rawDataProps[] | undefined>()
@@ -134,7 +134,7 @@ const TradingChart = (props: dataProps) => {
                 />
 
                 <YAxis
-                    domain={[50000, 210000]}
+                    domain={[150000, 250000]}
                     tickFormatter={(val) => `$${val.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
                     tick={{ fontSize: 12 }}
                     tickLine={false}
@@ -155,7 +155,7 @@ const TradingChart = (props: dataProps) => {
 
                 <ReferenceLine y={INITIAL_CAPITAL} stroke="#000" strokeWidth={2}>
                     <Label
-                        value="$100,000.00 Số vốn ban đầu"
+                        value={`$${INITIAL_CAPITAL} Số vốn ban đầu`}
                         position="insideLeft"
                         fill="#fff"
                         fontSize={13}
@@ -170,7 +170,7 @@ const TradingChart = (props: dataProps) => {
                             <g>
                                 <rect x={viewBox.x} y={viewBox.y - 16} width={180} height={20} rx={4} fill="#000" />
                                 <text x={viewBox.x + 5} y={viewBox.y - 3} fill="#fff" fontSize={13} fontWeight={600}>
-                                    $10,000.00   Số vốn ban đầu
+                                    {`$${INITIAL_CAPITAL.toLocaleString()} Số vốn ban đầu`}
                                 </text>
                             </g>
                         )}

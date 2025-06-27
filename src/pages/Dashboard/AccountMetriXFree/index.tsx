@@ -102,6 +102,14 @@ interface listDataProps2{
   positions: any
 }
 
+interface liveMetrixProps{
+  total_trades: number
+  today_balance: number
+  net_profit_before_today: number
+  today_permitted_loss: number
+  balance_init: number
+}
+
 const AccountLiveMetriX: React.FC = () => {
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
@@ -111,15 +119,18 @@ const AccountLiveMetriX: React.FC = () => {
   const [listData, setListData] = useState<listDataProps>()
   const [accountNumber, setAccountNumber] = useState<string | null>(null)
   const [listData2, setListData2] = useState<listDataProps2>()
+  const [liveMetrix, setLiveMetrix] = useState<liveMetrixProps>()
 
   const getData = async() => {
 
     const res = await mixGetV2(`/page/live-metrix?account_number=${accountNumber}`)
     const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${accountNumber}`)
+    const res3 = await mixGetV2(`/page/live-metrix?account_number=${accountNumber}`)
 
-    if(res.status && res2.status) {
+    if(res.status && res2.status && res3.status) {
       setListData(res.metrics)
       setListData2(res2.data)
+      setLiveMetrix(res3.metrics)
     }
   }
 
@@ -638,7 +649,7 @@ const AccountLiveMetriX: React.FC = () => {
                       WebkitTapHighlightColor: 'transparent',
                     }}
                   >
-                    {listData && listData2 && <ChartLine data={listData.timeseries_by_trades} balance={listData2.balance} equity={listData2.equity} />}
+                    {listData && listData2 && liveMetrix && <ChartLine data={listData.timeseries_by_trades} balance={listData2.balance} equity={listData2.equity} balance_init={liveMetrix?.balance_init} />}
                   </div>
                 </div>
               </div>
@@ -2144,110 +2155,112 @@ const AccountLiveMetriX: React.FC = () => {
                 <div>
                   <div>
                     <div className="" data-sentry-component="TradesTable" data-sentry-source-file="TradesTable.tsx">
-                      <table className="_table_11ccc_13 dn-1400">
-                        <thead>
-                          <tr>
-                            <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
-                              <div
-                                className="flex items-center gap-[4px] text-content-tertiary underline"
-                                role="button"
-                                aria-expanded="false"
-                                aria-controls="radix-«r6s»"
-                                data-sentry-element="Popover.Trigger"
-                                data-sentry-source-file="FilterPopover.tsx"
-                              >
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Lệnh</span></div>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
-                                  <path
-                                    d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
-                                    fill="currentColor"
-                                  ></path>
-                                  <path
-                                    d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
-                                    fill="currentColor"
-                                  ></path>
-                                  <path
-                                    d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
-                                    fill="currentColor"
-                                  ></path>
-                                </svg>
-                              </div>
-                            </th>
-                            <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Mở</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
-                              <div
-                                className="flex items-center gap-[4px] text-content-tertiary underline"
-                                role="button"
-                                aria-expanded="false"
-                                aria-controls="radix-«r6t»"
-                                data-state="closed"
-                                data-sentry-element="Popover.Trigger"
-                                data-sentry-source-file="FilterPopover.tsx"
-                              >
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Khối lượng</span></div>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
-                                  <path
-                                    d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
-                                    fill="currentColor"
-                                  ></path>
-                                  <path
-                                    d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
-                                    fill="currentColor"
-                                  ></path>
-                                  <path
-                                    d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
-                                    fill="currentColor"
-                                  ></path>
-                                </svg>
-                              </div>
-                            </th>
-                            <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
-                              <div
-                                className="flex items-center gap-[4px] text-content-tertiary underline"
-                                role="button"
-                                aria-expanded="false"
-                                aria-controls="radix-«r6u»"
-                                data-state="closed"
-                                data-sentry-element="Popover.Trigger"
-                                data-sentry-source-file="FilterPopover.tsx"
-                              >
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Mã</span></div>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
-                                  <path
-                                    d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
-                                    fill="currentColor"
-                                  ></path>
-                                  <path
-                                    d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
-                                    fill="currentColor"
-                                  ></path>
-                                  <path
-                                    d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
-                                    fill="currentColor"
-                                  ></path>
-                                </svg>
-                              </div>
-                            </th>
-                            <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">PnL</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Số píp</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Thời lượng</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"></div>
-                            </th>
-                          </tr>
-                        </thead>
-                        {listData && <tbody>
-                          {listData.journal_closed_trades.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))}
-                        </tbody>}
-                      </table>
+                      <div style={{ maxHeight: '750px', overflowY: 'scroll' }}>
+                        <table className="_table_11ccc_13 dn-1400">
+                          <thead>
+                            <tr>
+                              <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
+                                <div
+                                  className="flex items-center gap-[4px] text-content-tertiary underline"
+                                  role="button"
+                                  aria-expanded="false"
+                                  aria-controls="radix-«r6s»"
+                                  data-sentry-element="Popover.Trigger"
+                                  data-sentry-source-file="FilterPopover.tsx"
+                                >
+                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Lệnh</span></div>
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
+                                    <path
+                                      d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
+                                      fill="currentColor"
+                                    ></path>
+                                    <path
+                                      d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
+                                      fill="currentColor"
+                                    ></path>
+                                    <path
+                                      d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
+                                      fill="currentColor"
+                                    ></path>
+                                  </svg>
+                                </div>
+                              </th>
+                              <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Mở</div>
+                              </th>
+                              <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
+                                <div
+                                  className="flex items-center gap-[4px] text-content-tertiary underline"
+                                  role="button"
+                                  aria-expanded="false"
+                                  aria-controls="radix-«r6t»"
+                                  data-state="closed"
+                                  data-sentry-element="Popover.Trigger"
+                                  data-sentry-source-file="FilterPopover.tsx"
+                                >
+                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Khối lượng</span></div>
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
+                                    <path
+                                      d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
+                                      fill="currentColor"
+                                    ></path>
+                                    <path
+                                      d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
+                                      fill="currentColor"
+                                    ></path>
+                                    <path
+                                      d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
+                                      fill="currentColor"
+                                    ></path>
+                                  </svg>
+                                </div>
+                              </th>
+                              <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
+                                <div
+                                  className="flex items-center gap-[4px] text-content-tertiary underline"
+                                  role="button"
+                                  aria-expanded="false"
+                                  aria-controls="radix-«r6u»"
+                                  data-state="closed"
+                                  data-sentry-element="Popover.Trigger"
+                                  data-sentry-source-file="FilterPopover.tsx"
+                                >
+                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Mã</span></div>
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
+                                    <path
+                                      d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
+                                      fill="currentColor"
+                                    ></path>
+                                    <path
+                                      d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
+                                      fill="currentColor"
+                                    ></path>
+                                    <path
+                                      d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
+                                      fill="currentColor"
+                                    ></path>
+                                  </svg>
+                                </div>
+                              </th>
+                              <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">PnL</div>
+                              </th>
+                              <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Số píp</div>
+                              </th>
+                              <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Thời lượng</div>
+                              </th>
+                              <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"></div>
+                              </th>
+                            </tr>
+                          </thead>
+                          {listData && <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
+                            {listData.journal_closed_trades.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))}
+                          </tbody>}
+                        </table>
+                      </div>
                       <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
                         <div>
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
