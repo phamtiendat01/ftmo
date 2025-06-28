@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createChart, BaselineSeries } from "lightweight-charts";
 
 const chartOptions = {
@@ -20,6 +20,13 @@ const chartOptions = {
       visible: false, // Ẩn các ô ngang
     },
   },
+  localization: {
+    timeFormatter: (timestamp: any) => {
+      const date = new Date(timestamp * 1000);
+      const pad = (n: any) => n.toString().padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+  }
 } as any;
 
 const baselineSeriesOptions = {
@@ -32,22 +39,45 @@ const baselineSeriesOptions = {
   bottomFillColor2: "rgba(239, 83, 80, 0.28)",
 } as any;
 
-const data = [
-  { value: 1, time: 1642425322 },
-  { value: 8, time: 1642511722 },
-  { value: 10, time: 1642598122 },
-  { value: 20, time: 1642684522 },
-  { value: 3, time: 1642770922 },
-  { value: 43, time: 1642857322 },
-  { value: 41, time: 1642943722 },
-  { value: 43, time: 1643030122 },
-  { value: 56, time: 1643116522 },
-  { value: 46, time: 1643202922 },
-] as any;
+// const data = [
+//   { value: 1, time: 1642425322 },
+//   { value: 8, time: 1642511722 },
+//   { value: 10, time: 1642598122 },
+//   { value: 20, time: 1642684522 },
+//   { value: 3, time: 1642770922 },
+//   { value: 43, time: 1642857322 },
+//   { value: 41, time: 1642943722 },
+//   { value: 43, time: 1643030122 },
+//   { value: 56, time: 1643116522 },
+//   { value: 46, time: 1643202922 },
+// ] as any;
 
-function BaselineChart() {
+const getDateTimeMap = (dataTime: any) => {
+  const d = Math.floor(new Date(dataTime).getTime() / 1000);
+  return d;
+}
+
+function BaselineChart({listData = {} as any}) {
   const chartContainerRef = useRef(null);
+  const [data, setData] = useState([]);
 
+  useEffect(() => {
+    if (!listData.timeseries_by_trades || !listData.timeseries_by_trades.length) return;
+
+    const formattedData = listData.timeseries_by_trades.map((item: any) => ({
+      time: getDateTimeMap(item.x),
+      value: item.y,
+    }))
+    .sort((a: any, b: any) => a.time - b.time);
+    const uniqueData = formattedData.filter(
+      (item: any, index: number, self: any[]) =>
+        index === self.findIndex((d: any) => d.time === item.time)
+    );
+    
+    console.log(formattedData, 'formattedData')
+
+    setData(uniqueData);
+  }, [listData]);
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
@@ -89,7 +119,7 @@ function BaselineChart() {
     return () => {
       chart.remove();
     };
-  }, []);
+  }, [data]);
 
   return (
     <div
