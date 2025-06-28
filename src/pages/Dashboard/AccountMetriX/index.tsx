@@ -798,7 +798,8 @@ const AccountMetriX: React.FC = () => {
                         <th className="text-primary">Lots</th>
                         <th className="text-primary text-end">Result</th>
                       </tr>
-                      {listData && listData.daily_summary.map((item, index) => (<tr key={index} className="danger">
+                      
+                      {listData?.daily_summary?.map((item, index) => (<tr key={index} className="danger">
                         <td>
                           {formatDateToDayMonthShort(item.date)}
                         </td>
