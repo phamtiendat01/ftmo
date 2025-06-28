@@ -9,6 +9,7 @@ import type { SelectProps } from 'antd';
 import ContactUsModal from './ContactUsModal';
 import CurrentResults from './components/CurrentResults';
 import { mixGetV2 } from 'services/mixin';
+import HightChart from './HightChart'
 
 interface dailySummaryProps{
   date: string
@@ -327,7 +328,10 @@ const AccountMetriX: React.FC = () => {
             <h6>Current Results</h6>
             <div className="portlet portlet--no-gutter" style={{ height: 'calc(100% - 60px)' }}>
               <div className="portlet__body p-4" style={{ position: 'relative' }}>
-                <ChartLine />
+                {/* <ChartLine /> */}
+                {listData &&
+                  <HightChart listData={listData} />
+                }
               </div>
             </div>
           </div>
