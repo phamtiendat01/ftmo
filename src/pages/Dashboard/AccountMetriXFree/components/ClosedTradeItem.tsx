@@ -71,7 +71,7 @@ const ClosedTradeItem = (props: ClosedTradeItemProps) => {
         </div>
       </td>
       <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}><div className="text-labels-medium text-content-primary">{getDate} {getTime}</div></td>
-      <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}><div className="text-labels-medium text-content-primary">{data.volume}</div></td>
+      <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}><div className="text-labels-medium text-content-primary">{Number(data.volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
       <td style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}><div className="text-labels-medium text-content-primary">{data.symbol}</div></td>
       <td style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
         <div
@@ -80,7 +80,7 @@ const ClosedTradeItem = (props: ClosedTradeItemProps) => {
           data-sentry-source-file="BoxValueCell.tsx"
         >
           <span className={`${data.PnL < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
-            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>{data.PnL < 0 && '-'}${data.PnL < 0 ? Number(data.PnL)*-1 : data.PnL}</span></span>
+            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>{data.PnL < 0 && '-'}${data.PnL < 0 ? (Number(data.PnL)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.PnL).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
           </span>
         </div>
       </td>
@@ -90,7 +90,7 @@ const ClosedTradeItem = (props: ClosedTradeItemProps) => {
           data-sentry-component="BoxValueCell"
           data-sentry-source-file="BoxValueCell.tsx"
         >
-          <span className={`${data.pips < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>{data.pips}</span>
+          <span className={`${data.pips < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>{Number(data.pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
       </td>
       <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>

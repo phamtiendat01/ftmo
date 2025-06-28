@@ -217,7 +217,7 @@ const AccountMetriX: React.FC = () => {
             <span className="actions-bar__label"> Share </span>
           </a>
 
-          <a href="/account-live-metrics" id="liveMetrixButton" className="actions-bar__link">
+          <a href="/account-live-metrix" id="liveMetrixButton" className="actions-bar__link">
             <canvas
               id="liveMetrixChartAnim"
               ref={canvasRef}

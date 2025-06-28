@@ -1,12 +1,15 @@
 import React, { useState } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
+import { useNavigate } from 'react-router-dom'
 
 const Dashboard: React.FC = () => {
+    const navigate = useNavigate()
     const [numberAccount, getNumberAccount] = useState('')
 
     const saveLocal = () => {
         localStorage.setItem('account_number', numberAccount)
+        navigate('/account-live-metrix')
     }
 
     return (
