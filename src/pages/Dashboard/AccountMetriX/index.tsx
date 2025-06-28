@@ -27,6 +27,7 @@ interface journalClosedTradesProps{
   pips: number
   duration: number
 }
+
 interface listDataProps{
   today_permitted_loss: number
   total_trades: number
@@ -48,6 +49,8 @@ interface listDataProps{
   expectancy: number
   count_trading_days: number
   max_daily_loss: number
+  max_loss: number
+  sum_net_profit: number
   timeseries_by_trades: {
     x: string
     y: number
@@ -559,11 +562,11 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -$500 </span>
+                      <span> Max Daily Loss -${(Number(listData?.balance_init)*0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
                     <td>
-                      <span className="text-nowrap"> -$14.05 </span>
-                      <span className="text-nowrap"> (-0.14%) </span>
+                      <span className="text-nowrap"> -${(Number(listData?.max_daily_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>
                     <td>
                       <span className="result-visual d-flex align-items-center">
@@ -594,12 +597,12 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -$500 </span>
+                      <span> Max Loss -${(Number(listData?.balance_init)*0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
-                    <td>
-                      <span className="text-nowrap"> -$18.95 </span>
-                      <span className="text-nowrap"> (-0.18%) </span>
-                    </td>
+                    {listData && <td>
+                      <span className="text-nowrap"> -${(Number(listData?.max_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                    </td>}
                     <td>
                       <span className="result-visual d-flex align-items-center">
                         <i className="fi fi--tick-success"></i>
@@ -630,13 +633,13 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -$500 </span>
+                      <span> Profit </span>
                     </td>
-                    <td>
-                      <span className="text-nowrap"> -$17.28 </span>
+                    {listData && <td>
+                      <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
 
-                      <span className="text-nowrap"> (-0.17%) </span>
-                    </td>
+                      <span className="text-nowrap"> ({((Number(listData.sum_net_profit) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                    </td>}
                     <td>
                       <span className="result-visual d-flex align-items-center"> <i className="fi fi--modal-close"></i> <span className="ms-3">Not passing</span> </span>
                     </td>
