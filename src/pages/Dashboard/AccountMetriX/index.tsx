@@ -634,7 +634,7 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
                       <span> Profit </span>
-                    </td>
+                    </td>               
                     {listData && <td>
                       <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
 
