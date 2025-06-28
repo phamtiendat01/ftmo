@@ -7,6 +7,58 @@ import { SearchOutlined } from '@ant-design/icons';
 import type { InputRef } from 'antd';
 import type { SelectProps } from 'antd';
 import ContactUsModal from './ContactUsModal';
+import CurrentResults from './components/CurrentResults';
+import { mixGetV2 } from 'services/mixin';
+
+interface dailySummaryProps{
+  date: string
+  trades: number
+  lots: number
+  result: number
+}
+interface listDataProps{
+  today_permitted_loss: number
+  total_trades: number
+  today_balance: number
+  net_profit_before_today: number
+  balance_init: number
+  consistency_score: number
+  abs_most_result_day: number
+  abs_result_all_trading_day: number
+  mean_profitable: number
+  mean_loss: number
+  mean_RRR: number
+  sum_profitable: number
+  sum_loss: number
+  sum_volume: number
+  win_rate: number
+  profit_factor: number
+  sharpe_ratio: number
+  expectancy: number
+  count_trading_days: number
+  max_daily_loss: number
+  timeseries_by_trades: {
+    x: string
+    y: number
+  }
+  daily_summary: dailySummaryProps[]
+  journal_hourly: {
+    x: string
+    y: number
+  }
+  journal_buy_sell: {
+    x: string
+    y: number
+  }
+  journal_volume: {
+    x: number
+    y: number
+  }
+  journal_symbol: {
+    x: string
+    y: number
+  }
+}
 
 const options: SelectProps['options'] = [];
 
@@ -33,10 +85,36 @@ const AccountMetriX: React.FC = () => {
   const [isShowModalPasswordChange, setIsShowModalPasswordChange] = useState(false);
   const [isShowModalReadOnlyPasswordChange, setIsShowModalReadOnlyPasswordChange] = useState(false);
   const [open, setOpen] = useState(false);
+  const [listData, setListData] = useState<listDataProps>()
+  const [accountNumber, setAccountNumber] = useState<string | null>('')
 
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef<InputRef>(null);
+
+  const getIdData = () => {
+    const res = localStorage.getItem('account_number')
+    setAccountNumber(res)
+  }
+
+  const getData = async () => {
+    const res = await mixGetV2(`/page/metrix?account_number=${accountNumber}`)
+
+    if (res.status) {
+      setListData(res.metrics)
+    }
+  }
+
+  function formatDateToDayMonthShort(dateStr: string): string {
+    const date = new Date(dateStr);
+
+    if (isNaN(date.getTime())) return "";
+
+    const day = date.getDate();
+    const month = date.toLocaleString("en-US", { month: "short" });
+
+    return `${day} ${month}`;
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
@@ -171,6 +249,15 @@ const AccountMetriX: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    getIdData()
+  }, [])
+
+  useEffect(() => {
+    getData()
+    console.log(listData)
+  }, [accountNumber])
 
   return (
     <Layout>
@@ -351,108 +438,7 @@ const AccountMetriX: React.FC = () => {
           </div>
         </div>
 
-        <div className="portlet p-0 mt-3">
-          <div className="portlet__body p-0">
-            <table className="ftmo-table w-100 table--stretched d-none d-md-table" id="ticket">
-              <thead>
-                <tr>
-                  <th colSpan={4} className="pb-2">
-                    <h6 className="text-primary">
-                      Current Results
-                    </h6>
-                  </th>
-                </tr>
-
-                <tr>
-                  <th
-                    className="cursor-pointer countdown__tooltip"
-                    data-bs-html="true"
-                    data-bs-placement="top"
-                    data-date-format="en_US"
-                    data-server-date="2025-06-25 05:24:00"
-                    data-ticker-id="1"
-                    data-bs-original-title="This value indicates the amount of permitted loss buffer you have on any given day, relative to the current equity of your account.&lt;br&gt;&lt;br&gt;Today's permitted loss will reset in &lt;span id='ticker-1'&gt;&lt;span&gt;"
-                    data-reminder="64741"
-                  >
-                    <div className="d-flex align-items-center">Today's permitted loss
-                      <Tooltip
-                        title={<span>This value indicates the amount of permitted loss buffer you have on any given day, relative to the current equity of your account.</span>}
-                        placement="top"
-                        overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                      >
-                        <i className="bi bi-info-circle tooltip-icon"></i>
-                      </Tooltip>
-                    </div>
-                  </th>
-                  <th className="cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="This value indicates the amount of permitted loss buffer you have in total, relative to the current equity of your account.">
-                    <div className="d-flex align-items-center">Max permitted loss
-                      <Tooltip
-                        title={<span>This value indicates the amount of permitted loss buffer you have in total, relative to the current equity of your account.</span>}
-                        placement="top"
-                        overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                      >
-                        <i className="bi bi-info-circle tooltip-icon"></i>
-                      </Tooltip>
-                    </div>
-                  </th>
-                  <th className="cursor-pointer" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="This value shows your closed and floating P/L, as measured from the midnight CE(S)T.">
-                    <div className="d-flex align-items-center">Today's profit
-                      <Tooltip
-                        title={<span>This value shows your closed and floating P/L, as measured from the midnight CE(S)T.</span>}
-                        placement="top"
-                        overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                      >
-                        <i className="bi bi-info-circle tooltip-icon"></i>
-                      </Tooltip>
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    $491.88
-                  </td>
-                  <td>
-                    $982.72
-                  </td>
-                  <td>
-                    -$8.12
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <table className="ftmo-table w-100 table--stretched d-md-none">
-              <tbody>
-                <tr>
-                  <td colSpan={2} className="text-primary">
-                    Current Results
-                  </td>
-                </tr>
-                <tr>
-                  <td>Today's permitted loss</td>
-                  <td className="text-end">
-                    $491.88
-                  </td>
-                </tr>
-                <tr>
-                  <td>Max permitted loss</td>
-                  <td className="text-end">
-                    $982.72
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>Today's profit</td>
-                  <td className="text-end">
-                    -$8.12
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        {listData && <CurrentResults todayPermittedLoss={listData.today_permitted_loss} />}
 
         <div id="consistency-block" className="mt-4">
           <div className="row">
@@ -482,15 +468,15 @@ const AccountMetriX: React.FC = () => {
                       <div className="zone-slider__zone zone-slider__zone--red">0 - 30 %</div>
                       <div className="zone-slider__zone zone-slider__zone--yellow">30 - 80 %</div>
                       <div className="zone-slider__zone zone-slider__zone--green">80 - 100 %</div>
-                      <div id="sliderOverlay" className="zone-slider__overlay" style={{ left: '56.27%' }}></div>
+                      <div id="sliderOverlay" className="zone-slider__overlay" style={{ left: `${(Number(listData?.consistency_score)*100).toFixed(0)}%` }}></div>
                     </div>
                     <div
                       id="consistencyIndicator"
                       className="zone-slider__zone-indicator"
                       data-score-indicator-position="46.27"
-                      style={{ left: '56.27%' }}
+                      style={{ left: `${(Number(listData?.consistency_score)*100).toFixed(0)}%` }}
                     >
-                      <div className="zone-slider__score">56&nbsp;%</div>
+                      <div className="zone-slider__score">{(Number(listData?.consistency_score)*100).toFixed(0)}&nbsp;%</div>
                     </div>
                   </div>
                 </div>
@@ -812,16 +798,16 @@ const AccountMetriX: React.FC = () => {
                         <th className="text-primary">Lots</th>
                         <th className="text-primary text-end">Result</th>
                       </tr>
-                      <tr className="danger">
+                      {listData && listData.daily_summary.map((item, index) => (<tr key={index} className="danger">
                         <td>
-                          24 Jun
+                          {formatDateToDayMonthShort(item.date)}
                         </td>
                         <td>3</td>
                         <td>0.03</td>
                         <td className="text-end text-danger">
                           -$4.22
                         </td>
-                      </tr>
+                      </tr>))}
 
                       <tr className="danger">
                         <td>
