@@ -652,7 +652,10 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
               <div className="h-px bg-separators-primary mb-6"></div>
               <div className="relative xl:min-h-[300px] xl:flex-grow">
-                <HightChart listData={listData}/>
+                {listData && listData2 &&
+                  <HightChart listData={listData} listData2={listData2}/>
+                }
+                
                 {/* <div data-testid="lightweight-chart" className="absolute inset-0">
                   <div
                     className="tv-lightweight-charts"

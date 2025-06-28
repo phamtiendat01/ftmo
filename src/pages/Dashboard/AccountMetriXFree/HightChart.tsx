@@ -23,13 +23,16 @@ const chartOptions = {
   localization: {
     timeFormatter: (timestamp: any) => {
       const date = new Date(timestamp * 1000);
-      const pad = (n: any) => n.toString().padStart(2, '0');
-      return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      const day = date.getDate().toString().padStart(2, '0');
+      const month = date.toLocaleString('en-US', { month: 'short' }); // "Jun"
+      const hour = date.getHours().toString().padStart(2, '0');
+      const minute = date.getMinutes().toString().padStart(2, '0');
+      return `${day}.${month} ${hour}:${minute}`;
     }
   }
 } as any;
 
-const baselineSeriesOptions = {
+const baselineSeriesOptionsDf = {
   baseValue: { type: "price", price: 25 },
   topLineColor: "rgba(38, 166, 154, 1)",
   topFillColor1: "rgba(38, 166, 154, 0.28)",
@@ -37,6 +40,9 @@ const baselineSeriesOptions = {
   bottomLineColor: "rgba(239, 83, 80, 1)",
   bottomFillColor1: "rgba(239, 83, 80, 0.05)",
   bottomFillColor2: "rgba(239, 83, 80, 0.28)",
+  lastValueVisible: false,
+  priceLineVisible: false,
+  axisMarkerVisible: false,
 } as any;
 
 // const data = [
@@ -57,12 +63,21 @@ const getDateTimeMap = (dataTime: any) => {
   return d;
 }
 
-function BaselineChart({listData = {} as any}) {
+function BaselineChart({listData = {} as any, listData2 = {} as any}) {
   const chartContainerRef = useRef(null);
   const [data, setData] = useState([]);
+  const [baselineSeriesOptions, setBaselineSeriesOptions] = useState(baselineSeriesOptionsDf as any);
 
   useEffect(() => {
     if (!listData.timeseries_by_trades || !listData.timeseries_by_trades.length) return;
+
+    setBaselineSeriesOptions({
+      ...baselineSeriesOptionsDf,
+      baseValue: {
+        type: "price",
+        price: listData.balance_init
+      },
+    });
 
     const formattedData = listData.timeseries_by_trades.map((item: any) => ({
       time: getDateTimeMap(item.x),
@@ -73,8 +88,6 @@ function BaselineChart({listData = {} as any}) {
       (item: any, index: number, self: any[]) =>
         index === self.findIndex((d: any) => d.time === item.time)
     );
-    
-    console.log(formattedData, 'formattedData')
 
     setData(uniqueData);
   }, [listData]);
@@ -95,9 +108,8 @@ function BaselineChart({listData = {} as any}) {
       title: 'Account size',
     });
 
-    const minValue = Math.min(...data.map((d: any) => d.value));
     baselineSeries.createPriceLine({
-      price: minValue,
+      price: Number(listData2.equity),
       color: 'red',
       lineWidth: 1,
       lineStyle: 2,
@@ -106,7 +118,7 @@ function BaselineChart({listData = {} as any}) {
     });
 
     baselineSeries.createPriceLine({
-      price: 15,
+      price: Number(listData2.balance),
       color: 'blue',
       lineWidth: 1,
       lineStyle: 2,
@@ -119,7 +131,7 @@ function BaselineChart({listData = {} as any}) {
     return () => {
       chart.remove();
     };
-  }, [data]);
+  }, [data, listData2]);
 
   return (
     <div
