@@ -10,6 +10,7 @@ import ContactUsModal from './ContactUsModal';
 import CurrentResults from './components/CurrentResults';
 import { mixGetV2 } from 'services/mixin';
 import HightChart from './HightChart'
+import TradingJournalItem from './components/TradingJournalItem';
 
 interface dailySummaryProps{
   date: string
@@ -17,6 +18,17 @@ interface dailySummaryProps{
   lots: number
   result: number
 }
+interface journalClosedTradesProps{
+  history_id: string
+  type: string
+  opentime: string
+  volume: number
+  symbol: string
+  PnL: number
+  pips: number
+  duration: number
+}
+
 interface listDataProps{
   today_permitted_loss: number
   total_trades: number
@@ -38,6 +50,8 @@ interface listDataProps{
   expectancy: number
   count_trading_days: number
   max_daily_loss: number
+  max_loss: number
+  sum_net_profit: number
   timeseries_by_trades: {
     x: string
     y: number
@@ -59,6 +73,7 @@ interface listDataProps{
     x: string
     y: number
   }
+  journal_closed_trades: journalClosedTradesProps[]
 }
 
 const options: SelectProps['options'] = [];
@@ -271,7 +286,7 @@ const AccountMetriX: React.FC = () => {
               <a href="/accounts-overview"> Accounts Overview </a>
             </li>
             <li className="breadcrumb-item active">
-              Account MetriX 1510971109
+              Account MetriX {accountNumber}
             </li>
           </ul>
           <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
@@ -279,7 +294,7 @@ const AccountMetriX: React.FC = () => {
 
         <div className="portlet portlet--section-header">
           <i className="fi fi--line-chart fi--themed"></i>
-          <h5 className="mb-0">Account MetriX 1510971109</h5>
+          <h5 className="mb-0">Account MetriX {accountNumber}</h5>
         </div>
 
         <div className="actions-bar">
@@ -551,11 +566,11 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -$500 </span>
+                      <span> Max Daily Loss -${(Number(listData?.balance_init)*0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
                     <td>
-                      <span className="text-nowrap"> -$14.05 </span>
-                      <span className="text-nowrap"> (-0.14%) </span>
+                      <span className="text-nowrap"> -${(Number(listData?.max_daily_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>
                     <td>
                       <span className="result-visual d-flex align-items-center">
@@ -586,12 +601,12 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -$500 </span>
+                      <span> Max Loss -${(Number(listData?.balance_init)*0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
-                    <td>
-                      <span className="text-nowrap"> -$18.95 </span>
-                      <span className="text-nowrap"> (-0.18%) </span>
-                    </td>
+                    {listData && <td>
+                      <span className="text-nowrap"> -${(Number(listData?.max_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                    </td>}
                     <td>
                       <span className="result-visual d-flex align-items-center">
                         <i className="fi fi--tick-success"></i>
@@ -622,13 +637,13 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -$500 </span>
+                      <span> Profit </span>
                     </td>
-                    <td>
-                      <span className="text-nowrap"> -$17.28 </span>
+                    {listData && <td>
+                      <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
 
-                      <span className="text-nowrap"> (-0.17%) </span>
-                    </td>
+                      <span className="text-nowrap"> ({((Number(listData.sum_net_profit) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                    </td>}
                     <td>
                       <span className="result-visual d-flex align-items-center"> <i className="fi fi--modal-close"></i> <span className="ms-3">Not passing</span> </span>
                     </td>
@@ -694,7 +709,9 @@ const AccountMetriX: React.FC = () => {
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Average profit</div>
-                      <div className="text-success">$0.57</div>
+                      {listData && <div className={`${Number(listData.mean_profitable) < 0 ? 'text-danger' : 'text-success'}`}>
+                        {Number(listData.mean_profitable) < 0 && '-'}${Number(listData.mean_profitable) < 0 ? (Number(listData.mean_profitable)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </div>}
                     </div>
                   </div>
                   <div className="statistic-summary-table__row">
@@ -704,15 +721,15 @@ const AccountMetriX: React.FC = () => {
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Average loss</div>
-                      <div className="text-danger">
-                        -$1.55
-                      </div>
+                      {listData && <div className={`${Number(listData.mean_loss) < 0 ? 'text-danger' : 'text-success'}`}>
+                        {Number(listData.mean_loss) < 0 && '-'}${Number(listData.mean_loss) < 0 ? (Number(listData.mean_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </div>}
                     </div>
                   </div>
                   <div id="row_no_of_trades" className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">No. of trades</div>
-                      <div>10</div>
+                      {listData && <div>{listData.total_trades}</div>}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div
@@ -723,13 +740,13 @@ const AccountMetriX: React.FC = () => {
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
-                      <div>0.37</div>
+                      {listData && <div>{Number(listData.mean_RRR).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
                     </div>
                   </div>
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Lots</div>
-                      <div>0.13</div>
+                      {listData && <div>{Number(listData.sum_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div
@@ -740,13 +757,13 @@ const AccountMetriX: React.FC = () => {
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
-                      <div>-$0.91</div>
+                      {listData && <div>-${Number(listData.expectancy) < 0 ? (Number(listData.expectancy)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
                     </div>
                   </div>
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Win rate</div>
-                      <div>30.00%</div>
+                      {listData && <div>{(Number(listData.win_rate)*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</div>}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div
@@ -757,7 +774,7 @@ const AccountMetriX: React.FC = () => {
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
-                      <div>0.16</div>
+                      {listData && <div>{Number(listData.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
                     </div>
                   </div>
 
@@ -769,7 +786,7 @@ const AccountMetriX: React.FC = () => {
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
-                      <div>-13.41</div>
+                      {listData && <div>{Number(listData.sharpe_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
                     </div>
                   </div>
                 </div>
@@ -807,23 +824,12 @@ const AccountMetriX: React.FC = () => {
                         <td>
                           {formatDateToDayMonthShort(item.date)}
                         </td>
-                        <td>3</td>
-                        <td>0.03</td>
-                        <td className="text-end text-danger">
-                          -$4.22
+                        <td>{item.trades}</td>
+                        <td>{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td className={`text-end ${Number(item.result) < 0 ? 'text-danger' : 'text-success'}`}>
+                          {Number(item.result) < 0 && '-'}${Number(item.result) > 0 ? Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (Number(item.result)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </td>
                       </tr>))}
-
-                      <tr className="danger">
-                        <td>
-                          20 Jun
-                        </td>
-                        <td>7</td>
-                        <td>0.10</td>
-                        <td className="text-end text-danger">
-                          -$4.90
-                        </td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -1102,466 +1108,7 @@ const AccountMetriX: React.FC = () => {
                     <tr className="paggination">
                       <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
                     </tr>
-                    <tr>
-                      <td className="text-break">260227518</td>
-                      <td title="2025-06-24 06:42:17">
-                        <div className="journal__date">
-                          24 Jun 2025
-                        </div>
-                        <span className="journal__time">06:42:17</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.01</td>
-                      <td>USDCAD</td>
-                      <td>1.37218</td>
-
-                      <td>
-                        <span title="1.37057"> 1.37… </span>
-                      </td>
-                      <td>
-                        <span title="1.37444"> 1.37… </span>
-                      </td>
-                      <td title="2025-06-24 16:00:55">
-                        <div className="journal__date">
-                          24 Jun 2025
-                        </div>
-                        <span className="journal__time">16:00:55</span>
-                      </td>
-                      <td>1.37053</td>
-                      <td>0.00</td>
-                      <td>-0.04</td>
-                      <td className="text-bold text-danger">-1.20</td>
-                      <td className="text-bold">-16.5</td>
-                      <td className="text-bold text-center">
-                        9h <br />
-                        18m 38s
-                      </td>
-                      <td>
-                        <i onClick={() => setShowOneTrading(!isShowOneTrading)} className={`fi fi--inside fi--themed open-detail ${isShowOneTrading ? 'fi--primary' : ''}`}></i>
-                      </td>
-                    </tr>
-                    {isShowOneTrading && (
-                      <tr>
-                        <td colSpan={16}>
-                          <div className="trading-journal__trade-detail my-3">
-                            <div className="row">
-                              <div className="col-sm-6 col-12 upload_wrapper">
-                                <span className="trading-journal__trade-detail--label">
-                                  Graph on opening the trade
-                                  <span className="trading-journal__trade-detail--delete-image-icon delete-image" data-login="1510971109" data-ticket="260227518" data-type="open-image" style={{ display: 'none' }}>
-                                    <i className="bi bi-x-square"></i>
-                                  </span>
-                                </span>
-                                <div className="existing_image" id="close_img_wrapper_260227518"></div>
-                                <div className="d-none"></div>
-                                <form action="/journal/ajax_upload_image/" className="dropzone dz-clickable" id="dropzone260227518" encType="multipart/form-data">
-                                  <input type="hidden" name="login" value="1510971109" />
-                                  <input type="hidden" name="ticket" value="260227518" />
-                                  <input type="hidden" name="type" value="open-image" />
-                                  <div className="dz-message" data-dz-message="">
-                                    <span className="d-flex align-items-center">
-                                      <i className="fi fi--plus-in-circle fi--themed"></i>
-                                      &nbsp; Drag and drop file here or click
-                                    </span>
-                                  </div>
-                                </form>
-                                <br />
-                              </div>
-
-                              <div className="col-sm-6 col-12 upload_wrapper">
-                                <span className="trading-journal__trade-detail--label">
-                                  Graph on closing the trade
-                                  <span className="trading-journal__trade-detail--delete-image-icon delete-image" data-login="1510971109" data-ticket="260227518" data-type="close-image" style={{ display: 'none' }}>
-                                    <i className="bi bi-x-square"></i>
-                                  </span>
-                                </span>
-                                <div className="existing_image" id="close_img_wrapper_b_260227518"></div>
-                                <div className="d-none"></div>
-                                <form action="/journal/ajax_upload_image/" className="dropzone dz-clickable" id="dropzone_b_260227518" encType="multipart/form-data">
-                                  <div className="dz-message" data-dz-message="">
-                                    <span className="d-flex align-items-center">
-                                      <i className="fi fi--plus-in-circle fi--themed"></i>
-                                      &nbsp; Drag and drop file here or click
-                                    </span>
-                                  </div>
-                                  <input type="hidden" name="login" value="1510971109" />
-                                  <input type="hidden" name="ticket" value="260227518" />
-                                  <input type="hidden" name="type" value="close-image" />
-                                </form>
-                                <br />
-                              </div>
-                            </div>
-
-                            <div className="row my-3">
-                              <div className="col-sm-6 col-12 upload_wrapper">
-                                <label className="trading-journal__trade-detail--label d-flex align-items-center" htmlFor="entry-strategy-260227518"> Entry strategy </label>
-                                <textarea onKeyUp={(e) => { /* auto_grow(e.target) */ }} data-target="comment_open" data-login="1510971109" data-ticket="260227518" className="form-control" placeholder="Write a record" rows={1} id="entry-strategy-260227518"></textarea>
-                                <br />
-                              </div>
-                              <div className="col-sm-6 col-12 upload_wrapper">
-                                <label className="trading-journal__trade-detail--label d-flex align-items-center" htmlFor="exit-strategy-260227518"> Exit strategy </label>
-                                <textarea onKeyUp={() => { /* auto_grow(this) */ }} data-target="comment_close" data-login="1510971109" data-ticket="260227518" className="form-control" placeholder="Write a record" rows={1} id="exit-strategy-260227518"></textarea>
-                                <br />
-                              </div>
-                            </div>
-
-                            <div className="row my-3">
-                              <div className="col-sm-6 col-12 upload_wrapper">
-                                <label className="trading-journal__trade-detail--label d-flex align-items-center" htmlFor="comments-on-trade-260227518"> Comments on trade </label>
-                                <textarea onKeyUp={() => { /* auto_grow(this) */ }} data-target="comment_notes" data-login="1510971109" data-ticket="260227518" className="form-control" placeholder="Write a record" rows={1} id="comments-on-trade-260227518"></textarea>
-                                <br />
-                              </div>
-
-                              <div className="col-sm-6 col-12 upload_wrapper">
-                                <span className="trading-journal__trade-detail--label d-flex align-items-center align-middle"> Tags </span>
-                                <div className='t-ctrl-select-tag'>
-                                  <Select
-                                    mode="tags"
-                                    style={{ width: '100%' }}
-                                    placeholder="Insert tag here"
-                                    onChange={handleChange}
-                                    options={options}
-                                    suffixIcon={
-                                      <SearchOutlined style={{ display: 'none' }} />
-                                    }
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                    <tr>
-                      <td className="text-break">260227440</td>
-                      <td title="2025-06-24 06:41:57">
-                        <div className="journal__date">
-                          24 Jun 2025
-                        </div>
-                        <span className="journal__time">06:41:57</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.01</td>
-                      <td>USDJPY</td>
-                      <td>145.372</td>
-
-                      <td>
-                        <span title="145.033"> 145.03… </span>
-                      </td>
-                      <td>
-                        <span title="145.900"> 145.9 </span>
-                      </td>
-                      <td title="2025-06-24 10:11:35">
-                        <div className="journal__date">
-                          24 Jun 2025
-                        </div>
-                        <span className="journal__time">10:11:35</span>
-                      </td>
-                      <td>145.031</td>
-                      <td>0.00</td>
-                      <td>-0.04</td>
-                      <td className="text-bold text-danger">-2.35</td>
-                      <td className="text-bold">-34.1</td>
-                      <td className="text-bold text-center">
-                        3h <br />
-                        29m 38s
-                      </td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="260227440"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">260230978</td>
-                      <td title="2025-06-24 06:58:46">
-                        <div className="journal__date">
-                          24 Jun 2025
-                        </div>
-                        <span className="journal__time">06:58:46</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.01</td>
-                      <td>AUDNZD</td>
-                      <td>1.08076</td>
-
-                      <td>
-                        <span title="1.07986"> 1.07… </span>
-                      </td>
-                      <td>
-                        <span title="1.08125"> 1.08… </span>
-                      </td>
-                      <td title="2025-06-24 07:49:35">
-                        <div className="journal__date">
-                          24 Jun 2025
-                        </div>
-                        <span className="journal__time">07:49:35</span>
-                      </td>
-                      <td>1.07984</td>
-                      <td>0.00</td>
-                      <td>-0.04</td>
-                      <td className="text-bold text-danger">-0.55</td>
-                      <td className="text-bold">-9.2</td>
-                      <td className="text-bold text-center">50m 49s</td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="260230978"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258937104</td>
-                      <td title="2025-06-20 19:29:55">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">19:29:55</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.01</td>
-                      <td>AUDJPY</td>
-                      <td>94.218</td>
-
-                      <td>
-                        <span title="94.114"> 94.11… </span>
-                      </td>
-                      <td>
-                        <span title="94.347"> 94.34… </span>
-                      </td>
-                      <td title="2025-06-20 20:29:58">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">20:29:58</span>
-                      </td>
-                      <td>94.114</td>
-                      <td>0.00</td>
-                      <td>-0.04</td>
-                      <td className="text-bold text-danger">-0.71</td>
-                      <td className="text-bold">-10.4</td>
-                      <td className="text-bold text-center">
-                        1h <br />
-                        0m 3s
-                      </td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258937104"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258624084247693634</td>
-                      <td title="2025-06-20 13:07:52">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">13:07:52</span>
-                      </td>
-                      <td className="text-bold text-danger">sell</td>
-                      <td>0.02</td>
-                      <td>USDCAD</td>
-                      <td>1.36971</td>
-
-                      <td>
-                        <span title="1.37342"> 1.37… </span>
-                      </td>
-                      <td>
-                        <span title="1.37278"> 1.37… </span>
-                      </td>
-                      <td title="2025-06-20 20:09:41">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">20:09:41</span>
-                      </td>
-                      <td>1.37326</td>
-                      <td>0.00</td>
-                      <td>-0.06</td>
-                      <td className="text-bold text-danger">-5.17</td>
-                      <td className="text-bold">-35.5</td>
-                      <td className="text-bold text-center">
-                        7h <br />
-                        1m 49s
-                      </td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258624084247693634"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258624084</td>
-                      <td title="2025-06-20 13:07:52">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">13:07:52</span>
-                      </td>
-                      <td className="text-bold text-danger">sell</td>
-                      <td>0.01</td>
-                      <td>USDCAD</td>
-                      <td>1.36971</td>
-
-                      <td>
-                        <span title="1.37453"> 1.37… </span>
-                      </td>
-                      <td>
-                        <span title="1.36897"> 1.36… </span>
-                      </td>
-                      <td title="2025-06-20 20:00:34">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">20:00:34</span>
-                      </td>
-                      <td>1.36966</td>
-                      <td>0.00</td>
-                      <td>-0.02</td>
-                      <td className="">0.00</td>
-                      <td className="text-bold">0.5</td>
-                      <td className="text-bold text-center">
-                        6h <br />
-                        52m 42s
-                      </td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258624084"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258622717</td>
-                      <td title="2025-06-20 13:04:01">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">13:04:01</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.01</td>
-                      <td>USDCAD</td>
-                      <td>1.36966</td>
-
-                      <td>
-                        <span title="0.00000"> 0 </span>
-                      </td>
-                      <td>
-                        <span title="0.00000"> 0 </span>
-                      </td>
-                      <td title="2025-06-20 20:00:34">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">20:00:34</span>
-                      </td>
-                      <td>1.36971</td>
-                      <td>0.00</td>
-                      <td>-0.02</td>
-                      <td className="text-bold text-success">0.04</td>
-                      <td className="text-bold">0.5</td>
-                      <td className="text-bold text-center">
-                        6h <br />
-                        56m 33s
-                      </td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258622717"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258936982</td>
-                      <td title="2025-06-20 19:29:23">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">19:29:23</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.01</td>
-                      <td>EURUSD</td>
-                      <td>1.15294</td>
-
-                      <td>
-                        <span title="1.15192"> 1.15… </span>
-                      </td>
-                      <td>
-                        <span title="1.15399"> 1.15… </span>
-                      </td>
-                      <td title="2025-06-20 19:53:34">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">19:53:34</span>
-                      </td>
-                      <td>1.15348</td>
-                      <td>0.00</td>
-                      <td>-0.04</td>
-                      <td className="text-bold text-success">0.54</td>
-                      <td className="text-bold">5.4</td>
-                      <td className="text-bold text-center">24m 11s</td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258936982"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258936510</td>
-                      <td title="2025-06-20 19:28:12">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">19:28:12</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.02</td>
-                      <td>AUDNZD</td>
-                      <td>1.08139</td>
-
-                      <td>
-                        <span title="1.08067"> 1.08… </span>
-                      </td>
-                      <td>
-                        <span title="1.08200"> 1.08… </span>
-                      </td>
-                      <td title="2025-06-20 19:53:16">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">19:53:16</span>
-                      </td>
-                      <td>1.08094</td>
-                      <td>0.00</td>
-                      <td>-0.06</td>
-                      <td className="text-bold text-danger">-0.54</td>
-                      <td className="text-bold">-4.5</td>
-                      <td className="text-bold text-center">25m 4s</td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258936510"></i>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="text-break">258631341</td>
-                      <td title="2025-06-20 13:25:16">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">13:25:16</span>
-                      </td>
-                      <td className="text-bold text-success">buy</td>
-                      <td>0.02</td>
-                      <td>USDCAD</td>
-                      <td>1.36965</td>
-
-                      <td>
-                        <span title="1.36787"> 1.36… </span>
-                      </td>
-                      <td>
-                        <span title="1.37050"> 1.37… </span>
-                      </td>
-                      <td title="2025-06-20 14:02:59">
-                        <div className="journal__date">
-                          20 Jun 2025
-                        </div>
-                        <span className="journal__time">14:02:59</span>
-                      </td>
-                      <td>1.37050</td>
-                      <td>0.00</td>
-                      <td>-0.06</td>
-                      <td className="text-bold text-success">1.24</td>
-                      <td className="text-bold">8.5</td>
-                      <td className="text-bold text-center">37m 43s</td>
-                      <td>
-                        <i className="fi fi--inside fi--themed closed open-detail" data-ticket="258631341"></i>
-                      </td>
-                    </tr>
+                    {listData?.journal_closed_trades?.map(item => (<TradingJournalItem data={item} />))}
                     <tr className="paggination">
                       <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
                     </tr>
