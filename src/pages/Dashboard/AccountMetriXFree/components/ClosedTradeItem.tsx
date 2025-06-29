@@ -105,7 +105,7 @@ const ClosedTradeItem = (props: ClosedTradeItemProps) => {
       <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
         <div className="flex w-full items-center justify-end gap-[10px] xl:grid 2xl:flex" data-sentry-component="ActionCell" data-sentry-source-file="ActionCell.tsx">
           <a
-            href="/live-metrix/1510971109/trade-chart/258937104"
+            href="/l1510971109/trade-chart/258937104"
             target="_blank"
             className="_iconButton_1le52_72"
             rel="noreferrer"

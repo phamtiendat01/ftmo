@@ -144,7 +144,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <span className="ml-[15px] text-left text-body-medium text-content-primary">Credentials</span>
                                     </button>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={"/metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={"/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                                             <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -163,7 +163,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <span className="ml-[15px] text-left text-body-medium text-content-primary">MetriX</span>
                                     </a>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={"/live-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={"/account-live-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                                             <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -208,7 +208,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                 </div>
                                 <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-auto">
-                                    <a href={"/live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
+                                    <a href={"/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
                                         Detail
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3">
                                             <path d="M12.9039 12.0001L5.5 3.95122L8.21474 1L18.3334 12.0001L8.21484 23.0001L5.5001 20.0488L12.9039 12.0001Z" fill="currentColor"></path>
