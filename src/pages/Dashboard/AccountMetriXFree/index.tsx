@@ -7,6 +7,7 @@ import { Tooltip } from 'antd';
 import { mixGetV2 } from 'services/mixin';
 import TransactionItem from './components/TransactionItem';
 import ClosedTradeItem from './components/ClosedTradeItem';
+import { useParams } from 'react-router-dom'
 
 interface dailySummaryProp {
   date: string
@@ -118,21 +119,22 @@ interface liveMetrixProps{
 }
 
 const AccountLiveMetriX: React.FC = () => {
+  const { id } = useParams()
+
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
   const [isShowLine, setShowLine] = useState(true);
   const [isShowTrade, setShowTrade] = useState(false);
   const [isShowTrade1, setShowTrade1] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
-  const [accountNumber, setAccountNumber] = useState<string | null>(null)
   const [listData2, setListData2] = useState<listDataProps2>()
   const [liveMetrix, setLiveMetrix] = useState<liveMetrixProps>()
   const [countSecond, setCountSecond] = useState<number>(3)
 
   const getData = async() => {
 
-    const res = await mixGetV2(`/page/live-metrix?account_number=${accountNumber}`)
-    const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${accountNumber}`)
+    const res = await mixGetV2(`/page/live-metrix?account_number=${id}`)
+    const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${id}`)
 
     if(res.status && res2.status) {
       setListData(res.metrics)
@@ -151,11 +153,6 @@ const AccountLiveMetriX: React.FC = () => {
 
     return `${day} ${month}`;
   }
-
-  useEffect(() => {
-    const getAccountNumber = localStorage.getItem('account_number')
-    setAccountNumber(getAccountNumber)
-  }, [])
 
   useEffect(() => {
     if (countSecond === 3) {
@@ -238,7 +235,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-              <a className="text-labels-medium _link_x7nfb_12 _activeLink_x7nfb_79">Account Live MetriX {accountNumber ? accountNumber : ''}</a>
+              <a className="text-labels-medium _link_x7nfb_12 _activeLink_x7nfb_79">Account Live MetriX {id ? id : ''}</a>
             </div>
           </nav>
         </div>
@@ -263,7 +260,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </span>
                   <h5 className="_itemTitle_1aplf_17 text-headings-h5">
-                    <span>Account MetriX<span className="inline-block ms-1">{accountNumber ? accountNumber : ''}</span></span>
+                    <span>Account MetriX<span className="inline-block ms-1">{id ? id : ''}</span></span>
                   </h5>
                 </div>
                 <div></div>

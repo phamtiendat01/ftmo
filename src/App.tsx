@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
+import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import 'antd/dist/reset.css'
 import 'App.scss'
 import Dashboard from 'pages/Dashboard'
@@ -40,10 +40,11 @@ const App: React.FC = () => {
     <>
       {checkLogin &&
         <Routes>
-          <Route path='/' element={<Dashboard />} />
+          <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
+          {/* <Route path='/' element={<Dashboard />} /> */}
           <Route path='/profile' element={<Profiles />} />
-          <Route path='/account-live-metrix' element={<AccountLiveMetriX />} />
-          <Route path='/account-metrix' element={<AccountMetriX />} />
+          <Route path='/account-live-metrix/:id' element={<AccountLiveMetriX />} />
+          <Route path='/account-metrix/:id' element={<AccountMetriX />} />
           <Route path='/accounts-overview' element={<AccountsOverview />} />
           <Route path='/free-trial' element={<FreeTrial />} />
         </Routes >

@@ -10,6 +10,7 @@ import ContactUsModal from './ContactUsModal';
 import CurrentResults from './components/CurrentResults';
 import { mixGetV2 } from 'services/mixin';
 import TradingJournalItem from './components/TradingJournalItem';
+import { useParams } from 'react-router-dom';
 
 interface dailySummaryProps{
   date: string
@@ -82,6 +83,8 @@ const handleChange = (value: string[]) => {
 };
 
 const AccountMetriX: React.FC = () => {
+  const { id } = useParams()
+
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isShowObjectives, setShowObjectives] = useState(false);
@@ -101,19 +104,13 @@ const AccountMetriX: React.FC = () => {
   const [isShowModalReadOnlyPasswordChange, setIsShowModalReadOnlyPasswordChange] = useState(false);
   const [open, setOpen] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
-  const [accountNumber, setAccountNumber] = useState<string | null>('')
 
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef<InputRef>(null);
 
-  const getIdData = () => {
-    const res = localStorage.getItem('account_number')
-    setAccountNumber(res)
-  }
-
   const getData = async () => {
-    const res = await mixGetV2(`/page/metrix?account_number=${accountNumber}`)
+    const res = await mixGetV2(`/page/metrix?account_number=${id}`)
 
     if (res.status) {
       setListData(res.metrics)
@@ -266,13 +263,8 @@ const AccountMetriX: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    getIdData()
-  }, [])
-
-  useEffect(() => {
     getData()
-    console.log(listData)
-  }, [accountNumber])
+  }, [id])
 
   return (
     <Layout>
@@ -285,7 +277,7 @@ const AccountMetriX: React.FC = () => {
               <a href="/accounts-overview"> Accounts Overview </a>
             </li>
             <li className="breadcrumb-item active">
-              Account MetriX {accountNumber}
+              Account MetriX {id}
             </li>
           </ul>
           <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
@@ -293,7 +285,7 @@ const AccountMetriX: React.FC = () => {
 
         <div className="portlet portlet--section-header">
           <i className="fi fi--line-chart fi--themed"></i>
-          <h5 className="mb-0">Account MetriX {accountNumber}</h5>
+          <h5 className="mb-0">Account MetriX {id}</h5>
         </div>
 
         <div className="actions-bar">
@@ -319,7 +311,7 @@ const AccountMetriX: React.FC = () => {
             <span className="actions-bar__label"> Share </span>
           </a>
 
-          <a href="/account-live-metrix" id="liveMetrixButton" className="actions-bar__link">
+          <a href={"/account-live-metrix/" + id} id="liveMetrixButton" className="actions-bar__link">
             <canvas
               id="liveMetrixChartAnim"
               ref={canvasRef}

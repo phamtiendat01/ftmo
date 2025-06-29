@@ -41,6 +41,15 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
             platform: '?'
         }
     )
+
+    const copyToClipboard = async (text: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (err) {
+            console.error("Lỗi khi copy:", err);
+        }
+    };
+
     useEffect(() => {
         const fetchUserData = async () => {
             try {
@@ -106,7 +115,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Copy</span>
-                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                    {userInfo && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard(userInfo.accountId)}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <g clip-path="url(#clip0_6_2803)">
@@ -124,7 +133,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                                 </defs>
                                             </svg>
                                         </button>
-                                    </div>
+                                    </div>}
                                 </div>
                             </div>
                             <div className="md:flex inline items-center text-body-small text-content-tertiary md:text-body-large">
@@ -186,7 +195,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Copy</span>
-                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                    {userInfo && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard(userInfo.masterPassword)}>
                                         <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <g clip-path="url(#clip0_6_2803)">
@@ -204,7 +213,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                                 </defs>
                                             </svg>
                                         </button>
-                                    </div>
+                                    </div>}
                                 </div>
                                 <div className="flex items-baseline justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Change</span>
@@ -256,7 +265,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Copy</span>
-                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                    {userInfo && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard(userInfo.readOnlyPassword)}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <g clip-path="url(#clip0_6_2803)">
@@ -274,7 +283,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                                 </defs>
                                             </svg>
                                         </button>
-                                    </div>
+                                    </div>}
                                 </div>
                                 <div className="flex items-baseline justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Change</span>
@@ -307,7 +316,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Copy</span>
-                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard('FTMO-Demo')}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <g clip-path="url(#clip0_6_2803)">
