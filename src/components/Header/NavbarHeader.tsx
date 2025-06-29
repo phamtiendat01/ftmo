@@ -88,7 +88,7 @@ const NavbarHeader: React.FC = () => {
                                         </svg>
                                     </div>
                                     <div className="_notificationAreaItem_1i6uc_91">
-                                        <span className="_heading_1i6uc_98">Các thông báo</span>
+                                        <span className="_heading_1i6uc_98">Notifications</span>
                                     </div>
                                     <div data-notifications-target="errorArea"></div>
                                     <div className="renderIfVisible ">
@@ -107,11 +107,10 @@ const NavbarHeader: React.FC = () => {
                                             </div>
                                             <div className="_preview_fdu3h_67">
                                                 <p className="_text_fdu3h_26">
-                                                    <span className="_heading_fdu3h_29">Bản dùng thử miễn phí</span> Cảm ơn bạn đã tham gia bản Dùng thử miễn phí. Bạn có thể tìm thấy thông tin đăng nhập cho tài khoản của mình trong mục Dành cho khách hàng hoặc
-                                                    trong ứng dụng Account MetriX. Chúc bạn gặp nhiều may mắn trong giao dịch.
+                                                    <span className="_heading_fdu3h_29">Free Trial</span> Thank you for taking the Free Trial. Your trading account login credentials can be found directly in your Client Area or Account MetriX. Trade safe!
                                                 </p>
-                                                <div className="_timestamp_fdu3h_32"><button data-state="closed" className="_button_xdxg0_33">Hôm qua</button></div>
-                                                <button className="_button_1n7ox_1 _primary_1n7ox_14 _button_fdu3h_38">Thông tin đăng nhập</button>
+                                                <div className="_timestamp_fdu3h_32"><button data-state="closed" className="_button_xdxg0_33">last week</button></div>
+                                                <button className="_button_1n7ox_1 _primary_1n7ox_14 _button_fdu3h_38">Credentials</button>
                                             </div>
                                             <div className="_indicator_fdu3h_126"></div>
                                         </a>
@@ -182,7 +181,7 @@ const NavbarHeader: React.FC = () => {
                                     <div className="quick-actions__header-subtitle">
                                         <i className="fi fi--coin-stack fi--primary quick-actions__header-body-icon"></i>
                                         <span data-testid="points" className="quick-actions-points__total me-1">0</span>
-                                        <span className="">Điểm thưởng</span>
+                                        <span className="">FTMO Points</span>
                                     </div>
                                 </div>
                                 <button type="button" className="btn btn--close top-bar__close top-bar__close--quick-actions" onClick={toggleActions}></button>
@@ -194,10 +193,10 @@ const NavbarHeader: React.FC = () => {
                                             <i className="fi fi--primary fi--user quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    Hồ sơ của tôi
+                                                    My Profile
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Các cài đặt tài khoản
+                                                    Account settings and more
                                                 </div>
                                             </div>
                                         </a>
@@ -207,10 +206,10 @@ const NavbarHeader: React.FC = () => {
                                             <i className="fi fi--primary fi--price-tag quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    Hóa đơn
+                                                    Billing
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Tài liệu kế toán
+                                                    Billing & statements
                                                 </div>
                                             </div>
                                         </a>
@@ -220,10 +219,10 @@ const NavbarHeader: React.FC = () => {
                                             <i className="fi fi--primary fi--settings quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    Cá nhân hóa
+                                                    Personalisation
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Các tùy chọn cá nhân hóa
+                                                    Personalisation options
                                                 </div>
                                             </div>
                                         </a>
@@ -232,7 +231,7 @@ const NavbarHeader: React.FC = () => {
                             </div>
                             <div className="quick-actions__footer">
                                 <a href="/logout" id="logout_button" className="btn btn-primary w-100" data-clear-local-storage="true">
-                                    Đăng xuất
+                                    Log Out
                                 </a>
                             </div>
                         </div>
