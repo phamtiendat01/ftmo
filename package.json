@@ -18,6 +18,8 @@
     "chart.js": "^4.4.9",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.13",
+    "echarts": "^5.6.0",
+    "echarts-for-react": "^3.0.2",
     "eslint": "^8.57.1",
     "leader-line": "^1.0.7",
     "leaflet": "^1.9.4",

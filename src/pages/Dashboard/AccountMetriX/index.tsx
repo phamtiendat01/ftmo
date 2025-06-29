@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
-import ChartLine from './ChartLine'
+import ChartBar from './ChartBar'
 import { Tooltip, Input, Tag, Select, Space } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { InputRef } from 'antd';
@@ -13,13 +13,13 @@ import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
 import { useParams } from 'react-router-dom';
 
-interface dailySummaryProps{
+interface dailySummaryProps {
   date: string
   trades: number
   lots: number
   result: number
 }
-interface journalClosedTradesProps{
+interface journalClosedTradesProps {
   history_id: string
   type: string
   opentime: string
@@ -30,7 +30,7 @@ interface journalClosedTradesProps{
   duration: number
 }
 
-interface listDataProps{
+interface listDataProps {
   today_permitted_loss: number
   total_trades: number
   today_balance: number
@@ -479,15 +479,15 @@ const AccountMetriX: React.FC = () => {
                       <div className="zone-slider__zone zone-slider__zone--red">0 - 30 %</div>
                       <div className="zone-slider__zone zone-slider__zone--yellow">30 - 80 %</div>
                       <div className="zone-slider__zone zone-slider__zone--green">80 - 100 %</div>
-                      <div id="sliderOverlay" className="zone-slider__overlay" style={{ left: `${(Number(listData?.consistency_score)*100).toFixed(0)}%` }}></div>
+                      <div id="sliderOverlay" className="zone-slider__overlay" style={{ left: `${(Number(listData?.consistency_score) * 100).toFixed(0)}%` }}></div>
                     </div>
                     <div
                       id="consistencyIndicator"
                       className="zone-slider__zone-indicator"
                       data-score-indicator-position="46.27"
-                      style={{ left: `${(Number(listData?.consistency_score)*100).toFixed(0)}%` }}
+                      style={{ left: `${(Number(listData?.consistency_score) * 100).toFixed(0)}%` }}
                     >
-                      <div className="zone-slider__score">{(Number(listData?.consistency_score)*100).toFixed(0)}&nbsp;%</div>
+                      <div className="zone-slider__score">{(Number(listData?.consistency_score) * 100).toFixed(0)}&nbsp;%</div>
                     </div>
                   </div>
                 </div>
@@ -558,11 +558,11 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -${(Number(listData?.balance_init)*0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      <span> Max Daily Loss -${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
                     <td>
-                      <span className="text-nowrap"> -${(Number(listData?.max_daily_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-                      <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                      <span className="text-nowrap"> -${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>
                     <td>
                       <span className="result-visual d-flex align-items-center">
@@ -593,11 +593,11 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Loss -${(Number(listData?.balance_init)*0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      <span> Max Loss -${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
                     {listData && <td>
-                      <span className="text-nowrap"> -${(Number(listData?.max_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-                      <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                      <span className="text-nowrap"> -${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>}
                     <td>
                       <span className="result-visual d-flex align-items-center">
@@ -630,11 +630,11 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
                       <span> Profit </span>
-                    </td>               
+                    </td>
                     {listData && <td>
-                      <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
 
-                      <span className="text-nowrap"> ({((Number(listData.sum_net_profit) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                      <span className="text-nowrap"> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>}
                     <td>
                       <span className="result-visual d-flex align-items-center"> <i className="fi fi--modal-close"></i> <span className="ms-3">Not passing</span> </span>
@@ -702,7 +702,7 @@ const AccountMetriX: React.FC = () => {
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Average profit</div>
                       {listData && <div className={`${Number(listData.mean_profitable) < 0 ? 'text-danger' : 'text-success'}`}>
-                        {Number(listData.mean_profitable) < 0 && '-'}${Number(listData.mean_profitable) < 0 ? (Number(listData.mean_profitable)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {Number(listData.mean_profitable) < 0 && '-'}${Number(listData.mean_profitable) < 0 ? (Number(listData.mean_profitable) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>}
                     </div>
                   </div>
@@ -714,7 +714,7 @@ const AccountMetriX: React.FC = () => {
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Average loss</div>
                       {listData && <div className={`${Number(listData.mean_loss) < 0 ? 'text-danger' : 'text-success'}`}>
-                        {Number(listData.mean_loss) < 0 && '-'}${Number(listData.mean_loss) < 0 ? (Number(listData.mean_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {Number(listData.mean_loss) < 0 && '-'}${Number(listData.mean_loss) < 0 ? (Number(listData.mean_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>}
                     </div>
                   </div>
@@ -749,13 +749,13 @@ const AccountMetriX: React.FC = () => {
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
-                      {listData && <div>-${Number(listData.expectancy) < 0 ? (Number(listData.expectancy)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
+                      {listData && <div>-${Number(listData.expectancy) < 0 ? (Number(listData.expectancy) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
                     </div>
                   </div>
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Win rate</div>
-                      {listData && <div>{(Number(listData.win_rate)*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</div>}
+                      {listData && <div>{(Number(listData.win_rate) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</div>}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div
@@ -811,7 +811,7 @@ const AccountMetriX: React.FC = () => {
                         <th className="text-primary">Lots</th>
                         <th className="text-primary text-end">Result</th>
                       </tr>
-                      
+
                       {listData?.daily_summary?.map((item, index) => (<tr key={index} className="danger">
                         <td>
                           {formatDateToDayMonthShort(item.date)}
@@ -819,7 +819,7 @@ const AccountMetriX: React.FC = () => {
                         <td>{item.trades}</td>
                         <td>{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td className={`text-end ${Number(item.result) < 0 ? 'text-danger' : 'text-success'}`}>
-                          {Number(item.result) < 0 && '-'}${Number(item.result) > 0 ? Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (Number(item.result)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          {Number(item.result) < 0 && '-'}${Number(item.result) > 0 ? Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (Number(item.result) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </td>
                       </tr>))}
                     </tbody>
@@ -830,7 +830,7 @@ const AccountMetriX: React.FC = () => {
           </div>
         </div>
 
-        <div id="journal_wrap" className="mt-4">
+        <div id="journal_wrap" className="mt-4 mb-4">
           <h6 className="">
             <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="The trades are in the platform time which might differ from CE(S)T">
               Trading Journal
@@ -1111,7 +1111,9 @@ const AccountMetriX: React.FC = () => {
           </div>
         </div>
 
-        <div className="portlet bg-primary text-light mt-3">
+        <ChartBar></ChartBar>
+
+        <div className="portlet bg-primary text-light mt-4">
           <div className="portlet__body pt-0">
             THE DISPLAYED RESULTS ARE AUTOMATICALLY UPDATED EVERY 10 MINUTES WHENEVER YOU HAVE ACTIVE TRADE(S). IN CASE OF ANY ERRORS, PLEASE CONTACT US AT SUPPORT@FTMO.COM. TRADING RESULTS IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING
             VALUES CAN BE SEEN IN THE TRADING PLATFORM. <br />
