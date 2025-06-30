@@ -1,5 +1,5 @@
 import { Tooltip } from "antd";
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
 import { mixDelV2 } from "services/mixin";
@@ -30,8 +30,11 @@ interface AccountInfoProps {
     }
     currency?: string;
     setIsShowModalCredentials: (value: boolean, accountId: string) => void;
-
+    deleteAccount: (id: number) => void
 }
+
+const token =
+  "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidGltZSI6MTc1MTE3NDM1OCwiaXAiOiIxNzEuMjQzLjQ5LjI4In0.MQDOXMrrpE48CVNQIpnhxmHNyB2gh_0m-SD0IsVxezQ";
 const AccountDetail: React.FC<AccountInfoProps> = ({
     idAccount,
     accountId,
@@ -46,41 +49,26 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     loginCredentials,
     platform,
     user,
-    setIsShowModalCredentials
+    setIsShowModalCredentials,
+    deleteAccount,
 }) => {
 
     const [showDetail, setShowDetail] = useState(true);
+    const [listData, setListData] = useState()
 
-    const deleteAccount = async () => {
-        const res = await mixDelV2(`/api/v1/be/trade_account/${idAccount}`)
-
-        if (res.status) {
-            toast.success('Deleted Successful', {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: false,
-                closeOnClick: false,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: "light",
-            });
-        } else {
-            toast.error('There is an error', {
-                position: "top-right",
-                autoClose: 5000,
-                hideProgressBar: false,
-                closeOnClick: false,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: "light",
-            });
-        }
-    }
+    // useEffect(() => {
+    //     const getData = async () => {
+    //         const res = await fetch(`https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account/${id}`, {
+    //             headers: {
+    //                 "Content-Type": "application/json",
+    //                 Authorization: `Bearer ${token}`,
+    //             },
+    //             method: "GET",
+    //         })
+    //     }
+    // }, [idAccount])
 
     return (
-        <>
             <div className="flex flex-col gap-3">
                 <div className="rounded-1 relative overflow-hidden bg-background-secondary p-3 sm:p-6" data-testid="account-info-card-1510971109">
                     <div className="relative">
@@ -127,7 +115,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </span>
                                     </button>
                                 </div>
-                                <button className="px-5 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" onClick={deleteAccount}>Delete</button>
+                                <button className="px-5 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" onClick={() => deleteAccount(idAccount)}>Delete</button>
                             </label>
                         </div>
                     </div>
@@ -374,8 +362,6 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     )}
                 </div>
             </div>
-            <ToastContainer />
-        </>
     )
 
 }

@@ -591,7 +591,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
     const [readOnlyPassword, setReadOnlyPassword] = useState('');
     const [platform, setPlatform] = useState('');
     return (
-        <form
+        <div
             id="radix-«rc»"
             aria-describedby="radix-«re»"
             aria-labelledby="radix-«rd»"
@@ -685,6 +685,6 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                     }}>Save</button>
                 </div>
             </div>
-        </form>
+        </div>
     )
 }

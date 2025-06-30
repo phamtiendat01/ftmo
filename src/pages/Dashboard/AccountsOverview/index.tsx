@@ -8,13 +8,14 @@ import { platform } from "os";
 import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
+import { ToastContainer, toast } from 'react-toastify';
 interface UserData {
   accountId: string;
   masterPassword: string;
   readOnlyPassword: string;
   platform: string;
 }
-export let userData: UserData[]  = [];
+export let userData: UserData[] = [];
 
 
 const token =
@@ -27,6 +28,7 @@ const Dashboard: React.FC = () => {
   const [isShowModalCredentials, setIsShowModalCredentials] = useState(false);
   const [newAccountModal, setNewAccountModal] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState("");
+  const [countUpdate, setCountUpdate] = useState<number>(0)
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -68,10 +70,10 @@ const Dashboard: React.FC = () => {
     readOnlyPassword: string,
     platform: string
   ) {
-    const response = await fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
+    const response = await fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account", {
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token} || ''}`,
+        Authorization: `Bearer ${token}`,
       },
       method: "POST",
       body: JSON.stringify({
@@ -80,48 +82,111 @@ const Dashboard: React.FC = () => {
         platform: platform,
       }),
     })
-    if (!response.ok) {
-      throw new Error("Failed to create account");
-    }
-    const data = await response.json();
-    if (data.success) {
-      setUserLevelAccounts((prevAccounts = []) => [
-        ...prevAccounts,
-        {
-          idAccount: 1,
-          accountId: accountId,
-          index: prevAccounts.length,
-          accountBalance: 0,
-          status: "active",
-          accountType: "user",
-          accountLevel: "basic",
-          endDate: new Date(),
-          loginCredentials: {
-            loginID: accountId,
-            masterPassword: masterPassword,
-            readOnlyPassword: readOnlyPassword,
-          },
-          currency: "USD",
-          perfomance: {
-            profit: 0,
-            Equity: 0,
-            PnL: 0,
-          },
-          platform: platform,
-          user: {
-            userId: accountId,
-            userName: "New User",
-          },
-        },
-      ]);
-      userData.push({
-        accountId: accountId,
-        masterPassword: masterPassword,
-        readOnlyPassword: readOnlyPassword,
-        platform: platform,
+
+    // if (!response.ok) {
+    //   throw new Error("Failed to create account");
+    // }
+    // const data = await response.json();
+    // if (data.success) {
+    //   setUserLevelAccounts((prevAccounts = []) => [
+    //     ...prevAccounts,
+    //     {
+    //       idAccount: 1,
+    //       accountId: accountId,
+    //       index: prevAccounts.length,
+    //       accountBalance: 0,
+    //       status: "active",
+    //       accountType: "user",
+    //       accountLevel: "basic",
+    //       endDate: new Date(),
+    //       loginCredentials: {
+    //         loginID: accountId,
+    //         masterPassword: masterPassword,
+    //         readOnlyPassword: readOnlyPassword,
+    //       },
+    //       currency: "USD",
+    //       perfomance: {
+    //         profit: 0,
+    //         Equity: 0,
+    //         PnL: 0,
+    //       },
+    //       platform: platform,
+    //       user: {
+    //         userId: accountId,
+    //         userName: "New User",
+    //       },
+    //     },
+    //   ]);
+    //   userData.push({
+    //     accountId: accountId,
+    //     masterPassword: masterPassword,
+    //     readOnlyPassword: readOnlyPassword,
+    //     platform: platform,
+    //   });
+    // } else {
+    //   throw new Error("Failed to create account");
+    // }
+
+    if (response.status) {
+      toast.success('Created a new account', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
       });
+      const count = countUpdate + 1
+      setCountUpdate(count)
     } else {
-      throw new Error("Failed to create account");
+      toast.error('There is an error', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    }
+  }
+
+  const deleteAccount = async (id: number) => {
+    const res = await fetch(`https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account/${id}`, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      method: "DELETE",
+    })
+
+    if (res.status) {
+      toast.success('Deleted Successful', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+      const count = countUpdate + 1
+      setCountUpdate(count)
+    } else {
+      toast.error('There is an error', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     }
   }
 
@@ -172,7 +237,7 @@ const Dashboard: React.FC = () => {
         }));
       })
       .catch((error) => console.error("Error fetching accounts:", error));
-  }, []);
+  }, [countUpdate]);
 
   return (
     <Layout>
@@ -235,9 +300,8 @@ const Dashboard: React.FC = () => {
                   data-state={checked ? "checked" : "unchecked"}
                   value="on"
                   id="custom-checkbox"
-                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${
-                    checked ? "checked-class" : ""
-                  }`}
+                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
+                    }`}
                   onClick={handleToggle}
                 >
                   {checked ? (
@@ -271,7 +335,7 @@ const Dashboard: React.FC = () => {
         </div>
 
         <AccountDetail
-          idAccount={1}
+          idAccount={0}
           accountId="1510971109"
           accountType="admin"
           accountLevel="basic"
@@ -298,6 +362,7 @@ const Dashboard: React.FC = () => {
           setIsShowModalCredentials={(value, accountId) =>
             handleShowModalCredentials(value, accountId)
           }
+          deleteAccount={deleteAccount}
         />
 
         {/* danh sach user */}
@@ -333,9 +398,8 @@ const Dashboard: React.FC = () => {
                   data-state={checked ? "checked" : "unchecked"}
                   value="on"
                   id="custom-checkbox"
-                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${
-                    checked ? "checked-class" : ""
-                  }`}
+                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
+                    }`}
                   onClick={handleToggle}
                 >
                   {checked ? (
@@ -394,6 +458,7 @@ const Dashboard: React.FC = () => {
               setIsShowModalCredentials={(value, accountId) =>
                 handleShowModalCredentials(value, accountId)
               } // Pass the index to the function
+              deleteAccount={deleteAccount}
             />
           ))}
         </div>
@@ -864,6 +929,8 @@ const Footer = () => {
           </div>
         </div>
       </div>
+
+      <ToastContainer />
     </>
   );
 };
