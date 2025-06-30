@@ -55,32 +55,32 @@ const EconomicCalendar = () => {
               <thead>
                 <tr>
                   <th colSpan={1} style={{ width: 219, minWidth: 219, maxWidth: 219 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Mô tả:</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Description:</div></div>
                   </th>
                   <th colSpan={1} style={{ width: 108, minWidth: 100, maxWidth: 108 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Công cụ:</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Instrument:</div></div>
                   </th>
                   <th colSpan={1} style={{ width: 108, minWidth: 108, maxWidth: 108 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Ngày:</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Date:</div></div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Hiện tại:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Show at:</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Dự báo:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Forecast:</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Trước:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Before:</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Hoạt động:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Work:</div>
                     </div>
                   </th>
                 </tr>
@@ -442,7 +442,7 @@ const EconomicCalendar = () => {
               target="_blank"
               className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 text-center _fullWidth_rcmwj_278"
             >
-              Hiển thị lịch kinh tế tuần này
+              Show this week economic calendar
             </a>
           </div>
         </div>
