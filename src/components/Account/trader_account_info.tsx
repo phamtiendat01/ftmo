@@ -2,7 +2,7 @@ import { Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
-import { mixDelV2 } from "services/mixin";
+import { mixDelV2, mixGetV2 } from "services/mixin";
 import { ToastContainer, toast } from 'react-toastify';
 interface AccountInfoProps {
     idAccount: number
@@ -33,8 +33,20 @@ interface AccountInfoProps {
     deleteAccount: (id: number) => void
 }
 
-const token =
-  "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidGltZSI6MTc1MTE3NDM1OCwiaXAiOiIxNzEuMjQzLjQ5LjI4In0.MQDOXMrrpE48CVNQIpnhxmHNyB2gh_0m-SD0IsVxezQ";
+interface listDataProp {
+    login_id: string
+    extra_id: string
+    equity: string
+    balance: string
+    profit: string
+    time: string
+    orders: any
+    positions: any
+}
+interface listData2Prop{
+    net_profit_today: string
+}
+
 const AccountDetail: React.FC<AccountInfoProps> = ({
     idAccount,
     accountId,
@@ -54,19 +66,34 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 }) => {
 
     const [showDetail, setShowDetail] = useState(true);
-    const [listData, setListData] = useState()
+    const [listData, setListData] = useState<listDataProp>()
+    const [listData2, setListData2] = useState<listData2Prop>()
 
-    // useEffect(() => {
-    //     const getData = async () => {
-    //         const res = await fetch(`https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account/${id}`, {
-    //             headers: {
-    //                 "Content-Type": "application/json",
-    //                 Authorization: `Bearer ${token}`,
-    //             },
-    //             method: "GET",
-    //         })
-    //     }
-    // }, [idAccount])
+    function formatDateTime(input: string): string {
+        const date = new Date(input);
+
+        const day = date.getDate().toString().padStart(2, '0');
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const month = monthNames[date.getMonth()];
+        const year = date.getFullYear();
+
+        return `${day} ${month} ${year}`;
+    }
+
+    useEffect(() => {
+        const getData = async () => {
+            const res = await mixGetV2(`/ctrader/live-trading?account_number=${accountId}`)
+            const res2 = await mixGetV2(`/ctrader/page/metrix?account_number=${accountId}`)
+
+            if (res.status) {
+                setListData(res.data)
+                setListData2(res2.metrics)
+            }
+        }
+
+        getData()
+    }, [accountId])
 
     return (
             <div className="flex flex-col gap-3">
@@ -125,9 +152,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             <div className="mt-3">
                                 <div className="flex flex-wrap items-center gap-3 text-body-medium sm:gap-8">
                                     <div className="flex">
-                                        <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${accountBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
+                                        <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                     </div>
-                                    <div className="flex"><span className="text-content-tertiary">End:</span><span className="ml-1 text-content-primary">{endDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
+                                    <div className="flex"><span className="text-content-tertiary">End:</span>{listData && <span className="ml-1 text-content-primary">{formatDateTime(listData.time)}</span>}</div>
                                     <div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                                 </div>
                                 <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
@@ -268,16 +295,16 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <div
                                             className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${perfomance.profit > 0
+                                                ${Number(listData2?.net_profit_today) > 0
                                                     ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                    : perfomance.profit < 0
+                                                    : Number(listData2?.net_profit_today) < 0
                                                         ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                         : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 }`}
                                             data-sentry-component="BalanceNumber"
                                             data-sentry-source-file="BalanceNumber.tsx"
                                         >
-                                            <span>{perfomance.profit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                            <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
                                         </div>
                                     </div>
                                     <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
@@ -306,16 +333,16 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <div
                                             className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${perfomance.Equity > 0
+                                                ${Number(listData?.profit) > 0
                                                     ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                    : perfomance.Equity < 0
+                                                    : Number(listData?.profit) < 0
                                                         ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                         : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 }`}
                                             data-sentry-component="BalanceNumber"
                                             data-sentry-source-file="BalanceNumber.tsx"
                                         >
-                                            <span>{perfomance.Equity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                            {listData && <span>{Number(listData.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
                                         </div>
                                     </div>
                                     <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
@@ -344,16 +371,17 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <div
                                             className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${perfomance.PnL > 0
+                                                ${Number(listData?.profit) > 0
                                                     ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                    : perfomance.PnL < 0
+                                                    : Number(listData?.profit) < 0
                                                         ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                         : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 }`}
                                             data-sentry-component="BalanceNumber"
                                             data-sentry-source-file="BalanceNumber.tsx"
                                         >
-                                            <span>{perfomance.PnL.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                            {listData?.positions.length > 0 && <span>{Number(listData?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })  + " " + currency}</span>}
+                                            {!listData?.positions.length && <span>No result</span>}
                                         </div>
                                     </div>
                                 </div>

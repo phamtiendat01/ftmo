@@ -17,10 +17,6 @@ interface UserData {
 }
 export let userData: UserData[] = [];
 
-
-const token =
-  "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidGltZSI6MTc1MTE3NDM1OCwiaXAiOiIxNzEuMjQzLjQ5LjI4In0.MQDOXMrrpE48CVNQIpnhxmHNyB2gh_0m-SD0IsVxezQ";
-
 const Dashboard: React.FC = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -70,6 +66,7 @@ const Dashboard: React.FC = () => {
     readOnlyPassword: string,
     platform: string
   ) {
+    const token = localStorage.getItem('token')
     const response = await fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account", {
       headers: {
         "Content-Type": "application/json",
@@ -155,6 +152,7 @@ const Dashboard: React.FC = () => {
   }
 
   const deleteAccount = async (id: number) => {
+    const token = localStorage.getItem('token')
     const res = await fetch(`https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account/${id}`, {
       headers: {
         "Content-Type": "application/json",
@@ -191,6 +189,7 @@ const Dashboard: React.FC = () => {
   }
 
   useEffect(() => {
+    const token = localStorage.getItem('token')
     fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
       headers: {
         "Content-Type": "application/json",
@@ -334,7 +333,7 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        <AccountDetail
+        {/* <AccountDetail
           idAccount={0}
           accountId="1510971109"
           accountType="admin"
@@ -363,7 +362,7 @@ const Dashboard: React.FC = () => {
             handleShowModalCredentials(value, accountId)
           }
           deleteAccount={deleteAccount}
-        />
+        /> */}
 
         {/* danh sach user */}
 

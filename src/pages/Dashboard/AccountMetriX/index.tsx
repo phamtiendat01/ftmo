@@ -77,6 +77,11 @@ interface listDataProps {
   journal_closed_trades: journalClosedTradesProps[]
 }
 
+interface listData2Prop {
+  balance: string
+  time: string
+}
+
 const options: SelectProps['options'] = [];
 
 const handleChange = (value: string[]) => {
@@ -105,6 +110,7 @@ const AccountMetriX: React.FC = () => {
   const [isShowModalReadOnlyPasswordChange, setIsShowModalReadOnlyPasswordChange] = useState(false);
   const [open, setOpen] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
+  const [listData2, setListData2] = useState<listData2Prop>()
 
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -112,9 +118,11 @@ const AccountMetriX: React.FC = () => {
 
   const getData = async () => {
     const res = await mixGetV2(`/page/metrix?account_number=${id}`)
+    const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${id}`)
 
-    if (res.status) {
+    if (res.status && res2.status) {
       setListData(res.metrics)
+      setListData2(res2.data)
     }
   }
 
@@ -242,6 +250,22 @@ const AccountMetriX: React.FC = () => {
     }));
   };
 
+  function formatDateTime(input: string): string {
+    const date = new Date(input);
+
+    const day = date.getDate().toString().padStart(2, '0');
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const month = monthNames[date.getMonth()];
+    const year = date.getFullYear();
+
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const seconds = date.getSeconds().toString().padStart(2, '0');
+
+    return `${day} ${month} ${year} ${hours}:${minutes}:${seconds}`;
+  }
+
   // ✅ Click outside to close
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -344,7 +368,7 @@ const AccountMetriX: React.FC = () => {
           </div>
 
           <div className="col-lg-12 col-xl-4 d-flex align-items-stretch flex-column">
-            <h6 id="metrix-summary-heading">Free Trial 1510971109</h6>
+            <h6 id="metrix-summary-heading">Account {id}</h6>
             <div className="portlet portlet--no-gutter pb-0 pt-0 w-100">
               <div className="portlet__body pt-0 h-100">
                 <table className="ftmo-table w-100 table--stretched metrix__table-account">
@@ -403,7 +427,7 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>Account Size</td>
                       <td className="text-end text-nowrap">
-                        $10,000.00
+                        ${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                       </td>
                     </tr>
                     <tr>
@@ -422,10 +446,10 @@ const AccountMetriX: React.FC = () => {
 
                     <tr>
                       <td>Last updated</td>
-                      <td className="text-end">
-                        25 Jun 2025 05:23:55
+                      {listData2 && <td className="text-end">
+                        {formatDateTime(listData2.time)}
                         <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />25 Jul 2025 04:59:59</span>}
+                          title={<span>In your timezone:<br />GMT +07:00<br />{formatDateTime(listData2.time)}</span>}
                           placement="top"
                           overlayInnerStyle={{ whiteSpace: 'pre-line' }}
                         >
@@ -440,7 +464,7 @@ const AccountMetriX: React.FC = () => {
                             data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;25 Jun 2025 10:23:55"
                           ></i>
                         </Tooltip>
-                      </td>
+                      </td>}
                     </tr>
                   </tbody>
                 </table>
