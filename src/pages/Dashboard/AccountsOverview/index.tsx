@@ -29,6 +29,7 @@ const Dashboard: React.FC = () => {
   const [selectedAccount, setSelectedAccount] = useState("");
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
+      idAccount: number
       accountId: string;
       index: number;
       accountBalance: number;
@@ -87,6 +88,7 @@ const Dashboard: React.FC = () => {
       setUserLevelAccounts((prevAccounts = []) => [
         ...prevAccounts,
         {
+          idAccount: 1,
           accountId: accountId,
           index: prevAccounts.length,
           accountBalance: 0,
@@ -136,6 +138,7 @@ const Dashboard: React.FC = () => {
         const accounts = data.data.items || [];
         setUserLevelAccounts(
           accounts.map((account: any, index: number) => ({
+            idAccount: account.id,
             accountId: account.account_number,
             index: index,
             accountBalance: 0,
@@ -268,6 +271,7 @@ const Dashboard: React.FC = () => {
         </div>
 
         <AccountDetail
+          idAccount={1}
           accountId="1510971109"
           accountType="admin"
           accountLevel="basic"
@@ -374,6 +378,7 @@ const Dashboard: React.FC = () => {
           {(userLevelAccounts ?? []).map((account, index) => (
             <AccountDetail
               key={index}
+              idAccount={account.idAccount}
               accountId={account.accountId}
               accountBalance={account.accountBalance}
               index={index}

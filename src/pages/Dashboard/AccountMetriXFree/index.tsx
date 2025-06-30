@@ -130,7 +130,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [listData, setListData] = useState<listDataProps>()
   const [listData2, setListData2] = useState<listDataProps2>()
   const [liveMetrix, setLiveMetrix] = useState<liveMetrixProps>()
-  const [countSecond, setCountSecond] = useState<number>(3)
+  const [countSecond, setCountSecond] = useState<number>(11)
 
   const getData = async() => {
 
@@ -156,12 +156,12 @@ const AccountLiveMetriX: React.FC = () => {
   }
 
   useEffect(() => {
-    if (countSecond === 3) {
+    if (countSecond === 10) {
       getData()
     }
 
     if (countSecond === 0) {
-      setCountSecond(3)
+      setCountSecond(10)
       return
     }
 
@@ -551,7 +551,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </Tooltip>
                   </div>
                   <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                    <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.equity) < Number(listData2.balance) ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                    <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
                 <div data-testid="todays-profit-card" className="flex-grow">
