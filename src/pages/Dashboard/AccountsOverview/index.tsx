@@ -18,7 +18,7 @@ export let userData: UserData[]  = [];
 
 
 const token =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFkbWluQGdtYWlsLmNvbSIsImlkIjoxNDUwLCJzdWIiOiIxNDUwIiwicGFyZW50X2lkIjoxMzY5LCJpYXQiOjE3NTEwNzEwNjF9.qSQW937ieoxEmwT7lcNbUHK7v3w_R_4iW-uDoFZtHao";
+  "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidGltZSI6MTc1MTE3NDM1OCwiaXAiOiIxNzEuMjQzLjQ5LjI4In0.MQDOXMrrpE48CVNQIpnhxmHNyB2gh_0m-SD0IsVxezQ";
 
 const Dashboard: React.FC = () => {
   const [password, setPassword] = useState("");
@@ -67,7 +67,7 @@ const Dashboard: React.FC = () => {
     readOnlyPassword: string,
     platform: string
   ) {
-    const response = await fetch("http://124.158.12.204:4000/api/v1/trade-accounts", {
+    const response = await fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token} || ''}`,
@@ -124,7 +124,7 @@ const Dashboard: React.FC = () => {
   }
 
   useEffect(() => {
-    fetch("http://124.158.12.204:4000/api/v1/trade-accounts", {
+    fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token} || ''}`,
