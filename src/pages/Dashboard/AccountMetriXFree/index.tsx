@@ -308,7 +308,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <clipPath id="clip0_17_334"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                         </defs>
                       </svg>
-                      Thông tin đăng nhập
+                      Credentials
                     </button>
                   </div>
                   <div>
@@ -323,7 +323,7 @@ const AccountLiveMetriX: React.FC = () => {
                           fill="currentColor"
                         ></path>
                       </svg>
-                      Liên hệ chúng tôi
+                      Contact us
                     </button>
                   </div>
                   <div>
@@ -342,7 +342,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <clipPath id="clip0_22_216"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                         </defs>
                       </svg>
-                      Cập nhật
+                      Refresh
                     </button>
                   </div>
                   <div>
@@ -365,7 +365,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <clipPath id="clip0_22_221"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                         </defs>
                       </svg>
-                      Chia sẻ
+                      Share
                     </button>
                   </div>
                   <div>
@@ -385,7 +385,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <clipPath id="clip0_6_2813"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                         </defs>
                       </svg>
-                      Hủy bỏ tài khoản
+                      Close account
                     </button>
                   </div>
 
@@ -411,8 +411,8 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 gap-[8px] rounded-[4px] lg:block">
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Trạng thái:</div>
-                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Đang hoạt động</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Status:</div>
+                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Active</div>
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
@@ -421,7 +421,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Bắt đầu:</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Start:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
                     20 thg 6 2025
                     <span className="relative bottom-[2px] ml-1 text-content-tertiary">
@@ -446,7 +446,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Kết thúc:</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">End:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
                     03 thg 7 2025
                     <span className="relative bottom-[2px] ml-1 text-content-tertiary" data-state="closed">
@@ -471,19 +471,19 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Số vốn ban đầu:</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account size:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>$10,000.00</span></div>
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Loại tài khoản:</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account Type:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">FTMO</div>
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Nền tảng (MT5):</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform (MT5):</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">Tải xuống</button>
+                    <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">Download</button>
                   </div>
                 </div>
               </div>
@@ -492,7 +492,7 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
             <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
               <div className="_mainSectionContainer_1aplf_56">
-                <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Kết quả hiện tại</h6></div>
+                <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Current Results</h6></div>
                 <div></div>
               </div>
             </div>
@@ -503,7 +503,7 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="grid grid-cols-2 gap-2 md:grid-cols-3" data-testid="current-results-cards">
                 <div data-testid="balance-card" className="flex-grow">
                   <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                    <span className="truncate text-labels-medium text-content-secondary">Số dư tài khoản</span>
+                    <span className="truncate text-labels-medium text-content-secondary">Balance</span>
                     <Tooltip className="text-content-secondary" title="Số dư tài khoản là số tiền bạn gửi ban đầu và mọi khoản lãi hoặc lỗ từ các giao dich đã đóng.">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clipPath="url(#clip0_17_307)">
@@ -529,7 +529,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div data-testid="equity-card" className="flex-grow">
                   <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                    <span className="truncate text-labels-medium text-content-secondary">Vốn chủ sở hữu</span>
+                    <span className="truncate text-labels-medium text-content-secondary">Equity</span>
                     <Tooltip className="text-content-secondary" title="Vốn chủ sở hữu là giá trị tính theo thời gian thực của chủ sở hữu">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clipPath="url(#clip0_17_307)">
@@ -555,7 +555,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div data-testid="todays-profit-card" className="flex-grow">
                   <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                    <span className="truncate text-labels-medium text-content-secondary">Lãi/lỗ chưa thực hiện</span>
+                    <span className="truncate text-labels-medium text-content-secondary">Unrealized PnL</span>
                     <Tooltip className="text-content-secondary" title="Giá trị thực cho biết lãi hoặc lỗ">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clipPath="url(#clip0_17_307)">
@@ -583,19 +583,19 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
               <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
                 <div>
-                  <div className="mb-2 truncate text-labels-medium text-content-secondary">Các đường mục tiêu giao dịch</div>
+                  <div className="mb-2 truncate text-labels-medium text-content-secondary">Trading Objective Lines</div>
                   <div className="_switchContainer_1fqjh_76 h-[40px] rounded-[4px] bg-background-tertiary p-1" data-testid="switchContainer">
                     <div className={`_chip_1fqjh_85 ${!isShowLine ? '_moveRight_1fqjh_93' : ''}`}></div>
-                    <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>Bật</div>
-                    <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>Tắt</div>
+                    <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>On</div>
+                    <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>Off</div>
                   </div>
                 </div>
                 <div id="chart-toggle" data-sentry-component="PNLSelectComponent" data-sentry-source-file="PNLSelect.tsx">
-                  <div className="mb-2 truncate text-labels-medium text-content-secondary">Các giá trị PnL</div>
+                  <div className="mb-2 truncate text-labels-medium text-content-secondary">PnL Values</div>
                   <div className="css-oe4zih-container">
                     <div className="css-1evir0q-control" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>
                       <div className="css-138nhis">
-                        <div className="css-nfimb8-singleValue">Tuyệt đối</div>
+                        <div className="css-nfimb8-singleValue">Absolute</div>
                         <div className="css-1b33x7g" data-value="">
                           <input
                             autoCapitalize="none"
@@ -639,8 +639,8 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                     </div>
                     <div className={`list-options-pnl ${isShowSelectPnl ? 'active' : ''}`}>
-                      <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Tuyệt đối</div>
-                      <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Tỉ lệ phần trăm</div>
+                      <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Absolute</div>
+                      <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Percentage</div>
                     </div>
                   </div>
                 </div>
@@ -649,7 +649,7 @@ const AccountLiveMetriX: React.FC = () => {
                   type="button"
                   className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 col-span-2 inline truncate md:col-span-1 _fullWidth_rcmwj_278"
                 >
-                  Thu nhỏ
+                  Zoom out
                 </button>
               </div>
               <div className="h-px bg-separators-primary mb-6"></div>
@@ -686,7 +686,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
                     <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
                   </div>
-                  <h6 className="_itemTitle_1aplf_17 text-headings-h6">Các giao dịch mở</h6>
+                  <h6 className="_itemTitle_1aplf_17 text-headings-h6">Open trades</h6>
                 </div>
                 <div></div>
               </div>
@@ -700,25 +700,25 @@ const AccountLiveMetriX: React.FC = () => {
                   <thead>
                     <tr>
                       <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
-                        <div className="select-none text-headings-headline text-content-tertiary">Lệnh</div>
+                        <div className="select-none text-headings-headline text-content-tertiary">Command</div>
                       </th>
                       <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                        <div className="select-none text-headings-headline text-content-tertiary">Mở</div>
+                        <div className="select-none text-headings-headline text-content-tertiary">Open</div>
                       </th>
                       <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary">Khối lượng</div>
                       </th>
                       <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
-                        <div className="select-none text-headings-headline text-content-tertiary">Mã</div>
+                        <div className="select-none text-headings-headline text-content-tertiary">Code</div>
                       </th>
                       <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary">PnL</div>
                       </th>
                       <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                        <div className="select-none text-headings-headline text-content-tertiary">Số píp</div>
+                        <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
                       </th>
                       <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                        <div className="select-none text-headings-headline text-content-tertiary">Thời lượng</div>
+                        <div className="select-none text-headings-headline text-content-tertiary">Duration</div>
                       </th>
                       <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary"></div>
@@ -743,14 +743,14 @@ const AccountLiveMetriX: React.FC = () => {
                             <div className="_titleRow_1w24f_13">
                               <div className="w-full text-headings-headline text-content-primary">
                                 <div className="flex w-full items-center justify-between">
-                                  <div>Mã số giao dịch <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227789</button></div>
+                                  <div>Transaction code <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227789</button></div>
                                 </div>
                               </div>
                             </div>
                             <div>
                               <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
                                 <div className="_mobileLabelValueWrapper_16bu2_16">
-                                  <span className="text-labels-tiny text-content-tertiary">Lệnh:</span>
+                                  <span className="text-labels-tiny text-content-tertiary">Command:</span>
                                   <span className="text-labels-tiny" data-testid="open-trade-type">
                                     <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
                                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
@@ -765,12 +765,12 @@ const AccountLiveMetriX: React.FC = () => {
                             <div></div>
                             <div>
                               <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Khối lượng:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
+                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Volume:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
                               </div>
                             </div>
                             <div>
                               <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Mã:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">AUDNZD</span></div>
+                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Code:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">AUDNZD</span></div>
                               </div>
                             </div>
                             <div>
@@ -786,13 +786,13 @@ const AccountLiveMetriX: React.FC = () => {
                             <div>
                               <div className="flex gap-2 p-3">
                                 <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Số píp</span>
+                                  <span className="text-labels-medium text-content-secondary">Pips</span>
                                   <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                     <span className="text-functional-success">1.1</span>
                                   </div>
                                 </div>
                                 <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Thời lượng</span>
+                                  <span className="text-labels-medium text-content-secondary">Duration</span>
                                   <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                     <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:06</span></span>
                                   </div>
@@ -814,22 +814,22 @@ const AccountLiveMetriX: React.FC = () => {
                                             ></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
+                                        <span className="text-headings-headline text-content-primary">Order closing price</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Đóng</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Close</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
                                       </div>
                                       <div className="_currentSubSection_1jkqp_42">
-                                        <div className="mb-2"><span>Hiện tại</span></div>
+                                        <div className="mb-2"><span> Show at</span></div>
                                         <div className="flex pb-2">
                                           <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
                                           <span className="flex-1 text-labels-small text-content-primary">
@@ -860,10 +860,10 @@ const AccountLiveMetriX: React.FC = () => {
                                             ></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Quản lý giao dịch</span>
+                                        <span className="text-headings-headline text-content-primary">Transaction management</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Cắt Lỗ</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Stop Loss</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07575</span></span>
                                         </span>
@@ -875,7 +875,7 @@ const AccountLiveMetriX: React.FC = () => {
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Chốt Lời</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Take Profit</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
                                         </span>
@@ -895,28 +895,28 @@ const AccountLiveMetriX: React.FC = () => {
                                             <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Kết quả</span>
+                                        <span className="text-headings-headline text-content-primary">Result</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Gross profit</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Phí qua đêm</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Overnight fees</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Phí hoa hồng</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Commission fee</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Net profit</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                         </span>
@@ -933,10 +933,10 @@ const AccountLiveMetriX: React.FC = () => {
                                             <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Thời gian</span>
+                                        <span className="text-headings-headline text-content-primary">Time</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span>
                                             <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 03:43:48</span></span>
@@ -966,7 +966,7 @@ const AccountLiveMetriX: React.FC = () => {
                                             </defs>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Thống kê giao dịch</span>
+                                        <span className="text-headings-headline text-content-primary">Transaction statistics</span>
                                         <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
                                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <g clipPath="url(#clip0_17_307)">
@@ -1000,7 +1000,7 @@ const AccountLiveMetriX: React.FC = () => {
                                           </span>
                                         </div>
                                         <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MAE</span>
+                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MAE</span>
                                           <span className="flex-1 text-labels-small text-content-primary">
                                             <span>
                                               <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 09:50:01</span></span>
@@ -1022,7 +1022,7 @@ const AccountLiveMetriX: React.FC = () => {
                                           </span>
                                         </div>
                                         <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MFE</span>
+                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MFE</span>
                                           <span className="flex-1 text-labels-small text-content-primary">
                                             <span>
                                               <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 04:26:33</span></span>
@@ -1039,7 +1039,7 @@ const AccountLiveMetriX: React.FC = () => {
                               <div className="border-0 border-t-[1px] border-solid border-separators-primary">
                                 <button type="button" className="flex w-full justify-center border-none bg-transparent py-2">
                                   <div className="_showMoreWrapper_1v83m_3" data-testid="show-more-wrapper" data-sentry-component="ShowMore" data-sentry-source-file="ShowMore.tsx">
-                                    <span className="text-labels-small" onClick={() => setShowTrade(!isShowTrade)}> {isShowTrade ? "Ẩn bớt" : "Hiển thị thêm"}</span>
+                                    <span className="text-labels-small" onClick={() => setShowTrade(!isShowTrade)}> {isShowTrade ? "Hide" : "Show more"}</span>
                                     <span>
                                       <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={isShowTrade ? "_rotatedIcon_1v83m_14" : ""} data-sentry-element="ChevronDownIcon" data-sentry-source-file="ShowMore.tsx">
                                         <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
@@ -1058,14 +1058,14 @@ const AccountLiveMetriX: React.FC = () => {
                             <div className="_titleRow_1w24f_13">
                               <div className="w-full text-headings-headline text-content-primary">
                                 <div className="flex w-full items-center justify-between">
-                                  <div>Mã số giao dịch <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227755</button></div>
+                                  <div>Transaction code <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227755</button></div>
                                 </div>
                               </div>
                             </div>
                             <div>
                               <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
                                 <div className="_mobileLabelValueWrapper_16bu2_16">
-                                  <span className="text-labels-tiny text-content-tertiary">Lệnh:</span>
+                                  <span className="text-labels-tiny text-content-tertiary">Command:</span>
                                   <span className="text-labels-tiny" data-testid="open-trade-type">
                                     <div className="flex items-center capitalize _sellIcon_1le52_57" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
                                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="sell-icon">
@@ -1080,12 +1080,12 @@ const AccountLiveMetriX: React.FC = () => {
                             <div></div>
                             <div>
                               <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Khối lượng:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
+                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Volume:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
                               </div>
                             </div>
                             <div>
                               <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Mã:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">GBPUSD</span></div>
+                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Code:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">GBPUSD</span></div>
                               </div>
                             </div>
                             <div>
@@ -1101,13 +1101,13 @@ const AccountLiveMetriX: React.FC = () => {
                             <div>
                               <div className="flex gap-2 p-3">
                                 <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Số píp</span>
+                                  <span className="text-labels-medium text-content-secondary">Pips</span>
                                   <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                     <span className="text-functional-danger">-73.4</span>
                                   </div>
                                 </div>
                                 <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Thời lượng</span>
+                                  <span className="text-labels-medium text-content-secondary">Duration</span>
                                   <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                     <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:24</span></span>
                                   </div>
@@ -1128,22 +1128,22 @@ const AccountLiveMetriX: React.FC = () => {
                                             ></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
+                                        <span className="text-headings-headline text-content-primary">Order closing price</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Đóng</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Close</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
                                       </div>
                                       <div className="_currentSubSection_1jkqp_42">
-                                        <div className="mb-2"><span>Hiện tại</span></div>
+                                        <div className="mb-2"><span>Show at</span></div>
                                         <div className="flex pb-2">
                                           <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
                                           <span className="flex-1 text-labels-small text-content-primary">
@@ -1174,10 +1174,10 @@ const AccountLiveMetriX: React.FC = () => {
                                             ></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Quản lý giao dịch</span>
+                                        <span className="text-headings-headline text-content-primary">Transaction management</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Cắt Lỗ</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Stop Loss</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07575</span></span>
                                         </span>
@@ -1189,7 +1189,7 @@ const AccountLiveMetriX: React.FC = () => {
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Chốt Lời</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Take Profit</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
                                         </span>
@@ -1209,28 +1209,28 @@ const AccountLiveMetriX: React.FC = () => {
                                             <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Kết quả</span>
+                                        <span className="text-headings-headline text-content-primary">Result</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Gross profit</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Phí qua đêm</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Overnight fees</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Phí hoa hồng</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Commission fee</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Net profit</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                         </span>
@@ -1247,10 +1247,10 @@ const AccountLiveMetriX: React.FC = () => {
                                             <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Thời gian</span>
+                                        <span className="text-headings-headline text-content-primary">Time</span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span>
                                             <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 03:43:48</span></span>
@@ -1258,7 +1258,7 @@ const AccountLiveMetriX: React.FC = () => {
                                         </span>
                                       </div>
                                       <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Đã đóng</span>
+                                        <span className="flex-1 text-labels-small text-content-tertiary">Closed</span>
                                         <span className="flex-1 text-labels-small text-content-primary">
                                           <span><span>-</span></span>
                                         </span>
@@ -1280,7 +1280,7 @@ const AccountLiveMetriX: React.FC = () => {
                                             </defs>
                                           </svg>
                                         </span>
-                                        <span className="text-headings-headline text-content-primary">Thống kê giao dịch</span>
+                                        <span className="text-headings-headline text-content-primary">Transaction statistics</span>
                                         <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
                                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <g clipPath="url(#clip0_17_307)">
@@ -1314,7 +1314,7 @@ const AccountLiveMetriX: React.FC = () => {
                                           </span>
                                         </div>
                                         <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MAE</span>
+                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MAE</span>
                                           <span className="flex-1 text-labels-small text-content-primary">
                                             <span>
                                               <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 09:50:01</span></span>
@@ -1336,7 +1336,7 @@ const AccountLiveMetriX: React.FC = () => {
                                           </span>
                                         </div>
                                         <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MFE</span>
+                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MFE</span>
                                           <span className="flex-1 text-labels-small text-content-primary">
                                             <span>
                                               <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 04:26:33</span></span>
@@ -1353,7 +1353,7 @@ const AccountLiveMetriX: React.FC = () => {
                               <div className="border-0 border-t-[1px] border-solid border-separators-primary">
                                 <button type="button" className="flex w-full justify-center border-none bg-transparent py-2">
                                   <div className="_showMoreWrapper_1v83m_3" data-testid="show-more-wrapper" data-sentry-component="ShowMore" data-sentry-source-file="ShowMore.tsx">
-                                    <span className="text-labels-small" onClick={() => setShowTrade1(!isShowTrade1)}> {isShowTrade1 ? "Ẩn bớt" : "Hiển thị thêm"}</span>
+                                    <span className="text-labels-small" onClick={() => setShowTrade1(!isShowTrade1)}> {isShowTrade1 ? "Hide" : "Show more"}</span>
                                     <span>
                                       <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={isShowTrade1 ? "_rotatedIcon_1v83m_14" : ""} data-sentry-element="ChevronDownIcon" data-sentry-source-file="ShowMore.tsx">
                                         <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
@@ -1371,7 +1371,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
               <div className="_paginationWrapper_f7gul_3">
-                <div className="_totalTrades_f7gul_42">Tổng số giao dịch mở: {listData2?.positions.length}</div>
+                <div className="_totalTrades_f7gul_42">Total open trades: {listData2?.positions.length}</div>
                 <div className="_pagination_f7gul_3">
                   <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
                     <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56">
@@ -1382,8 +1382,8 @@ const AccountLiveMetriX: React.FC = () => {
                         </defs>
                       </svg>
                     </button>
-                    <span>Trang</span><input aria-label="current-page-number" min="1" max="2" type="number" value="1" />
-                    <span>số 2</span>
+                    <span>Page</span><input aria-label="current-page-number" min="1" max="2" type="number" value="1" />
+                    <span>number 2</span>
                     <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56">
                       <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <g clipPath="url(#clip0_1915_521)">
@@ -1402,7 +1402,7 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
         <div className="_sectionHeaderItem_1aplf_3 _statsTitle_1na7g_62 px-3 sm:px-0">
           <div className="_mainSectionContainer_1aplf_56">
-            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Thống kê của bạn</h6></div>
+            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Your stats</h6></div>
             <div></div>
           </div>
         </div>
@@ -1414,7 +1414,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="_consistencyScoreContent_1l4jq_12">
               <div>
                 <div className="_consistencyScoreHeader_1l4jq_19" data-sentry-component="ScoreHeader" data-sentry-source-file="ScoreHeader.tsx">
-                  <h6 className="mb-0 text-headings-h6">Điểm bền vững</h6>
+                  <h6 className="mb-0 text-headings-h6">Consistency Score</h6>
                   <div className="_consistencyScoreTooltip_1l4jq_100">
                     <Tooltip title="Điểm bền vững là một chỉ số đo lường hiệu suất giao dịch của bạn. Nó phản ánh khả năng của bạn trong việc duy trì lợi nhuận ổn định qua thời gian.">
                       <svg className="w-[12px] h-[12px]" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="ScoreHeader.tsx">
@@ -1646,28 +1646,28 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-danger _consistencyScoreGradient_1l4jq_110" data-sentry-component="Gradient" data-sentry-source-file="Gradient.tsx"></div>
           </div>
           <div className="_objectives_1na7g_42 mt-3 rounded-[4px] flex-grow-1 bg-background-secondary md:mt-0 xl:mt-0" data-testid="objectives-container" data-sentry-component="TradingObjectivesWrapper" data-sentry-source-file="TradingObjectivesWrapper.tsx">
-            <h6 className="m-0 rounded-[4px] p-3 pb-1 text-headings-h6 md:p-4">Quy tắc</h6>
+            <h6 className="m-0 rounded-[4px] p-3 pb-1 text-headings-h6 md:p-4">Objectives</h6>
             <table className="_table_11ccc_13 _tradingObjectivesTable_13r60_4">
               <thead>
                 <tr>
                   <th colSpan={1} style={{ width: 280, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="text-headings-headline text-content-secondary">Các mục tiêu giao dịch</div>
+                      <div className="text-headings-headline text-content-secondary">Trading Objectives</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-headings-headline text-content-secondary">Kết quả</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-headings-headline text-content-secondary">Result</div></div>
                   </th>
                   <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="text-right text-headings-headline text-content-secondary">Tóm lược</div>
+                      <div className="text-right text-headings-headline text-content-secondary">Summary</div>
                     </div>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
-                  <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Giao dịch tối thiểu 2 ngày</div></td>
+                  <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum 2 Trading Days</div></td>
                   <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">1</div></td>
                   <td tabIndex={2} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="flex justify-end">
@@ -1686,7 +1686,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Mức lỗ tối đa hàng ngày {listData && <span>-${(Number(listData?.balance_init)*0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Number(listData?.balance_init)*0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_daily_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
@@ -1708,7 +1708,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Lỗ tối đa <span>-${listData && <span>{(Number(listData?.balance_init)*0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss  <span>-${listData && <span>{(Number(listData?.balance_init)*0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</span></div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
@@ -1730,7 +1730,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Mục tiêu lợi nhuận <span>$500</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Profit Target <span>$500</span></div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>{Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.sum_net_profit) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
@@ -1758,7 +1758,7 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-3">
             <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
               <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
-                Khoản lỗ cho phép của ngày hôm nay
+                Today's permitted loss
                 <Tooltip className="ml-1 text-content-secondary" title="Khoản lỗ cho phép của ngày hôm nay">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g clipPath="url(#clip0_17_307)">
@@ -1782,7 +1782,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
               <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
-                Khoản lỗ tối đa cho phép
+                Max permitted loss
                 <Tooltip className="ml-1 text-content-secondary" title="Khoản lỗ cho phép của ngày hôm nay">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g clipPath="url(#clip0_17_307)">
@@ -1806,7 +1806,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
               <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
-                Lợi nhuận của ngày hôm nay
+                Today's profit
                 <Tooltip className="ml-1 text-content-secondary" title="Khoản lỗ cho phép của ngày hôm nay">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g clipPath="url(#clip0_17_307)">
@@ -1833,52 +1833,52 @@ const AccountLiveMetriX: React.FC = () => {
         <div className="d-flex column-767">
           <div className="_statistics_1na7g_54 mr-0 mt-3 md:mt-4 lg:mr-3 xl:pt-0">
             <div className="box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
-              <h6 className="m-0 p-3 text-headings-h6 md:p-4">Thống kê</h6>
+              <h6 className="m-0 p-3 text-headings-h6 md:p-4">Statistics</h6>
               <div className="grid grid-cols-1 gap-3 px-3 pb-3 sm:grid-cols-2 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Vốn chủ sở hữu</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Equity</div>
                   <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Số dư tài khoản</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Balance</div>
                   <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Tỉ lệ chiến thắng</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Win rate</div>
                   <div className="text-center text-buttons-large text-functional-success">{listData ? (Number(listData.win_rate)*100).toFixed(2) : '-'} %</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Lợi nhuận trung bình</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Average profit</div>
                   <div className="text-center text-buttons-large text-functional-success"><span>${listData ? Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Khoản lỗ trung bình</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Average loss</div>
                   <div className="text-center text-buttons-large text-functional-danger"><span>-${listData ? Number((-Number(listData.mean_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Số lệnh</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Number of trades</div>
                   <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.total_trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Số lô</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Lots</div>
                   <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.sum_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Tỷ lệ Sharpe</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Sharpe Ratio</div>
                   <div className="text-center text-buttons-large text-content-primary">–</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">RRR trung bình</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary"> Average RRR </div>
                   <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.mean_RRR).toFixed(2) : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Kỳ vọng</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Expectancy</div>
                   <div className="text-center text-buttons-large text-content-primary"><span>${listData ? Number(listData.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Hệ số lợi nhuận</div>
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Profit factor</div>
                   <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.profit_factor).toFixed(2) : '-'}</div>
                 </div>
               </div>
@@ -1889,7 +1889,7 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-b">
                 <div className="flex items-center justify-between p-4 pb-1">
                   <div className="flex items-center gap-1">
-                    <h6 className="m-0 p-0 text-headings-h6">Tổng hợp hàng ngày</h6>
+                    <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
                     <Tooltip className="text-content-secondary" title="Thông tin">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                         <g clipPath="url(#clip0_17_307)">
@@ -1931,16 +1931,16 @@ const AccountLiveMetriX: React.FC = () => {
                     <thead>
                       <tr>
                         <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Ngày</div>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Date</div>
                         </th>
                         <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Các giao dịch</div>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Trades</div>
                         </th>
                         <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Số lô</div>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Lots</div>
                         </th>
                         <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">Kết quả</div></div>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">Result</div></div>
                         </th>
                       </tr>
                     </thead>
@@ -1980,7 +1980,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="flex flex-col" data-testid="closed-trades-container">
                   <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
                     <div className="_mainSectionContainer_1aplf_56">
-                      <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Nhật ký giao dịch</h6></div>
+                      <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Trading journal</h6></div>
                       <div></div>
                     </div>
                   </div>
@@ -2007,7 +2007,7 @@ const AccountLiveMetriX: React.FC = () => {
                               data-orientation="horizontal"
                               data-radix-collection-item=""
                             >
-                              Các giao dịch đã đóng
+                              Closed trades
                             </button>
                           </div>
                           <div>
@@ -2026,7 +2026,7 @@ const AccountLiveMetriX: React.FC = () => {
                               data-orientation="horizontal"
                               data-radix-collection-item=""
                             >
-                              Biểu đồ
+                              Charts
                             </button>
                           </div>
                         </div>
@@ -2036,12 +2036,12 @@ const AccountLiveMetriX: React.FC = () => {
                   <div className="mb-3 xl:mb-0">
                     <div className="gap-3 bg-background-secondary px-3 py-3 md:px-6 _grid_15g01_3">
                       <div className="_area_sort_15g01_57 flex flex-col gap-1">
-                        <div className="text-labels-small font-semibold text-content-tertiary">Sắp xếp theo</div>
+                        <div className="text-labels-small font-semibold text-content-tertiary">Sort by</div>
                         <div className="w-full css-dwi5zf-container" style={{ position: 'relative' }}>
                           <span id="react-select-47-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
                           <div className="css-vwm274-control py-4px" onClick={() => setShowSelectGDL(!isShowSelectGDL)}>
                             <div className="css-138nhis">
-                              <div className="css-ca5q89-singleValue">Giờ đóng lệnh ↓</div>
+                              <div className="css-ca5q89-singleValue">Close Time ↓</div>
                               <div className="css-1b33x7g" data-value="">
                                 <input
                                   className=""
@@ -2093,7 +2093,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
 
                       <div className="_area_search_15g01_27 flex flex-col gap-1">
-                        <div className="text-labels-small font-semibold text-content-tertiary">Tìm kiếm tag hoặc mã số giao dịch</div>
+                        <div className="text-labels-small font-semibold text-content-tertiary">Search tickets or tags</div>
                         <div className="w-full css-dwi5zf-container">
                           <span id="react-select-15-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
                           <div className="css-135gybz-control">
@@ -2189,7 +2189,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   data-sentry-element="Popover.Trigger"
                                   data-sentry-source-file="FilterPopover.tsx"
                                 >
-                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Lệnh</span></div>
+                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Command</span></div>
                                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
                                     <path
                                       d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
@@ -2207,7 +2207,7 @@ const AccountLiveMetriX: React.FC = () => {
                                 </div>
                               </th>
                               <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Mở</div>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Open</div>
                               </th>
                               <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
                                 <div
@@ -2246,7 +2246,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   data-sentry-element="Popover.Trigger"
                                   data-sentry-source-file="FilterPopover.tsx"
                                 >
-                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Mã</span></div>
+                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Code</span></div>
                                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
                                     <path
                                       d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
@@ -2267,10 +2267,10 @@ const AccountLiveMetriX: React.FC = () => {
                                 <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">PnL</div>
                               </th>
                               <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Số píp</div>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Pips</div>
                               </th>
                               <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Thời lượng</div>
+                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Duration</div>
                               </th>
                               <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
                                 <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"></div>
@@ -2291,14 +2291,14 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div className="_titleRow_1w24f_13">
                                     <div className="w-full text-headings-headline text-content-primary">
                                       <div className="flex w-full items-center justify-between">
-                                        <div>Mã số giao dịch <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227789</button></div>
+                                        <div>Transaction code <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227789</button></div>
                                       </div>
                                     </div>
                                   </div>
                                   <div>
                                     <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
                                       <div className="_mobileLabelValueWrapper_16bu2_16">
-                                        <span className="text-labels-tiny text-content-tertiary">Lệnh:</span>
+                                        <span className="text-labels-tiny text-content-tertiary">Command:</span>
                                         <span className="text-labels-tiny" data-testid="open-trade-type">
                                           <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
@@ -2313,12 +2313,12 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div></div>
                                   <div>
                                     <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Khối lượng:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
+                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Volume:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
                                     </div>
                                   </div>
                                   <div>
                                     <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Mã:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">AUDNZD</span></div>
+                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Code:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">AUDNZD</span></div>
                                     </div>
                                   </div>
                                   <div>
@@ -2334,13 +2334,13 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div>
                                     <div className="flex gap-2 p-3">
                                       <div className="w-full">
-                                        <span className="text-labels-medium text-content-secondary">Số píp</span>
+                                        <span className="text-labels-medium text-content-secondary">Pips</span>
                                         <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span className="text-functional-success">1.1</span>
                                         </div>
                                       </div>
                                       <div className="w-full">
-                                        <span className="text-labels-medium text-content-secondary">Thời lượng</span>
+                                        <span className="text-labels-medium text-content-secondary">Time</span>
                                         <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:06</span></span>
                                         </div>
@@ -2362,22 +2362,22 @@ const AccountLiveMetriX: React.FC = () => {
                                                   ></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
+                                              <span className="text-headings-headline text-content-primary">Order closing price</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Đóng</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Close</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
                                             </div>
                                             <div className="_currentSubSection_1jkqp_42">
-                                              <div className="mb-2"><span>Hiện tại</span></div>
+                                              <div className="mb-2"><span>Show at</span></div>
                                               <div className="flex pb-2">
                                                 <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
                                                 <span className="flex-1 text-labels-small text-content-primary">
@@ -2408,7 +2408,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                   ></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Quản lý giao dịch</span>
+                                              <span className="text-headings-headline text-content-primary">Transaction management</span>
                                             </div>
                                             <div className="flex pb-2">
                                               <span className="flex-1 text-labels-small text-content-tertiary">Cắt Lỗ</span>
@@ -2423,7 +2423,7 @@ const AccountLiveMetriX: React.FC = () => {
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Chốt Lời</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Take Profit</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
                                               </span>
@@ -2443,28 +2443,28 @@ const AccountLiveMetriX: React.FC = () => {
                                                   <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Kết quả</span>
+                                              <span className="text-headings-headline text-content-primary">Result</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Gross profit</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Phí qua đêm</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Overnight fees</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Phí hoa hồng</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Commission fee</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Net profit</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                               </span>
@@ -2481,10 +2481,10 @@ const AccountLiveMetriX: React.FC = () => {
                                                   <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Thời gian</span>
+                                              <span className="text-headings-headline text-content-primary">Time</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span>
                                                   <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 03:43:48</span></span>
@@ -2514,7 +2514,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                   </defs>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Thống kê giao dịch</span>
+                                              <span className="text-headings-headline text-content-primary">Transaction statistics</span>
                                               <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                   <g clipPath="url(#clip0_17_307)">
@@ -2548,7 +2548,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                 </span>
                                               </div>
                                               <div className="flex pb-2">
-                                                <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MAE</span>
+                                                <span className="flex-1 text-labels-small text-content-tertiary">Time MAE</span>
                                                 <span className="flex-1 text-labels-small text-content-primary">
                                                   <span>
                                                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 09:50:01</span></span>
@@ -2570,7 +2570,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                 </span>
                                               </div>
                                               <div className="flex pb-2">
-                                                <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MFE</span>
+                                                <span className="flex-1 text-labels-small text-content-tertiary">Time MFE</span>
                                                 <span className="flex-1 text-labels-small text-content-primary">
                                                   <span>
                                                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 04:26:33</span></span>
@@ -2587,7 +2587,7 @@ const AccountLiveMetriX: React.FC = () => {
                                     <div className="border-0 border-t-[1px] border-solid border-separators-primary">
                                       <button type="button" className="flex w-full justify-center border-none bg-transparent py-2">
                                         <div className="_showMoreWrapper_1v83m_3" data-testid="show-more-wrapper" data-sentry-component="ShowMore" data-sentry-source-file="ShowMore.tsx">
-                                          <span className="text-labels-small" onClick={() => setShowTrade(!isShowTrade)}> {isShowTrade ? "Ẩn bớt" : "Hiển thị thêm"}</span>
+                                          <span className="text-labels-small" onClick={() => setShowTrade(!isShowTrade)}> {isShowTrade ? "Hide" : "Show more"}</span>
                                           <span>
                                             <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={isShowTrade ? "_rotatedIcon_1v83m_14" : ""} data-sentry-element="ChevronDownIcon" data-sentry-source-file="ShowMore.tsx">
                                               <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
@@ -2606,14 +2606,14 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div className="_titleRow_1w24f_13">
                                     <div className="w-full text-headings-headline text-content-primary">
                                       <div className="flex w-full items-center justify-between">
-                                        <div>Mã số giao dịch <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227755</button></div>
+                                        <div>Transaction code <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227755</button></div>
                                       </div>
                                     </div>
                                   </div>
                                   <div>
                                     <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
                                       <div className="_mobileLabelValueWrapper_16bu2_16">
-                                        <span className="text-labels-tiny text-content-tertiary">Lệnh:</span>
+                                        <span className="text-labels-tiny text-content-tertiary">Command:</span>
                                         <span className="text-labels-tiny" data-testid="open-trade-type">
                                           <div className="flex items-center capitalize _sellIcon_1le52_57" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="sell-icon">
@@ -2628,12 +2628,12 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div></div>
                                   <div>
                                     <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Khối lượng:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
+                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Volume:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
                                     </div>
                                   </div>
                                   <div>
                                     <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Mã:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">GBPUSD</span></div>
+                                      <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Code:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">GBPUSD</span></div>
                                     </div>
                                   </div>
                                   <div>
@@ -2649,13 +2649,13 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div>
                                     <div className="flex gap-2 p-3">
                                       <div className="w-full">
-                                        <span className="text-labels-medium text-content-secondary">Số píp</span>
+                                        <span className="text-labels-medium text-content-secondary">Pips</span>
                                         <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span className="text-functional-danger">-73.4</span>
                                         </div>
                                       </div>
                                       <div className="w-full">
-                                        <span className="text-labels-medium text-content-secondary">Thời lượng</span>
+                                        <span className="text-labels-medium text-content-secondary">Time</span>
                                         <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:24</span></span>
                                         </div>
@@ -2676,22 +2676,22 @@ const AccountLiveMetriX: React.FC = () => {
                                                   ></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
+                                              <span className="text-headings-headline text-content-primary">Order closing price</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Đóng</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Close</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
                                             </div>
                                             <div className="_currentSubSection_1jkqp_42">
-                                              <div className="mb-2"><span>Hiện tại</span></div>
+                                              <div className="mb-2"><span>Show at</span></div>
                                               <div className="flex pb-2">
                                                 <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
                                                 <span className="flex-1 text-labels-small text-content-primary">
@@ -2722,10 +2722,10 @@ const AccountLiveMetriX: React.FC = () => {
                                                   ></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Quản lý giao dịch</span>
+                                              <span className="text-headings-headline text-content-primary">Transaction management</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Cắt Lỗ</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Stop Loss</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07575</span></span>
                                               </span>
@@ -2737,7 +2737,7 @@ const AccountLiveMetriX: React.FC = () => {
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Chốt Lời</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Take Profit</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
                                               </span>
@@ -2757,28 +2757,28 @@ const AccountLiveMetriX: React.FC = () => {
                                                   <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Kết quả</span>
+                                              <span className="text-headings-headline text-content-primary">Result</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Gross profit</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Phí qua đêm</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Overnight fees</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Phí hoa hồng</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Commission fee</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
                                               </span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Net profit</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
                                               </span>
@@ -2795,10 +2795,10 @@ const AccountLiveMetriX: React.FC = () => {
                                                   <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Thời gian</span>
+                                              <span className="text-headings-headline text-content-primary">Time</span>
                                             </div>
                                             <div className="flex pb-2">
-                                              <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                                              <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
                                               <span className="flex-1 text-labels-small text-content-primary">
                                                 <span>
                                                   <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 03:43:48</span></span>
@@ -2828,7 +2828,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                   </defs>
                                                 </svg>
                                               </span>
-                                              <span className="text-headings-headline text-content-primary">Thống kê giao dịch</span>
+                                              <span className="text-headings-headline text-content-primary">Transaction statistics</span>
                                               <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                   <g clipPath="url(#clip0_17_307)">
@@ -2862,7 +2862,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                 </span>
                                               </div>
                                               <div className="flex pb-2">
-                                                <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MAE</span>
+                                                <span className="flex-1 text-labels-small text-content-tertiary">Time MAE</span>
                                                 <span className="flex-1 text-labels-small text-content-primary">
                                                   <span>
                                                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 09:50:01</span></span>
@@ -2884,7 +2884,7 @@ const AccountLiveMetriX: React.FC = () => {
                                                 </span>
                                               </div>
                                               <div className="flex pb-2">
-                                                <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MFE</span>
+                                                <span className="flex-1 text-labels-small text-content-tertiary">Time MFE</span>
                                                 <span className="flex-1 text-labels-small text-content-primary">
                                                   <span>
                                                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 04:26:33</span></span>
@@ -2901,7 +2901,7 @@ const AccountLiveMetriX: React.FC = () => {
                                     <div className="border-0 border-t-[1px] border-solid border-separators-primary">
                                       <button type="button" className="flex w-full justify-center border-none bg-transparent py-2">
                                         <div className="_showMoreWrapper_1v83m_3" data-testid="show-more-wrapper" data-sentry-component="ShowMore" data-sentry-source-file="ShowMore.tsx">
-                                          <span className="text-labels-small" onClick={() => setShowTrade1(!isShowTrade1)}> {isShowTrade1 ? "Ẩn bớt" : "Hiển thị thêm"}</span>
+                                          <span className="text-labels-small" onClick={() => setShowTrade1(!isShowTrade1)}> {isShowTrade1 ? "Hide" : "Show more"}</span>
                                           <span>
                                             <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={isShowTrade1 ? "_rotatedIcon_1v83m_14" : ""} data-sentry-element="ChevronDownIcon" data-sentry-source-file="ShowMore.tsx">
                                               <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
@@ -2927,7 +2927,7 @@ const AccountLiveMetriX: React.FC = () => {
 
         <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-3 sm:px-0">
           <div className="_mainSectionContainer_1aplf_56">
-            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Lịch kinh tế</h6></div>
+            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Economic Calendar</h6></div>
             <div></div>
           </div>
         </div>
@@ -2940,32 +2940,32 @@ const AccountLiveMetriX: React.FC = () => {
                   <thead>
                     <tr>
                       <th colSpan={1} style={{ width: 219, minWidth: 219, maxWidth: 219 }}>
-                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Mô tả:</div></div>
+                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Description:</div></div>
                       </th>
                       <th colSpan={1} style={{ width: 108, minWidth: 100, maxWidth: 108 }}>
-                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Công cụ:</div></div>
+                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Instrument:</div></div>
                       </th>
                       <th colSpan={1} style={{ width: 108, minWidth: 108, maxWidth: 108 }}>
-                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Ngày:</div></div>
+                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Date:</div></div>
                       </th>
                       <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Hiện tại:</div>
+                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Show at:</div>
                         </div>
                       </th>
                       <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Dự báo:</div>
+                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Forecast:</div>
                         </div>
                       </th>
                       <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Trước:</div>
+                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Before:</div>
                         </div>
                       </th>
                       <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Hoạt động:</div>
+                          <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Work:</div>
                         </div>
                       </th>
                     </tr>
@@ -3245,7 +3245,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </tbody>
                 </table>
                 <div className="absolute left-0 top-0 w-full border-0 border-b border-solid border-separators-primary bg-background-secondary px-3 py-3 text-headings-h6 md:px-6 lg:rounded-t _dayHeaderLite_1hlel_13">
-                  <span className="mr-1 text-content-primary">Thứ Ba</span><span className="text-content-tertiary">24/6</span>
+                  <span className="mr-1 text-content-primary">Monday</span><span className="text-content-tertiary">24/6</span>
                 </div>
               </div>
               <div className="w-full border-0 !border-t border-solid border-separators-primary px-6 py-3">
@@ -3257,7 +3257,7 @@ const AccountLiveMetriX: React.FC = () => {
                   target="_blank"
                   className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 text-center _fullWidth_rcmwj_278"
                 >
-                  Hiển thị lịch kinh tế tuần này
+                  Show this week economic calendar
                 </a>
               </div>
             </div>
@@ -3265,26 +3265,23 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
 
         <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary">
-          CÁC GIÁ TRỊ TRONG METRIX NÀY CHỈ MANG TÍNH CHẤT THÔNG TIN THAM KHẢO. CÁC GIÁ TRỊ GIAO DỊCH TÍNH THEO THỜI GIAN THỰC CÓ THỂ ĐƯỢC TÌM THẤY TRONG NỀN TẢNG GIAO DỊCH.
+          THE VALUES IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING VALUES CAN BE SEEN IN THE TRADING PLATFORM.
         </div>
 
         <div className="footer mb-5 mb-md-auto">
           <div className="row my-4 small">
             <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
-              <a href="#" id="ftmo-cookie-settings" className=""> Các cài đặt cookie </a>
+              <a href="#" id="ftmo-cookie-settings" className=""> Cookie settings </a>
               &nbsp;
-              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Chính sách bảo mật </a>
+              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy">  Privacy policy </a>
               &nbsp;
-              <a href="#" id="footer__link-terms-conditions"> Điều khoản và điều kiện </a>
+              <a href="#" id="footer__link-terms-conditions">  Terms & Conditions </a>
             </div>
 
             <div className="col-12 small">
               <div className="col-12 small">
                 <p className="text-justify">
-                  Tất cả thông tin liên quan đến giao dịch trên các thị trường tài chính được cung cấp trên trang web này chỉ nhằm mục đích nghiên cứu và không mang tính chất như một khuyến nghị đầu tư, kinh doanh cụ thể. Nó cũng không đóng vai trò
-                  như một phân tích cơ hội đầu tư hay một khuyến nghị chung có liên quan đến giao dịch của các công cụ đầu tư. FTMO chỉ cung cấp cho các nhà giao dịch những dịch vụ giao dịch được mô phỏng và công cụ mang tính giáo dục. Các thông
-                  tin trên trang web này không dành cho các cư dân ở bất kỳ quốc gia hoặc khu vực tài phán nào, nơi mà việc chia sẻ hoặc sử dụng chúng sẽ trái với luật pháp hoặc quy định của địa phương. Các công ty của FTMO không hoạt động như một
-                  nhà môi giới và không chấp nhận bất cứ khoản tiền gửi nào của các khách hàng. Giải pháp kỹ thuật cho các nền tảng giao dịch của FTMO và nguồn dữ liệu được cung cấp bởi các tổ chức cung cấp thanh khoản.
+                  All information provided on this site is intended solely for educational purposes related to trading on financial markets and does not serve in any way as a specific investment recommendation, business recommendation, investment opportunity analysis or similar general recommendation regarding the trading of investment instruments. FTMO only provides services of simulated trading and educational tools for traders. The information on this site is not directed at residents in any country or jurisdiction where such distribution or use would be contrary to local laws or regulations. FTMO companies do not act as a broker and do not accept any deposits. The offered technical solution for the FTMO platforms and data feed is powered by liquidity providers.
                 </p>
               </div>
             </div>
