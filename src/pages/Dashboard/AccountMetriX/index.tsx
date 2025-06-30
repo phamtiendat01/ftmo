@@ -80,6 +80,7 @@ interface listDataProps {
 interface listData2Prop {
   balance: string
   time: string
+  equity: string
 }
 
 const options: SelectProps['options'] = [];
@@ -111,7 +112,7 @@ const AccountMetriX: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
   const [listData2, setListData2] = useState<listData2Prop>()
-
+  const [dailySummary, setDailySummary] = useState<dailySummaryProps[]>()
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
   const inputRef = useRef<InputRef>(null);
@@ -122,6 +123,8 @@ const AccountMetriX: React.FC = () => {
 
     if (res.status && res2.status) {
       setListData(res.metrics)
+      const dailyReverse = [...res.metrics.daily_summary].reverse()
+      setDailySummary(dailyReverse)
       setListData2(res2.data)
     }
   }
@@ -259,7 +262,7 @@ const AccountMetriX: React.FC = () => {
 
     const day = date.getDate().toString().padStart(2, '0');
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const month = monthNames[date.getMonth()];
     const year = date.getFullYear();
 
@@ -725,7 +728,7 @@ const AccountMetriX: React.FC = () => {
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Equity</div>
-                      $9,984.24
+                      ${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Average profit</div>
@@ -737,7 +740,7 @@ const AccountMetriX: React.FC = () => {
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Balance</div>
-                      <div>$9,990.84</div>
+                      <div>${Number(listData2?.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div className="fw-bold text-muted">Average loss</div>
@@ -840,7 +843,7 @@ const AccountMetriX: React.FC = () => {
                         <th className="text-primary text-end">Result</th>
                       </tr>
 
-                      {listData?.daily_summary?.map((item, index) => (<tr key={index} className="danger">
+                      {dailySummary?.map((item, index) => (<tr key={index} className="danger">
                         <td>
                           {formatDateToDayMonthShort(item.date)}
                         </td>
@@ -950,7 +953,7 @@ const AccountMetriX: React.FC = () => {
                 </div>
               </div>
 
-              <div className="journal-wrapper">
+              <div className="journal-wrapper" style={{ maxHeight: '750px', overflowY: 'scroll' }}>
                 <table data-page_number="1" className="table trading-journal__table" id="journal">
                   <thead id="journal_th">
                     <tr id="column_names">
@@ -1124,11 +1127,13 @@ const AccountMetriX: React.FC = () => {
                       <th>Log</th>
                     </tr>
                   </thead>
-                  <tbody id="journal_tbody">
+                  <tbody id="journal_tbody" style={{ maxHeight: '750px', overflowY: 'scroll' }}>
                     <tr className="paggination">
                       <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
                     </tr>
+
                     {listData?.journal_closed_trades?.map(item => (<TradingJournalItem data={item} />))}
+                    
                     <tr className="paggination">
                       <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
                     </tr>

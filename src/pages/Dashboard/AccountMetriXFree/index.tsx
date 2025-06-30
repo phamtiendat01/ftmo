@@ -131,6 +131,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [listData2, setListData2] = useState<listDataProps2>()
   const [liveMetrix, setLiveMetrix] = useState<liveMetrixProps>()
   const [countSecond, setCountSecond] = useState<number>(11)
+  const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
 
   const getData = async() => {
 
@@ -140,7 +141,8 @@ const AccountLiveMetriX: React.FC = () => {
     if(res.status && res2.status) {
       setListData(res.metrics)
       setListData2(res2.data)
-      setLiveMetrix(res.metrics)
+      const dailyReverse = [...res.metrics.daily_summary].reverse()
+      setDailySummary(dailyReverse)
     }
   }
 
@@ -328,7 +330,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </button>
                   </div>
                   <div>
-                    <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap">
+                    <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap" onClick={() => getData()}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clipPath="url(#clip0_22_216)">
                           <path
@@ -399,7 +401,7 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
             <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
               <div className="_mainSectionContainer_1aplf_56">
-                <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
+                <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Account</h6></div>
                 <div></div>
               </div>
             </div>
@@ -418,7 +420,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Free Trial:</div>
-                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">1510971109</div>
+                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{id}</div>
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
@@ -473,7 +475,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account size:</div>
-                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>$10,000.00</span></div>
+                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
@@ -1946,7 +1948,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {listData && listData.daily_summary.map((item, index: number) => (<tr key={index} className="">
+                      {dailySummary && dailySummary.map((item, index: number) => (<tr key={index} className="">
                         <td style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
                           <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{formatDateToDayMonthShort(item.date)}</span></div>
                         </td>
