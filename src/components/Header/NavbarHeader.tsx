@@ -230,9 +230,12 @@ const NavbarHeader: React.FC = () => {
                                 </ul>
                             </div>
                             <div className="quick-actions__footer">
-                                <a href="/logout" id="logout_button" className="btn btn-primary w-100" data-clear-local-storage="true">
+                                <div onClick={() => {
+                                    localStorage.removeItem('token')
+                                    window.location.href = '/login'
+                                }} className="btn btn-primary w-100" data-clear-local-storage="true">
                                     Log Out
-                                </a>
+                                </div>
                             </div>
                         </div>
                     </div>

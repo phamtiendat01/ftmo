@@ -430,7 +430,12 @@ const EconomicCalendar = () => {
               </tbody>
             </table>
             <div className="absolute left-0 top-0 w-full border-0 border-b border-solid border-separators-primary bg-background-secondary px-3 py-3 text-headings-h6 md:px-6 lg:rounded-t _dayHeaderLite_1hlel_13">
-              <span className="mr-1 text-content-primary">Thứ Ba</span><span className="text-content-tertiary">24/6</span>
+                <span className="mr-1 text-content-primary">
+                {new Date().toLocaleDateString("en-US", { weekday: "long" })}
+                <span className="text-content-tertiary">
+                  {` ${new Date().getDate()}/${new Date().getMonth() + 1}`}
+                </span>
+                </span>
             </div>
           </div>
           <div className="w-full border-0 !border-t border-solid border-separators-primary px-6 py-3">

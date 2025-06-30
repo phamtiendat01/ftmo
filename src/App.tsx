@@ -8,6 +8,7 @@ import AccountLiveMetriX from 'pages/Dashboard/AccountMetriXFree'
 import AccountMetriX from 'pages/Dashboard/AccountMetriX'
 import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
+import Login from 'pages/Login'
 
 declare global {
   interface Window {
@@ -23,14 +24,13 @@ const App: React.FC = () => {
   const [checkLogin, setCheckLogin] = useState(false)
 
   useEffect(() => {
-    // const notLogin = ['/dang-nhap']
-    const notLogin = ['']
-    // if (notLogin.includes(location.pathname) === false && !token) {
-    //   navigate('/dang-nhap')
-    // }
-    // if (notLogin.includes(location.pathname) === true && token) {
-    //   navigate('/')
-    // }
+    const notLogin = ['/login']
+    if (notLogin.includes(location.pathname) === false && !token) {
+      navigate('/login')
+    }
+    if (notLogin.includes(location.pathname) === true && token) {
+      navigate('/')
+    }
     setCheckLogin(true)
   }, [navigate])
 
@@ -41,7 +41,7 @@ const App: React.FC = () => {
       {checkLogin &&
         <Routes>
           <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
-          {/* <Route path='/' element={<Dashboard />} /> */}
+          <Route path='/login' element={<Login />} />
           <Route path='/profile' element={<Profiles />} />
           <Route path='/account-live-metrix/:id' element={<AccountLiveMetriX />} />
           <Route path='/account-metrix/:id' element={<AccountMetriX />} />
