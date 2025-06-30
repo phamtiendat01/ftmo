@@ -126,6 +126,10 @@ const AccountMetriX: React.FC = () => {
     }
   }
 
+  const refreshData = () => {
+    getData()
+  }
+
   function formatDateToDayMonthShort(dateStr: string): string {
     const date = new Date(dateStr);
 
@@ -326,10 +330,10 @@ const AccountMetriX: React.FC = () => {
             </span>
           </a>
 
-          <a className="actions-bar__link metrix-refresh-button" href="#">
+          <button className="actions-bar__link metrix-refresh-button" onClick={refreshData}>
             <i className="fi fi--refresh actions-bar__icon"></i>
             <span className="actions-bar__label"> Refresh </span>
-          </a>
+          </button>
 
           <a id="btnOpenShareModal" className="btn_open_share_modal actions-bar__link" href="#" onClick={() => setShowModalShare(true)}>
             <i className="fi fi--share actions-bar__icon"></i>
