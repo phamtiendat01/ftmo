@@ -99,7 +99,7 @@ const Dashboard: React.FC = () => {
               </li>
               <li className="nav-item">
                 <a href="/identity" data-notification-target="nav-profile-identity" className="nav-link ">
-                  <span className="nav-link__label">FTMO Identity</span>
+                  <span className="nav-link__label">LUMIR Identity</span>
                 </a>
               </li>
               <li className="nav-item">
@@ -109,7 +109,7 @@ const Dashboard: React.FC = () => {
               </li>
               <li className="nav-item">
                 <a href="/profile/ftmo-points" className="nav-link">
-                  <span className="nav-link__label">FTMO Points</span>
+                  <span className="nav-link__label">LUMIR Points</span>
                 </a>
               </li>
             </ul>
@@ -145,7 +145,7 @@ const Dashboard: React.FC = () => {
               <div className="profile-bio__row">
                 <i className="fi fi--coin-stack fi--primary profile-bio__row-icon"></i>
                 <div is="ftmo-points" data-testid="points" className="profile-bio__row-label">0</div>
-                <span className="profile-bio__points-label">FTMO Points</span>
+                <span className="profile-bio__points-label">LUMIR Points</span>
               </div>
             </div>
             <button
@@ -579,7 +579,7 @@ const Dashboard: React.FC = () => {
                     </div>
                   </div>
                   <div className="alert__content-body">
-                    <div>To update your address to Australia, please contact our FTMO Support team.
+                    <div>To update your address to Australia, please contact our LUMIR Support team.
                       <a href="/customer-support" target="_blank" className="text--danger"> Contact us now. </a>
                     </div>
                   </div>
@@ -644,11 +644,11 @@ const Dashboard: React.FC = () => {
             <div className="col-12 small">
               <div className="col-12 small">
                 <p className="text-justify">
-                  All information related to transactions on financial markets provided on this website is for research purposes only and does not constitute an investment recommendation or specific business advice. It also does not serve as an analysis of investment opportunities or a general recommendation related to the trading of investment instruments. FTMO only provides traders with simulated trading services and educational tools. The information on this website is not intended for residents of any country or jurisdiction where sharing or using it would violate local laws or regulations. FTMO companies do not operate as brokers and do not accept any deposits from clients. Technical solutions for FTMO's trading platforms and data sources are provided by liquidity providers.
+                  All information related to transactions on financial markets provided on this website is for research purposes only and does not constitute an investment recommendation or specific business advice. It also does not serve as an analysis of investment opportunities or a general recommendation related to the trading of investment instruments. LUMIR only provides traders with simulated trading services and educational tools. The information on this website is not intended for residents of any country or jurisdiction where sharing or using it would violate local laws or regulations. LUMIR companies do not operate as brokers and do not accept any deposits from clients. Technical solutions for LUMIR's trading platforms and data sources are provided by liquidity providers.
                 </p>
               </div>
             </div>
-            <div className="col-12 small text-left">2025 © Copyright - FTMO.com Made with <span className="text-danger">❤</span> for trading.</div>
+            <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
             <div className="col-12">
               <small>Version: 2566ae6f </small>
             </div>

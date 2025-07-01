@@ -440,7 +440,7 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>Account Type</td>
                       <td className="text-end">
-                        FTMO
+                        LUMIR
                       </td>
                     </tr>
 
@@ -699,7 +699,7 @@ const AccountMetriX: React.FC = () => {
             <a href="#trading_journal" className="btn btn--fluid btn--metrix"> Trading Journal </a>
           </div>
           <div className="col-6 col-md-3 mt-2 mt-md-auto">
-            <Tooltip title="To utilize our Mentor App, it is necessary to have an active FTMO Challenge, Verification, or an FTMO Account.">
+            <Tooltip title="To utilize our Mentor App, it is necessary to have an active LUMIR Challenge, Verification, or an LUMIR Account.">
               <span data-bs-toggle="tooltip" data-bs-placement="right" >
                 <a className="btn btn--fluid btn--metrix disabled">
                   <span> Mentor App <i className="bi bi-info-circle ms-2"></i> </span>
@@ -865,7 +865,7 @@ const AccountMetriX: React.FC = () => {
           <h6 className="">
             <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="The trades are in the platform time which might differ from CE(S)T">
               Trading Journal
-              <Tooltip title="To utilize our Mentor App, it is necessary to have an active FTMO Challenge, Verification, or an FTMO Account.">
+              <Tooltip title="To utilize our Mentor App, it is necessary to have an active LUMIR Challenge, Verification, or an LUMIR Account.">
                 <i className="bi bi-info-circle journal__tooltip-icon"></i>
               </Tooltip>
             </span>
@@ -1133,7 +1133,7 @@ const AccountMetriX: React.FC = () => {
                     </tr>
 
                     {listData?.journal_closed_trades?.map(item => (<TradingJournalItem data={item} />))}
-                    
+
                     <tr className="paggination">
                       <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
                     </tr>
@@ -1148,7 +1148,7 @@ const AccountMetriX: React.FC = () => {
 
         <div className="portlet bg-primary text-light mt-4">
           <div className="portlet__body pt-0">
-            THE DISPLAYED RESULTS ARE AUTOMATICALLY UPDATED EVERY 10 MINUTES WHENEVER YOU HAVE ACTIVE TRADE(S). IN CASE OF ANY ERRORS, PLEASE CONTACT US AT SUPPORT@FTMO.COM. TRADING RESULTS IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING
+            THE DISPLAYED RESULTS ARE AUTOMATICALLY UPDATED EVERY 10 MINUTES WHENEVER YOU HAVE ACTIVE TRADE(S). IN CASE OF ANY ERRORS, PLEASE CONTACT US AT SUPPORT@LUMIR.COM. TRADING RESULTS IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING
             VALUES CAN BE SEEN IN THE TRADING PLATFORM. <br />
             YOU CAN ALSO REFRESH THE ACCOUNT METRIX VALUES BY <a className="metrix-refresh-button cursor-pointer text-light">CLICKING THIS LINK</a>.
           </div>
@@ -1183,7 +1183,7 @@ const AccountMetriX: React.FC = () => {
                 Version: LUMIR-1.0<br />
               </p>
             </div>
-            <div className="col-12 small text-left">2025 © Copyright - FTMO.com Made with <span className="text-danger">❤</span> for trading.</div>
+            <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
             <div className="col-12">
               <small>Version: fba1627c </small>
             </div>
@@ -1589,7 +1589,7 @@ const AccountMetriX: React.FC = () => {
                       </div>
                     </div>
                     <div className="inline items-center text-body-small text-content-tertiary md:text-body-large">Server:</div>
-                    <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">FTMO-Demo</span></div>
+                    <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">LUMIR-Demo</span></div>
                     <div className="grid min-h-[68px] items-center gap-1">
                       <div className="flex items-center justify-end gap-[8px]">
                         <span className="text-labels-small text-content-tertiary">Copy</span>

@@ -189,7 +189,7 @@ const Dashboard: React.FC = () => {
     }
   }
 
-  const getData = async() => {
+  const getData = async () => {
     const token = localStorage.getItem('token')
     fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
       headers: {
@@ -240,21 +240,21 @@ const Dashboard: React.FC = () => {
   }
 
   useEffect(() => {
-      if (countSecond === 10) {
-        getData()
-      }
-  
-      if (countSecond === 0) {
-        setCountSecond(10)
-        return
-      }
-  
-      const timer = setTimeout(() => {
-        setCountSecond(prev => prev - 1)
-      }, 1000)
-  
-      return () => clearTimeout(timer)
-    }, [countSecond, countUpdate])
+    if (countSecond === 10) {
+      getData()
+    }
+
+    if (countSecond === 0) {
+      setCountSecond(10)
+      return
+    }
+
+    const timer = setTimeout(() => {
+      setCountSecond(prev => prev - 1)
+    }, 1000)
+
+    return () => clearTimeout(timer)
+  }, [countSecond, countUpdate])
 
   return (
     <Layout>
@@ -396,7 +396,7 @@ const Dashboard: React.FC = () => {
                 <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
               </div>
               <h6 className="_itemTitle_1aplf_17 text-headings-h6">
-                FTMO account
+                LUMIR account
               </h6>
             </div>
             <div>
@@ -623,7 +623,7 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                No eligibility for FTMO Account
+                No eligibility for LUMIR Account
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -788,14 +788,14 @@ const Footer = () => {
                 </span>
               </div>
               <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
-                FTMO Challenge
+                LUMIR Challenge
               </h3>
               <div className="mb-3 text-headings-headline text-functional-active">
-                Trade up to $200,000 FTMO Account
+                Trade up to $200,000 LUMIR Account
               </div>
               <div className="mx-5 mb-3 text-body-small text-content-tertiary">
                 Show us your trading skills. Pass the Evaluation Course and
-                receive the FTMO Account!
+                receive the LUMIR Account!
               </div>
             </div>
             <ul className="mb-0 list-none p-6">
@@ -819,7 +819,7 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                We provide you with up to $200,000 FTMO Account
+                We provide you with up to $200,000 LUMIR Account
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -892,7 +892,7 @@ const Footer = () => {
               href="/start-challenge"
               className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 relative z-0 mt-3 _fullWidth_rcmwj_278"
             >
-              Start FTMO Challenge
+              Start LUMIR Challenge
             </a>
           </div>
         </div>
@@ -928,17 +928,17 @@ const Footer = () => {
               does not serve in any way as a specific investment recommendation,
               business recommendation, investment opportunity analysis or
               similar general recommendation regarding the trading of investment
-              instruments. FTMO only provides services of simulated trading and
+              instruments. LUMIR only provides services of simulated trading and
               educational tools for traders. The information on this site is not
               directed at residents in any country or jurisdiction where such
               distribution or use would be contrary to local laws or
-              regulations. FTMO companies do not act as a broker and do not
-              accept any deposits. The offered technical solution for the FTMO
+              regulations. LUMIR companies do not act as a broker and do not
+              accept any deposits. The offered technical solution for the LUMIR
               platforms and data feed is powered by liquidity providers.
             </p>
           </div>
           <div className="col-12 small text-left">
-            2025 © Copyright - FTMO.com Made with{" "}
+            2025 © Copyright - LUMIR.com Made with{" "}
             <span className="text-danger">❤</span> for trading.
           </div>
           <div className="col-12">

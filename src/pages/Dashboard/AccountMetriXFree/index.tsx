@@ -72,7 +72,7 @@ interface listDataProps {
   journal_closed_trades: journalClosedTradesProps[]
 }
 
-interface TransactionItemProps{
+interface TransactionItemProps {
   SymbolName: string
   TradeType: number
   VolumeInUnits: number
@@ -100,7 +100,7 @@ interface TransactionItemProps{
 }
 
 
-interface listDataProps2{
+interface listDataProps2 {
   login_id: string
   extra_id: string
   equity: string
@@ -124,12 +124,12 @@ const AccountLiveMetriX: React.FC = () => {
   const [countSecond, setCountSecond] = useState<number>(11)
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
 
-  const getData = async() => {
+  const getData = async () => {
 
     const res = await mixGetV2(`/page/live-metrix?account_number=${id}`)
     const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${id}`)
 
-    if(res.status && res2.status) {
+    if (res.status && res2.status) {
       setListData(res.metrics)
       setListData2(res2.data)
       const dailyReverse = [...res.metrics.daily_summary].reverse()
@@ -166,7 +166,7 @@ const AccountLiveMetriX: React.FC = () => {
   }, [countSecond])
 
   useEffect(() => {
-    const percentage = Number((Number(listData?.consistency_score)*100).toFixed(0));
+    const percentage = Number((Number(listData?.consistency_score) * 100).toFixed(0));
     const fadeCount = 5
     const subArcs = document.querySelectorAll('g.subArc');
     const total = subArcs.length;
@@ -175,11 +175,11 @@ const AccountLiveMetriX: React.FC = () => {
     let color: string
 
     if (percentage < 30) {
-      color='#FF3648'
+      color = '#FF3648'
     } else if (percentage >= 80 && percentage <= 100) {
-      color='#03C7B4'
+      color = '#03C7B4'
     } else {
-      color='#fe9b07'
+      color = '#fe9b07'
     }
 
     subArcs.forEach((el, index) => {
@@ -225,7 +225,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-              <a href="/metrix/1510971109" className="text-labels-medium _link_x7nfb_12">MetriX Application</a>
+              <a href="/account-metrix/1510971109" className="text-labels-medium _link_x7nfb_12">MetriX Application</a>
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
@@ -471,7 +471,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account Type:</div>
-                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">FTMO</div>
+                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">LUMIR</div>
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
@@ -569,7 +569,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </svg>
                     </Tooltip>
                   </div>
-                  
+
                   <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
                     <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
@@ -649,9 +649,9 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="h-px bg-separators-primary mb-6"></div>
               <div className="relative xl:min-h-[300px] xl:flex-grow">
                 {listData && listData2 &&
-                  <HightChart listData={listData} listData2={listData2}/>
+                  <HightChart listData={listData} listData2={listData2} />
                 }
-                
+
                 {/* <div data-testid="lightweight-chart" className="absolute inset-0">
                   <div
                     className="tv-lightweight-charts"
@@ -724,7 +724,7 @@ const AccountLiveMetriX: React.FC = () => {
                     {listData2 && listData2.positions.map((item: TransactionItemProps, index: number) => (
                       <TransactionItem data={item} key={index} />
                     ))}
-                    
+
                   </tbody>
                 </table>
 
@@ -1573,7 +1573,7 @@ const AccountLiveMetriX: React.FC = () => {
                               fontWeight: 600,
                               textAnchor: 'middle',
                             }}
-                          >{listData && (Number(listData.consistency_score)*100).toFixed(2)}%</text>
+                          >{listData && (Number(listData.consistency_score) * 100).toFixed(2)}%</text>
                         </g>
                         <g className="tick-value" transform="translate(-7.985230440704399, 112.57407997142886)">
                           <text
@@ -1633,7 +1633,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </g>
                     </svg>
                   </div>
-                  <div className="_scoreLevelLabel_1l4jq_65 _scoreLevelLabelPoor_1l4jq_87" style={{ color: Number((Number(listData?.consistency_score)*100).toFixed(2)) > 50 ? '#03C7B4' : '#FF3648' }}>{listData && Number((Number(listData.consistency_score)*100).toFixed(2)) > 50 ? 'Good' : 'Poor'}</div>
+                  <div className="_scoreLevelLabel_1l4jq_65 _scoreLevelLabelPoor_1l4jq_87" style={{ color: Number((Number(listData?.consistency_score) * 100).toFixed(2)) > 50 ? '#03C7B4' : '#FF3648' }}>{listData && Number((Number(listData.consistency_score) * 100).toFixed(2)) > 50 ? 'Good' : 'Poor'}</div>
                 </div>
               </div>
             </div>
@@ -1680,10 +1680,10 @@ const AccountLiveMetriX: React.FC = () => {
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Number(listData?.balance_init)*0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_daily_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
                   <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="flex justify-end">
@@ -1702,10 +1702,10 @@ const AccountLiveMetriX: React.FC = () => {
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss  <span>-${listData && <span>{(Number(listData?.balance_init)*0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss  <span>-${listData && <span>{(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</span></div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_loss)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
                   <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="flex justify-end">
@@ -1727,7 +1727,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div className="text-body-small text-content-active md:text-body-medium">Profit Target <span>$500</span></div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>{Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.sum_net_profit) / Number(listData.balance_init))*100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>{Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
                   <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="flex justify-end">
@@ -1841,7 +1841,7 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Win rate</div>
-                  <div className="text-center text-buttons-large text-functional-success">{listData ? (Number(listData.win_rate)*100).toFixed(2) : '-'} %</div>
+                  <div className="text-center text-buttons-large text-functional-success">{listData ? (Number(listData.win_rate) * 100).toFixed(2) : '-'} %</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Average profit</div>
@@ -1946,7 +1946,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                         <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                         <td style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                          <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? (Number(item.result)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                          <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? (Number(item.result) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                         </td>
                       </tr>))}
                     </tbody>
@@ -2963,7 +2963,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="col-12 small text-left">2025 © Copyright - FTMO.com Made with <span className="text-danger">❤</span> for trading.</div>
+            <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
             <div className="col-12">
               <small>Version: 720ddb17 </small>
             </div>

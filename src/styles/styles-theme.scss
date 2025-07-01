@@ -22371,7 +22371,7 @@ select:disabled {
 .brand__image {
     display: block;
     width: 126px;
-    height: 40px;
+    max-height: 40px;
     flex: 0 0 auto;
     position: relative
 }
@@ -22392,9 +22392,9 @@ select:disabled {
     mask-position: center;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
-    -webkit-mask-image: url(./icons/ftmo.svg);
-    mask-image: url(./icons/ftmo.svg);
-    background-color: #fff
+    // -webkit-mask-image: url(./icons/ftmo.svg);
+    // mask-image: url(./icons/ftmo.svg);
+    // background-color: #fff
 }
 
 .theme-dark .brand__image:before {
