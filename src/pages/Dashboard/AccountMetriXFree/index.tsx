@@ -224,15 +224,15 @@ const AccountLiveMetriX: React.FC = () => {
                   <clipPath id="clip0_17_303"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                 </defs>
               </svg>
-              <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Nhà giao dịch</a>
+              <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Trader</a>
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-              <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Tổng quan về các tài khoản</a>
+              <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Overview of accounts</a>
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-              <a href="/metrix/1510971109" className="text-labels-medium _link_x7nfb_12">Ứng dụng MetriX</a>
+              <a href="/metrix/1510971109" className="text-labels-medium _link_x7nfb_12">MetriX Application</a>
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
