@@ -25,6 +25,7 @@ const Dashboard: React.FC = () => {
   const [newAccountModal, setNewAccountModal] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState("");
   const [countUpdate, setCountUpdate] = useState<number>(0)
+  const [countSecond, setCountSecond] = useState<number>(11)
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -188,7 +189,7 @@ const Dashboard: React.FC = () => {
     }
   }
 
-  useEffect(() => {
+  const getData = async() => {
     const token = localStorage.getItem('token')
     fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
       headers: {
@@ -236,7 +237,24 @@ const Dashboard: React.FC = () => {
         }));
       })
       .catch((error) => console.error("Error fetching accounts:", error));
-  }, [countUpdate]);
+  }
+
+  useEffect(() => {
+      if (countSecond === 10) {
+        getData()
+      }
+  
+      if (countSecond === 0) {
+        setCountSecond(10)
+        return
+      }
+  
+      const timer = setTimeout(() => {
+        setCountSecond(prev => prev - 1)
+      }, 1000)
+  
+      return () => clearTimeout(timer)
+    }, [countSecond, countUpdate])
 
   return (
     <Layout>

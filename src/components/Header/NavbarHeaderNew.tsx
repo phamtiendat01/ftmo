@@ -53,55 +53,55 @@ const Sidebar: React.FC = () => {
                 <span className="icon-link__text">Accounts Overview</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navPremium" id="menuPremium" href="/premium">
+            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navPremium" id="menuPremium" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--premium"></i>
                 <span className="icon-link__text">Premium</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link active" data-testid="navProfile" data-notification-target="3" id="menuProfile" href="/profile">
+            </a></li><li className="sidebar__item"><a className="sidebar__link active" data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user"></i>
                 <span className="icon-link__text">Profile</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="/traders/">
+            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user-duo"></i>
                 <span className="icon-link__text">FTMO Traders</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" href="/trading-academy">
+            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--tutor"></i>
                 <span className="icon-link__text">FTMO Academy</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navBilling" data-notification-target="4" id="menuBilling" href="/billing">
+            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navBilling" data-notification-target="4" id="menuBilling" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--price-tag"></i>
                 <span className="icon-link__text">Billing</span>
               </div>
 
-              <span data-notification-badge="" className="badge badge--sm badge--primary badge--outlined">3</span></a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navLeaderboard" id="menuLeaderboard" href="/leaderboard">
+              <span data-notification-badge="" className="badge badge--sm badge--primary badge--outlined">3</span></a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navLeaderboard" id="menuLeaderboard" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--trophy"></i>
                   <span className="icon-link__text">Leaderboard</span>
                 </div>
 
-              </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navCertificates" id="menuCertificates" href="/certificates">
+              </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navCertificates" id="menuCertificates" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--achievement-filled"></i>
                   <span className="icon-link__text">Certificates</span>
                 </div>
 
-              </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navDownloads" id="menuDownloads" href="/downloads">
+              </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navDownloads" id="menuDownloads" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--download"></i>
                   <span className="icon-link__text">Downloads</span>
                 </div>
 
-              </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navSocialMedia" id="menuSocialMedia" href="/social-media">
+              </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navSocialMedia" id="menuSocialMedia" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--social-media"></i>
                   <span className="icon-link__text">Social Media</span>
@@ -122,7 +122,7 @@ const Sidebar: React.FC = () => {
               <div className={`sidebar__collapse ${isOpen ? "show" : ""}`}>
                 <ul className="collapse__links">
                   <li className="collapse__item">
-                    <a className="sidebar__link " data-testid="navEconomicCalendar" id="menuEconomicCalendar" href="/economic-calendar">
+                    <a className="sidebar__link " data-testid="navEconomicCalendar" id="menuEconomicCalendar" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ecal"></i>
                         <span className="icon-link__text">Economic Calendar</span>
@@ -134,61 +134,61 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">Symbols & Updates</span>
                       </div>
                     </a>
-                    <a className="sidebar__link " data-testid="navTicker" id="menuTicker" href="/ticker">
+                    <a className="sidebar__link " data-testid="navTicker" id="menuTicker" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ticker"></i>
                         <span className="icon-link__text">Ticker</span>
                       </div>
                     </a>
-                    <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/trader-analysis">
+                    <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--person-in-loupe"></i>
                         <span className="icon-link__text">Trader's Analysis</span>
                       </div>
                     </a>
-                    <a className="sidebar__link" id="menuTimezoneConverter">
+                    <a className="sidebar__link" id="menuTimezoneConverter" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--map-pointer"></i>
                         <span className="icon-link__text">Timezone Converter</span>
                       </div>
 
                     </a>
-                    <a className="sidebar__link locked" data-testid="navPartnershipDeals" id="menuPartnershipDeals" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này.">
+                    <a className="sidebar__link locked" data-testid="navPartnershipDeals" id="menuPartnershipDeals" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--deal"></i>
                         <span className="icon-link__text">Partnership Deals</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này.">
+                    <a className="sidebar__link locked" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-laptop"></i>
                         <span className="icon-link__text">Equity Simulator</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navStatisticalApp" id="menuStatisticalApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này.">
+                    <a className="sidebar__link locked" data-testid="navStatisticalApp" id="menuStatisticalApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-bordered"></i>
                         <span className="icon-link__text">Statistical App</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navSizePositionCalculator" id="menuSizePositionCalculator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này.">
+                    <a className="sidebar__link locked" data-testid="navSizePositionCalculator" id="menuSizePositionCalculator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--calc"></i>
                         <span className="icon-link__text">Calculators</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navMentorApp" id="menuMentorApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này.">
+                    <a className="sidebar__link locked" data-testid="navMentorApp" id="menuMentorApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--presentation-checked"></i>
                         <span className="icon-link__text">Mentor App</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navPerformanceCoach" id="menuPerformanceCoach" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải là Nhà giao dịch FTMO để có quyền truy cập vào tính năng này.">
+                    <a className="sidebar__link locked" data-testid="navPerformanceCoach" id="menuPerformanceCoach" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải là Nhà giao dịch FTMO để có quyền truy cập vào tính năng này." href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--performance-coaching"></i>
                         <span className="icon-link__text">Performance Coaching</span>
@@ -210,13 +210,13 @@ const Sidebar: React.FC = () => {
               <div className={`sidebar__collapse ${isOpenSP ? "show" : ""}`}>
                 <ul className="collapse__links">
                   <li className="collapse__item">
-                    <a className="sidebar__link " data-testid="navCustomerSupport" data-notification-target="2" id="menuCustomerSupport" href="/customer-support">
+                    <a className="sidebar__link " data-testid="navCustomerSupport" data-notification-target="2" id="menuCustomerSupport" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--message"></i>
                         <span className="icon-link__text">Send message</span>
                       </div>
 
-                    </a><a className="sidebar__link " data-testid="navLiveChat" id="openLiveChat">
+                    </a><a className="sidebar__link " data-testid="navLiveChat" id="openLiveChat" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--chat"></i>
                         <span className="icon-link__text">Live Chat </span>
@@ -266,7 +266,7 @@ const Sidebar: React.FC = () => {
               <div className="sidebar__separator "></div>
             </li>
             <li className="sidebar__item" onClick={toggleTheme}>
-              <a className="sidebar__link">
+              <a className="sidebar__link" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon illustration illustration__daylight"></i>
                   <span className="icon-link__text dark-mode-text">Dark mode</span>

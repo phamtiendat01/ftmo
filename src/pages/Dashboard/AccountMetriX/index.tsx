@@ -1166,10 +1166,21 @@ const AccountMetriX: React.FC = () => {
 
             <div className="col-12 small">
               <p>
-                All information provided on this site is intended solely for educational purposes related to trading on financial markets and does not serve in any way as a specific investment recommendation, business recommendation, investment
-                opportunity analysis or similar general recommendation regarding the trading of investment instruments. FTMO only provides services of simulated trading and educational tools for traders. The information on this site is not directed
-                at residents in any country or jurisdiction where such distribution or use would be contrary to local laws or regulations. FTMO companies do not act as a broker and do not accept any deposits. The offered technical solution for the
-                FTMO platforms and data feed is powered by liquidity providers.
+                Disclaimer<br />
+
+                All information and features provided on this platform are intended solely for educational, behavioral analysis, and performance optimization purposes in the context of trading. BeQ Ops LUMIR is not a broker, financial advisor, or investment service provider, and does not offer or facilitate real-money trading or financial transactions.<br />
+
+                The platform delivers AI-powered behavioral tracking, risk monitoring, and discipline coaching tools to help traders and trading teams enhance their decision-making, consistency, and capital management skills in simulated or real-market environments.<br />
+
+                Nothing on this platform should be interpreted as investment advice, an offer to buy or sell any financial instrument, or a solicitation for capital.<br />
+
+                Access to this platform may be restricted in certain jurisdictions where its use could be considered contrary to local laws or regulations.<br />
+
+                BeQ Holdings does not accept deposits or manage funds on behalf of users.<br />
+
+                © 2025 BeQ Ops LUMIR — Behavioral Intelligence for Disciplined Trading.<br />
+                Built with clarity, integrity, and purpose.<br />
+                Version: LUMIR-1.0<br />
               </p>
             </div>
             <div className="col-12 small text-left">2025 © Copyright - FTMO.com Made with <span className="text-danger">❤</span> for trading.</div>

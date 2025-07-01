@@ -68,6 +68,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const [showDetail, setShowDetail] = useState(true);
     const [listData, setListData] = useState<listDataProp>()
     const [listData2, setListData2] = useState<listData2Prop>()
+    const [countSecond, setCountSecond] = useState<number>(11)
 
     function formatDateTime(input: string): string {
         const date = new Date(input);
@@ -81,19 +82,36 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         return `${day} ${month} ${year}`;
     }
 
-    useEffect(() => {
-        const getData = async () => {
-            const res = await mixGetV2(`/ctrader/live-trading?account_number=${accountId}`)
-            const res2 = await mixGetV2(`/ctrader/page/metrix?account_number=${accountId}`)
+    const getData = async () => {
+        const res = await mixGetV2(`/ctrader/live-trading?account_number=${accountId}`)
+        const res2 = await mixGetV2(`/ctrader/page/metrix?account_number=${accountId}`)
 
-            if (res.status) {
-                setListData(res.data)
-                setListData2(res2.metrics)
-            }
+        if (res.status) {
+            setListData(res.data)
+            setListData2(res2.metrics)
         }
+    }
 
+    useEffect(() => {
         getData()
     }, [accountId])
+
+    useEffect(() => {
+    if (countSecond === 10) {
+        getData()
+    }
+
+    if (countSecond === 0) {
+        setCountSecond(10)
+        return
+    }
+
+    const timer = setTimeout(() => {
+        setCountSecond(prev => prev - 1)
+    }, 1000)
+
+    return () => clearTimeout(timer)
+    }, [countSecond])
 
     return (
             <div className="flex flex-col gap-3">
@@ -295,16 +313,16 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <div
                                             className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData2?.net_profit_today) > 0
+                                                ${Number(listData?.profit) > 0
                                                     ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                    : Number(listData2?.net_profit_today) < 0
+                                                    : Number(listData?.profit) < 0
                                                         ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                         : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 }`}
                                             data-sentry-component="BalanceNumber"
                                             data-sentry-source-file="BalanceNumber.tsx"
                                         >
-                                            <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                            <span>{Number(listData?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
                                         </div>
                                     </div>
                                     <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">

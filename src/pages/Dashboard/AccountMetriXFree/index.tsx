@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Layout from 'Layout'
 import './AccountLiveMetriX.scss'
-import ChartLine from './ChartLine'
 import HightChart from './HightChart'
 import { Tooltip } from 'antd';
 import { mixGetV2 } from 'services/mixin';
@@ -48,6 +47,7 @@ interface listDataProps {
   today_permitted_loss: number
   max_permitted_loss: number
   net_profit_today: number
+  sharpe_ratio: number
   timeseries_by_trades: {
     x: string
     y: string
@@ -111,14 +111,6 @@ interface listDataProps2{
   positions: any
 }
 
-interface liveMetrixProps{
-  total_trades: number
-  today_balance: number
-  net_profit_before_today: number
-  today_permitted_loss: number
-  balance_init: number
-}
-
 const AccountLiveMetriX: React.FC = () => {
   const { id } = useParams()
 
@@ -129,7 +121,6 @@ const AccountLiveMetriX: React.FC = () => {
   const [isShowTrade1, setShowTrade1] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
   const [listData2, setListData2] = useState<listDataProps2>()
-  const [liveMetrix, setLiveMetrix] = useState<liveMetrixProps>()
   const [countSecond, setCountSecond] = useState<number>(11)
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
 
@@ -1870,7 +1861,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Sharpe Ratio</div>
-                  <div className="text-center text-buttons-large text-content-primary">–</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.sharpe_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary"> Average RRR </div>
@@ -2954,7 +2945,21 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="col-12 small">
               <div className="col-12 small">
                 <p className="text-justify">
-                  All information provided on this site is intended solely for educational purposes related to trading on financial markets and does not serve in any way as a specific investment recommendation, business recommendation, investment opportunity analysis or similar general recommendation regarding the trading of investment instruments. FTMO only provides services of simulated trading and educational tools for traders. The information on this site is not directed at residents in any country or jurisdiction where such distribution or use would be contrary to local laws or regulations. FTMO companies do not act as a broker and do not accept any deposits. The offered technical solution for the FTMO platforms and data feed is powered by liquidity providers.
+                  Disclaimer<br />
+
+                  All information and features provided on this platform are intended solely for educational, behavioral analysis, and performance optimization purposes in the context of trading. BeQ Ops LUMIR is not a broker, financial advisor, or investment service provider, and does not offer or facilitate real-money trading or financial transactions.<br />
+
+                  The platform delivers AI-powered behavioral tracking, risk monitoring, and discipline coaching tools to help traders and trading teams enhance their decision-making, consistency, and capital management skills in simulated or real-market environments.<br />
+
+                  Nothing on this platform should be interpreted as investment advice, an offer to buy or sell any financial instrument, or a solicitation for capital.<br />
+
+                  Access to this platform may be restricted in certain jurisdictions where its use could be considered contrary to local laws or regulations.<br />
+
+                  BeQ Holdings does not accept deposits or manage funds on behalf of users.<br />
+
+                  © 2025 BeQ Ops LUMIR — Behavioral Intelligence for Disciplined Trading.<br />
+                  Built with clarity, integrity, and purpose.<br />
+                  Version: LUMIR-1.0<br />
                 </p>
               </div>
             </div>

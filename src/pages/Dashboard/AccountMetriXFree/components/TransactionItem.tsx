@@ -90,7 +90,7 @@ const TransactionItem = (props: TransactionItemProps) => {
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 0 ? 'rotate(90deg)' : '', color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>
                 <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
               </svg>
-              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">{data.TradeType === 1 ? 'Buy' : 'Sell'}</span>
+              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>{data.TradeType === 1 ? 'Buy' : 'Sell'}</span>
             </div>
           </div>
         </td>
