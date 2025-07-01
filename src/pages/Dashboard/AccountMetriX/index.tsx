@@ -1183,10 +1183,10 @@ const AccountMetriX: React.FC = () => {
                 Version: LUMIR-1.0<br />
               </p>
             </div>
-            <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
+            {/* <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
             <div className="col-12">
               <small>Version: fba1627c </small>
-            </div>
+            </div> */}
           </div>
         </div>
 

@@ -22371,9 +22371,17 @@ select:disabled {
 .brand__image {
     display: block;
     width: 126px;
-    max-height: 40px;
+    max-height: 28px;
     flex: 0 0 auto;
-    position: relative
+    position: relative;
+    @media screen and ( min-width: 991px ) {
+        img {
+            width: auto;
+            height: 28px;
+            display: block;
+            object-fit: contain
+        }
+    }
 }
 
 .brand__image:before {

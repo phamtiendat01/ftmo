@@ -215,7 +215,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </g>
                 <defs>
                   <clipPath id="clip0_17_303"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                </defs>
+                </defs>``
               </svg>
               <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Trader</a>
             </div>
@@ -2963,10 +2963,10 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
+            {/* <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
             <div className="col-12">
               <small>Version: 720ddb17 </small>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

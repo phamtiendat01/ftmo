@@ -937,13 +937,13 @@ const Footer = () => {
               platforms and data feed is powered by liquidity providers.
             </p>
           </div>
-          <div className="col-12 small text-left">
+          {/* <div className="col-12 small text-left">
             2025 © Copyright - LUMIR.com Made with{" "}
             <span className="text-danger">❤</span> for trading.
           </div>
           <div className="col-12">
             <small>Version: 375a29ca </small>
-          </div>
+          </div> */}
         </div>
       </div>
 

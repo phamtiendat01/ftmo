@@ -648,10 +648,10 @@ const Dashboard: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
+            {/* <div className="col-12 small text-left">2025 © Copyright - LUMIR.com Made with <span className="text-danger">❤</span> for trading.</div>
             <div className="col-12">
               <small>Version: 2566ae6f </small>
-            </div>
+            </div> */}
           </div>
         </div>
       </>
