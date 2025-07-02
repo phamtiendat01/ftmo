@@ -36,9 +36,9 @@ const Sidebar: React.FC = () => {
       <div className="sidebar__content">
         <div className="sidebar__header">
           <div className="sidebar__button-group">
-            <a href="/start-challenge" target="_self" className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
+            <button className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
               New LUMIRs Challenge
-            </a>
+            </button>
           </div>
         </div>
         <div className="sidebar__links-wrapper">

@@ -417,7 +417,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Start:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    20 thg 6 2025
+                    20 Jun 2025
                     <span className="relative bottom-[2px] ml-1 text-content-tertiary">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clipPath="url(#clip0_17_307)">
@@ -442,7 +442,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">End:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    03 thg 7 2025
+                    03 Jul 2025
                     <span className="relative bottom-[2px] ml-1 text-content-tertiary" data-state="closed">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g clipPath="url(#clip0_17_307)">
