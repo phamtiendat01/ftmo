@@ -312,11 +312,11 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                 </div>
                             </div>
                             <div className="inline items-center text-body-small text-content-tertiary md:text-body-large">Server:</div>
-                            <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">FTMO-Demo</span></div>
+                            <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">LUMIR-Demo</span></div>
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
                                     <span className="text-labels-small text-content-tertiary">Copy</span>
-                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard('FTMO-Demo')}>
+                                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard('LUMIR-Demo')}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                 <g clip-path="url(#clip0_6_2803)">
@@ -515,8 +515,8 @@ const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string
                 <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">{type.charAt(0).toUpperCase() + type.slice(1)}  password change</h2>
                 <div className="flex-grow"></div>
                 <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                    <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary" 
-                    onClick={() => onBack()} aria-label="close-modal" data-sentry-component="CloseButton" data-sentry-source-file="CloseButton.tsx" 
+                    <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary"
+                        onClick={() => onBack()} aria-label="close-modal" data-sentry-component="CloseButton" data-sentry-source-file="CloseButton.tsx"
                     >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M2.72477 1L1.05505 2.66972L10.3578 11.9725L1 21.3486L2.65138 23L12.0275 13.6422L21.3853 23L23.055 21.3303L13.6972 11.9725L23 2.66972L21.3303 1L12.0275 10.3028L2.72477 1Z" fill="currentColor"></path>

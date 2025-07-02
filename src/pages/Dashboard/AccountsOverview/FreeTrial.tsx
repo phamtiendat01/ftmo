@@ -26,7 +26,7 @@ const Dashboard: React.FC = () => {
                 <h5 className="m-0 text-headings-h5 text-content-primary">Start Free Trial</h5>
                 <div className="mb-3 mt-2 text-labels-small text-content-tertiary">
                   Use this opportunity to get the feel of our Trading Objectives without risking anything. Be disciplined and manage your risk carefully.
-                  <div className="mt-2 lg:mt-0">Our 14-day Free Trial is a shortened version of the FTMO Challenge so you practice trading with us.</div>
+                  <div className="mt-2 lg:mt-0">Our 14-day Free Trial is a shortened version of the LUMIR Challenge so you practice trading with us.</div>
                 </div>
                 <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
                 <h6 className="m-0 mt-6 text-headings-h6 text-content-primary">Account Balance</h6>

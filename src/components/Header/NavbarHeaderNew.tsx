@@ -37,7 +37,7 @@ const Sidebar: React.FC = () => {
         <div className="sidebar__header">
           <div className="sidebar__button-group">
             <a href="/start-challenge" target="_self" className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
-              New FTMO Challenge
+              New LUMIRs Challenge
             </a>
           </div>
         </div>
@@ -68,13 +68,13 @@ const Sidebar: React.FC = () => {
             </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user-duo"></i>
-                <span className="icon-link__text">FTMO Traders</span>
+                <span className="icon-link__text">LUMIR Traders</span>
               </div>
 
             </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--tutor"></i>
-                <span className="icon-link__text">FTMO Academy</span>
+                <span className="icon-link__text">LUMIR Academy</span>
               </div>
 
             </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navBilling" data-notification-target="4" id="menuBilling" href="#">
@@ -153,42 +153,42 @@ const Sidebar: React.FC = () => {
                       </div>
 
                     </a>
-                    <a className="sidebar__link locked" data-testid="navPartnershipDeals" id="menuPartnershipDeals" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
+                    <a className="sidebar__link locked" data-testid="navPartnershipDeals" id="menuPartnershipDeals" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--deal"></i>
                         <span className="icon-link__text">Partnership Deals</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
+                    <a className="sidebar__link locked" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-laptop"></i>
                         <span className="icon-link__text">Equity Simulator</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navStatisticalApp" id="menuStatisticalApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
+                    <a className="sidebar__link locked" data-testid="navStatisticalApp" id="menuStatisticalApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-bordered"></i>
                         <span className="icon-link__text">Statistical App</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navSizePositionCalculator" id="menuSizePositionCalculator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
+                    <a className="sidebar__link locked" data-testid="navSizePositionCalculator" id="menuSizePositionCalculator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--calc"></i>
                         <span className="icon-link__text">Calculators</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navMentorApp" id="menuMentorApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải mua một Thử thách FTMO để có quyền truy cập vào tính năng này." href="#">
+                    <a className="sidebar__link locked" data-testid="navMentorApp" id="menuMentorApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--presentation-checked"></i>
                         <span className="icon-link__text">Mentor App</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navPerformanceCoach" id="menuPerformanceCoach" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" data-bs-title="Cần phải là Nhà giao dịch FTMO để có quyền truy cập vào tính năng này." href="#">
+                    <a className="sidebar__link locked" data-testid="navPerformanceCoach" id="menuPerformanceCoach" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--performance-coaching"></i>
                         <span className="icon-link__text">Performance Coaching</span>

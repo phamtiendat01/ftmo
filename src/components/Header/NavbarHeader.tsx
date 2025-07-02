@@ -59,7 +59,9 @@ const NavbarHeader: React.FC = () => {
                     >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
-                    <a href="/accounts-overview" className="brand__image "></a>
+                    <a href="/accounts-overview" className="brand__image ">
+                        <img src="/images/logo-lumir-trang.svg" alt="logo" />
+                    </a>
 
                     <div className="navbar__buttons">
                         <span
@@ -181,7 +183,7 @@ const NavbarHeader: React.FC = () => {
                                     <div className="quick-actions__header-subtitle">
                                         <i className="fi fi--coin-stack fi--primary quick-actions__header-body-icon"></i>
                                         <span data-testid="points" className="quick-actions-points__total me-1">0</span>
-                                        <span className="">FTMO Points</span>
+                                        <span className="">LUMIR Points</span>
                                     </div>
                                 </div>
                                 <button type="button" className="btn btn--close top-bar__close top-bar__close--quick-actions" onClick={toggleActions}></button>
