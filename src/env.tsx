@@ -1,5 +1,5 @@
-export const API_URL = 'https://sanbox-api-sociallistening.buso.asia'
-// export const API_URL = ' https://ftmo-api-dev.buso.asia';
+// export const API_URL = 'https://sanbox-api-sociallistening.buso.asia'
+export const API_URL = ' https://ftmo-api-dev.buso.asia';
 export const DOMAIN_API = 'beq.busodevelopers.com'
 export const SITE_ID = 343
 export const API_URL_v2 = 'https://fund-forge-api.wealthfarming.org';
