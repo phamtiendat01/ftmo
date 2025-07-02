@@ -322,6 +322,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             data-sentry-component="BalanceNumber"
                                             data-sentry-source-file="BalanceNumber.tsx"
                                         >
+                                            
                                             <span>{Number(listData?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
                                         </div>
                                     </div>
@@ -351,9 +352,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <div
                                             className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.profit) > 0
+                                                ${Number(listData?.equity) > 0
                                                     ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                    : Number(listData?.profit) < 0
+                                                    : Number(listData?.equity) < 0
                                                         ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                         : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 }`}

@@ -9,6 +9,9 @@ import AccountMetriX from 'pages/Dashboard/AccountMetriX'
 import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import Login from 'pages/Login'
+import AccountManager from 'pages/Dashboard/Manager'
+import AccountInfoPage from 'pages/Profiles/accountInfoPage'
+import AccountSecurityoPage from 'pages/Profiles/accountSecurity'
 
 declare global {
   interface Window {
@@ -47,6 +50,9 @@ const App: React.FC = () => {
           <Route path='/account-metrix/:id' element={<AccountMetriX />} />
           <Route path='/accounts-overview' element={<AccountsOverview />} />
           <Route path='/free-trial' element={<FreeTrial />} />
+          <Route path='/manager' element={<AccountManager />} />
+          <Route path='/profile/account' element={<AccountInfoPage />} />
+          <Route path='/profile/security' element={<AccountSecurityoPage />} />
         </Routes >
       }
     </>
