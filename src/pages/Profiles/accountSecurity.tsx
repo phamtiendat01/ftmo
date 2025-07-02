@@ -144,9 +144,7 @@ type TwoFactorAuthProps = {
 
 const TwoFactorAuth: React.FC<TwoFactorAuthProps> = ({ isEnabled, setIsEnabled }) => {
     const [deviceList, setDeviceList] = useState<{ name: string, date: Date }[]>([
-        { name: 'Device 1', date: new Date() },
-        { name: 'Device 2', date: new Date() },
-        { name: 'Device 3', date: new Date() }
+        
     ]);
     function addDevice(name: string) {
         const newDevice = { name, date: new Date() };
