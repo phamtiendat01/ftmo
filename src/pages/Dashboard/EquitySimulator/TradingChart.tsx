@@ -85,6 +85,8 @@ type TradingChartProps = {
 const TradingChart = ({equityCurves, avgDataTable}: TradingChartProps) => {
 
     const [betweenMinMax, setBetweenMinMax] = useState<number[]>()
+    const elementQuity = equityCurves[0]
+    const totaElementQuity = Object.keys(elementQuity).length
 
     const handleDistanceBetweenChart = () => {
         const filData = []
@@ -132,7 +134,7 @@ const TradingChart = ({equityCurves, avgDataTable}: TradingChartProps) => {
                     tickFormatter={val => `$${val.toLocaleString()}`}
                     tick={{ fontSize: 14 }}
                     tickLine={false}
-                    tickMargin={10} // Đẩy số vào trong, tăng giá trị nếu muốn cách xa hơn
+                    tickMargin={totaElementQuity} // Đẩy số vào trong, tăng giá trị nếu muốn cách xa hơn
                     axisLine={false}
                     label={{
                         value: 'Balance',
