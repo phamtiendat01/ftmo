@@ -1245,3 +1245,12 @@ body {
 #tv-attr-logo{
   display: none;
 }
+.table-custom{
+  border-collapse: collapse;
+  min-width: 100%;
+
+  th, td {
+    border: 1px solid #e0e0e0;
+    padding: 8px;
+  }
+}
