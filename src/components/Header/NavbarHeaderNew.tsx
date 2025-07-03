@@ -166,7 +166,7 @@ const Sidebar: React.FC = () => {
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
+                    <a className="sidebar__link" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-laptop"></i>
                         <span className="icon-link__text">Equity Simulator</span>

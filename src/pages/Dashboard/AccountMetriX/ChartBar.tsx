@@ -13,6 +13,17 @@ type BarChartProps = {
 };
 
 const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+    const formattedData = data.map((value: number) => {
+        const isNegative = value < 0;
+        return {
+            value,
+            itemStyle: {
+            color: isNegative ? '#ff3648' : 'rgba(3, 199, 180, 0.4)',
+            borderColor: isNegative ? 'rgba(217, 48, 37, 1)' : 'rgba(3, 199, 180, 1)',
+            },
+        };
+    });
+
     const option = {
         title: {
             text: title,
@@ -65,10 +76,11 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
         yAxis: {
             type: 'value',
         },
+        
         series: [
             {
                 type: 'bar',
-                data: data,
+                data: formattedData,
                 barWidth: '80%',
                 barCategoryGap: '0%',
                 barGap: '0%',
@@ -127,10 +139,18 @@ const DashboardCharts = () => {
         const res = await mixGetV2(`/ctrader/page/live-metrix?account_number=${id}`)
 
         if (res.status) {
+            
+            // Get first 10 timeseries_by_trades and sort by x in ascending order
+            const timeseriesByTrades = res.metrics.timeseries_by_trades
+            timeseriesByTrades.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(b.x).getTime() - new Date(a.x).getTime());
+            let temp = timeseriesByTrades.slice(0, 10);
+            temp.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(a.x).getTime() - new Date(b.x).getTime());
+            res.metrics.timeseries_by_trades = temp;
+
             setListData(res.metrics)
 
-            const timeOpenXHan = res.metrics.timeseries_by_trades.map((item: OpenTimeObject) => formatToHourMinute(item.x))
-            const timeOpenYhan = res.metrics.timeseries_by_trades.map((item: OpenTimeObject) => item.y)
+            const timeOpenXHan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.x)
+            const timeOpenYhan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.y)
             const volumeXHan = res.metrics.journal_volume.map((item: VolumeProp) => item.x)
             const volumeYHan = res.metrics.journal_volume.map((item: VolumeProp) => item.y)
             const symbolXHan = res.metrics.journal_symbol.map((item: SymbolProp) => item.x)
