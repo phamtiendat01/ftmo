@@ -1245,3 +1245,48 @@ body {
 #tv-attr-logo{
   display: none;
 }
+.MaTrixRiskReward{
+  padding: 12px;
+  background-color: #fff;
+  border-radius: 8px;
+  .list-from-item{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .table-custom{
+    border-collapse: collapse;
+    min-width: 100%;
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+    }
+  }
+  .tb-title{
+    text-align: center;
+  }
+  .btn-matrix{
+    padding: 8px;
+    display: flex;
+    justify-content: center;
+    .button-x{
+      background: var(--ftmo-symbol-button-primary-base);
+      color: #fff;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      &:hover {
+        background: var(--ftmo-symbol-button-primary-hover);
+      }
+    }
+  }
+  .blue{
+    color: var(--ftmo-functional-success);
+  }
+  .red{
+    color: #ff4d4f;
+  }
+}

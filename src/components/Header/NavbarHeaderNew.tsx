@@ -146,6 +146,12 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">Trader's Analysis</span>
                       </div>
                     </a>
+                    <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/accounts-overview/matrix-risk-reward">
+                      <div className="icon-link">
+                        <i className="icon-link__icon fi fi--person-in-loupe"></i>
+                        <span className="icon-link__text">MaxTrix Risk Reward</span>
+                      </div>
+                    </a>
                     <a className="sidebar__link" id="menuTimezoneConverter" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--map-pointer"></i>
