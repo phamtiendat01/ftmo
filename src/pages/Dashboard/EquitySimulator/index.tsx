@@ -4,12 +4,36 @@ import './styles.scss'
 import TradingChart from './TradingChart'
 import { useNavigate } from 'react-router-dom'
 import { Tooltip } from 'antd'
+import { mixGetV2 } from 'services/mixin'
+
+type EquityCurveProps = {
+  avg_equity: number;
+  line1: number;
+  line2: number;
+  line3: number;
+  line4: number;
+  line5: number;
+  line6: number;
+  line7: number;
+  line8: number;
+  line9: number;
+  line10: number;
+  trade: number;
+};
 
 const Dashboard: React.FC = () => {
     const navigate = useNavigate()
     const [numberAccount, getNumberAccount] = useState('')
     const [isShowRun, setIsShowRun] = useState(false)
-
+    const [avgDataTable, setAvgDataTable] = useState<{
+        avg_drawdown_percent: number
+        max_consecutive_losers: number
+        max_consecutive_winners: number
+        max_drawdown_percent: number
+        max_equity: number
+        min_equity: number
+    }>()
+    const [equityCurves, setEquityCurves] = useState<EquityCurveProps[]>()
 
     const saveLocal = () => {
         localStorage.setItem('account_number', numberAccount)
@@ -21,6 +45,7 @@ const Dashboard: React.FC = () => {
     const [rrr, setRRR] = useState(1)
     const [iterations, setIterations] = useState(100)
     const [lines, setLines] = useState(10)
+    const [rick, setRick] = useState(10)
 
     // Hàm tăng/giảm
     const handleChange = (setter: React.Dispatch<React.SetStateAction<number>>, value: number, min: number, max: number, step = 1) => {
@@ -30,6 +55,17 @@ const Dashboard: React.FC = () => {
             if (next > max) next = max
             return Number(next.toFixed(8))
         })
+    }
+
+    const sendData = async() => {
+        const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win}&chart_rr=${rrr}&chart_risk_percent=${rick / 100}`)
+
+        if (res) {
+            setIsShowRun(true)
+            setAvgDataTable(res.analyze_equity_curves.avg_equity)
+            setEquityCurves(res.equity_curves)
+            console.log(res)
+        }
     }
 
     return (
@@ -242,13 +278,49 @@ const Dashboard: React.FC = () => {
                                 </div>
                                 <div className="invalid-feedback">0 - 100</div>
                             </div>
+                            {/* Rick percent */}
+                            <div className="col-12 col-md-4 mt-2 mt-md-0">
+                                <Tooltip title="Number of simulations.">
+                                    <label htmlFor="lines" className="col-form-label">
+                                        <span>Rick Percent</span>
+                                        <i className="bi bi-info-circle ms-1"></i>
+                                    </label>
+                                </Tooltip>
+                                <div className="number-input__parent">
+                                    <span
+                                        className="number-input__arrow number-input__before"
+                                        onClick={() => handleChange(setRick, -1, 1, 100)}
+                                        style={{ cursor: 'pointer' }}
+                                    ></span>
+                                    <input
+                                        className="form-control text-success number-input__input"
+                                        value={rick}
+                                        data-decimals="0"
+                                        onChange={e => setRick(Number(e.target.value))}
+                                    />
+                                    <input
+                                        name="rick"
+                                        className="number-input__hidden"
+                                        value={rick}
+                                        type="number"
+                                        min="1"
+                                        max="100"
+                                    />
+                                    <span
+                                        className="number-input__arrow number-input__after"
+                                        onClick={() => handleChange(setRick, -1, 1, 100)}
+                                        style={{ cursor: 'pointer' }}
+                                    ></span>
+                                </div>
+                                <div className="invalid-feedback">0 - 100</div>
+                            </div>
                         </div>
                         <hr className="my-4 my-lg-5" />
                         <div className="row mb-lg-3">
                             <div className="col-12 col-md-4"></div>
                             <div className="col-12 col-md-4">
-                                <button type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true">
-                                    <span className="equity-simulation__btn--compute" onClick={() => setIsShowRun(true)}>Run</span>
+                                <button type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true" onClick={sendData}>
+                                    <span className="equity-simulation__btn--compute">Run</span>
                                     <span className="equity-simulation__btn--loading d-none"> Running <div style={{ color: "white", backgroundColor: "#0781fe" }}></div> </span>
                                 </button>
                             </div>
@@ -257,7 +329,7 @@ const Dashboard: React.FC = () => {
                 </div>
             </div>
 
-            {isShowRun && (<>
+            {isShowRun && avgDataTable && equityCurves && (<>
                 <div className="row mt-4" id="equity_simulation_header" style={{ display: 'block' }}>
                     <div className="col-12">
                         <h6>Trading Account</h6>
@@ -270,7 +342,7 @@ const Dashboard: React.FC = () => {
                             <div className="row">
                                 <div className="col-12">
                                     <div className="text-center">
-                                        <TradingChart />
+                                        <TradingChart equityCurves={equityCurves} avgDataTable={avgDataTable} />
                                     </div>
                                 </div>
                                 <div className="col-12">
@@ -297,7 +369,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                             </Tooltip>
                                         </div>
-                                        <div className="equity-simulation__col bg--mild">41,500.00</div>
+                                        <div className="equity-simulation__col bg--mild">{Number(avgDataTable.min_equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
@@ -308,7 +380,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                             </Tooltip>
                                         </div>
-                                        <div className="equity-simulation__col bg--mild">58,000.00</div>
+                                        <div className="equity-simulation__col bg--mild">{Number(avgDataTable.max_equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
@@ -319,7 +391,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                             </Tooltip>
                                         </div>
-                                        <div className="equity-simulation__col bg--mild">7</div>
+                                        <div className="equity-simulation__col bg--mild">{avgDataTable.max_consecutive_winners}</div>
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
@@ -330,7 +402,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                             </Tooltip>
                                         </div>
-                                        <div className="equity-simulation__col bg--mild">8</div>
+                                        <div className="equity-simulation__col bg--mild">{avgDataTable.max_consecutive_losers}</div>
                                     </div>
                                 </div>
                                 <div className="">
@@ -343,7 +415,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                             </Tooltip>
                                         </div>
-                                        <div className="equity-simulation__col bg--mild">17.82%</div>
+                                        <div className="equity-simulation__col bg--mild">{avgDataTable.max_drawdown_percent}%</div>
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
@@ -354,7 +426,7 @@ const Dashboard: React.FC = () => {
                                                 </div>
                                             </Tooltip>
                                         </div>
-                                        <div className="equity-simulation__col bg--mild">2.51%</div>
+                                        <div className="equity-simulation__col bg--mild">{avgDataTable.avg_drawdown_percent}%</div>
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">

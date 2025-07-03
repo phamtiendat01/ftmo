@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     LineChart,
     Line,
@@ -54,75 +54,123 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return null;
 };
 
-const TradingChart = () => (
-    <ResponsiveContainer width="100%" height={350}>
-        <LineChart
-            data={data}
-            margin={{ top: 0, right: 0, left: 30, bottom: 30 }}
-        >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis
-                dataKey="trade"
-                type="number"
-                domain={[0, 100]}
-                ticks={[0, 20, 40, 60, 80, 100]}
-                tick={{ fontSize: 14 }}
-                tickLine={false}
-                axisLine={false}
-                label={{
-                    value: 'Number of trades',
-                    position: 'insideBottom',
-                    offset: -5,
-                    fontWeight: 300,
-                    fontSize: 12,
-                    dy: 0,
-                    color: '#c6c6c6'
-                }}
-            />
-            <YAxis
-                domain={[40000, 60000]}
-                ticks={[40000, 44000, 48000, 52000, 56000, 60000]}
-                tickFormatter={val => `$${val.toLocaleString()}`}
-                tick={{ fontSize: 14 }}
-                tickLine={false}
-                tickMargin={8} // Đẩy số vào trong, tăng giá trị nếu muốn cách xa hơn
-                axisLine={false}
-                label={{
-                    value: 'Balance',
-                    angle: -90,
-                    position: 'insideLeft',
-                    fontWeight: 300,
-                    fontSize: 12,
-                    dy: 30,
-                    dx: -30,
-                    color: '#c6c6c6'
-                }}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            {/* 10 đường mô phỏng */}
-            {Array.from({ length: NUM_CURVES }).map((_, idx) => (
+
+interface equityCurvesProps {
+    avg_equity: number
+    line1: number
+    line2: number
+    line3: number
+    line4: number
+    line5: number
+    line6: number
+    line7: number
+    line8: number
+    line9: number
+    line10: number
+    trade: number
+}
+
+type TradingChartProps = {
+  equityCurves: equityCurvesProps[];
+  avgDataTable: {
+        avg_drawdown_percent: number
+        max_consecutive_losers: number
+        max_consecutive_winners: number
+        max_drawdown_percent: number
+        max_equity: number
+        min_equity: number
+    }
+};
+
+const TradingChart = ({equityCurves, avgDataTable}: TradingChartProps) => {
+
+    const [betweenMinMax, setBetweenMinMax] = useState<number[]>()
+
+    const handleDistanceBetweenChart = () => {
+        const filData = []
+        for(let i = 0; i < 10; i++) {
+            const data = avgDataTable.max_equity / 10 * i
+            const handledData = Number(data.toFixed(2))
+            filData.push(handledData)
+        }
+
+        setBetweenMinMax(filData)
+    }
+
+    useEffect(() => {
+        handleDistanceBetweenChart()
+    }, [])
+
+    return(
+        <ResponsiveContainer width="100%" height={350}>
+            <LineChart
+                data={equityCurves}
+                margin={{ top: 0, right: 0, left: 30, bottom: 30 }}
+            >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                    dataKey="trade"
+                    type="number"
+                    domain={[0, equityCurves.length]}
+                    ticks={[0, 20, 40, 60, 80, 100]}
+                    tick={{ fontSize: 14 }}
+                    tickLine={false}
+                    axisLine={false}
+                    label={{
+                        value: 'Number of trades',
+                        position: 'insideBottom',
+                        offset: -5,
+                        fontWeight: 300,
+                        fontSize: 12,
+                        dy: 0,
+                        color: '#c6c6c6'
+                    }}
+                />
+                {betweenMinMax && <YAxis
+                    domain={[avgDataTable.min_equity, avgDataTable.max_equity]}
+                    ticks={betweenMinMax}
+                    tickFormatter={val => `$${val.toLocaleString()}`}
+                    tick={{ fontSize: 14 }}
+                    tickLine={false}
+                    tickMargin={10} // Đẩy số vào trong, tăng giá trị nếu muốn cách xa hơn
+                    axisLine={false}
+                    label={{
+                        value: 'Balance',
+                        angle: -90,
+                        position: 'insideLeft',
+                        fontWeight: 300,
+                        fontSize: 12,
+                        dy: 30,
+                        dx: -30,
+                        color: '#c6c6c6'
+                    }}
+                />}
+                <Tooltip content={<CustomTooltip />} />
+                {/* 10 đường mô phỏng */}
+                {Array.from({ length: NUM_CURVES }).map((_, idx) => (
+                    <Line
+                        key={`line_${idx + 1}`}
+                        type="linear"
+                        dataKey={`line_${idx + 1}`}
+                        stroke={colors[idx]}
+                        strokeWidth={1}
+                        dot={false} // Ẩn chấm mặc định
+                        activeDot={{ r: 4 }} // Chỉ hiện chấm khi hover
+                        isAnimationActive={false}
+                    />
+                ))}
+                {/* Đường trung bình màu đen, đậm */}
                 <Line
-                    key={`curve${idx + 1}`}
                     type="linear"
-                    dataKey={`curve${idx + 1}`}
-                    stroke={colors[idx]}
-                    strokeWidth={1}
-                    dot={false} // Ẩn chấm mặc định
-                    activeDot={{ r: 4 }} // Chỉ hiện chấm khi hover
+                    dataKey="avg_equity"
+                    stroke="#000"
+                    strokeWidth={5}
+                    dot={false}
                     isAnimationActive={false}
                 />
-            ))}
-            {/* Đường trung bình màu đen, đậm */}
-            <Line
-                type="linear"
-                dataKey="avg"
-                stroke="#000"
-                strokeWidth={5}
-                dot={false}
-                isAnimationActive={false}
-            />
-        </LineChart>
-    </ResponsiveContainer>
-);
+            </LineChart>
+        </ResponsiveContainer>
+    )
+};
 
 export default TradingChart;
