@@ -64,7 +64,6 @@ const Dashboard: React.FC = () => {
             setIsShowRun(true)
             setAvgDataTable(res.analyze_equity_curves.avg_equity)
             setEquityCurves(res.equity_curves)
-            console.log(res)
         }
     }
 
@@ -308,7 +307,7 @@ const Dashboard: React.FC = () => {
                                     />
                                     <span
                                         className="number-input__arrow number-input__after"
-                                        onClick={() => handleChange(setRick, -1, 1, 100)}
+                                        onClick={() => handleChange(setRick, 1, 1, 100)}
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                 </div>
