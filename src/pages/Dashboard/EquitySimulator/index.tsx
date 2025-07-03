@@ -247,8 +247,8 @@ const Dashboard: React.FC = () => {
                         <div className="row mb-lg-3">
                             <div className="col-12 col-md-4"></div>
                             <div className="col-12 col-md-4">
-                                <button type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true">
-                                    <span className="equity-simulation__btn--compute" onClick={() => setIsShowRun(true)}>Run</span>
+                                <button onClick={() => setIsShowRun(true)} type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true">
+                                    <span className="equity-simulation__btn--compute">Run</span>
                                     <span className="equity-simulation__btn--loading d-none"> Running <div style={{ color: "white", backgroundColor: "#0781fe" }}></div> </span>
                                 </button>
                             </div>
