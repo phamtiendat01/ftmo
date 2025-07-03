@@ -127,6 +127,14 @@ const DashboardCharts = () => {
         const res = await mixGetV2(`/ctrader/page/live-metrix?account_number=${id}`)
 
         if (res.status) {
+            
+            // Get first 10 timeseries_by_trades and sort by x in ascending order
+            const timeseriesByTrades = res.metrics.timeseries_by_trades
+            timeseriesByTrades.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(b.x).getTime() - new Date(a.x).getTime());
+            let temp = timeseriesByTrades.slice(0, 10);
+            temp.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(a.x).getTime() - new Date(b.x).getTime());
+            res.metrics.timeseries_by_trades = temp;
+
             setListData(res.metrics)
 
             const timeOpenXHan = res.metrics.timeseries_by_trades.map((item: OpenTimeObject) => formatToHourMinute(item.x))
