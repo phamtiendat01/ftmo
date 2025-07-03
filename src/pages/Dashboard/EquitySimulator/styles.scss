@@ -1,0 +1,55 @@
+.equity-simulation__chart {
+  position: relative;
+  z-index: 1
+}
+
+.equity-simulation__table {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-radius: .3125rem;
+  overflow: hidden
+}
+
+@media (min-width: 768px) {
+  .equity-simulation__table {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+@media (min-width: 992px) {
+  .equity-simulation__table {
+    grid-template-columns: 1fr
+  }
+}
+
+@media (min-width: 1200px) {
+  .equity-simulation__table {
+    grid-template-columns: 1fr 1fr
+  }
+}
+
+.equity-simulation__row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0;
+  border-bottom: 1px solid #eaeaea
+}
+
+.theme-dark .equity-simulation__row {
+  border-bottom: 1px solid #343638
+}
+
+@media (min-width: 1200px) {
+  .equity-simulation__row:last-child {
+    border-bottom: 0
+  }
+}
+
+.equity-simulation__col {
+  padding: 24px 12px
+}
+
+.equity-simulation__col:nth-of-type(2) {
+  text-align: center
+}
