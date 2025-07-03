@@ -36,9 +36,9 @@ const Sidebar: React.FC = () => {
       <div className="sidebar__content">
         <div className="sidebar__header">
           <div className="sidebar__button-group">
-            <a href="/start-challenge" target="_self" className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
+            <button className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
               New LUMIRs Challenge
-            </a>
+            </button>
           </div>
         </div>
         <div className="sidebar__links-wrapper">
@@ -146,6 +146,12 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">Trader's Analysis</span>
                       </div>
                     </a>
+                    <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/accounts-overview/matrix-risk-reward">
+                      <div className="icon-link">
+                        <i className="icon-link__icon fi fi--person-in-loupe"></i>
+                        <span className="icon-link__text">MaxTrix Risk Reward</span>
+                      </div>
+                    </a>
                     <a className="sidebar__link" id="menuTimezoneConverter" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--map-pointer"></i>
@@ -160,7 +166,7 @@ const Sidebar: React.FC = () => {
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
-                    <a className="sidebar__link locked" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
+                    <a className="sidebar__link" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-laptop"></i>
                         <span className="icon-link__text">Equity Simulator</span>

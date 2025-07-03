@@ -699,7 +699,7 @@
 }
 
 ._toastRootPrimary_9kvd8_13 {
-    background-color: #0781fe
+    background-color: #E9B460
 }
 
 ._toastRootSuccess_9kvd8_17 {
@@ -816,8 +816,8 @@ html {
     --ftmo-blue-100: #b2d8ff;
     --ftmo-blue-200: #8dc5ff;
     --ftmo-blue-300: #5aabfe;
-    --ftmo-blue-400: #399afe;
-    --ftmo-blue-500: #0781fe;
+    --ftmo-blue-400: #E9B460;
+    --ftmo-blue-500: #E9B460;
     --ftmo-blue-600: #0775e7;
     --ftmo-blue-700: #015fc0;
     --ftmo-blue-800: #04478c;
@@ -921,7 +921,7 @@ html {
     --ftmo-symbol-badge-info-full: var(--ftmo-turquoise-500);
     --ftmo-symbol-badge-info-opacity: rgba(14, 184, 207, .1);
     --ftmo-symbol-badge-primary-full: var(--ftmo-blue-500);
-    --ftmo-symbol-badge-primary-opacity: rgba(7, 129, 254, .1);
+    --ftmo-symbol-badge-primary-opacity: rgba(, 254, .1);
     --ftmo-symbol-badge-secondary-full: var(--ftmo-dark-grey-500);
     --ftmo-symbol-badge-success-full: var(--ftmo-green-500);
     --ftmo-symbol-badge-success-opacity: rgba(3, 199, 180, .1);
@@ -1013,7 +1013,7 @@ html.theme-dark {
     --ftmo-symbol-badge-info-full: var(--ftmo-turquoise-500);
     --ftmo-symbol-badge-info-opacity: rgba(14, 184, 207, .1);
     --ftmo-symbol-badge-primary-full: var(--ftmo-blue-500);
-    --ftmo-symbol-badge-primary-opacity: rgba(7, 129, 254, .1);
+    --ftmo-symbol-badge-primary-opacity: #E9B460;
     --ftmo-symbol-badge-secondary-full: var(--ftmo-white-500);
     --ftmo-symbol-badge-success-full: var(--ftmo-green-500);
     --ftmo-symbol-badge-success-opacity: rgba(3, 199, 180, .1);
@@ -1203,8 +1203,8 @@ html.theme-dark {
 }
 
 ._notificationItem_fdu3h_1:hover {
-    background-color: #0781fe;
-    border-color: #0781fe
+    background-color: #E9B460;
+    border-color: #E9B460
 }
 
 ._notificationItem_fdu3h_1:hover ._icon_fdu3h_20,
@@ -1268,7 +1268,7 @@ html.theme-dark {
 }
 
 ._notificationItem_fdu3h_1 ._heading_fdu3h_29 {
-    color: #0781fe;
+    color: #E9B460;
     font-weight: 500;
     transition: color .3s
 }
@@ -1311,7 +1311,7 @@ html.theme-dark {
 ._notificationItem_fdu3h_1 ._button_fdu3h_38 {
     margin-top: 10px;
     padding: 10px 20px;
-    background-color: #0781fe;
+    background-color: #E9B460;
     color: #fff;
     font-size: .875rem;
     font-weight: 600;
@@ -1333,7 +1333,7 @@ html.theme-dark {
     border-radius: 1.875rem;
     height: .9375rem;
     width: .9375rem;
-    background-color: #0781fe;
+    background-color: #E9B460;
     transform: scale(1);
     transition: transform 1.2s ease, background-color .3s
 }
@@ -1394,11 +1394,11 @@ html.theme-dark {
     justify-content: center;
     color: #ff3548;
     background-color: #fff;
-    box-shadow: 0 2px 10px var(#0781fe)
+    box-shadow: 0 2px 10px var(#E9B460)
 }
 
 ._iconButton_xdxg0_37:hover {
-    background-color: var(#0781fe)
+    background-color: var(#E9B460)
 }
 
 ._iconButton_xdxg0_37:focus {
@@ -1468,7 +1468,7 @@ html.theme-dark {
 }
 
 ._primary_1n7ox_14 {
-    background-color: #0781fe;
+    background-color: #E9B460;
     color: #fff
 }
 
@@ -1560,7 +1560,7 @@ html.theme-dark {
 
 ._notificationArea_1i6uc_41::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: #0781fe
+    background: #E9B460
 }
 
 .theme-dark ._notificationArea_1i6uc_41 {
@@ -1665,7 +1665,7 @@ html.theme-dark {
     position: absolute;
     bottom: 20px;
     right: 20px;
-    background-color: #0781fe;
+    background-color: #E9B460;
     border-radius: 100%;
     color: #fff;
     z-index: 910;
@@ -1703,7 +1703,7 @@ html.theme-dark {
 }
 
 ._primary_oayfa_9 {
-    background-color: #0781fe;
+    background-color: #E9B460;
     color: #fff
 }
 
@@ -3884,8 +3884,8 @@ html.theme-dark {
     --tw-bg-opacity: .25
 }
 
-._tw .bg-\[linear-gradient\(148\.38deg\,\#0781FE_0\%\,\#0074EB_100\.13\%\)\] {
-    background-image: linear-gradient(148.38deg, #0781fe, #0074eb 100.13%)
+._tw .bg-\[linear-gradient\(148\.38deg\,\#E9B460_0\%\,\#0074EB_100\.13\%\)\] {
+    background-image: linear-gradient(148.38deg, #E9B460, #0074eb 100.13%)
 }
 
 ._tw .bg-\[linear-gradient\(154\.3deg\,\#343840_0\%\,\#262729_113\.94\%\)\] {
@@ -4476,7 +4476,7 @@ html.theme-dark {
     line-height: 12px
 }
 
-._tw .\!text-\[\#0781FE\],
+._tw .\!text-\[\#E9B460\],
 ._tw .\!text-blue-500 {
     --tw-text-opacity: 1 !important;
     color: rgb(7 129 254 / var(--tw-text-opacity, 1)) !important
@@ -4686,7 +4686,7 @@ html.theme-dark {
     box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)
 }
 
-._tw .ring-\[\#0781FE\] {
+._tw .ring-\[\#E9B460\] {
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(7 129 254 / var(--tw-ring-opacity, 1))
 }
@@ -7175,7 +7175,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._link_x7nfb_12:hover {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._link_x7nfb_12:focus-visible {
@@ -7192,7 +7192,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 .theme-dark ._link_x7nfb_12:hover {
-    color: #0781fe
+    color: #E9B460
 }
 
 .theme-dark ._link_x7nfb_12:active {
@@ -7709,7 +7709,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._textColorPrimary_1rjj2_102 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._textColorGold_1rjj2_106 {
@@ -7836,7 +7836,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._link_7h241_3 {
-    color: #0781fe;
+    color: #E9B460;
     transition: all .3s linear
 }
 
@@ -7846,7 +7846,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 .theme-dark ._link_7h241_3 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._portletTitle_7h241_14 {
@@ -7992,7 +7992,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._link_1qsu4_3 {
-    color: #0781fe;
+    color: #E9B460;
     transition: all .3s linear
 }
 
@@ -8002,7 +8002,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 .theme-dark ._link_1qsu4_3 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._portletRowHeader_1qsu4_14 ._portletContentCol_1qsu4_14 {
@@ -8089,13 +8089,13 @@ div[data-radix-popper-content-wrapper] {
     color: #fff;
     font-weight: 600;
     text-align: center;
-    background-color: #0781fe;
+    background-color: #E9B460;
     border-bottom-left-radius: 5px;
     border-bottom-right-radius: 5px
 }
 
 ._link_p63cn_3 {
-    color: #0781fe;
+    color: #E9B460;
     transition: all .3s linear
 }
 
@@ -8105,7 +8105,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 .theme-dark ._link_p63cn_3 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._portlet_p63cn_14 {
@@ -8189,12 +8189,12 @@ div[data-radix-popper-content-wrapper] {
     font-size: 14px;
     font-weight: 600;
     text-align: center;
-    background-color: #0781fe;
+    background-color: #E9B460;
     border-radius: 5px
 }
 
 ._link_1uxa4_3 {
-    color: #0781fe;
+    color: #E9B460;
     transition: all .3s linear
 }
 
@@ -8293,7 +8293,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._link_2e2le_3 {
-    color: #0781fe;
+    color: #E9B460;
     transition: all .3s linear
 }
 
@@ -8303,7 +8303,7 @@ div[data-radix-popper-content-wrapper] {
 }
 
 .theme-dark ._link_2e2le_3 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._platformRow_2e2le_14 {
@@ -8392,8 +8392,8 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._dialogPlatformButton_2e2le_56:active {
-    background-color: #0781fe;
-    border-color: #0781fe
+    background-color: #E9B460;
+    border-color: #E9B460
 }
 
 ._dialogPlatformButtonInner_2e2le_82 {
@@ -9378,13 +9378,13 @@ div[data-radix-popper-content-wrapper] {
 }
 
 ._stepControlLink_m84ca_29:hover {
-    border-color: #0781fe
+    border-color: #E9B460
 }
 
 ._stepControlLink_m84ca_29._active_m84ca_51 {
     color: #fff;
-    background-color: #0781fe;
-    border-color: #0781fe
+    background-color: #E9B460;
+    border-color: #E9B460
 }
 
 .theme-dark ._stepControlLink_m84ca_29 {
@@ -9393,8 +9393,8 @@ div[data-radix-popper-content-wrapper] {
 
 ._buttonSelected_m84ca_60 {
     color: #fff !important;
-    background-color: #0781fe !important;
-    border-color: #0781fe !important
+    background-color: #E9B460 !important;
+    border-color: #E9B460 !important
 }
 
 ._modalStepperBody_m84ca_66 {
@@ -9633,7 +9633,7 @@ input:checked+._coachSwitcherLabel_cds9q_42:before {
 }
 
 ._strike1_cpmio_58 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._strike2_cpmio_62 {
@@ -9710,7 +9710,7 @@ input:checked+._coachSwitcherLabel_cds9q_42:before {
     border-radius: 5px;
     height: auto;
     color: #fff;
-    background-color: #0781fe;
+    background-color: #E9B460;
     margin-top: 20px
 }
 
@@ -10132,7 +10132,7 @@ input:checked+._coachSwitcherLabel_cds9q_42:before {
 ._navigation_1srh2_3 ._active_1srh2_30,
 ._navigation_1srh2_3 ._active_1srh2_30:hover,
 .theme-dark ._navigation_1srh2_3 ._active_1srh2_30 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._banner_15crw_3 {
@@ -10308,7 +10308,7 @@ input:checked+._coachSwitcherLabel_cds9q_42:before {
 
 ._subTitle_oiveu_53 a {
     margin-left: 5px;
-    color: #0781fe
+    color: #E9B460
 }
 
 @media screen and (max-width: 575px) {
@@ -10705,7 +10705,7 @@ input:checked+._coachSwitcherLabel_cds9q_42:before {
 }
 
 ._iconWrapper_12htg_134 {
-    color: #0781fe
+    color: #E9B460
 }
 
 ._answer_12htg_117 {
@@ -13677,7 +13677,7 @@ h2.react-datepicker__current-month {
     padding: 10px 20px;
     font-weight: 500;
     width: 304px;
-    background: #0781fe
+    background: #E9B460
 }
 
 ._cardsContainer_8o81r_70 {
@@ -14252,7 +14252,7 @@ h2.react-datepicker__current-month {
     font-size: 14px;
     font-weight: 500;
     text-decoration: underline;
-    color: #0781fe;
+    color: #E9B460;
     cursor: pointer
 }
 
@@ -14768,7 +14768,7 @@ h2.react-datepicker__current-month {
     min-width: 300px;
     padding: 10px 0;
     font-weight: 500;
-    background: #0781fe
+    background: #E9B460
 }
 
 @media screen and (max-width: 575px) {
@@ -14813,9 +14813,9 @@ h2.react-datepicker__current-month {
 }
 
 .reloadButton {
-    background: #0781fe;
+    background: #E9B460;
     color: #fff;
-    border: 1px solid #0781fe;
+    border: 1px solid #E9B460;
     padding: 8px 24px;
     border-radius: 4px;
     outline: none
@@ -14828,8 +14828,8 @@ h2.react-datepicker__current-month {
 }
 
 .reloadButton:active {
-    background: #0781fe;
-    border: 1px solid #0781fe;
+    background: #E9B460;
+    border: 1px solid #E9B460;
     cursor: pointer
 }
 
@@ -14929,7 +14929,7 @@ h2.react-datepicker__current-month {
     grid-area: 1 / 1 / 2 / 3;
     grid-template-columns: 0px min-content;
     margin: 0px;
-    color: rgb(7, 129, 254);
+    color: #E9B460;
     box-sizing: border-box;
     pointer-events: auto;
     user-select: auto;
@@ -14975,7 +14975,7 @@ h2.react-datepicker__current-month {
         cursor: pointer;
         border-radius: 4px;
         &:hover {
-            background-color: #0781fe;
+            background-color: #E9B460;
             color: #fff;
         }
     }

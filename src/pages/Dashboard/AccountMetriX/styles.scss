@@ -918,7 +918,7 @@
         border-color: #83c0ff;
         outline: 0;
         -webkit-box-shadow: 0 0 0 .25rem rgba(7, 129, 254, .25);
-        box-shadow: 0 0 0 .25rem #0781fe40
+        box-shadow: 0 0 0 .25rem #E9B46040
     }
 
     .filter-menu {
@@ -1003,12 +1003,12 @@
     }
 
     .jump-table.active {
-        color: #0781fe
+        color: #E9B460
     }
 
     .btn--filter {
         display: flex;
-        color: #0781fe;
+        color: rgba(7, 129, 254);
         cursor: pointer
     }
 
@@ -1060,7 +1060,7 @@
         margin: 0;
         background-size: 12px 12px;
         background-position: center center;
-        background-color: #0781fe;
+        background-color: #E9B460;
         background-repeat: no-repeat;
         border-radius: 50%;
         cursor: pointer
@@ -1929,7 +1929,7 @@
     }
 
     .forex-link {
-        color: #0781fe;
+        color: #E9B460;
         font-size: .875rem;
         font-weight: 600;
         text-decoration: none

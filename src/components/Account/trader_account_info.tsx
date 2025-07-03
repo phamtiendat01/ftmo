@@ -172,7 +172,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     <div className="flex">
                                         <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                     </div>
-                                    <div className="flex"><span className="text-content-tertiary">End:</span>{listData && <span className="ml-1 text-content-primary">{formatDateTime(listData.time)}</span>}</div>
+                                    <div className="flex"><span className="text-content-tertiary">End:</span>{listData && <span className="ml-1 text-content-primary">03 Jul 2025</span>}</div>
                                     <div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                                 </div>
                                 <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">

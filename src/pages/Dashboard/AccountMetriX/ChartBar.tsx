@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Card, Row, Col } from 'antd';
+import { mixGetV2 } from 'services/mixin';
+import { useParams } from 'react-router-dom';
 
 const chartStyle = { height: 300, width: '100%' };
 
@@ -11,6 +13,17 @@ type BarChartProps = {
 };
 
 const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+    const formattedData = data.map((value: number) => {
+        const isNegative = value < 0;
+        return {
+            value,
+            itemStyle: {
+            color: isNegative ? '#ff3648' : 'rgba(3, 199, 180, 0.4)',
+            borderColor: isNegative ? 'rgba(217, 48, 37, 1)' : 'rgba(3, 199, 180, 1)',
+            },
+        };
+    });
+
     const option = {
         title: {
             text: title,
@@ -63,10 +76,11 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
         yAxis: {
             type: 'value',
         },
+        
         series: [
             {
                 type: 'bar',
-                data: data,
+                data: formattedData,
                 barWidth: '80%',
                 barCategoryGap: '0%',
                 barGap: '0%',
@@ -89,36 +103,108 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
     return <ReactECharts option={option} style={chartStyle} />;
 };
 
+interface OpenTimeObject{
+    x: string
+    y: number
+}
+interface VolumeProp{
+    x: number
+    y: number
+}
+interface SymbolProp{
+    x: string
+    y: number
+}
+interface listDataProps {
+  journal_buy_sell: Array<{
+    x: string;
+    y: number;
+  }>
+  timeseries_by_trades: Array<OpenTimeObject>
+}
+
 const DashboardCharts = () => {
+
+    const { id } = useParams()
+
+    const [listData, setListData] = useState<listDataProps>()
+    const [timeOpenX, setTimeOpenX] = useState<string[]>()
+    const [timeOpenY, setTimeOpenY] = useState<number[]>()
+    const [volumeX, setVolumeX] = useState<string[]>()
+    const [volumeY, setVolumeY] = useState<number[]>()
+    const [symbolX, setSymbolX] = useState<string[]>()
+    const [symbolY, setSymbolY] = useState<number[]>()
+
+    const getData = async () => {
+        const res = await mixGetV2(`/ctrader/page/live-metrix?account_number=${id}`)
+
+        if (res.status) {
+            
+            // Get first 10 timeseries_by_trades and sort by x in ascending order
+            const timeseriesByTrades = res.metrics.timeseries_by_trades
+            timeseriesByTrades.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(b.x).getTime() - new Date(a.x).getTime());
+            let temp = timeseriesByTrades.slice(0, 10);
+            temp.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(a.x).getTime() - new Date(b.x).getTime());
+            res.metrics.timeseries_by_trades = temp;
+
+            setListData(res.metrics)
+
+            const timeOpenXHan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.x)
+            const timeOpenYhan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.y)
+            const volumeXHan = res.metrics.journal_volume.map((item: VolumeProp) => item.x)
+            const volumeYHan = res.metrics.journal_volume.map((item: VolumeProp) => item.y)
+            const symbolXHan = res.metrics.journal_symbol.map((item: SymbolProp) => item.x)
+            const symbolYHan = res.metrics.journal_symbol.map((item: SymbolProp) => item.y)
+
+            setTimeOpenX(timeOpenXHan)
+            setTimeOpenY(timeOpenYhan)
+            setVolumeX(volumeXHan)
+            setVolumeY(volumeYHan)
+            setSymbolX(symbolXHan)
+            setSymbolY(symbolYHan)
+        }
+    }
+
+    function formatToHourMinute(input: string): string {
+        const date = new Date(input);
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        return `${hours}:${minutes}`;
+    }
+
+    useEffect(() => {
+        getData()
+    }, [id])
+
     return (
         <div className="lits-bar-chart">
             <div className="portlet">
-                <BarChart
+                {timeOpenX && timeOpenY && <BarChart
                     title="Open time hour"
-                    xAxis={['1:00', '13:00', '7:00', '12:00', '20:00', '16:00', '15:00', '21:00']}
-                    data={[-9500, -250, 400, -3030, -200, 1250, 1200, -1020]}
-                />
+                    xAxis={timeOpenX}
+                    data={timeOpenY}
+                />}
             </div>
             <div className="portlet">
-                <BarChart
+                {listData && <BarChart
                     title="Buy/Sell"
-                    xAxis={['sell', 'buy']}
-                    data={[-13000, 2000]}
-                />
+                    xAxis={['Sell', 'Buy']}
+                    data={[listData.journal_buy_sell[1].y, listData.journal_buy_sell[0].y]}
+                />}
             </div>
             <div className="portlet">
-                <BarChart
+                {volumeX && volumeY && <BarChart
                     title="Volume"
-                    xAxis={['10.00', '7.00', '3.00', '0.01']}
-                    data={[-6500, -3745, -2000, -800]}
-                />
+                    xAxis={volumeX}
+                    data={volumeY}
+                />}
             </div>
             <div className="portlet">
-                <BarChart
+                {symbolX && symbolY && <BarChart
                     title="Symbol"
-                    xAxis={['USDC/USDT']}
-                    data={[-12000]}
-                />
+                    xAxis={symbolX}
+                    data={symbolY}
+                />}
             </div>
         </div >
     );
