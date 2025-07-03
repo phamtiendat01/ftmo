@@ -58,13 +58,12 @@ const Dashboard: React.FC = () => {
     }
 
     const sendData = async() => {
-        const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win}&chart_rr=${rrr}&chart_risk_percent=${rick / 100}`)
+        const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${rick / 100}`)
 
         if (res) {
             setIsShowRun(true)
             setAvgDataTable(res.analyze_equity_curves.avg_equity)
             setEquityCurves(res.equity_curves)
-            console.log(res)
         }
     }
 
@@ -308,7 +307,7 @@ const Dashboard: React.FC = () => {
                                     />
                                     <span
                                         className="number-input__arrow number-input__after"
-                                        onClick={() => handleChange(setRick, -1, 1, 100)}
+                                        onClick={() => handleChange(setRick, 1, 1, 100)}
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                 </div>

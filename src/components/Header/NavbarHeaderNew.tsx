@@ -51,9 +51,28 @@ const Sidebar: React.FC = () => {
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--home"></i>
                 <span className="icon-link__text">Accounts Overview</span>
-              </div>
+              </div></a></li>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navPremium" id="menuPremium" href="#">
+            <li>
+              <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/accounts-overview/matrix-risk-reward">
+                <div className="icon-link">
+                  <i className="icon-link__icon fi fi--person-in-loupe"></i>
+                  <span className="icon-link__text">MaxTrix Risk Reward</span>
+                </div>
+              </a>
+            </li>
+
+            <li>
+              <a className="sidebar__link" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
+                <div className="icon-link">
+                  <i className="icon-link__icon fi fi--stats-laptop"></i>
+                  <span className="icon-link__text">Equity Simulator</span>
+                </div>
+                <i className="link-tooltip link-tooltip--locked"></i>
+              </a>
+            </li>
+
+            <li className="sidebar__item"><a className="sidebar__link " data-testid="navPremium" id="menuPremium" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--premium"></i>
                 <span className="icon-link__text">Premium</span>
@@ -146,30 +165,16 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">Trader's Analysis</span>
                       </div>
                     </a>
-                    <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/accounts-overview/matrix-risk-reward">
-                      <div className="icon-link">
-                        <i className="icon-link__icon fi fi--person-in-loupe"></i>
-                        <span className="icon-link__text">MaxTrix Risk Reward</span>
-                      </div>
-                    </a>
                     <a className="sidebar__link" id="menuTimezoneConverter" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--map-pointer"></i>
                         <span className="icon-link__text">Timezone Converter</span>
                       </div>
-
                     </a>
                     <a className="sidebar__link locked" data-testid="navPartnershipDeals" id="menuPartnershipDeals" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--deal"></i>
                         <span className="icon-link__text">Partnership Deals</span>
-                      </div>
-                      <i className="link-tooltip link-tooltip--locked"></i>
-                    </a>
-                    <a className="sidebar__link" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
-                      <div className="icon-link">
-                        <i className="icon-link__icon fi fi--stats-laptop"></i>
-                        <span className="icon-link__text">Equity Simulator</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
