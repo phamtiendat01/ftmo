@@ -4,10 +4,10 @@ import { mixGetV2 } from 'services/mixin';
 import { Input, Select, Button, message } from 'antd';
 
 const Dashboard: React.FC = () => {
-    const [rr, setrr] = useState()
-    const [listRiskPrecent, setListRiskPrecent] = useState([])
-    const [numberTrades, setNumberTrades] = useState()
-    const [listWinRate, setListWinRate] = useState([])
+    const [rr, setrr] = useState(2)
+    const [listRiskPrecent, setListRiskPrecent] = useState([0.0025,0.003,0.0035,0.004,0.0045,0.005,0.0055,0.006,0.0065,0.007,0.0075,0.008,0.0085,0.009,0.0095,0.01,0.015,0.02])
+    const [numberTrades, setNumberTrades] = useState(50)
+    const [listWinRate, setListWinRate] = useState([0.3,0.4,0.5,0.6,0.7,0.8,0.9])
     const [listData, setListData] = useState([])
 
     const calculate = async () => {
