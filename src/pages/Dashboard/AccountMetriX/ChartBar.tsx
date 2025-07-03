@@ -129,8 +129,9 @@ const DashboardCharts = () => {
         if (res.status) {
             setListData(res.metrics)
 
-            const timeOpenXHan = res.metrics.timeseries_by_trades.map((item: OpenTimeObject) => formatToHourMinute(item.x))
-            const timeOpenYhan = res.metrics.timeseries_by_trades.map((item: OpenTimeObject) => item.y)
+            const timeOpenXHan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.x)
+            console.log(timeOpenXHan)
+            const timeOpenYhan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.y)
             const volumeXHan = res.metrics.journal_volume.map((item: VolumeProp) => item.x)
             const volumeYHan = res.metrics.journal_volume.map((item: VolumeProp) => item.y)
             const symbolXHan = res.metrics.journal_symbol.map((item: SymbolProp) => item.x)
