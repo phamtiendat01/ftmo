@@ -13,6 +13,17 @@ type BarChartProps = {
 };
 
 const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+    const formattedData = data.map((value: number) => {
+        const isNegative = value < 0;
+        return {
+            value,
+            itemStyle: {
+            color: isNegative ? '#ff3648' : 'rgba(3, 199, 180, 0.4)',
+            borderColor: isNegative ? 'rgba(217, 48, 37, 1)' : 'rgba(3, 199, 180, 1)',
+            },
+        };
+    });
+
     const option = {
         title: {
             text: title,
@@ -65,10 +76,11 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
         yAxis: {
             type: 'value',
         },
+        
         series: [
             {
                 type: 'bar',
-                data: data,
+                data: formattedData,
                 barWidth: '80%',
                 barCategoryGap: '0%',
                 barGap: '0%',
@@ -138,7 +150,6 @@ const DashboardCharts = () => {
             setListData(res.metrics)
 
             const timeOpenXHan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.x)
-            console.log(timeOpenXHan)
             const timeOpenYhan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.y)
             const volumeXHan = res.metrics.journal_volume.map((item: VolumeProp) => item.x)
             const volumeYHan = res.metrics.journal_volume.map((item: VolumeProp) => item.y)
