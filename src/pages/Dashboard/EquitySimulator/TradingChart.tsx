@@ -101,6 +101,7 @@ const TradingChart = ({equityCurves, avgDataTable}: TradingChartProps) => {
 
     useEffect(() => {
         handleDistanceBetweenChart()
+        console.log(equityCurves)
     }, [])
 
     return(

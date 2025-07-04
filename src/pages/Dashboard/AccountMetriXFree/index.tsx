@@ -8,6 +8,7 @@ import TransactionItem from './components/TransactionItem';
 import ClosedTradeItem from './components/ClosedTradeItem';
 import { useParams } from 'react-router-dom'
 import CalanderApi from 'components/CalanderApi';
+import TradingChartLive from './components/TradingChartLive';
 
 interface dailySummaryProp {
   date: string
@@ -111,6 +112,27 @@ interface listDataProps2 {
   positions: any
 }
 
+interface curveEquityProp{
+  x: number
+  y: number
+  risk_cash: number
+}
+interface listDataChartProp {
+  params: {
+    winrate: number
+    avg_risk_percent: number
+    avg_loss: number
+    avg_profitable: number
+    avg_rr: number
+    avg_trades: number
+    trades_by_months: {
+      [month: string]: number
+    }
+  }
+  curve_equity: curveEquityProp[]
+  curve_compound: curveEquityProp[]
+}
+
 const AccountLiveMetriX: React.FC = () => {
   const { id } = useParams()
 
@@ -123,6 +145,8 @@ const AccountLiveMetriX: React.FC = () => {
   const [listData2, setListData2] = useState<listDataProps2>()
   const [countSecond, setCountSecond] = useState<number>(11)
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
+  const [listDataChart, setListDataChart] = useState<listDataChartProp>()
+  const [numberMonth, setNumberMonth] = useState<number>(3)
 
   const getData = async () => {
 
@@ -134,6 +158,14 @@ const AccountLiveMetriX: React.FC = () => {
       setListData2(res2.data)
       const dailyReverse = [...res.metrics.daily_summary].reverse()
       setDailySummary(dailyReverse)
+    }
+  }
+
+  const getDataChart = async() => {
+    const res = await mixGetV2(`/tool/equity-curve-forcast?account_number=${id}&periods=${numberMonth}`)
+
+    if (res.status) {
+      setListDataChart(res.data)
     }
   }
 
@@ -195,6 +227,10 @@ const AccountLiveMetriX: React.FC = () => {
       }
     });
   }, [listData])
+
+  useEffect(() => {
+    getDataChart()
+  }, [id, numberMonth])
 
   return (
     <Layout>
@@ -1966,6 +2002,43 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
         </div> */}
+
+        {listDataChart && <div className="flex flex-col md:flex-row mt-5 bg-white py-6 px-4 gap-4 items-center">
+          <TradingChartLive setNumberMonth={setNumberMonth} numberMonth={numberMonth} listDataChart={listDataChart} />
+          <div className="basis-[40%] box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
+              <h6 className="m-0 p-3 text-headings-h6 md:p-4">Stats</h6>
+              <div className="px-3 pb-3 md:px-4">
+                <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="flex items-center text-center text-labels-small text-content-tertiary">Win rate</div>
+                  <div className="text-center text-buttons-large text-functional-success">{listDataChart ? (Number(listDataChart.params.winrate) * 100).toFixed(2) : '-'} %</div>
+                </div>
+              </div>
+              <div className="px-3 pb-3 md:px-4">
+                <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Profitable</div>
+                  <div className="text-center text-buttons-large text-functional-success">{listDataChart ? Number(listDataChart.params.avg_profitable).toFixed(2) : '-'} %</div>
+                </div>
+              </div>
+              <div className="px-3 pb-3 md:px-4">
+                <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Loss</div>
+                  <div className="text-center text-buttons-large text-functional-danger">{listDataChart ? (listDataChart.params.avg_loss).toFixed(2) : '-'} %</div>
+                </div>
+              </div>
+              <div className="px-3 pb-3 md:px-4">
+                <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg RRR</div>
+                  <div className="text-center text-buttons-large text-functional-success">{listDataChart ? (Number(listDataChart.params.avg_rr) * 100).toFixed(2) : '-'} %</div>
+                </div>
+              </div>
+              <div className="px-3 pb-3 md:px-4">
+                <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Rick Percent</div>
+                  <div className="text-center text-buttons-large text-functional-success">{listDataChart ? (Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2) : '-'} %</div>
+                </div>
+              </div>
+            </div>
+        </div>}
 
         <div className="_closedTrades_1na7g_30">
           <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
