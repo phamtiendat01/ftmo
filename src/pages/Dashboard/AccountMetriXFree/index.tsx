@@ -112,7 +112,7 @@ interface listDataProps2 {
   positions: any
 }
 
-interface curveEquityProp{
+interface curveEquityProp {
   x: number
   y: number
   risk_cash: number
@@ -162,7 +162,7 @@ const AccountLiveMetriX: React.FC = () => {
     }
   }
 
-  const getDataChart = async() => {
+  const getDataChart = async () => {
     const res = await mixGetV2(`/tool/equity-curve-forcast?account_number=${id}&periods=${numberMonth}`)
 
     if (res.status) {
@@ -1699,20 +1699,39 @@ const AccountLiveMetriX: React.FC = () => {
               <tbody>
                 <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
                   <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum 2 Trading Days</div></td>
-                  <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">1</div></td>
+                  <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                    {listData && listData.count_trading_days ? listData.count_trading_days : 0}
+                  </div></td>
                   <td tabIndex={2} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-danger-opacity text-symbol-badge-danger-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M8.69603 11.9991L1 19.6951L4.30486 23L12.0009 15.304L19.6969 23L23.0018 19.6951L15.3058 11.9991L23 4.30486L19.6951 1L12.0009 8.69424L4.30665 1L1.00179 4.30486L8.69603 11.9991Z" fill="currentColor"></path>
-                        </svg>
+                    {listData?.daily_summary && listData.daily_summary.length >= 2 ? (
+                      <div className="flex justify-end">
+                        <div
+                          aria-hidden="true"
+                          className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
+                          data-sentry-component="FunctionalIcon"
+                          data-sentry-source-file="FunctionalIcon.tsx"
+                        >
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
+                          </svg>
+                        </div>
                       </div>
-                    </div>
+                    ) :
+                      (
+                        <div className="flex justify-end">
+                          <div
+                            aria-hidden="true"
+                            className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-danger-opacity text-symbol-badge-danger-full h-fit w-fit leading-[0px]"
+                            data-sentry-component="FunctionalIcon"
+                            data-sentry-source-file="FunctionalIcon.tsx"
+                          >
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M8.69603 11.9991L1 19.6951L4.30486 23L12.0009 15.304L19.6969 23L23.0018 19.6951L15.3058 11.9991L23 4.30486L19.6951 1L12.0009 8.69424L4.30665 1L1.00179 4.30486L8.69603 11.9991Z" fill="currentColor"></path>
+                            </svg>
+                          </div>
+                        </div>
+                      )
+                    }
                   </td>
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
@@ -2004,9 +2023,10 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
         </div> */}
 
-        {listDataChart && <div className="flex flex-col md:flex-row mt-5 bg-white py-6 px-4 gap-4 items-center">
-          <TradingChartLive setNumberMonth={setNumberMonth} numberMonth={numberMonth} listDataChart={listDataChart} />
-          <div className="basis-[40%] box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
+        {
+          listDataChart && <div className="flex flex-col md:flex-row mt-5 bg-white py-6 px-4 gap-4 items-center">
+            <TradingChartLive setNumberMonth={setNumberMonth} numberMonth={numberMonth} listDataChart={listDataChart} />
+            <div className="basis-[40%] box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
               <h6 className="m-0 p-3 text-headings-h6 md:p-4">Stats</h6>
               <div className="px-3 pb-3 md:px-4">
                 <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
@@ -2051,7 +2071,8 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
             </div>
-        </div>}
+          </div>
+        }
 
         <div className="_closedTrades_1na7g_30">
           <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
@@ -3055,7 +3076,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div> */}
           </div>
         </div>
-      </div>
+      </div >
     </Layout >
   )
 }

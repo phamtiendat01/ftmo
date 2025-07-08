@@ -558,13 +558,24 @@ const AccountMetriX: React.FC = () => {
                       <span> Minimum 2 Trading Days </span>
                     </td>
                     <td>
-                      <span className="text-nowrap"> 2 </span>
+                      <span className="text-nowrap">
+                        {listData && listData.count_trading_days ? listData.count_trading_days : 0}
+                      </span>
                     </td>
                     <td>
-                      <span className="result-visual d-flex align-items-center">
-                        <i className="fi fi--tick-success"></i>
-                        <span className="ms-3">Passed</span>
-                      </span>
+                      {
+                        listData && listData.count_trading_days >= 2 ? (
+                          <span className="result-visual d-flex align-items-center">
+                            <i className="fi fi--tick-success"></i>
+                            <span className="ms-3">Passing</span>
+                          </span>
+                        ) : (
+                          <span className="result-visual d-flex align-items-center">
+                            <i className="fi fi--modal-close"></i>
+                            <span className="ms-3">Not passing</span>
+                          </span>
+                        )
+                      }
                     </td>
                   </tr>
                   {isShowObjectives && (
