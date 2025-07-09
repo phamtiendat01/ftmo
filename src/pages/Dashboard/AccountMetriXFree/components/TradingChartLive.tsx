@@ -55,7 +55,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 interface TradingChartLiveProp {
     setNumberMonth: (e: number) => void
-    numberMonth: number
+    numberMonth?: number
     listDataChart: listDataChartProp
 }
 interface curveEquityProp{
@@ -86,7 +86,7 @@ interface listDataProp {
 
 const TradingChartLive = (props: TradingChartLiveProp) => {
 
-    const {setNumberMonth, numberMonth, listDataChart} = props
+    const {setNumberMonth, numberMonth = 12, listDataChart} = props
     const [listMonth, setListMonth] = useState<number[]>()
     const [listData, setListData] = useState<listDataProp[]>()
     const [maxNumber, setMaxNumber] = useState<number>(0)
@@ -136,14 +136,7 @@ const TradingChartLive = (props: TradingChartLiveProp) => {
 
     return (
         // e9b460
-        <div className='flex flex-col gap-8 lg:basis-[60%]' style={{ width: '100%' }}>
-            <div className="flex flex-col gap-3">
-                {/* <button className='text-[14px] border rounded px-3 py-1.5' style={{ color: numberMonth === 3 ? '#e9b460' : '', borderColor: numberMonth === 3 ? '#e9b460' : '' }} onClick={() => setNumberMonth(3)}>3 months</button>
-                <button className='text-[14px] border rounded px-3 py-1.5' style={{ color: numberMonth === 6 ? '#e9b460' : '', borderColor: numberMonth === 6 ? '#e9b460' : '' }} onClick={() => setNumberMonth(6)}>6 months</button>
-                <button className='text-[14px] border rounded px-3 py-1.5' style={{ color: numberMonth === 12 ? '#e9b460' : '', borderColor: numberMonth === 12 ? '#e9b460' : '' }} onClick={() => setNumberMonth(12)}>12 months</button> */}
-                <label htmlFor="">Number of months:</label>
-                <Input type="Number" onChange={(e) => setNumberMonth(Number(e.target.value))} value={numberMonth} />
-            </div>
+        <div className='flex flex-col gap-8 w-full' style={{ width: '100%' }}>
             <ResponsiveContainer width="100%" height={400}>
                 <LineChart data={listData} margin={{ top: 0, right: 0, left: 30, bottom: 30 }}>
                     <CartesianGrid strokeDasharray="3 3" />
