@@ -819,7 +819,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div className="select-none text-headings-headline text-content-tertiary">Open</div>
                       </th>
                       <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
-                        <div className="select-none text-headings-headline text-content-tertiary">Khối lượng</div>
+                        <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
                       </th>
                       <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
                         <div className="select-none text-headings-headline text-content-tertiary">Code</div>
@@ -2393,7 +2393,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   data-sentry-element="Popover.Trigger"
                                   data-sentry-source-file="FilterPopover.tsx"
                                 >
-                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Khối lượng</span></div>
+                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Volume</span></div>
                                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
                                     <path
                                       d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
