@@ -120,7 +120,7 @@ const EconomicCalendar = () => {
                             <span className="font-bold">{event.Date?.split(' ')[0]}</span> {event.Date?.split(' ').slice(1).join(' ')}
                           </div>
                           <div>
-                            <div className="text-labels-small text-content-tertiary">{event.Countdown === "Expired" ? "Đã hết hạn" : event.Countdown}</div>
+                            <div className="text-labels-small text-content-tertiary">{event.Countdown === "Expired" ? "Expired" : event.Countdown}</div>
                           </div>
                         </div>
                       </div>
