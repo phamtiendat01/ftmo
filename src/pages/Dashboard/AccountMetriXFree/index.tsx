@@ -148,7 +148,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
   const [numberMonth, setNumberMonth] = useState<number>(6)
-
+  const minumTradingDays = 2;
   const getData = async () => {
 
     const res = await mixGetV2(`/page/live-metrix?account_number=${id}`)
@@ -1698,12 +1698,12 @@ const AccountLiveMetriX: React.FC = () => {
               </thead>
               <tbody>
                 <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
-                  <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum 2 Trading Days</div></td>
+                  <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum Trading Days</div></td>
                   <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
                     {listData && listData.count_trading_days ? listData.count_trading_days : 0}
                   </div></td>
                   <td tabIndex={2} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData?.daily_summary && listData.daily_summary.length >= 2 ? (
+                    {listData?.daily_summary && listData.daily_summary.length >= minumTradingDays ? (
                       <div className="flex justify-end">
                         <div
                           aria-hidden="true"
