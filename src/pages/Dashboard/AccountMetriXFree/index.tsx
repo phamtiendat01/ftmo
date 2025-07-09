@@ -1891,22 +1891,22 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
               <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
                 Today's permitted loss
-                <Tooltip className="ml-1 text-content-secondary" title="Khoản lỗ cho phép của ngày hôm nay">
+                <Tooltip className="ml-1 text-content-secondary" title="Today's permitted loss: This is the maximum amount you are allowed to lose today based on your account rules. Exceeding this limit may result in a violation of your trading objectives.">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clipPath="url(#clip0_17_307)">
-                      <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                      <path
-                        d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                        fill="currentColor"
-                      ></path>
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                    </defs>
+                  <g clipPath="url(#clip0_17_307)">
+                    <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                    <path
+                    d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                    fill="currentColor"
+                    ></path>
+                    <path
+                    d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                    fill="currentColor"
+                    ></path>
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                  </defs>
                   </svg>
                 </Tooltip>
               </div>
@@ -1915,7 +1915,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
               <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
                 Max permitted loss
-                <Tooltip className="ml-1 text-content-secondary" title="Khoản lỗ cho phép của ngày hôm nay">
+                <Tooltip className="ml-1 text-content-secondary" title="Max permitted loss: This is the maximum amount you are allowed to lose in total based on your account rules. Exceeding this limit may result in a violation of your trading objectives.">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g clipPath="url(#clip0_17_307)">
                       <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -1939,7 +1939,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
               <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
                 Today's profit
-                <Tooltip className="ml-1 text-content-secondary" title="Khoản lỗ cho phép của ngày hôm nay">
+                <Tooltip className="ml-1 text-content-secondary" title="Today's profit: This is the total profit you have made today. It is calculated based on your trading activity and can help you track your performance.">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g clipPath="url(#clip0_17_307)">
                       <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -2022,7 +2022,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="flex items-center justify-between p-4 pb-1">
                   <div className="flex items-center gap-1">
                     <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
-                    <Tooltip className="text-content-secondary" title="Thông tin">
+                    <Tooltip className="text-content-secondary" title="Daily Summary shows your trading activity for each day, including the number of trades, total lots, and net result. Use this to track your daily performance and identify trading patterns or consistency.">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                         <g clipPath="url(#clip0_17_307)">
                           <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -2260,8 +2260,8 @@ const AccountLiveMetriX: React.FC = () => {
                             </div>
                           </div>
                           <div className={`list-options-pnl ${isShowSelectGDL ? 'active' : ''}`}>
-                            <div className="one-option" onClick={() => setShowSelectGDL(!isShowSelectGDL)} style={{ fontSize: '10px' }}>Giờ đóng lệnh ↓</div>
-                            <div className="one-option" onClick={() => setShowSelectGDL(!isShowSelectGDL)} style={{ fontSize: '10px' }}>Giờ đóng lệnh ↑</div>
+                            <div className="one-option" onClick={() => setShowSelectGDL(!isShowSelectGDL)} style={{ fontSize: '10px' }}>Close Time ↓</div>
+                            <div className="one-option" onClick={() => setShowSelectGDL(!isShowSelectGDL)} style={{ fontSize: '10px' }}>Close Time ↑</div>
                           </div>
                         </div>
                       </div>
@@ -2335,7 +2335,7 @@ const AccountLiveMetriX: React.FC = () => {
                           data-sentry-source-file="MultiActionButton.tsx"
                         >
                           <div className="flex items-center gap-2">
-                            Xuất
+                            Export
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="" data-sentry-element="ArrowDownIcon" data-sentry-source-file="MultiActionButton.tsx">
                               <path d="M12.0001 13.4039L3.95121 6L1 8.71473L12 18.8333L23 8.71483L20.0488 6.0001L12.0001 13.4039Z" fill="currentColor"></path>
                             </svg>
