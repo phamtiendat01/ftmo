@@ -115,6 +115,7 @@ const AccountMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProps[]>()
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
+  const minumTradingDays = 2;
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
@@ -555,7 +556,7 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives ? '-' : '+'}</span>
                       </strong>
-                      <span> Minimum 2 Trading Days </span>
+                      <span> Minimum Trading Days </span>
                     </td>
                     <td>
                       <span className="text-nowrap">
@@ -564,7 +565,7 @@ const AccountMetriX: React.FC = () => {
                     </td>
                     <td>
                       {
-                        listData && listData.count_trading_days >= 2 ? (
+                        listData && listData.count_trading_days >= minumTradingDays ? (
                           <span className="result-visual d-flex align-items-center">
                             <i className="fi fi--tick-success"></i>
                             <span className="ms-3">Passing</span>
