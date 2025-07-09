@@ -33,20 +33,35 @@ const data = Array.from({ length: NUM_POINTS }, (_, i) => {
     return point;
 });
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label, type }: any) => {
     if (active && payload && payload.length) {
         return (
             <div style={{ background: '#fff', border: '1px solid #ccc', padding: 12, minWidth: 180 }}>
                 <div style={{ fontWeight: 600, marginBottom: 6 }}>Month: {label}</div>
-                {payload
-                    .filter((entry: any) => entry.dataKey !== 'avg')
-                    .map((entry: any, idx: number) => (
-                        <div key={entry.dataKey} style={{ color: entry.stroke, fontWeight: 500 }}>
-                            {idx === 0 && <span>Avg: ${entry.value.toLocaleString()}</span>}
-                            {idx === 1 && <span>Compound: ${entry.value.toLocaleString()}</span>}
-                            {/* Curve {idx + 1}: ${entry.value.toLocaleString()} */}
-                        </div>
-                    ))}
+                {
+                    type === 'percent' ? (
+
+                        payload
+                            .filter((entry: any) => entry.dataKey !== 'avg')
+                            .map((entry: any, idx: number) => (
+                                <div key={entry.dataKey} style={{ color: entry.stroke, fontWeight: 500 }}>
+                                    {idx === 0 && <span>Avg Percent: {entry.value.toLocaleString()} %</span>}
+                                    {idx === 1 && <span>Compound Percent: {entry.value.toLocaleString()} %</span>}
+                                    {/* Curve {idx + 1}: ${entry.value.toLocaleString()} */}
+                                </div>
+                            ))
+                    ) : (
+                        payload
+                            .filter((entry: any) => entry.dataKey !== 'avg')
+                            .map((entry: any, idx: number) => (
+                                <div key={entry.dataKey} style={{ color: entry.stroke, fontWeight: 500 }}>
+                                    {idx === 0 && <span>Avg: ${entry.value.toLocaleString()}</span>}
+                                    {idx === 1 && <span>Compound: ${entry.value.toLocaleString()}</span>}
+                                    {/* Curve {idx + 1}: ${entry.value.toLocaleString()} */}
+                                </div>
+                            ))
+                    )
+                }
             </div>
         );
     }
@@ -57,26 +72,29 @@ interface TradingChartLiveProp {
     setNumberMonth: (e: number) => void
     numberMonth?: number
     listDataChart: listDataChartProp
+    chartType: 'cash' | 'percent'
 }
-interface curveEquityProp{
-  x: number
-  y: number
-  risk_cash: number
+interface curveEquityProp {
+    x: number
+    y: number
+    risk_cash: number
+    risk_percent?: number
+    result_percent?: number
 }
 interface listDataChartProp {
-  params: {
-    winrate: number
-    avg_risk_percent: number
-    avg_loss: number
-    avg_profitable: number
-    avg_rr: number
-    avg_trades: number
-    trades_by_months: {
-      [month: string]: number
+    params: {
+        winrate: number
+        avg_risk_percent: number
+        avg_loss: number
+        avg_profitable: number
+        avg_rr: number
+        avg_trades: number
+        trades_by_months: {
+            [month: string]: number
+        }
     }
-  }
-  curve_equity: curveEquityProp[]
-  curve_compound: curveEquityProp[]
+    curve_equity: curveEquityProp[]
+    curve_compound: curveEquityProp[]
 }
 interface listDataProp {
     line1: number
@@ -86,7 +104,7 @@ interface listDataProp {
 
 const TradingChartLive = (props: TradingChartLiveProp) => {
 
-    const {setNumberMonth, numberMonth = 12, listDataChart} = props
+    const { setNumberMonth, numberMonth = 12, listDataChart, chartType } = props
     const [listMonth, setListMonth] = useState<number[]>()
     const [listData, setListData] = useState<listDataProp[]>()
     const [maxNumber, setMaxNumber] = useState<number>(0)
@@ -95,15 +113,32 @@ const TradingChartLive = (props: TradingChartLiveProp) => {
 
     const handleMonth = () => {
         let listMonths = []
-        for(let i = 0; i <= numberMonth; i++){
+        for (let i = 0; i <= numberMonth; i++) {
             listMonths.push(i)
         }
         setListMonth(listMonths)
     }
 
     const handledData = () => {
-        const curveEquity = listDataChart.curve_equity.map(item => item.y);
-        const curveCompound = listDataChart.curve_compound.map(item => item.y);
+        const isPercent = chartType === 'percent';
+        const curveEquity = listDataChart.curve_equity.map(item =>
+            isPercent
+                ? (item.risk_percent !== undefined
+                    ? item.risk_percent * 100
+                    : item.result_percent !== undefined
+                        ? item.result_percent * 100
+                        : 0)
+                : item.y
+        );
+        const curveCompound = listDataChart.curve_compound.map(item =>
+            isPercent
+                ? (item.risk_percent !== undefined
+                    ? item.risk_percent * 100
+                    : item.result_percent !== undefined
+                        ? item.result_percent * 100
+                        : 0)
+                : item.y
+        );
 
         const data = curveEquity.map((val, index) => ({
             line1: val,
@@ -112,18 +147,30 @@ const TradingChartLive = (props: TradingChartLiveProp) => {
         }));
 
         const allValues = data.flatMap(item => [item.line1, item.line2]);
+        let maxValue = Math.max(...allValues);
+        let minValue = Math.min(...allValues);
 
-        const maxValue = Math.max(...allValues);
-        const minValue = Math.min(...allValues);
+        if (chartType === 'percent' && maxValue < 90) {
+            maxValue += 0.2;
+        }
 
         setMaxNumber(maxValue)
         setMinNumber(minValue)
 
-        let listYChart = []
-        for (let i = 1; i <= 10; i++) {
-            listYChart.push(Number(Number(maxValue / 10 * i).toFixed(0)))
+        let listYChart = [];
+
+        if (chartType === 'percent') {
+            const step = numberMonth > 0 ? (maxValue - minValue) / numberMonth : 10;
+            for (let i = 0; i <= numberMonth; i++) {
+                listYChart.push(Number((minValue + step * i).toFixed(2)));
+            }
+        } else {
+
+            for (let i = 1; i <= numberMonth; i++) {
+                listYChart.push(Number(Number(maxValue / numberMonth * i).toFixed(0)))
+            }
         }
-        
+
         setDataY(listYChart)
 
         setListData(data);
@@ -158,26 +205,35 @@ const TradingChartLive = (props: TradingChartLiveProp) => {
                             color: '#c6c6c6'
                         }}
                     />
-                    {maxNumber && dataY && <YAxis
-                        domain={[minNumber - minNumber * 0.1, maxNumber + maxNumber * 0.1]}
-                        ticks={dataY}
-                        tickFormatter={(val) => `$${val.toLocaleString()}`}
-                        tick={{ fontSize: 14 }}
-                        tickLine={false}
-                        tickMargin={10}
-                        axisLine={false}
-                        label={{
-                            value: 'Balance',
-                            angle: -90,
-                            position: 'insideLeft',
-                            fontWeight: 300,
-                            fontSize: 12,
-                            dy: 30,
-                            dx: -30,
-                            fill: '#c6c6c6'
-                        }}
-                    />}
-                    <Tooltip content={<CustomTooltip />} />
+                    {maxNumber && dataY && (
+                        <YAxis
+                            domain={[
+                                minNumber - minNumber * 0.1,
+                                maxNumber + maxNumber * 0.1
+                            ]}
+                            ticks={dataY}
+                            tickFormatter={(val) =>
+                                chartType === 'percent'
+                                    ? `${val.toFixed(2)}%`
+                                    : `$${val.toLocaleString()}`
+                            }
+                            tick={{ fontSize: 14 }}
+                            tickLine={false}
+                            tickMargin={10}
+                            axisLine={false}
+                            label={{
+                                value: chartType === 'percent' ? 'Percent' : 'Balance',
+                                angle: -90,
+                                position: 'insideLeft',
+                                fontWeight: 300,
+                                fontSize: 12,
+                                dy: 30,
+                                dx: -30,
+                                fill: '#c6c6c6'
+                            }}
+                        />
+                    )}
+                    <Tooltip content={<CustomTooltip type={chartType} />} />
                     {Array.from({ length: 3 }).map((_, idx) => (
                         <Line
                             key={`line${idx}`}

@@ -10,8 +10,9 @@ import { useParams } from 'react-router-dom'
 import CalanderApi from 'components/CalanderApi';
 import TradingChartLive from './components/TradingChartLive';
 import { Button, Popover } from 'antd';
-import type { CollapseProps } from 'antd';
-import { Collapse , ConfigProvider} from 'antd';
+import type { CollapseProps, TabsProps } from 'antd';
+import { Collapse, ConfigProvider, Tabs } from 'antd';
+
 import { DownOutlined } from '@ant-design/icons';
 interface dailySummaryProp {
   date: string
@@ -119,6 +120,8 @@ interface curveEquityProp {
   x: number
   y: number
   risk_cash: number
+  risk_percent?: number
+  result_percent?: number
 }
 interface listDataChartProp {
   params: {
@@ -235,8 +238,25 @@ const AccountLiveMetriX: React.FC = () => {
   useEffect(() => {
     getDataChart()
   }, [id, numberMonth])
+  const tabChart: TabsProps['items'] = [
+    {
+      key: '1',
+      label: 'Cash',
+      children: <TradingChartLive
+        setNumberMonth={setNumberMonth}
+        listDataChart={listDataChart!}
+        chartType='cash' />,
+    },
+    {
+      key: '2',
+      label: 'Percent',
+      children: <TradingChartLive
+        setNumberMonth={setNumberMonth}
+        listDataChart={listDataChart!}
+        chartType='percent' />,
+    },]
 
-  const items: CollapseProps['items'] = [
+  const statChartItems: CollapseProps['items'] = [
     {
       key: '1',
 
@@ -2090,7 +2110,20 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="flex w-full items-center justify-between relative px-4">
               <h6 className="m-0 text-left text-headings-h6 ">Trading Chart</h6>
             </div>
-            <TradingChartLive setNumberMonth={setNumberMonth} listDataChart={listDataChart} />
+            <ConfigProvider
+              theme={{
+                components: {
+                  Tabs: {
+                    inkBarColor: '#E9B460',
+                    itemActiveColor: '#E9B460',
+                    itemHoverColor: '#E9B460',
+                    itemSelectedColor: '#E9B460',
+                  }
+                },
+              }}
+            >
+              <Tabs defaultActiveKey="1" items={tabChart} className='w-full' />
+            </ConfigProvider>
             {/* <div className="basis-[40%] box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
               <h6 className="m-0 p-3 text-headings-h6 md:p-4">Stats</h6>
               
@@ -2104,7 +2137,7 @@ const AccountLiveMetriX: React.FC = () => {
                 },
               }}
             >
-              <Collapse defaultActiveKey={['1']} ghost items={items}
+              <Collapse defaultActiveKey={['1']} ghost items={statChartItems}
                 className="w-full"
 
                 expandIcon={({ isActive }) => <DownOutlined rotate={isActive ? 180 : 0} />}
