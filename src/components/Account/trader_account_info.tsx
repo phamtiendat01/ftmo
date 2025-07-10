@@ -143,7 +143,10 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     return (
         <div className="flex flex-col gap-3">
             <Modal
-                style={{ top: 50 }}
+                style={{
+                    top: '5vh',
+                    maxHeight: '90vh',
+                }}
                 title={
                     <>
                         <div className="flex items-center justify-between">
@@ -184,7 +187,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     </Button>
                 ]}
             >
-                <div className="flex flex-col overflow-y-auto max-h-[720px]">
+                <div className="flex flex-col overflow-y-auto max-h-[620px]">
 
                     <p className="text-sm font-semibold mb-1">
                         Select Trading Platform
