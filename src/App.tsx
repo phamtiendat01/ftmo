@@ -48,8 +48,8 @@ const App: React.FC = () => {
           <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
           <Route path='/login' element={<Login />} />
           <Route path='/profile' element={<Profiles />} />
-          <Route path='/account-live-metrix/:id' element={<AccountLiveMetriX />} />
-          <Route path='/account-metrix/:id' element={<AccountMetriX />} />
+          <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
+          <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriX />} />
           <Route path='/accounts-overview' element={<AccountsOverview />} />
           <Route path='/accounts-overview/matrix-risk-reward' element={<MaTrixRiskReward />} />
           <Route path='/free-trial' element={<FreeTrial />} />

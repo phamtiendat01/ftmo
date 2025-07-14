@@ -9,6 +9,7 @@ import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
+import { mixPostV2 } from "services/mixin";
 interface UserData {
   accountId: string;
   masterPassword: string;
@@ -63,23 +64,22 @@ const Dashboard: React.FC = () => {
   };
   async function onSaveNewAccount(
     accountId: string,
-    masterPassword: string,
-    readOnlyPassword: string,
-    platform: string
+    nickname: string,
+    balanceSize: string,
+    platform: string,
+    broker: string,
   ) {
     const token = localStorage.getItem('token')
-    const response = await fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account", {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      method: "POST",
-      body: JSON.stringify({
-        account_number: accountId,
-        account_password: masterPassword,
-        platform: platform,
-      }),
-    })
+    const res = await mixPostV2(`/terminal-accounts`, {
+      account_number: accountId,
+      nickname: nickname,
+      balance_size: parseFloat(balanceSize),
+      platform: platform,
+      broker: broker,
+    }, token)
+    const response = await res.json()
+
+
 
     // if (!response.ok) {
     //   throw new Error("Failed to create account");
@@ -493,11 +493,13 @@ const Dashboard: React.FC = () => {
           <NewAccountCredentials
             onClose={() => setNewAccountModal(!newAccountModal)}
             onSave={async (value) => {
+              if (!value) return;
               await onSaveNewAccount(
                 value.accountId,
-                value.masterPassword,
-                value.readOnlyPassword,
-                value.platform
+                value.nickName,
+                value.balanceSize.toString(),
+                value.platform,
+                value.broker
               );
               setNewAccountModal(false);
             }}

@@ -141,7 +141,7 @@ interface listDataChartProp {
 }
 
 const AccountLiveMetriX: React.FC = () => {
-  const { id } = useParams()
+  const { tradePlatform, id } = useParams()
 
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
@@ -157,8 +157,8 @@ const AccountLiveMetriX: React.FC = () => {
   const minumTradingDays = 2;
   const getData = async () => {
 
-    const res = await mixGetV2(`/page/live-metrix?account_number=${id}`)
-    const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${id}`)
+    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/live-metrix?account_number=${id}`)
+    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/live-trading?account_number=${id}`)
 
     if (res.status && res2.status) {
       setListData(res.metrics)

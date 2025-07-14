@@ -90,7 +90,7 @@ const handleChange = (value: string[]) => {
 };
 
 const AccountMetriX: React.FC = () => {
-  const { id } = useParams()
+  const { tradePlatform, id } = useParams()
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -119,8 +119,8 @@ const AccountMetriX: React.FC = () => {
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
-    const res = await mixGetV2(`/page/metrix?account_number=${id}`)
-    const res2 = await mixGetV2(`/ctrader/live-trading?account_number=${id}`)
+    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/metrix?account_number=${id}`)
+    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/live-trading?account_number=${id}`)
 
     if (res.status && res2.status) {
       setListData(res.metrics)
