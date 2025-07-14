@@ -1,6 +1,7 @@
 import { ConfigProvider, Select } from "antd";
 import { userData } from "pages/Dashboard/AccountsOverview";
 import { useEffect, useState } from "react";
+import { mixGetV2 } from "services/mixin";
 
 const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
     accountId: string;
@@ -590,11 +591,29 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
     const [nickname, setNickname] = useState('');
     const [accountId, setAccountId] = useState('');
     const [balanceSize, setBalanceSize] = useState('');
-    const [platform, setPlatform] = useState('mt4');
-    const [broker, setBroker] = useState('ftmo');
+    const [platform, setPlatform] = useState('');
+    const [broker, setBroker] = useState('');
 
+    const [brokerList, setBrokerList] = useState<{value:string, label: string}[]>([]);
+    async function fetchBrokers() {
+        try {
+            const response = await mixGetV2('/terminal-accounts/brokers');
+            const brokers = (response.data || []).map((value: string) => ({
+                value: value,
+                label: value
+            }));
+            
+            setBrokerList(brokers);
+        } catch (error) {
+            console.error('Error fetching brokers:', error);
+        }
+    }
+    useEffect(() => {
+        fetchBrokers();
+    }, []);
     return (
         <div
+            
             id="radix-«rc»"
             aria-describedby="radix-«re»"
             aria-labelledby="radix-«rd»"
@@ -700,14 +719,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                                 size="large"
                                 placeholder="Select a broker"
                                 onChange={(value) => setBroker(value)}
-                                options={[
-                                    { value: 'ftmo', label: 'FTMO' },
-                                    { value: 'mff', label: 'MFF' },
-                                    { value: 'tff', label: 'TFF' },
-                                    { value: 'traderscentral', label: 'Traders Central' },
-                                    { value: 'fundednext', label: 'FundedNext' },
-                                    { value: 'myforexfunds', label: 'My Forex Funds' }
-                                ]}
+                                options={brokerList}
                                 value={broker}
                             />
                         </ConfigProvider>
