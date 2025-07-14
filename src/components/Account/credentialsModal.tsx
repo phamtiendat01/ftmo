@@ -1,3 +1,4 @@
+import { ConfigProvider, Select } from "antd";
 import { userData } from "pages/Dashboard/AccountsOverview";
 import { useEffect, useState } from "react";
 
@@ -583,13 +584,15 @@ const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string
 export const NewAccountCredentials = ({ onClose, onSave }: {
     onClose: () => void,
     onSave: (
-        value: { accountId: string, masterPassword: string, readOnlyPassword: string, platform: string }
+        value: { accountId: string, nickName: string, balanceSize: number, platform: string, broker: string } | null
     ) => void
 }) => {
+    const [nickname, setNickname] = useState('');
     const [accountId, setAccountId] = useState('');
-    const [masterPassword, setMasterPassword] = useState('');
-    const [readOnlyPassword, setReadOnlyPassword] = useState('');
-    const [platform, setPlatform] = useState('');
+    const [balanceSize, setBalanceSize] = useState('');
+    const [platform, setPlatform] = useState('mt4');
+    const [broker, setBroker] = useState('ftmo');
+
     return (
         <div
             id="radix-«rc»"
@@ -627,26 +630,26 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                         </div>
                     </div>
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Master password</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">NickName</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
-                                type="password"
-                                name="password"
-                                value={masterPassword}
-                                onChange={(e) => setMasterPassword(e.target.value)}
+                                type="text"
+                                name="nickName"
+                                value={nickname}
+                                onChange={(e) => setNickname(e.target.value)}
                                 className="_small_fzuuo_13 max-h-[300px] w-full rounded border-none bg-transparent text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
 
                             />
                         </div>
                     </div>
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">ReadOnly password</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Init Balance</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
-                                type="password"
-                                name="password"
-                                value={readOnlyPassword}
-                                onChange={(e) => setReadOnlyPassword(e.target.value)}
+                                type="number"
+                                name="balanceSize"
+                                value={balanceSize}
+                                onChange={(e) => setBalanceSize(e.target.value)}
                                 className="_small_fzuuo_13 max-h-[300px] w-full rounded border-none bg-transparent text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
 
                             />
@@ -654,16 +657,60 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                     </div>
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
                         <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Platform</span></div>
-                        <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
-                            <input
-                                type="text"
-                                name="platform"
-                                value={platform}
-                                onChange={(e) => setPlatform(e.target.value)}
-                                className="_small_fzuuo_13 max-h-[300px] w-full rounded border-none bg-transparent text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
+                        <ConfigProvider
+                            theme={{
+                                components: {
+                                    Select: {
+                                        zIndexPopup: 2500,
+                                    },
+                                },
+                            }}
+                        >
 
+                            <Select
+                                size="large"
+                                style={{
+                                    zIndex: 2500
+                                }}
+                                placeholder="Select a platform"
+                                onChange={(value) => setPlatform(value)}
+                                options={[
+                                    { value: 'mt4', label: 'MT4' },
+                                    { value: 'mt5', label: 'MT5' },
+                                    { value: 'ctrader', label: 'cTrader' }
+                                ]}
+                                value={platform}
                             />
-                        </div>
+
+                        </ConfigProvider>
+                    </div>
+                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Broker</span></div>
+
+                        <ConfigProvider
+                            theme={{
+                                components: {
+                                    Select: {
+                                        zIndexPopup: 2500,
+                                    },
+                                },
+                            }}
+                        >
+                            <Select
+                                size="large"
+                                placeholder="Select a broker"
+                                onChange={(value) => setBroker(value)}
+                                options={[
+                                    { value: 'ftmo', label: 'FTMO' },
+                                    { value: 'mff', label: 'MFF' },
+                                    { value: 'tff', label: 'TFF' },
+                                    { value: 'traderscentral', label: 'Traders Central' },
+                                    { value: 'fundednext', label: 'FundedNext' },
+                                    { value: 'myforexfunds', label: 'My Forex Funds' }
+                                ]}
+                                value={broker}
+                            />
+                        </ConfigProvider>
                     </div>
                 </div>
             </div>
@@ -674,14 +721,16 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                     <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => {
                         onSave({
                             accountId,
-                            masterPassword,
-                            readOnlyPassword,
+                            nickName: nickname,
+                            balanceSize: parseFloat(balanceSize),
+                            broker,
                             platform
                         });
                         setAccountId('');
-                        setMasterPassword('');
-                        setReadOnlyPassword('');
-                        setPlatform('');
+                        setNickname('');
+                        setBroker('ftmo');
+                        setBalanceSize('');
+                        setPlatform('mt4');
                     }}>Save</button>
                 </div>
             </div>
