@@ -154,10 +154,12 @@ const AccountLiveMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
   const [numberMonth, setNumberMonth] = useState<number>(12)
+  const [closeTimeFrom, setCloseTimeFrom] = useState<string>('2025-07-01')
+  const [closeTimeTo, setCloseTimeTo] = useState<string>('2025-07-02')
   const minumTradingDays = 2;
   const getData = async () => {
 
-    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/live-metrix?account_number=${id}`)
+    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
     const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/live-trading?account_number=${id}`)
 
     if (res.status && res2.status) {

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
 import ChartBar from './ChartBar'
-import { Tooltip, Input, Tag, Select, Space } from 'antd';
+import { Tooltip, Input, Tag, Select, DatePicker } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { InputRef } from 'antd';
 import type { SelectProps } from 'antd';
@@ -12,7 +12,9 @@ import { mixGetV2 } from 'services/mixin';
 import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
 import { useParams } from 'react-router-dom';
+import dayjs from 'dayjs';
 
+const { RangePicker } = DatePicker;
 interface dailySummaryProps {
   date: string
   trades: number
@@ -116,10 +118,12 @@ const AccountMetriX: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
   const minumTradingDays = 2;
+  const [closeTimeFrom, setCloseTimeFrom] = useState<string>(dayjs().subtract(7, 'day').format('YYYY-MM-DD'));
+  const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
-    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/metrix?account_number=${id}`)
+    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
     const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/live-trading?account_number=${id}`)
 
     if (res.status && res2.status) {
@@ -133,6 +137,9 @@ const AccountMetriX: React.FC = () => {
   const refreshData = () => {
     getData()
   }
+  useEffect(() => {
+    getData();
+  }, [id, tradePlatform, closeTimeFrom, closeTimeTo]);
 
   function formatDateToDayMonthShort(dateStr: string): string {
     const date = new Date(dateStr);
@@ -316,9 +323,33 @@ const AccountMetriX: React.FC = () => {
           <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
         </nav>
 
-        <div className="portlet portlet--section-header">
-          <i className="fi fi--line-chart fi--themed"></i>
-          <h5 className="mb-0">Account MetriX {id}</h5>
+        <div className="portlet portlet--section-header justify-between">
+          <div className="inline-flex align-items-center gap-4">
+            <i className="fi fi--line-chart fi--themed"></i>
+            <h5 className="mb-0">Account MetriX {id}</h5>
+          </div>
+
+          <RangePicker className='float-end'
+            onChange={async (dates, dateStrings) => {
+              if (dates && dates.length === 2) {
+                if (dateStrings[0] === '' || dateStrings[1] === '') {
+                  setCloseTimeFrom((prev) => dateStrings[0] !== '*' ? dateStrings[0] : prev);
+                  setCloseTimeTo((prev) => dateStrings[1] !== '*' ? dateStrings[1] : prev);
+                }
+                else {
+                  setCloseTimeFrom((prev) => dateStrings[0] !== '*' ? dateStrings[0] : prev);
+                  setCloseTimeTo((prev) => dateStrings[1] !== '*' ? dateStrings[1] : prev);
+                }
+              }
+            }}
+            allowClear={true}
+            allowEmpty={[true, true]}
+            value={[
+              closeTimeFrom && closeTimeFrom !== '*' ? dayjs(closeTimeFrom) : null,
+              closeTimeTo && closeTimeTo !== '*' ? dayjs(closeTimeTo) : null
+            ]}
+
+          />
         </div>
 
         <div className="actions-bar">
