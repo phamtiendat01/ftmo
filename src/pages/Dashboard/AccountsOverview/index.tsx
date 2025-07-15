@@ -137,11 +137,11 @@ const Dashboard: React.FC = () => {
         return;
       }
       const res2 = await mixPostV2(`/terminal-accounts`, {
-        account_number: accountId,
-        nickname: nickname,
-        balance_size: parseFloat(balanceSize),
-        platform: platform,
+        login_id: accountId,
+        app_type: platform,
         broker: broker,
+        balance_size: parseFloat(balanceSize),
+        nickname: nickname,
       })
       const res = await mixPostV1(`/api/v1/be/trade_account`, {
         account_number: accountId,
