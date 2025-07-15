@@ -123,8 +123,8 @@ const AccountMetriX: React.FC = () => {
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
-    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
-    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase()}/live-trading?account_number=${id}`)
+    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
+    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
 
     if (res.status && res2.status) {
       setListData(res.metrics)
@@ -305,7 +305,6 @@ const AccountMetriX: React.FC = () => {
   useEffect(() => {
     getData()
   }, [id])
-
   return (
     <Layout>
       <div className="account-metrix">
