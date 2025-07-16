@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-
 interface TransactionItemProps {
+  platform: string | undefined
   data: {
     SymbolName: string
     TradeType: number
@@ -26,6 +26,16 @@ interface TransactionItemProps {
     SymbolCode: string
     Volume: number
     Profit: number
+    ticket?: string
+    symbol?: string
+    type?: number
+    volume?: number
+    price_open?: number
+    open_time?: string
+    close_time?: string
+    profit?: number
+    sl?: number
+    tp?: number
   }
 }
 
@@ -60,7 +70,7 @@ const TransactionItem = (props: TransactionItemProps) => {
     const now = new Date();
 
     if (isNaN(start.getTime())) return "";
-    
+
     const diffInSeconds = Math.floor((now.getTime() - start.getTime()) / 1000);
 
     if (diffInSeconds < 0) return "00:00:00"; // Tương lai
@@ -102,7 +112,17 @@ const TransactionItem = (props: TransactionItemProps) => {
         <td style={{ width: 216, minWidth: 200, maxWidth: 216 }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
             <span className={`${data.NetProfit < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
-              <span>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              {
+                props.platform === 'mt5' ? (
+                  <span>
+                    {typeof data.profit === 'number' && data.profit < 0 && '-'}
+                    {typeof data.profit === 'number' ? data.profit.toFixed(2) : '-'}
+                  </span>
+                ) : (
+                  <span>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                )
+              }
+
             </span>
           </div>
         </td>
@@ -160,7 +180,9 @@ const TransactionItem = (props: TransactionItemProps) => {
                     <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{Number(data.Symbol.Bid).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">
+                          {Number(data.Symbol?.Bid || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
                       </span>
                     </span>
                   </div>
@@ -168,7 +190,9 @@ const TransactionItem = (props: TransactionItemProps) => {
                     <span className="flex-1 text-labels-small text-content-tertiary">Ask</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{Number(data.Symbol.Ask).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">
+                          {Number(data.Symbol?.Ask || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
                       </span>
                     </span>
                   </div>
@@ -176,7 +200,9 @@ const TransactionItem = (props: TransactionItemProps) => {
                     <span className="flex-1 text-labels-small text-content-tertiary">Spread</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{data.Symbol.Spread}</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">
+                          {data.Symbol?.Spread || 0}
+                        </span>
                       </span>
                     </span>
                   </div>
@@ -232,7 +258,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2 mb-1 flex-col">
                   <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.GrossProfit) < 0 ? (Number(data.GrossProfit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.GrossProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.GrossProfit) < 0 ? (Number(data.GrossProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.GrossProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
@@ -250,7 +276,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2 mb-1 flex-col">
                   <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.NetProfit) < 0 ? (Number(data.NetProfit)*-1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.NetProfit) < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
                   </span>
                 </div>
               </div>

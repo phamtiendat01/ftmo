@@ -128,8 +128,10 @@ const AccountMetriX: React.FC = () => {
 
     if (res.status && res2.status) {
       setListData(res.metrics)
-      const dailyReverse = [...res.metrics.daily_summary].reverse()
-      setDailySummary(dailyReverse)
+      if (res.metrics.daily_summary) {
+        const dailyReverse = [...res.metrics.daily_summary].reverse()
+        setDailySummary(dailyReverse)
+      }
       setListData2(res2.data)
     }
   }

@@ -162,14 +162,16 @@ const AccountLiveMetriX: React.FC = () => {
   const minumTradingDays = 2;
   const getData = async () => {
 
-    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4','5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
-    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4','5')}/live-trading?account_number=${id}`)
+    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
+    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
 
     if (res.status && res2.status) {
       setListData(res.metrics)
       setListData2(res2.data)
-      const dailyReverse = [...res.metrics.daily_summary].reverse()
-      setDailySummary(dailyReverse)
+      if (res.metrics.daily_summary) {
+        const dailyReverse = [...res.metrics.daily_summary].reverse()
+        setDailySummary(dailyReverse)
+      }
     }
   }
 
@@ -872,7 +874,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <tbody>
 
                     {listData2 && listData2.positions.map((item: TransactionItemProps, index: number) => (
-                      <TransactionItem data={item} key={index} />
+                      <TransactionItem data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
                     ))}
 
                   </tbody>

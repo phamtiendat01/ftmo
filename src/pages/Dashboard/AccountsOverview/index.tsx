@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
 import Layout from "Layout";
-import MiniLineChart from "./MiniLineChart";
 import "./styles.scss";
-import { Tooltip } from "antd";
 import AccountDetail from "components/Account/trader_account_info";
-import { platform } from "os";
+import { Pagination } from 'antd';
 import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
@@ -29,6 +27,8 @@ const Dashboard: React.FC = () => {
   const [countUpdate, setCountUpdate] = useState<number>(0)
   const [countSecond, setCountSecond] = useState<number>(11)
   const [loadings, setLoadings] = useState<boolean>(true);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPage, setTotalPage] = useState<number>(1);
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -280,7 +280,7 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-    fetch(API_URL + "/api/v1/be/trade_accounts", {
+    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&sort[]=created_at,desc`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token || ''}`,
@@ -324,6 +324,7 @@ const Dashboard: React.FC = () => {
           readOnlyPassword: "",
           platform: account.platform,
         }));
+        setTotalPage(data.data.total_pages || 1);
       })
       .catch((error) => console.error("Error fetching accounts:", error));
 
@@ -346,6 +347,11 @@ const Dashboard: React.FC = () => {
 
     return () => clearTimeout(timer)
   }, [countSecond, countUpdate])
+
+  useEffect(() => {
+    getData();
+    setLoadings(false);
+  }, [currentPage, countUpdate]);
 
   return (
     <Layout>
@@ -579,6 +585,18 @@ const Dashboard: React.FC = () => {
           )
           }
         </div>
+        <Pagination
+          className="mt-6"
+          current={currentPage}
+          total={30}
+          align="center"
+          pageSize={10}
+          onChange={(page) => setCurrentPage(page)}
+          showSizeChanger={false}
+          showLessItems={true}
+          showTitle={false}
+          hideOnSinglePage={true}
+        />
 
         <Footer />
         {isShowModalCredentials && (
