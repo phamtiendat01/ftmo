@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from "react";
 import Layout from "Layout";
-import MiniLineChart from "./MiniLineChart";
 import "./styles.scss";
-import { Tooltip } from "antd";
 import AccountDetail from "components/Account/trader_account_info";
-import { platform } from "os";
+import { Pagination } from 'antd';
 import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
-import { mixPostV2 } from "services/mixin";
+import { mixPostV1, mixPostV2 } from "services/mixin";
+import { API_URL } from "env";
 interface UserData {
   accountId: string;
   masterPassword: string;
@@ -27,6 +26,9 @@ const Dashboard: React.FC = () => {
   const [selectedAccount, setSelectedAccount] = useState("");
   const [countUpdate, setCountUpdate] = useState<number>(0)
   const [countSecond, setCountSecond] = useState<number>(11)
+  const [loadings, setLoadings] = useState<boolean>(true);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPage, setTotalPage] = useState<number>(1);
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -69,76 +71,161 @@ const Dashboard: React.FC = () => {
     platform: string,
     broker: string,
   ) {
-    const token = localStorage.getItem('token')
-    const res = await mixPostV2(`/terminal-accounts`, {
-      account_number: accountId,
-      nickname: nickname,
-      balance_size: parseFloat(balanceSize),
-      platform: platform,
-      broker: broker,
-    }, token)
-    const response = await res.json()
+    try {
+      if (!accountId || !nickname || !balanceSize || !platform || !broker) {
+        toast.error('Please fill all fields', {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+        return;
+      }
+      if (isNaN(parseFloat(balanceSize)) || parseFloat(balanceSize) <= 0) {
+        toast.error('Balance size must be a positive number', {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+        return;
+      }
+      if (userData.some((item) => item.accountId === accountId)) {
+        const updateAccount = userLevelAccounts?.find((item) => item.accountId === accountId);
+        const updateInfo = await fetch(API_URL + `/api/v1/be/trade_account/${updateAccount?.idAccount}?nickname=${nickname}&balance_size=${parseFloat(balanceSize)}&platform=${platform}&broker=${broker}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
+          }
+        )
+        if (updateInfo.status) {
+          toast.success('Updated account information', {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+          const count = countUpdate + 1
+          setCountUpdate(count)
+        } else {
+          toast.error('There is an error', {
+            position: "top-right",
+            autoClose: 5000,
+            hideProgressBar: false,
+            closeOnClick: false,
+            pauseOnHover: true,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+          });
+        }
+        return;
+      }
+      const res2 = await mixPostV2(`/terminal-accounts`, {
+        login_id: accountId,
+        app_type: platform,
+        broker: broker,
+        balance_size: parseFloat(balanceSize),
+        nickname: nickname,
+      })
+      const res = await mixPostV1(`/api/v1/be/trade_account`, {
+        account_number: accountId,
+        nickname: nickname,
+        balance_size: parseFloat(balanceSize),
+        platform: platform,
+        broker: broker,
+      })
+      if (!res.status || !res2.status) {
+        toast.error('There is an error', {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+        return;
+      }
 
 
 
-    // if (!response.ok) {
-    //   throw new Error("Failed to create account");
-    // }
-    // const data = await response.json();
-    // if (data.success) {
-    //   setUserLevelAccounts((prevAccounts = []) => [
-    //     ...prevAccounts,
-    //     {
-    //       idAccount: 1,
-    //       accountId: accountId,
-    //       index: prevAccounts.length,
-    //       accountBalance: 0,
-    //       status: "active",
-    //       accountType: "user",
-    //       accountLevel: "basic",
-    //       endDate: new Date(),
-    //       loginCredentials: {
-    //         loginID: accountId,
-    //         masterPassword: masterPassword,
-    //         readOnlyPassword: readOnlyPassword,
-    //       },
-    //       currency: "USD",
-    //       perfomance: {
-    //         profit: 0,
-    //         Equity: 0,
-    //         PnL: 0,
-    //       },
-    //       platform: platform,
-    //       user: {
-    //         userId: accountId,
-    //         userName: "New User",
-    //       },
-    //     },
-    //   ]);
-    //   userData.push({
-    //     accountId: accountId,
-    //     masterPassword: masterPassword,
-    //     readOnlyPassword: readOnlyPassword,
-    //     platform: platform,
-    //   });
-    // } else {
-    //   throw new Error("Failed to create account");
-    // }
+      // if (!response.ok) {
+      //   throw new Error("Failed to create account");
+      // }
+      // const data = await response.json();
+      // if (data.success) {
+      //   setUserLevelAccounts((prevAccounts = []) => [
+      //     ...prevAccounts,
+      //     {
+      //       idAccount: 1,
+      //       accountId: accountId,
+      //       index: prevAccounts.length,
+      //       accountBalance: 0,
+      //       status: "active",
+      //       accountType: "user",
+      //       accountLevel: "basic",
+      //       endDate: new Date(),
+      //       loginCredentials: {
+      //         loginID: accountId,
+      //         masterPassword: masterPassword,
+      //         readOnlyPassword: readOnlyPassword,
+      //       },
+      //       currency: "USD",
+      //       perfomance: {
+      //         profit: 0,
+      //         Equity: 0,
+      //         PnL: 0,
+      //       },
+      //       platform: platform,
+      //       user: {
+      //         userId: accountId,
+      //         userName: "New User",
+      //       },
+      //     },
+      //   ]);
+      //   userData.push({
+      //     accountId: accountId,
+      //     masterPassword: masterPassword,
+      //     readOnlyPassword: readOnlyPassword,
+      //     platform: platform,
+      //   });
+      // } else {
+      //   throw new Error("Failed to create account");
+      // }
 
-    if (response.status) {
-      toast.success('Created a new account', {
-        position: "top-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
-      const count = countUpdate + 1
-      setCountUpdate(count)
-    } else {
+      if (res.status && res2.status) {
+        toast.success('Created a new account', {
+          position: "top-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+        const count = countUpdate + 1
+        setCountUpdate(count)
+      }
+    } catch (error) {
+      console.error("Error creating new account:", error);
       toast.error('There is an error', {
         position: "top-right",
         autoClose: 5000,
@@ -152,9 +239,11 @@ const Dashboard: React.FC = () => {
     }
   }
 
+
+  // Function to delete an account ( unstable )
   const deleteAccount = async (id: number) => {
     const token = localStorage.getItem('token')
-    const res = await fetch(`https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_account/${id}`, {
+    const res = await fetch(API_URL + `/api/v1/be/trade_account/${id}`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
@@ -191,10 +280,10 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-    fetch("https://sanbox-api-sociallistening.buso.asia/api/v1/be/trade_accounts", {
+    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&sort[]=created_at,desc`, {
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token} || ''}`,
+        Authorization: `Bearer ${token || ''}`,
       },
     })
       .then((response) => response.json())
@@ -225,7 +314,7 @@ const Dashboard: React.FC = () => {
             platform: account.platform,
             user: {
               userId: account.account_number,
-              userName: "User",
+              userName: account.nickname || "Unknown User",
             },
           }))
         );
@@ -235,13 +324,16 @@ const Dashboard: React.FC = () => {
           readOnlyPassword: "",
           platform: account.platform,
         }));
+        setTotalPage(data.data.total_pages || 1);
       })
       .catch((error) => console.error("Error fetching accounts:", error));
+
   }
 
   useEffect(() => {
     if (countSecond === 10) {
       getData()
+      setLoadings(false);
     }
 
     if (countSecond === 0) {
@@ -255,6 +347,11 @@ const Dashboard: React.FC = () => {
 
     return () => clearTimeout(timer)
   }, [countSecond, countUpdate])
+
+  useEffect(() => {
+    getData();
+    setLoadings(false);
+  }, [currentPage, countUpdate]);
 
   return (
     <Layout>
@@ -456,29 +553,50 @@ const Dashboard: React.FC = () => {
           data-sentry-component="AccountList"
           data-sentry-source-file="AccountList.tsx"
         >
-          {(userLevelAccounts ?? []).map((account, index) => (
-            <AccountDetail
-              key={index}
-              idAccount={account.idAccount}
-              accountId={account.accountId}
-              accountBalance={account.accountBalance}
-              index={index}
-              status={account.status}
-              accountType={account.accountType}
-              accountLevel={account.accountLevel}
-              endDate={account.endDate}
-              loginCredentials={account.loginCredentials}
-              perfomance={account.perfomance}
-              platform={account.platform}
-              currency={account.currency}
-              user={account.user}
-              setIsShowModalCredentials={(value, accountId) =>
-                handleShowModalCredentials(value, accountId)
-              } // Pass the index to the function
-              deleteAccount={deleteAccount}
-            />
-          ))}
+          {loadings == false ? (
+            (userLevelAccounts ?? []).map((account, index) => (
+              <AccountDetail
+                key={index}
+                idAccount={account.idAccount}
+                accountId={account.accountId}
+                accountBalance={account.accountBalance}
+                index={index}
+                status={account.status}
+                accountType={account.accountType}
+                accountLevel={account.accountLevel}
+                endDate={account.endDate}
+                loginCredentials={account.loginCredentials}
+                perfomance={account.perfomance}
+                platform={account.platform}
+                currency={account.currency}
+                user={account.user}
+                setIsShowModalCredentials={(value, accountId) =>
+                  handleShowModalCredentials(value, accountId)
+                } // Pass the index to the function
+                deleteAccount={deleteAccount}
+              />
+            ))
+          ) : (
+            <div className="flex items-center justify-center h-64">
+              <p className="text-content-primary text-headings-h6">
+                Loading accounts...
+              </p>
+            </div>
+          )
+          }
         </div>
+        <Pagination
+          className="mt-6"
+          current={currentPage}
+          total={30}
+          align="center"
+          pageSize={10}
+          onChange={(page) => setCurrentPage(page)}
+          showSizeChanger={false}
+          showLessItems={true}
+          showTitle={false}
+          hideOnSinglePage={true}
+        />
 
         <Footer />
         {isShowModalCredentials && (

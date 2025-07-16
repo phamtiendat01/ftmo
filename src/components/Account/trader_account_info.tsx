@@ -6,6 +6,7 @@ import { mixDelV2, mixGetV2 } from "services/mixin";
 import { CloudUploadOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
+import UserIcon from "components/Icon/UserIcon";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -69,8 +70,19 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 }) => {
 
     const [showDetail, setShowDetail] = useState(true);
-    const [listData, setListData] = useState<listDataProp>()
-    const [listData2, setListData2] = useState<listData2Prop>()
+    const [listData, setListData] = useState<listDataProp>({
+        login_id: "",
+        extra_id: "",
+        equity: "",
+        balance: "",
+        profit: "",
+        time: "",
+        orders: [],
+        positions: []
+    })
+    const [listData2, setListData2] = useState<listData2Prop>({
+        net_profit_today: ""
+    })
     const [countSecond, setCountSecond] = useState<number>(11)
     const [openModal, setOpenModal] = useState(false);
     const [selectModalOption, setSelectModalOption] = useState<string>('MT5');
@@ -89,8 +101,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     }
 
     const getData = async () => {
-        const res = await mixGetV2(`/ctrader/live-trading?account_number=${accountId}`)
-        const res2 = await mixGetV2(`/ctrader/page/metrix?account_number=${accountId}`)
+        const res = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${accountId}`)
+        const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
         if (res.status) {
             setListData(res.data)
@@ -142,6 +154,16 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
     return (
         <div className="flex flex-col gap-3">
+            <link
+                rel="stylesheet"
+                type="text/css"
+                href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
+            />
+            <link
+                rel="stylesheet"
+                type="text/css"
+                href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
+            />
             <Modal
                 style={{
                     top: '5vh',
@@ -308,8 +330,20 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     <div className="flex justify-between">
                         <div className="">
                             <div className="flex gap-2">
-                                <div className="_badge_n9yea_3 _size-small_n9yea_12 _type-success_n9yea_70 _kind-filled_n9yea_37" data-sentry-component="Badge" data-sentry-source-file="Badge.tsx">Ongoing</div>
-                                <div className="_badge_n9yea_3 _size-small_n9yea_12 _type-secondary_n9yea_51 _kind-outlined_n9yea_42" data-sentry-component="Badge" data-sentry-source-file="Badge.tsx">Free trial</div>
+                                <div className="flex items-center gap-2">
+                                    <p className="m-0 p-2 bg-background-primary rounded-full text-content-secondary w-8 h-8 flex items-center justify-center">
+                                        <i className="ph ph-user"></i>
+                                    </p>
+                                    {user && user.userName ? (
+                                        <span className="text-content-primary text-headings-h6">
+                                            {user.userName}
+                                        </span>
+                                    ) : (
+                                        <span className="text-content-primary text-headings-h6">Unknown User</span>
+                                    )}
+                                    <span className="text-content-secondary text-body-medium"> | </span>
+                                    <span className="text-content-secondary text-body-medium">#{platform?.toUpperCase()}</span>
+                                </div>
                             </div>
                             <div className="mt-3 flex">
                                 <span className="text-body-large text-content-secondary">Login:</span>
@@ -402,7 +436,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <span className="ml-[15px] text-left text-body-medium text-content-primary">Credentials</span>
                                     </button>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform+"/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                                             <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -454,7 +488,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
                                 </div>
                                 <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-auto">
-                                    <a href={platform+ "/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
+                                    <a href={platform + "/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
                                         Detail
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3">
                                             <path d="M12.9039 12.0001L5.5 3.95122L8.21474 1L18.3334 12.0001L8.21484 23.0001L5.5001 20.0488L12.9039 12.0001Z" fill="currentColor"></path>
