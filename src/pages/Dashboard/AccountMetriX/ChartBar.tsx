@@ -125,7 +125,7 @@ interface listDataProps {
 
 const DashboardCharts = () => {
 
-    const { id } = useParams()
+    const {tradePlatform, id } = useParams()
 
     const [listData, setListData] = useState<listDataProps>()
     const [timeOpenX, setTimeOpenX] = useState<string[]>()
@@ -136,7 +136,7 @@ const DashboardCharts = () => {
     const [symbolY, setSymbolY] = useState<number[]>()
 
     const getData = async () => {
-        const res = await mixGetV2(`/ctrader/page/live-metrix?account_number=${id}`)
+        const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}`)
 
         if (res.status) {
             
@@ -188,8 +188,8 @@ const DashboardCharts = () => {
             <div className="portlet">
                 {listData && <BarChart
                     title="Buy/Sell"
-                    xAxis={['Sell', 'Buy']}
-                    data={[listData.journal_buy_sell[1].y, listData.journal_buy_sell[0].y]}
+                    xAxis={[listData.journal_buy_sell[1]?.x || 'No Data', listData.journal_buy_sell[0]?.x || 'No Data']}
+                    data={[listData.journal_buy_sell[1]?.y || 0, listData.journal_buy_sell[0]?.y || 0]}
                 />}
             </div>
             <div className="portlet">
