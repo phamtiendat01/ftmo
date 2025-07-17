@@ -2484,9 +2484,11 @@ const AccountLiveMetriX: React.FC = () => {
                               </th>
                             </tr>
                           </thead>
-                          {listData && <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
-                            {listData.journal_closed_trades.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))}
-                          </tbody>}
+                          <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
+                            {
+                               listData?.journal_closed_trades?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />)) 
+                            }
+                          </tbody>
                         </table>
                       </div>
                       <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">

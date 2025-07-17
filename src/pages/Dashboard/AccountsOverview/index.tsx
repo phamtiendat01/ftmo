@@ -122,6 +122,7 @@ const Dashboard: React.FC = () => {
           });
           const count = countUpdate + 1
           setCountUpdate(count)
+          setNewAccountModal(false);
         } else {
           toast.error('There is an error', {
             position: "top-right",
@@ -151,7 +152,7 @@ const Dashboard: React.FC = () => {
         broker: broker,
       })
       if (!res.status || !res2.status) {
-        toast.error('There is an error', {
+        toast.error(`Error: ${res.detail[0].msg || res2.msg} `, {
           position: "top-right",
           autoClose: 5000,
           hideProgressBar: false,
@@ -161,6 +162,8 @@ const Dashboard: React.FC = () => {
           progress: undefined,
           theme: "light",
         });
+
+        setNewAccountModal(false);
         return;
       }
 
@@ -221,8 +224,11 @@ const Dashboard: React.FC = () => {
           progress: undefined,
           theme: "light",
         });
+
+        setNewAccountModal(false);
         const count = countUpdate + 1
         setCountUpdate(count)
+
       }
     } catch (error) {
       console.error("Error creating new account:", error);
@@ -479,73 +485,6 @@ const Dashboard: React.FC = () => {
           deleteAccount={deleteAccount}
         /> */}
 
-        {/* danh sach user */}
-
-        <div className="_sectionHeaderItem_1aplf_3">
-          <div className="_mainSectionContainer_1aplf_56">
-            <div className="_itemTitleWrapper_1aplf_32">
-              <div
-                className="relative flex size-4 items-center justify-center -mr-2"
-                data-sentry-component="Pulse"
-                data-sentry-source-file="Pulse.tsx"
-              >
-                <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
-                <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
-              </div>
-              <h6 className="_itemTitle_1aplf_17 text-headings-h6">
-                LUMIR account
-              </h6>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <label
-                  className="cursor-pointer select-none text-labels-small text-content-primary text-right"
-                  htmlFor="custom-checkbox"
-                  onClick={handleToggle} // Click vào label cũng toggle luôn
-                >
-                  Show all
-                </label>
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={checked}
-                  data-state={checked ? "checked" : "unchecked"}
-                  value="on"
-                  id="custom-checkbox"
-                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
-                    }`}
-                  onClick={handleToggle}
-                >
-                  {checked ? (
-                    <span
-                      className="_indicator_ve4hm_23"
-                      data-sentry-element="RadixCheckbox.Indicator"
-                      data-sentry-source-file="Checkbox.tsx"
-                      style={{ pointerEvents: "none" }}
-                    >
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="_icon_ve4hm_34"
-                        data-sentry-element="CheckIcon"
-                        data-sentry-source-file="Checkbox.tsx"
-                      >
-                        <path
-                          d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                          fill="currentColor"
-                        ></path>
-                      </svg>
-                    </span>
-                  ) : null}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Danh sách tài khoản con */}
 
         <div
@@ -619,7 +558,6 @@ const Dashboard: React.FC = () => {
                 value.platform,
                 value.broker
               );
-              setNewAccountModal(false);
             }}
           />
         )}
