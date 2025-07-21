@@ -9,7 +9,7 @@ import ClosedTradeItem from './components/ClosedTradeItem';
 import { useParams } from 'react-router-dom'
 import CalanderApi from 'components/CalanderApi';
 import TradingChartLive from './components/TradingChartLive';
-import { Button, Popover } from 'antd';
+import { Button, Popover, notification } from 'antd';
 import type { CollapseProps, TabsProps } from 'antd';
 import { Collapse, ConfigProvider, Tabs } from 'antd';
 
@@ -159,6 +159,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [numberMonth, setNumberMonth] = useState<number>(12)
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>('2025-07-01')
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
+  const [isShowModalShare, setShowModalShare] = useState(false);
   const minumTradingDays = 2;
   const getData = async () => {
 
@@ -217,7 +218,6 @@ const AccountLiveMetriX: React.FC = () => {
     const subArcs = document.querySelectorAll('g.subArc');
     const total = subArcs.length;
     const fillCount = Math.floor(total * (percentage / 100));
-
     let color: string
 
     if (percentage < 30) {
@@ -263,6 +263,15 @@ const AccountLiveMetriX: React.FC = () => {
         chartType='percent' />,
     },]
 
+  const [api, contextHolder] = notification.useNotification();
+  const openNotification = () => {
+    api.open({
+      key: 'updatable',
+      type: 'info',
+      message: 'Copy successful',
+      description: 'The URL has been copied to your clipboard.',
+    });
+  };
   const statChartItems: CollapseProps['items'] = [
     {
       key: '1',
@@ -417,6 +426,122 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
         </div>
+        {contextHolder}
+        {
+          isShowModalShare && (
+            <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'}`} id="modal_share" role="dialog" aria-modal="true">
+              <div className="modal-backdrop fade show" onClick={() => setShowModalShare(false)}></div>
+              <div className="modal-dialog z-1111" role="document">
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h5 className="modal-title">Sharing</h5>
+                    <button type="button" className="btn-close" onClick={() => setShowModalShare(false)}></button>
+                  </div>
+                  <div className="modal-body">
+                    <div id="modal_share_loaded_body" className="pb-3">
+                      <div>
+                        <p>This page is private. You can publicly share it with other traders using link below.</p>
+
+                        <form id="toggle-share-form">
+                          <input type="hidden" name="type" value="1" />
+                          <input type="hidden" name="login" value="1510971109" />
+                          <input type="hidden" name="deactivated" value="0" />
+
+                          <label htmlFor="inp_modal_share_url">Link : </label>
+                          <input className="form-control" id="modal_share_input" value={
+                            `${window.location.href}`
+                          } readOnly
+                          />
+
+                          <div className="d-flex gap-2 mt-3">
+                            <button
+                              type="button"
+                              id="modal_share_clipboard"
+                              onClick={() => {
+                                navigator.clipboard.writeText(`${window.location.href}`);
+                                openNotification();
+                              }}
+                              className="btn btn-secondary"
+                            >
+                              Copy URL
+                            </button>
+                            <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
+                              Stop sharing
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+
+                      <hr className="share-modal__separator" />
+
+                      <div className="share-modal__label mb-3">
+                        Or share via:
+                      </div>
+
+                      <div id="modal_share_icons" className="d-flex gap-2">
+                        <a
+                          href="#"
+                          target="_blank"
+                          id="modal_share_facebook"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-facebook.svg" alt="facebook" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_twitter"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-x.svg" alt="X" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-pinterest.svg" alt="pinterest" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_linkedin"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-linkedin.svg" alt="linkedin" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_whatsapp"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-whatsapp.svg" alt="whatsapp" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_telegram"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-telegram.svg" alt="telegram" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_line"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-line.svg" alt="line" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        }
 
         <div className="_liveMetrixGridWithNewComponent_1na7g_94">
           <div className="_liveMetrixActions_1na7g_66 mb-3">
@@ -494,6 +619,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <div>
                     <button
                       type="button"
+                      onClick={() => setShowModalShare(true)}
                       className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap"
                     >
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-[16px] w-[16px]">
@@ -1851,7 +1977,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Math.abs(Number(listData?.balance_init) * 0.05)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
@@ -2486,7 +2612,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </thead>
                           <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
                             {
-                               listData?.journal_closed_trades?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />)) 
+                              listData?.journal_closed_trades?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
                             }
                           </tbody>
                         </table>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
 import ChartBar from './ChartBar'
-import { Tooltip, Input, Tag, Select, DatePicker } from 'antd';
+import { Tooltip, notification , Tag, Select, DatePicker } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { InputRef } from 'antd';
 import type { SelectProps } from 'antd';
@@ -282,6 +282,15 @@ const AccountMetriX: React.FC = () => {
 
     return `${day} ${month} ${year} ${hours}:${minutes}:${seconds}`;
   }
+  const [api, contextHolder] = notification.useNotification();
+    const openNotification = () => {
+      api.open({
+        key: 'updatable',
+        type: 'info',
+        message: 'Copy successful',
+        description: 'The URL has been copied to your clipboard.',
+      });
+    };
 
   // ✅ Click outside to close
   useEffect(() => {
@@ -376,7 +385,7 @@ const AccountMetriX: React.FC = () => {
             <span className="actions-bar__label"> Share </span>
           </a>
 
-          <a href={"/account-live-metrix/" + id} id="liveMetrixButton" className="actions-bar__link">
+          <a href={`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/account-live-metrix/` + id} id="liveMetrixButton" className="actions-bar__link">
             <canvas
               id="liveMetrixChartAnim"
               ref={canvasRef}
@@ -633,17 +642,26 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      <span> Max Daily Loss ${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
                     <td>
-                      <span className="text-nowrap"> -${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
                       <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>
                     <td>
-                      <span className="result-visual d-flex align-items-center">
-                        <i className="fi fi--tick-success"></i>
-                        <span className="ms-3">Passing</span>
-                      </span>
+                      {
+                        Number(listData?.max_daily_loss) * -1 <= (Number(listData?.balance_init) * 0.05) ? (
+                          <span className="result-visual d-flex align-items-center">
+                            <i className="fi fi--tick-success"></i>
+                            <span className="ms-3">Passing</span>
+                          </span>
+                        ) : (
+                          <span className="result-visual d-flex align-items-center">
+                            <i className="fi fi--modal-close"></i>
+                            <span className="ms-3">Not passing</span>
+                          </span>
+                        )
+                      }
                     </td>
                   </tr>
                   {isShowObjectives1 && (
@@ -668,17 +686,26 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Loss -${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      <span> Max Loss ${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
                     </td>
                     {listData && <td>
-                      <span className="text-nowrap"> -${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      <span className="text-nowrap"> ${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
                       <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
                     </td>}
                     <td>
-                      <span className="result-visual d-flex align-items-center">
-                        <i className="fi fi--tick-success"></i>
-                        <span className="ms-3">Passing</span>
-                      </span>
+                      {
+                        Number(listData?.max_loss) * -1 <= (Number(listData?.balance_init) * 0.1) ? (
+                          <span className="result-visual d-flex align-items-center">
+                            <i className="fi fi--tick-success"></i>
+                            <span className="ms-3">Passing</span>
+                          </span>
+                        ) : (
+                          <span className="result-visual d-flex align-items-center">
+                            <i className="fi fi--modal-close"></i>
+                            <span className="ms-3">Not passing</span>
+                          </span>
+                        )
+                      }
                     </td>
                   </tr>
                   {isShowObjectives2 && (
@@ -1965,30 +1992,37 @@ const AccountMetriX: React.FC = () => {
                 <div className="modal-body">
                   <div id="modal_share_loaded_body" className="pb-3">
                     <div>
-                      <p>This page is private. You can publicly share it with other traders using link below.</p>
+                        <p>This page is private. You can publicly share it with other traders using link below.</p>
 
-                      <form id="toggle-share-form">
-                        <input type="hidden" name="type" value="1" />
-                        <input type="hidden" name="login" value="1510971109" />
-                        <input type="hidden" name="deactivated" value="0" />
+                        <form id="toggle-share-form">
+                          <input type="hidden" name="type" value="1" />
+                          <input type="hidden" name="login" value="1510971109" />
+                          <input type="hidden" name="deactivated" value="0" />
 
-                        <label htmlFor="inp_modal_share_url">Link : </label>
-                        <input className="form-control" id="modal_share_input" />
+                          <label htmlFor="inp_modal_share_url">Link : </label>
+                          <input className="form-control" id="modal_share_input" value={
+                            `${window.location.href}`
+                          } readOnly
+                          />
 
-                        <div className="d-flex gap-2 mt-3">
-                          <button
-                            type="button"
-                            id="modal_share_clipboard"
-                            className="btn btn-secondary"
-                          >
-                            Copy URL
-                          </button>
-                          <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
-                            Stop sharing
-                          </button>
-                        </div>
-                      </form>
-                    </div>
+                          <div className="d-flex gap-2 mt-3">
+                            <button
+                              type="button"
+                              id="modal_share_clipboard"
+                              onClick={() => {
+                                navigator.clipboard.writeText(`${window.location.href}`);
+                                openNotification();
+                              }}
+                              className="btn btn-secondary"
+                            >
+                              Copy URL
+                            </button>
+                            <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
+                              Stop sharing
+                            </button>
+                          </div>
+                        </form>
+                      </div>
 
                     <hr className="share-modal__separator" />
 
