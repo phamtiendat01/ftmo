@@ -53,14 +53,14 @@ const Sidebar: React.FC = () => {
                 <span className="icon-link__text">Accounts Overview</span>
               </div></a></li>
 
-            <li>
+            {/* <li>
               <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/accounts-overview/matrix-risk-reward">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--person-in-loupe"></i>
                   <span className="icon-link__text">MaxTrix Risk Reward</span>
                 </div>
               </a>
-            </li>
+            </li> */}
 
             <li>
               <a className="sidebar__link" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">

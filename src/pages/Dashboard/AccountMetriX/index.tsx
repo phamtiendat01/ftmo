@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
 import ChartBar from './ChartBar'
-import { Tooltip, notification , Tag, Select, DatePicker } from 'antd';
+import { Tooltip, notification, Tag, Select, DatePicker } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { InputRef } from 'antd';
 import type { SelectProps } from 'antd';
@@ -13,6 +13,7 @@ import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
 import { useParams } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { BaselineChartHandle } from '../AccountMetriXFree/HightChart';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProps {
@@ -55,6 +56,7 @@ interface listDataProps {
   max_daily_loss: number
   max_loss: number
   sum_net_profit: number
+  start_time: string
   timeseries_by_trades: {
     x: string
     y: number
@@ -120,6 +122,14 @@ const AccountMetriX: React.FC = () => {
   const minumTradingDays = 2;
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>(dayjs().subtract(7, 'day').format('YYYY-MM-DD'));
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
+  const chartRef = useRef<BaselineChartHandle>(null);
+
+  const handleShare = () => {
+    const dataUrl = chartRef.current?.capture();
+    if (dataUrl) {
+      console.log('Exported chart data URL:', dataUrl);
+    }
+  };
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
@@ -283,14 +293,14 @@ const AccountMetriX: React.FC = () => {
     return `${day} ${month} ${year} ${hours}:${minutes}:${seconds}`;
   }
   const [api, contextHolder] = notification.useNotification();
-    const openNotification = () => {
-      api.open({
-        key: 'updatable',
-        type: 'info',
-        message: 'Copy successful',
-        description: 'The URL has been copied to your clipboard.',
-      });
-    };
+  const openNotification = () => {
+    api.open({
+      key: 'updatable',
+      type: 'info',
+      message: 'Copy successful',
+      description: 'The URL has been copied to your clipboard.',
+    });
+  };
 
   // ✅ Click outside to close
   useEffect(() => {
@@ -380,7 +390,12 @@ const AccountMetriX: React.FC = () => {
             <span className="actions-bar__label"> Refresh </span>
           </button>
 
-          <a id="btnOpenShareModal" className="btn_open_share_modal actions-bar__link" href="#" onClick={() => setShowModalShare(true)}>
+          <a id="btnOpenShareModal" className="btn_open_share_modal actions-bar__link" href="#"
+            onClick={() => {
+              setShowModalShare(true);
+              handleShare();
+            }}
+          >
             <i className="fi fi--share actions-bar__icon"></i>
             <span className="actions-bar__label"> Share </span>
           </a>
@@ -410,7 +425,9 @@ const AccountMetriX: React.FC = () => {
               <div className="portlet__body p-4" style={{ position: 'relative' }}>
                 {/* <ChartLine /> */}
                 {listData &&
-                  <HightChart listData={listData} />
+                  <HightChart listData={listData}
+                    ref={chartRef}
+                  />
                 }
               </div>
             </div>
@@ -431,9 +448,18 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>Start</td>
                       <td className="text-end">
-                        20 Jun 2025
+
+                        {listData?.start_time ? dayjs(listData.start_time).format('DD:MM:YYYY HH:mm') : 'N/A'}
                         <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />20 Jun 2025 05:00:01</span>}
+                          title={
+                            <span>
+                              In your timezone:<br />
+                              GMT {dayjs().format('Z')}<br />
+                              {listData?.start_time
+                                ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('D MMM YYYY HH:mm')
+                                : 'N/A'}
+                            </span>
+                          }
                           placement="top"
                           overlayInnerStyle={{ whiteSpace: 'pre-line' }}
                         >
@@ -453,9 +479,17 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>End</td>
                       <td className="text-end">
-                        3 Jul 2025
+                        {listData2?.time ? dayjs(listData2.time).format('DD:MM:YYYY HH:mm') : 'N/A'}
                         <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />3 Jul 2025 04:59:59</span>}
+                          title={
+                            <span>
+                              In your timezone:<br />
+                              GMT {dayjs().format('Z')}<br />
+                              {listData2?.time
+                                ? dayjs(listData2.time).add(dayjs().utcOffset(), 'minute').format('D MMM YYYY HH:mm')
+                                : 'N/A'}
+                            </span>
+                          }
                           placement="top"
                           overlayInnerStyle={{ whiteSpace: 'pre-line' }}
                         >
@@ -487,7 +521,7 @@ const AccountMetriX: React.FC = () => {
                     </tr>
 
                     <tr>
-                      <td>Platform (MT5)</td>
+                      <td>Platform ({tradePlatform?.toLocaleUpperCase() || 'N/A'})</td>
                       <td className="text-end platform">
                         <a href="#platformsModal" className="choose-platform" role="button" data-bs-toggle="modal" data-bs-target="#platformsModal"> Download </a>
                       </td>
@@ -597,7 +631,9 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives ? '-' : '+'}</span>
                       </strong>
-                      <span> Minimum Trading Days </span>
+                      <Tooltip title="Info" >
+                        <span> Minimum Trading Days </span>
+                      </Tooltip>
                     </td>
                     <td>
                       <span className="text-nowrap">
@@ -642,7 +678,9 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss ${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      <Tooltip title="Info" >
+                        <span> Max Daily Loss ${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      </Tooltip>
                     </td>
                     <td>
                       <span className="text-nowrap"> ${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
@@ -686,7 +724,10 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Loss ${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+
+                      <Tooltip title="Info" >
+                        <span> Max Loss ${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      </Tooltip>
                     </td>
                     {listData && <td>
                       <span className="text-nowrap"> ${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
@@ -731,7 +772,10 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
-                      <span> Profit </span>
+
+                      <Tooltip title="Info" >
+                        <span> Profit </span>
+                      </Tooltip>
                     </td>
                     {listData && <td>
                       <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
@@ -1992,37 +2036,37 @@ const AccountMetriX: React.FC = () => {
                 <div className="modal-body">
                   <div id="modal_share_loaded_body" className="pb-3">
                     <div>
-                        <p>This page is private. You can publicly share it with other traders using link below.</p>
+                      <p>This page is private. You can publicly share it with other traders using link below.</p>
 
-                        <form id="toggle-share-form">
-                          <input type="hidden" name="type" value="1" />
-                          <input type="hidden" name="login" value="1510971109" />
-                          <input type="hidden" name="deactivated" value="0" />
+                      <form id="toggle-share-form">
+                        <input type="hidden" name="type" value="1" />
+                        <input type="hidden" name="login" value="1510971109" />
+                        <input type="hidden" name="deactivated" value="0" />
 
-                          <label htmlFor="inp_modal_share_url">Link : </label>
-                          <input className="form-control" id="modal_share_input" value={
-                            `${window.location.href}`
-                          } readOnly
-                          />
+                        <label htmlFor="inp_modal_share_url">Link : </label>
+                        <input className="form-control" id="modal_share_input" value={
+                          `${window.location.href}?shareId=`
+                        } readOnly
+                        />
 
-                          <div className="d-flex gap-2 mt-3">
-                            <button
-                              type="button"
-                              id="modal_share_clipboard"
-                              onClick={() => {
-                                navigator.clipboard.writeText(`${window.location.href}`);
-                                openNotification();
-                              }}
-                              className="btn btn-secondary"
-                            >
-                              Copy URL
-                            </button>
-                            <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
-                              Stop sharing
-                            </button>
-                          </div>
-                        </form>
-                      </div>
+                        <div className="d-flex gap-2 mt-3">
+                          <button
+                            type="button"
+                            id="modal_share_clipboard"
+                            onClick={() => {
+                              navigator.clipboard.writeText(`${window.location.href}`);
+                              openNotification();
+                            }}
+                            className="btn btn-secondary"
+                          >
+                            Copy URL
+                          </button>
+                          <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
+                            Stop sharing
+                          </button>
+                        </div>
+                      </form>
+                    </div>
 
                     <hr className="share-modal__separator" />
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-interface TransactionItemProps {
+export interface TransactionItemProps {
   platform: string | undefined
   data: {
     SymbolName: string

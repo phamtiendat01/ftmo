@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { HelmetProvider, Helmet } from 'react-helmet-async';
 import 'antd/dist/reset.css'
 import 'App.scss'
 import Dashboard from 'pages/Dashboard'
@@ -14,6 +15,7 @@ import AccountManager from 'pages/Dashboard/Manager'
 import AccountInfoPage from 'pages/Profiles/accountInfoPage'
 import AccountSecurityoPage from 'pages/Profiles/accountSecurity'
 import EquitySimulator from 'pages/Dashboard/EquitySimulator'
+import TestHelmet from 'pages/TestHelmet';
 
 declare global {
   interface Window {
@@ -39,7 +41,7 @@ const App: React.FC = () => {
     setCheckLogin(true)
   }, [navigate])
 
-  //test
+  
 
   return (
     <>
@@ -57,6 +59,7 @@ const App: React.FC = () => {
           <Route path='/profile/account' element={<AccountInfoPage />} />
           <Route path='/profile/security' element={<AccountSecurityoPage />} />
           <Route path='/equity-simulator' element={<EquitySimulator />} />
+          <Route path="/test" element={<TestHelmet />} />
         </Routes >
       }
     </>
