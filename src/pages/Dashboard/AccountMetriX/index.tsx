@@ -11,9 +11,11 @@ import CurrentResults from './components/CurrentResults';
 import { mixGetV2 } from 'services/mixin';
 import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { BaselineChartHandle } from '../AccountMetriXFree/HightChart';
+import { API_URL } from 'env';
+import { Helmet } from 'react-helmet-async';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProps {
@@ -89,12 +91,10 @@ interface listData2Prop {
 
 const options: SelectProps['options'] = [];
 
-const handleChange = (value: string[]) => {
-  console.log(`selected ${value}`);
-};
-
 const AccountMetriX: React.FC = () => {
   const { tradePlatform, id } = useParams()
+  const [searchParams] = useSearchParams();
+  const shareId = searchParams.get("shareId");
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -120,16 +120,67 @@ const AccountMetriX: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
   const minumTradingDays = 2;
+
+  const [metaImg, setMetaImg] = useState<string | null>(null);
+  const [shareIDImage, setShareIDImage] = useState<number | null>(null);
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>(dayjs().subtract(7, 'day').format('YYYY-MM-DD'));
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
   const chartRef = useRef<BaselineChartHandle>(null);
 
-  const handleShare = () => {
+
+  async function handleShare() {
     const dataUrl = chartRef.current?.capture();
+    const token = localStorage.getItem('token');
     if (dataUrl) {
-      console.log('Exported chart data URL:', dataUrl);
+      const fileName = `metrix_${id}_${dayjs().format('YYYYMMDD_HHmmss')}_${tradePlatform}.png`;
+      const alt_text = `MetriX chart for account ${id} on ${tradePlatform} platform at ${dayjs().format('YYYY-MM-DD HH:mm:ss')}`;
+      const uploadImage = await fetch(`${API_URL}/api/v1/be/media/upload-base64`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          filename: fileName,
+          alt_text: alt_text,
+          image: dataUrl,
+        }),
+      })
+      const uploadImageData = await uploadImage.json();
+      if (!uploadImageData.status) {
+        console.error('Failed to upload image:', uploadImageData);
+        return;
+      }
+      setMetaImg(uploadImageData.data.url);
+      setShareIDImage(uploadImageData.data.id);
+      console.log('Image uploaded successfully:', uploadImageData);
     }
   };
+
+  const getMetaImg = async () => {
+    if (!shareId) return;
+    else {
+      const metaImgLink = await fetch(`${API_URL}/api/v1/media/${shareId}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+      const metaImgData = await metaImgLink.json();
+      if (metaImgData) {
+        setMetaImg(metaImgData.url);
+        setShareIDImage(metaImgData.id);
+      } else {
+        console.error('Failed to fetch meta image:', metaImgData);
+      }
+    }
+  }
+  useEffect(() => {
+    getMetaImg();
+  }, [shareId]);
+
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
@@ -328,6 +379,28 @@ const AccountMetriX: React.FC = () => {
   }, [id])
   return (
     <Layout>
+      <Helmet>
+        {/* HTML Meta Tags */}
+        <title>
+          Account Live MetriX {id ? id : ''} - Dashboard
+        </title>
+        <meta name="description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+
+        {/* Facebook Meta Tags */}
+        <meta property="og:url" content={``} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta property="og:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta property="og:image" content={metaImg || ""} />
+
+        {/* Twitter Meta Tags */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="twitter:domain" content="" />
+        <meta property="twitter:url" content="" />
+        <meta name="twitter:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta name="twitter:image" content={metaImg || ""} />
+      </Helmet>
       <div className="account-metrix">
         <nav className="breadcrumb__container mb-3">
           <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>

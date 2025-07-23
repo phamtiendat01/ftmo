@@ -203,13 +203,11 @@ const AccountLiveMetriX: React.FC = () => {
   const getMetaImg = async () => {
     if (!shareId) return ;
     else {
-      const token = localStorage.getItem('token');
-      const metaImgLink = await fetch(`${API_URL}/api/v1/be/media/${shareId}`,
+      const metaImgLink = await fetch(`${API_URL}/api/v1/media/${shareId}`,
         {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
           },
         }
       );
@@ -388,7 +386,7 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
             <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Rick Percent</div>
+              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Risk Percent</div>
               <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? (Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2) : '-'} %</div>
             </div>
           </div>
@@ -399,13 +397,26 @@ const AccountLiveMetriX: React.FC = () => {
   return (
     <Layout>
       <Helmet>
+        {/* HTML Meta Tags */}
         <title>
           Account Live MetriX {id ? id : ''} - Dashboard
         </title>
         <meta name="description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+
+        {/* Facebook Meta Tags */}
+        <meta property="og:url" content={``} />
+        <meta property="og:type" content="website" />
         <meta property="og:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
         <meta property="og:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
         <meta property="og:image" content={metaImg || ""} />
+
+        {/* Twitter Meta Tags */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="twitter:domain" content="" />
+        <meta property="twitter:url" content="" />
+        <meta name="twitter:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta name="twitter:image" content={metaImg || ""} />
       </Helmet>
       <div className='_tw'>
         <div className="_breadcrumbContainer_x7nfb_3 mb-3 mr-0 sm:mx-0">

@@ -46,6 +46,7 @@ interface listDataProp {
     time: string
     orders: any
     positions: any
+    net_profit_today?: string
 }
 interface listData2Prop {
     net_profit_today: string
@@ -255,17 +256,26 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             Tải template Excel phù hợp với sàn trading để đảm bảo định dạng đúng
                         </p>
                         <div className="flex flex-row flex-wrap gap-3 items-center">
-                            <Button icon={<FileExcelOutlined />} color="blue" variant="outlined">
+                            <Button
+                            onClick={() => {
+                                window.open('/file/MT4_Template.ex4', '_blank');
+                            }}
+                            icon={<FileExcelOutlined />} color="blue" variant="outlined">
                                 MT4 Template
                             </Button>
-                            <Button icon={<FileExcelOutlined />} color="green" variant="outlined">
+                            <Button
+                            onClick={() => {
+                                window.open('/file/MT5_Template.ex5', '_blank');
+                            }}
+                            icon={<FileExcelOutlined />} color="green" variant="outlined">
                                 MT5 Template
                             </Button>
-                            <Button icon={<FileExcelOutlined />} color="purple" variant="outlined">
+                            <Button
+                            onClick={() => {
+                                window.open('/file/cTrader_Template.ct', '_blank');
+                            }}
+                            icon={<FileExcelOutlined />} color="purple" variant="outlined">
                                 cTrader Template
-                            </Button>
-                            <Button icon={<FileExcelOutlined />} color="yellow" variant="outlined">
-                                TradingView Template
                             </Button>
                         </div>
                     </div>
@@ -523,9 +533,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.profit) > 0
+                                                ${Number(listData2?.net_profit_today) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData?.profit) < 0
+                                                : Number(listData2?.net_profit_today) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}
@@ -533,7 +543,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
 
-                                        <span>{Number(listData?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                        <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
