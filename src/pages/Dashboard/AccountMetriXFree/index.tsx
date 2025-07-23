@@ -59,6 +59,7 @@ interface listDataProps {
   max_permitted_loss: number
   net_profit_today: number
   sharpe_ratio: number
+  start_time: string
   timeseries_by_trades: {
     x: string
     y: string
@@ -150,7 +151,7 @@ const AccountLiveMetriX: React.FC = () => {
   const { tradePlatform, id } = useParams()
   const [searchParams] = useSearchParams();
   const shareId = searchParams.get("shareId");
-  
+
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
   const [isShowLine, setShowLine] = useState(true);
@@ -201,7 +202,7 @@ const AccountLiveMetriX: React.FC = () => {
   };
 
   const getMetaImg = async () => {
-    if (!shareId) return ;
+    if (!shareId) return;
     else {
       const metaImgLink = await fetch(`${API_URL}/api/v1/media/${shareId}`,
         {
@@ -783,52 +784,42 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Start:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    20 Jun 2025
-                    <span className="relative bottom-[2px] ml-1 text-content-tertiary">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g clipPath="url(#clip0_17_307)">
-                          <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                          <path
-                            d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                            fill="currentColor"
-                          ></path>
-                          <path
-                            d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                            fill="currentColor"
-                          ></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                    </span>
+                    {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
+                    <Tooltip
+                      title={
+                        <span>
+                          In your timezone:<br />
+                          GMT {dayjs().format('Z')}<br />
+                          {listData?.start_time
+                            ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                            : 'N/A'}
+                        </span>
+                      }
+                      placement="top"
+                      overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                    >
+                      <span className="relative bottom-[2px] ml-1 text-content-tertiary">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <g clipPath="url(#clip0_17_307)">
+                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                            <path
+                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                              fill="currentColor"
+                            ></path>
+                            <path
+                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                              fill="currentColor"
+                            ></path>
+                          </g>
+                          <defs>
+                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                          </defs>
+                        </svg>
+                      </span>
+                    </Tooltip>
                   </div>
                 </div>
-                <div className="h-px bg-separators-primary"></div>
-                <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">End:</div>
-                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    03 Jul 2025
-                    <span className="relative bottom-[2px] ml-1 text-content-tertiary" data-state="closed">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g clipPath="url(#clip0_17_307)">
-                          <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                          <path
-                            d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                            fill="currentColor"
-                          ></path>
-                          <path
-                            d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                            fill="currentColor"
-                          ></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                    </span>
-                  </div>
-                </div>
+
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account size:</div>
@@ -841,7 +832,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform (MT5):</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform ({tradePlatform}):</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
                     <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">Download</button>
                   </div>
@@ -1427,11 +1418,6 @@ const AccountLiveMetriX: React.FC = () => {
                   <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-headings-headline text-content-secondary">Result</div></div>
                   </th>
-                  <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="text-right text-headings-headline text-content-secondary">Summary</div>
-                    </div>
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1439,104 +1425,36 @@ const AccountLiveMetriX: React.FC = () => {
                   <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum Trading Days</div></td>
                   <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
                     {listData && listData.count_trading_days ? listData.count_trading_days : 0}
-                  </div></td>
-                  <td tabIndex={2} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData?.daily_summary && listData.daily_summary.length >= minumTradingDays ? (
-                      <div className="flex justify-end">
-                        <div
-                          aria-hidden="true"
-                          className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
-                          data-sentry-component="FunctionalIcon"
-                          data-sentry-source-file="FunctionalIcon.tsx"
-                        >
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
-                          </svg>
-                        </div>
-                      </div>
-                    ) :
-                      (
-                        <div className="flex justify-end">
-                          <div
-                            aria-hidden="true"
-                            className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-danger-opacity text-symbol-badge-danger-full h-fit w-fit leading-[0px]"
-                            data-sentry-component="FunctionalIcon"
-                            data-sentry-source-file="FunctionalIcon.tsx"
-                          >
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M8.69603 11.9991L1 19.6951L4.30486 23L12.0009 15.304L19.6969 23L23.0018 19.6951L15.3058 11.9991L23 4.30486L19.6951 1L12.0009 8.69424L4.30665 1L1.00179 4.30486L8.69603 11.9991Z" fill="currentColor"></path>
-                            </svg>
-                          </div>
-                        </div>
-                      )
-                    }
+                  </div>
                   </td>
+                  
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Math.abs(Number(listData?.balance_init) * 0.05)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                  <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
-                        </svg>
-                      </div>
-                    </div>
-                  </td>
+                  
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss  <span>-${listData && <span>{(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss</div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>${(Number(listData?.max_loss) ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                  <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
-                        </svg>
-                      </div>
-                    </div>
-                  </td>
+                 
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Profit Target <span>$500</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Profit </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>{Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                  <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-danger-opacity text-symbol-badge-danger-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M8.69603 11.9991L1 19.6951L4.30486 23L12.0009 15.304L19.6969 23L23.0018 19.6951L15.3058 11.9991L23 4.30486L19.6951 1L12.0009 8.69424L4.30665 1L1.00179 4.30486L8.69603 11.9991Z" fill="currentColor"></path>
-                        </svg>
-                      </div>
-                    </div>
-                  </td>
+                  
                 </tr>
               </tbody>
             </table>
@@ -1614,7 +1532,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </svg>
                 </Tooltip>
               </div>
-              <div className="text-center text-buttons-large text-content-primary">{listData && <span>${Number(listData.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
+              <div className="text-center text-buttons-large text-content-primary">{listData && <span>{listData.net_profit_today < 0 ? "-" : ''}${Math.abs(Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
             </div>
           </div>
         </div>

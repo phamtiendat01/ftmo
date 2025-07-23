@@ -522,19 +522,19 @@ const AccountMetriX: React.FC = () => {
                       <td>Start</td>
                       <td className="text-end">
 
-                        {listData?.start_time ? dayjs(listData.start_time).format('DD:MM:YYYY HH:mm') : 'N/A'}
+                        {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
                         <Tooltip
                           title={
                             <span>
                               In your timezone:<br />
                               GMT {dayjs().format('Z')}<br />
                               {listData?.start_time
-                                ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('D MMM YYYY HH:mm')
+                                ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
                                 : 'N/A'}
                             </span>
                           }
                           placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                          styles={{ body: { whiteSpace: 'pre-line' } }}
                         >
                           <i
                             className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
@@ -549,36 +549,7 @@ const AccountMetriX: React.FC = () => {
                         </Tooltip>
                       </td>
                     </tr>
-                    <tr>
-                      <td>End</td>
-                      <td className="text-end">
-                        {listData2?.time ? dayjs(listData2.time).format('DD:MM:YYYY HH:mm') : 'N/A'}
-                        <Tooltip
-                          title={
-                            <span>
-                              In your timezone:<br />
-                              GMT {dayjs().format('Z')}<br />
-                              {listData2?.time
-                                ? dayjs(listData2.time).add(dayjs().utcOffset(), 'minute').format('D MMM YYYY HH:mm')
-                                : 'N/A'}
-                            </span>
-                          }
-                          placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                        >
-                          <i
-                            className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
-                            data-bs-toggle="tooltip"
-                            data-bs-html="true"
-                            data-bs-placement="top"
-                            data-date-format="en_US"
-                            data-prefix="In your timezone:"
-                            data-original-time="2025-07-03 23:59:59"
-                            data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;4 Jul 2025 04:59:59"
-                          ></i>
-                        </Tooltip>
-                      </td>
-                    </tr>
+
 
                     <tr>
                       <td>Account Size</td>
@@ -602,25 +573,36 @@ const AccountMetriX: React.FC = () => {
 
                     <tr>
                       <td>Last updated</td>
-                      {listData2 && <td className="text-end">
-                        {formatDateTime(listData2.time)}
-                        <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />{formatDateTime(listData2.time)}</span>}
-                          placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                        >
-                          <i
-                            className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
-                            data-bs-toggle="tooltip"
-                            data-bs-html="true"
-                            data-bs-placement="top"
-                            data-date-format="en_US"
-                            data-prefix="In your timezone:"
-                            data-original-time="2025-06-25 05:23:55"
-                            data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;25 Jun 2025 10:23:55"
-                          ></i>
-                        </Tooltip>
-                      </td>}
+                      {listData2 &&
+                        <td className="text-end !pl-0">
+                          {listData2.time
+                            ? dayjs(listData2.time).format('DD MMM YYYY HH:mm')
+                            : 'N/A'}
+                          <Tooltip
+                            title={
+                              <span>
+                                In your timezone:<br />
+                                GMT {dayjs().format('Z')}<br />
+                                {listData2.time
+                                  ? dayjs(listData2.time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                                  : 'N/A'}
+                              </span>
+                            }
+                            placement="top"
+                            overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                          >
+                            <i
+                              className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
+                              data-bs-toggle="tooltip"
+                              data-bs-html="true"
+                              data-bs-placement="top"
+                              data-date-format="en_US"
+                              data-prefix="In your timezone:"
+                              data-original-time="2025-06-25 05:23:55"
+                              data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;25 Jun 2025 10:23:55"
+                            ></i>
+                          </Tooltip>
+                        </td>}
                     </tr>
                   </tbody>
                 </table>
@@ -693,9 +675,6 @@ const AccountMetriX: React.FC = () => {
                     <td className="text--semi-bold">
                       <span> Results </span>
                     </td>
-                    <td className="text--semi-bold">
-                      <span> Summary </span>
-                    </td>
                   </tr>
                 </thead>
                 <tbody>
@@ -705,7 +684,7 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives ? '-' : '+'}</span>
                       </strong>
                       <Tooltip title="Info" >
-                        <span> Minimum Trading Days </span>
+                        <span>Trading Days </span>
                       </Tooltip>
                     </td>
                     <td>
@@ -713,24 +692,9 @@ const AccountMetriX: React.FC = () => {
                         {listData && listData.count_trading_days ? listData.count_trading_days : 0}
                       </span>
                     </td>
-                    <td>
-                      {
-                        listData && listData.count_trading_days >= minumTradingDays ? (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--tick-success"></i>
-                            <span className="ms-3">Passing</span>
-                          </span>
-                        ) : (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--modal-close"></i>
-                            <span className="ms-3">Not passing</span>
-                          </span>
-                        )
-                      }
-                    </td>
                   </tr>
                   {isShowObjectives && (
-                    <tr style={{}}>
+                    <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
                         <p>This value represents the number of your active trading days as measured in the CE(S)T timezone. <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -752,31 +716,16 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
                       <Tooltip title="Info" >
-                        <span> Max Daily Loss ${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                        <span> Max Daily Loss  </span>
                       </Tooltip>
                     </td>
                     <td>
-                      <span className="text-nowrap"> ${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-                      <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
-                    </td>
-                    <td>
-                      {
-                        Number(listData?.max_daily_loss) * -1 <= (Number(listData?.balance_init) * 0.05) ? (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--tick-success"></i>
-                            <span className="ms-3">Passing</span>
-                          </span>
-                        ) : (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--modal-close"></i>
-                            <span className="ms-3">Not passing</span>
-                          </span>
-                        )
-                      }
+                      <span className="text-nowrap">
+                        ${(Math.abs(Number(listData?.max_daily_loss))).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
                     </td>
                   </tr>
                   {isShowObjectives1 && (
-                    <tr style={{}}>
+                    <tr >
                       <td colSpan={3} style={{ textAlign: 'center' }}>
                         <p>This value represents the number of your active trading days as measured in the CE(S)T timezone. <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -799,28 +748,15 @@ const AccountMetriX: React.FC = () => {
                       </strong>
 
                       <Tooltip title="Info" >
-                        <span> Max Loss ${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                        <span> Max Loss </span>
                       </Tooltip>
                     </td>
                     {listData && <td>
-                      <span className="text-nowrap"> ${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-                      <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
+                      <span className="text-nowrap">
+                        ${(Math.abs(Number(listData?.max_loss))).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
                     </td>}
-                    <td>
-                      {
-                        Number(listData?.max_loss) * -1 <= (Number(listData?.balance_init) * 0.1) ? (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--tick-success"></i>
-                            <span className="ms-3">Passing</span>
-                          </span>
-                        ) : (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--modal-close"></i>
-                            <span className="ms-3">Not passing</span>
-                          </span>
-                        )
-                      }
-                    </td>
+
                   </tr>
                   {isShowObjectives2 && (
                     <tr>
@@ -850,14 +786,11 @@ const AccountMetriX: React.FC = () => {
                         <span> Profit </span>
                       </Tooltip>
                     </td>
-                    {listData && <td>
-                      <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-
-                      <span className="text-nowrap"> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
-                    </td>}
-                    <td>
-                      <span className="result-visual d-flex align-items-center"> <i className="fi fi--modal-close"></i> <span className="ms-3">Not passing</span> </span>
-                    </td>
+                    {
+                      listData && <td>
+                        <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      </td>
+                    }
                   </tr>
                   {isShowObjectives3 && (
                     <tr>

@@ -7,6 +7,7 @@ import { CloudUploadOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined
 import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
 import UserIcon from "components/Icon/UserIcon";
+import dayjs from "dayjs";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -50,6 +51,7 @@ interface listDataProp {
 }
 interface listData2Prop {
     net_profit_today: string
+    start_time: string
 }
 
 const AccountDetail: React.FC<AccountInfoProps> = ({
@@ -82,6 +84,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         positions: []
     })
     const [listData2, setListData2] = useState<listData2Prop>({
+        start_time: "",
         net_profit_today: ""
     })
     const [countSecond, setCountSecond] = useState<number>(11)
@@ -404,8 +407,24 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 <div className="flex">
                                     <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
-                                <div className="flex"><span className="text-content-tertiary">End:</span>{listData && <span className="ml-1 text-content-primary">03 Jul 2025</span>}</div>
-                                <div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
+                                <div className="flex"><span className="text-content-tertiary">End:</span>
+                                {listData2 && (
+                                    <span className="ml-1 text-content-primary">
+                                        {listData2?.start_time
+                                            ? (() => {
+                                                const date = new Date(listData2.start_time);
+                                                const day = date.getDate().toString().padStart(2, '0');
+                                                const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                                                const month = monthNames[date.getMonth()];
+                                                const year = date.getFullYear();
+                                               
+                                                return `${day} ${month} ${year}`;
+                                            })()
+                                            : 'N/A'}
+                                    </span>
+                                )}
+                                </div><div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                             </div>
                             <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
                                 <div className="grid grid-cols-2 gap-3 xl:flex xl:gap-10 2xl:mr-7 2xl:flex-grow 2xl:justify-between 2xl:gap-4">
