@@ -8,7 +8,7 @@ import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
 import { EditAccount } from "./credentialsModal";
 import { toast } from "react-toastify";
-import { API_URL } from "env";
+import { API_URL, API_URL_v2 } from "env";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -189,7 +189,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 });
                 return;
             }
-            const updateInfo = await fetch(API_URL + `/api/v1/be/trade_account/${accountId}?nickname=${nickName}&balance_size=${balanceSize}&platform=${platform}&broker=${broker}`,
+            const updateInfo = await fetch(API_URL + `/api/v1/be/trade_account/${accountId}?nickname=${nickName}&balance_size=${balanceSize}&broker=${broker}`,
                 {
                     method: "PUT",
                     headers: {
@@ -198,6 +198,18 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     },
                 }
             )
+            const updateBotPlatform = await fetch(API_URL_v2 + `/terminal-accounts`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    account_number: accountId,
+                    broker: broker,
+                    balance_size: balanceSize,
+                    nickname: nickName
+                })
+            })
             if (updateInfo.status) {
                 toast.success('Updated account information successfully. Wait 10s for new data', {
                     position: "top-right",
@@ -211,7 +223,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 });
 
             } else {
-                toast.error('There is an error', {
+                toast.error('There is an error at lumir service !', {
                     position: "top-right",
                     autoClose: 5000,
                     hideProgressBar: false,
@@ -492,7 +504,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     onClose={() => setEditModal(false)}
                                     onSave={(value) => {
                                         const { accountId, nickName, balanceSize, platform, broker } = value;
-
+                                        onEditAccount({ accountId, nickName, balanceSize, platform, broker });
                                         setEditModal(false);
                                     }}
                                     account={{

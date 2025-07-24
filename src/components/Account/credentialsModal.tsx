@@ -930,7 +930,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                                     account.accountId
                                 }
                                 disabled
-                                className="_small_fzuuo_13 max-h-[300px] bg-gray-200 w-full rounded border-none  text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
+                                className="_small_fzuuo_13 max-h-[300px] !text-gray-400 bg-gray-200 w-full rounded border-none  text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
                             />
 
                         </div>
@@ -1011,6 +1011,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                                     zIndex: 2500
                                 }}
                                 placeholder="Select a platform"
+                                disabled
                                 onChange={(value) => setPlatform(value)}
                                 options={[
                                     { value: 'mt4', label: 'MT4' },
