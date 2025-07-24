@@ -1,12 +1,14 @@
-import { Button, Modal, Tooltip } from "antd";
+import { Button, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
 import { mixDelV2, mixGetV2 } from "services/mixin";
-import { CloudUploadOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
+import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
-import UserIcon from "components/Icon/UserIcon";
+import { EditAccount } from "./credentialsModal";
+import { toast } from "react-toastify";
+import { API_URL, API_URL_v2 } from "env";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -31,8 +33,11 @@ interface AccountInfoProps {
     user?: {
         userId: string;
         userName: string;
+        broker: string;
     }
     currency?: string;
+    visible: boolean;
+    setVisible: (value: boolean) => void;
     setIsShowModalCredentials: (value: boolean, accountId: string) => void;
     deleteAccount: (id: number) => void
 }
@@ -46,9 +51,11 @@ interface listDataProp {
     time: string
     orders: any
     positions: any
+    net_profit_today?: string
 }
 interface listData2Prop {
     net_profit_today: string
+    start_time: string
 }
 
 const AccountDetail: React.FC<AccountInfoProps> = ({
@@ -65,11 +72,11 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     loginCredentials,
     platform,
     user,
+    visible,
+    setVisible,
     setIsShowModalCredentials,
     deleteAccount,
 }) => {
-
-    const [showDetail, setShowDetail] = useState(true);
     const [listData, setListData] = useState<listDataProp>({
         login_id: "",
         extra_id: "",
@@ -81,11 +88,13 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         positions: []
     })
     const [listData2, setListData2] = useState<listData2Prop>({
+        start_time: "",
         net_profit_today: ""
     })
     const [countSecond, setCountSecond] = useState<number>(11)
     const [openModal, setOpenModal] = useState(false);
     const [selectModalOption, setSelectModalOption] = useState<string>('MT5');
+    const [editModal, setEditModal] = useState(false);
     const [file, setFile] = useState<File | null>(null);
 
     function formatDateTime(input: string): string {
@@ -151,6 +160,95 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
             console.log('Dropped files', e.dataTransfer.files);
         },
     };
+
+    async function onEditAccount({ accountId, nickName, balanceSize, platform, broker }: { accountId: string, nickName: string, balanceSize: number, platform: string, broker: string }) {
+        try {
+            if (!accountId || !nickName || !balanceSize || !platform || !broker) {
+                toast.error('Please fill all fields', {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+                return;
+            }
+            if (isNaN(balanceSize) || balanceSize <= 0) {
+                toast.error('Balance size must be a positive number', {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+                return;
+            }
+            const updateInfo = await fetch(API_URL + `/api/v1/be/trade_account/${accountId}?nickname=${nickName}&balance_size=${balanceSize}&broker=${broker}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem('token')}`,
+                    },
+                }
+            )
+            const updateBotPlatform = await fetch(API_URL_v2 + `/terminal-accounts`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    account_number: accountId,
+                    broker: broker,
+                    balance_size: balanceSize,
+                    nickname: nickName
+                })
+            })
+            if (updateInfo.status) {
+                toast.success('Updated account information successfully. Wait 10s for new data', {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+
+            } else {
+                toast.error('There is an error at lumir service !', {
+                    position: "top-right",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            }
+        } catch (error) {
+            console.error('Error updating account:', error);
+            toast.error('There was an error updating the account', {
+                position: "top-right",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+            });
+        }
+
+    }
 
     return (
         <div className="flex flex-col gap-3">
@@ -255,17 +353,26 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             Tải template Excel phù hợp với sàn trading để đảm bảo định dạng đúng
                         </p>
                         <div className="flex flex-row flex-wrap gap-3 items-center">
-                            <Button icon={<FileExcelOutlined />} color="blue" variant="outlined">
+                            <Button
+                                onClick={() => {
+                                    window.open('/file/MT4_Template.ex4', '_blank');
+                                }}
+                                icon={<FileExcelOutlined />} color="blue" variant="outlined">
                                 MT4 Template
                             </Button>
-                            <Button icon={<FileExcelOutlined />} color="green" variant="outlined">
+                            <Button
+                                onClick={() => {
+                                    window.open('/file/MT5_Template.ex5', '_blank');
+                                }}
+                                icon={<FileExcelOutlined />} color="green" variant="outlined">
                                 MT5 Template
                             </Button>
-                            <Button icon={<FileExcelOutlined />} color="purple" variant="outlined">
+                            <Button
+                                onClick={() => {
+                                    window.open('/file/cTrader_Template.ct', '_blank');
+                                }}
+                                icon={<FileExcelOutlined />} color="purple" variant="outlined">
                                 cTrader Template
-                            </Button>
-                            <Button icon={<FileExcelOutlined />} color="yellow" variant="outlined">
-                                TradingView Template
                             </Button>
                         </div>
                     </div>
@@ -351,18 +458,18 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             </div>
                         </div>
                         <label>
-                            <div className="flex" onClick={() => setShowDetail(!showDetail)}>
+                            <div className="flex" onClick={() => setVisible(!visible)}>
                                 <span className="mr-3 text-body-large text-content-tertiary max-sm:hidden">Visible</span>
                                 <button
                                     type="button"
                                     role="switch"
-                                    aria-checked={showDetail}
-                                    data-state={showDetail ? 'checked' : 'unchecked'}
+                                    aria-checked={visible}
+                                    data-state={visible ? 'checked' : 'unchecked'}
                                     value="on"
                                     className="w-[48px] h-[24px] group relative m-0 flex rounded-full border border-solid border-border-secondary bg-background-primary px-[6px] py-[1px] data-[disabled]:pointer-events-none data-[disabled]:opacity-25"
                                 >
                                     <span
-                                        data-state={showDetail ? 'checked' : 'unchecked'}
+                                        data-state={visible ? 'checked' : 'unchecked'}
                                         className="flex translate-x-[-7px] translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[24px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
                                         data-sentry-element="Switch.Thumb"
                                         data-sentry-source-file="Toggle.tsx"
@@ -382,11 +489,53 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </span>
                                 </button>
                             </div>
-                            <button className="px-5 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" onClick={() => deleteAccount(idAccount)}>Delete</button>
+
+                            <Modal
+                                title={`Edit Account ${accountId}`}
+                                open={editModal}
+                                onOk={() => setEditModal(false)}
+                                onCancel={() => setEditModal(false)}
+                                width={600}
+                                footer={null}
+                                zIndex={1000}
+
+                            >
+                                <EditAccount
+                                    onClose={() => setEditModal(false)}
+                                    onSave={(value) => {
+                                        const { accountId, nickName, balanceSize, platform, broker } = value;
+                                        onEditAccount({ accountId, nickName, balanceSize, platform, broker });
+                                        setEditModal(false);
+                                    }}
+                                    account={{
+                                        accountId: accountId,
+                                        nickName: user?.userName || "Unknown User",
+                                        balanceSize: accountBalance,
+                                        platform: platform || "Unknown Platform",
+                                        broker: user?.broker || "Unknown Broker"
+                                    }}
+                                />
+                            </Modal>
+                            <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
+                                <i className="ph ph-pencil-simple"></i>
+                            </button>
+                            <Popconfirm
+                                title="Delete Account"
+                                description="Are you sure to delete this account?"
+                                onConfirm={() => deleteAccount(idAccount)}
+                                onCancel={() => { }}
+                                okText="Yes"
+                                cancelText="No"
+                            >
+                                <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
+                                    <DeleteOutlined size={32} />
+                                </button>
+                            </Popconfirm>
+
                         </label>
                     </div>
                 </div>
-                {showDetail && (
+                {visible && (
                     <div className="relative mt-3">
                         <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
                         <div className="mt-3">
@@ -394,8 +543,24 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 <div className="flex">
                                     <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
-                                <div className="flex"><span className="text-content-tertiary">End:</span>{listData && <span className="ml-1 text-content-primary">03 Jul 2025</span>}</div>
-                                <div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
+                                <div className="flex"><span className="text-content-tertiary">Start:</span>
+                                    {listData2 && (
+                                        <span className="ml-1 text-content-primary">
+                                            {listData2?.start_time
+                                                ? (() => {
+                                                    const date = new Date(listData2.start_time);
+                                                    const day = date.getDate().toString().padStart(2, '0');
+                                                    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                                                    const month = monthNames[date.getMonth()];
+                                                    const year = date.getFullYear();
+
+                                                    return `${day} ${month} ${year}`;
+                                                })()
+                                                : 'N/A'}
+                                        </span>
+                                    )}
+                                </div><div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                             </div>
                             <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
                                 <div className="grid grid-cols-2 gap-3 xl:flex xl:gap-10 2xl:mr-7 2xl:flex-grow 2xl:justify-between 2xl:gap-4">
@@ -523,9 +688,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.profit) > 0
+                                                ${Number(listData2?.net_profit_today) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData?.profit) < 0
+                                                : Number(listData2?.net_profit_today) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}
@@ -533,7 +698,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
 
-                                        <span>{Number(listData?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                        <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">

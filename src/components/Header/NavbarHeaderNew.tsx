@@ -5,6 +5,8 @@ import { Link, useLocation } from "react-router-dom";
 const { Sider } = Layout;
 
 const Sidebar: React.FC = () => {
+  const location = useLocation();
+
   const toggleTheme = () => {
     const htmlTag = document.documentElement; // tương đương <html>
     htmlTag.classList.toggle("theme-dark");
@@ -47,23 +49,42 @@ const Sidebar: React.FC = () => {
               <div className="sidebar__heading ">
                 Main menu
               </div>
-            </li><li className="sidebar__item"><div className="sidebar__separator "></div></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navAccountsOverview" id="menuAccountsOverview" href="/accounts-overview">
-              <div className="icon-link">
-                <i className="icon-link__icon fi fi--home"></i>
-                <span className="icon-link__text">Accounts Overview</span>
-              </div></a></li>
+            </li>
+            <li className="sidebar__item">
+              <div className="sidebar__separator ">
+              </div>
+            </li>
+            <li className="sidebar__item">
+                <a
+                className={`sidebar__link${
+                  location.pathname === "/accounts-overview" ||
+                  location.pathname.includes("mt5") ||
+                  location.pathname.includes("ctrader")
+                  ? " active"
+                  : ""
+                }`}
+                data-testid="navAccountsOverview"
+                id="menuAccountsOverview"
+                href="/accounts-overview"
+                >
+                <div className="icon-link">
+                  <i className="icon-link__icon fi fi--home"></i>
+                  <span className="icon-link__text">Accounts Overview</span>
+                </div>
+                </a>
+            </li>
 
-            <li>
+            {/* <li>
               <a className="sidebar__link " data-testid="navClientAnalysis" id="menuClientAnalysis" href="/accounts-overview/matrix-risk-reward">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--person-in-loupe"></i>
                   <span className="icon-link__text">MaxTrix Risk Reward</span>
                 </div>
               </a>
-            </li>
+            </li> */}
 
             <li>
-              <a className="sidebar__link" data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
+              <a className={`sidebar__link${useLocation().pathname === "/equity-simulator" ? " active" : ""}`} data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--stats-laptop"></i>
                   <span className="icon-link__text">Equity Simulator</span>
@@ -72,13 +93,13 @@ const Sidebar: React.FC = () => {
               </a>
             </li>
 
-            <li className="sidebar__item"><a className="sidebar__link " data-testid="navPremium" id="menuPremium" href="#">
+            <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--premium"></i>
                 <span className="icon-link__text">Premium</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link active" data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
+            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user"></i>
                 <span className="icon-link__text">Profile</span>

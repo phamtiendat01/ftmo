@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import Layout from 'Layout'
 import './styles.scss'
 import ChartBar from './ChartBar'
-import { Tooltip, Input, Tag, Select, DatePicker } from 'antd';
+import { Tooltip, notification, Tag, Select, DatePicker } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import type { InputRef } from 'antd';
 import type { SelectProps } from 'antd';
@@ -11,8 +11,11 @@ import CurrentResults from './components/CurrentResults';
 import { mixGetV2 } from 'services/mixin';
 import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { BaselineChartHandle } from '../AccountMetriXFree/HightChart';
+import { API_URL } from 'env';
+import { Helmet } from 'react-helmet-async';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProps {
@@ -55,6 +58,7 @@ interface listDataProps {
   max_daily_loss: number
   max_loss: number
   sum_net_profit: number
+  start_time: string
   timeseries_by_trades: {
     x: string
     y: number
@@ -87,12 +91,10 @@ interface listData2Prop {
 
 const options: SelectProps['options'] = [];
 
-const handleChange = (value: string[]) => {
-  console.log(`selected ${value}`);
-};
-
 const AccountMetriX: React.FC = () => {
   const { tradePlatform, id } = useParams()
+  const [searchParams] = useSearchParams();
+  const shareId = searchParams.get("shareId");
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -118,8 +120,67 @@ const AccountMetriX: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
   const minumTradingDays = 2;
+
+  const [metaImg, setMetaImg] = useState<string | null>(null);
+  const [shareIDImage, setShareIDImage] = useState<number | null>(null);
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>(dayjs().subtract(7, 'day').format('YYYY-MM-DD'));
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
+  const chartRef = useRef<BaselineChartHandle>(null);
+
+
+  async function handleShare() {
+    const dataUrl = chartRef.current?.capture();
+    const token = localStorage.getItem('token');
+    if (dataUrl) {
+      const fileName = `metrix_${id}_${dayjs().format('YYYYMMDD_HHmmss')}_${tradePlatform}.png`;
+      const alt_text = `MetriX chart for account ${id} on ${tradePlatform} platform at ${dayjs().format('YYYY-MM-DD HH:mm:ss')}`;
+      const uploadImage = await fetch(`${API_URL}/api/v1/be/media/upload-base64`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          filename: fileName,
+          alt_text: alt_text,
+          image: dataUrl,
+        }),
+      })
+      const uploadImageData = await uploadImage.json();
+      if (!uploadImageData.status) {
+        console.error('Failed to upload image:', uploadImageData);
+        return;
+      }
+      setMetaImg(uploadImageData.data.url);
+      setShareIDImage(uploadImageData.data.id);
+      console.log('Image uploaded successfully:', uploadImageData);
+    }
+  };
+
+  const getMetaImg = async () => {
+    if (!shareId) return;
+    else {
+      const metaImgLink = await fetch(`${API_URL}/api/v1/media/${shareId}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+      const metaImgData = await metaImgLink.json();
+      if (metaImgData) {
+        setMetaImg(metaImgData.url);
+        setShareIDImage(metaImgData.id);
+      } else {
+        console.error('Failed to fetch meta image:', metaImgData);
+      }
+    }
+  }
+  useEffect(() => {
+    getMetaImg();
+  }, [shareId]);
+
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
@@ -282,6 +343,15 @@ const AccountMetriX: React.FC = () => {
 
     return `${day} ${month} ${year} ${hours}:${minutes}:${seconds}`;
   }
+  const [api, contextHolder] = notification.useNotification();
+  const openNotification = () => {
+    api.open({
+      key: 'updatable',
+      type: 'info',
+      message: 'Copy successful',
+      description: 'The URL has been copied to your clipboard.',
+    });
+  };
 
   // ✅ Click outside to close
   useEffect(() => {
@@ -309,6 +379,28 @@ const AccountMetriX: React.FC = () => {
   }, [id])
   return (
     <Layout>
+      <Helmet>
+        {/* HTML Meta Tags */}
+        <title>
+          Account Live MetriX {id ? id : ''} - Dashboard
+        </title>
+        <meta name="description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+
+        {/* Facebook Meta Tags */}
+        <meta property="og:url" content={``} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta property="og:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta property="og:image" content={metaImg || ""} />
+
+        {/* Twitter Meta Tags */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="twitter:domain" content="" />
+        <meta property="twitter:url" content="" />
+        <meta name="twitter:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta name="twitter:image" content={metaImg || ""} />
+      </Helmet>
       <div className="account-metrix">
         <nav className="breadcrumb__container mb-3">
           <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>
@@ -371,12 +463,17 @@ const AccountMetriX: React.FC = () => {
             <span className="actions-bar__label"> Refresh </span>
           </button>
 
-          <a id="btnOpenShareModal" className="btn_open_share_modal actions-bar__link" href="#" onClick={() => setShowModalShare(true)}>
+          <a id="btnOpenShareModal" className="btn_open_share_modal actions-bar__link" href="#"
+            onClick={() => {
+              setShowModalShare(true);
+              handleShare();
+            }}
+          >
             <i className="fi fi--share actions-bar__icon"></i>
             <span className="actions-bar__label"> Share </span>
           </a>
 
-          <a href={"/account-live-metrix/" + id} id="liveMetrixButton" className="actions-bar__link">
+          <a href={`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/account-live-metrix/` + id} id="liveMetrixButton" className="actions-bar__link">
             <canvas
               id="liveMetrixChartAnim"
               ref={canvasRef}
@@ -401,7 +498,9 @@ const AccountMetriX: React.FC = () => {
               <div className="portlet__body p-4" style={{ position: 'relative' }}>
                 {/* <ChartLine /> */}
                 {listData &&
-                  <HightChart listData={listData} />
+                  <HightChart listData={listData}
+                    ref={chartRef}
+                  />
                 }
               </div>
             </div>
@@ -422,11 +521,20 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>Start</td>
                       <td className="text-end">
-                        20 Jun 2025
+
+                        {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
                         <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />20 Jun 2025 05:00:01</span>}
+                          title={
+                            <span>
+                              In your timezone:<br />
+                              GMT {dayjs().format('Z')}<br />
+                              {listData?.start_time
+                                ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                                : 'N/A'}
+                            </span>
+                          }
                           placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                          styles={{ body: { whiteSpace: 'pre-line' } }}
                         >
                           <i
                             className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
@@ -441,28 +549,7 @@ const AccountMetriX: React.FC = () => {
                         </Tooltip>
                       </td>
                     </tr>
-                    <tr>
-                      <td>End</td>
-                      <td className="text-end">
-                        3 Jul 2025
-                        <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />3 Jul 2025 04:59:59</span>}
-                          placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                        >
-                          <i
-                            className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
-                            data-bs-toggle="tooltip"
-                            data-bs-html="true"
-                            data-bs-placement="top"
-                            data-date-format="en_US"
-                            data-prefix="In your timezone:"
-                            data-original-time="2025-07-03 23:59:59"
-                            data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;4 Jul 2025 04:59:59"
-                          ></i>
-                        </Tooltip>
-                      </td>
-                    </tr>
+
 
                     <tr>
                       <td>Account Size</td>
@@ -478,7 +565,7 @@ const AccountMetriX: React.FC = () => {
                     </tr>
 
                     <tr>
-                      <td>Platform (MT5)</td>
+                      <td>Platform ({tradePlatform?.toLocaleUpperCase() || 'N/A'})</td>
                       <td className="text-end platform">
                         <a href="#platformsModal" className="choose-platform" role="button" data-bs-toggle="modal" data-bs-target="#platformsModal"> Download </a>
                       </td>
@@ -486,25 +573,36 @@ const AccountMetriX: React.FC = () => {
 
                     <tr>
                       <td>Last updated</td>
-                      {listData2 && <td className="text-end">
-                        {formatDateTime(listData2.time)}
-                        <Tooltip
-                          title={<span>In your timezone:<br />GMT +07:00<br />{formatDateTime(listData2.time)}</span>}
-                          placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                        >
-                          <i
-                            className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
-                            data-bs-toggle="tooltip"
-                            data-bs-html="true"
-                            data-bs-placement="top"
-                            data-date-format="en_US"
-                            data-prefix="In your timezone:"
-                            data-original-time="2025-06-25 05:23:55"
-                            data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;25 Jun 2025 10:23:55"
-                          ></i>
-                        </Tooltip>
-                      </td>}
+                      {listData2 &&
+                        <td className="text-end !pl-0">
+                          {listData2.time
+                            ? dayjs(listData2.time).format('DD MMM YYYY HH:mm')
+                            : 'N/A'}
+                          <Tooltip
+                            title={
+                              <span>
+                                In your timezone:<br />
+                                GMT {dayjs().format('Z')}<br />
+                                {listData2.time
+                                  ? dayjs(listData2.time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                                  : 'N/A'}
+                              </span>
+                            }
+                            placement="top"
+                            overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                          >
+                            <i
+                              className="fi fi--timer fi--tooltip date__tooltip ms-1 cursor-pointer"
+                              data-bs-toggle="tooltip"
+                              data-bs-html="true"
+                              data-bs-placement="top"
+                              data-date-format="en_US"
+                              data-prefix="In your timezone:"
+                              data-original-time="2025-06-25 05:23:55"
+                              data-bs-original-title="In your timezone:&lt;br&gt;GMT +07:00&lt;br /&gt;25 Jun 2025 10:23:55"
+                            ></i>
+                          </Tooltip>
+                        </td>}
                     </tr>
                   </tbody>
                 </table>
@@ -577,9 +675,6 @@ const AccountMetriX: React.FC = () => {
                     <td className="text--semi-bold">
                       <span> Results </span>
                     </td>
-                    <td className="text--semi-bold">
-                      <span> Summary </span>
-                    </td>
                   </tr>
                 </thead>
                 <tbody>
@@ -588,31 +683,18 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives ? '-' : '+'}</span>
                       </strong>
-                      <span> Minimum Trading Days </span>
+                      <Tooltip title="Info" >
+                        <span>Trading Days </span>
+                      </Tooltip>
                     </td>
                     <td>
                       <span className="text-nowrap">
                         {listData && listData.count_trading_days ? listData.count_trading_days : 0}
                       </span>
                     </td>
-                    <td>
-                      {
-                        listData && listData.count_trading_days >= minumTradingDays ? (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--tick-success"></i>
-                            <span className="ms-3">Passing</span>
-                          </span>
-                        ) : (
-                          <span className="result-visual d-flex align-items-center">
-                            <i className="fi fi--modal-close"></i>
-                            <span className="ms-3">Not passing</span>
-                          </span>
-                        )
-                      }
-                    </td>
                   </tr>
                   {isShowObjectives && (
-                    <tr style={{}}>
+                    <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
                         <p>This value represents the number of your active trading days as measured in the CE(S)T timezone. <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -633,21 +715,17 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Daily Loss -${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+                      <Tooltip title="Info" >
+                        <span> Max Daily Loss  </span>
+                      </Tooltip>
                     </td>
                     <td>
-                      <span className="text-nowrap"> -${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-                      <span className="text-nowrap"> ({((Number(listData?.max_daily_loss) / Number(listData?.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
-                    </td>
-                    <td>
-                      <span className="result-visual d-flex align-items-center">
-                        <i className="fi fi--tick-success"></i>
-                        <span className="ms-3">Passing</span>
-                      </span>
+                      <span className="text-nowrap">
+                        ${(Math.abs(Number(listData?.max_daily_loss))).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
                     </td>
                   </tr>
                   {isShowObjectives1 && (
-                    <tr style={{}}>
+                    <tr >
                       <td colSpan={3} style={{ textAlign: 'center' }}>
                         <p>This value represents the number of your active trading days as measured in the CE(S)T timezone. <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
@@ -668,18 +746,17 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
-                      <span> Max Loss -${(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} </span>
+
+                      <Tooltip title="Info" >
+                        <span> Max Loss </span>
+                      </Tooltip>
                     </td>
                     {listData && <td>
-                      <span className="text-nowrap"> -${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
-                      <span className="text-nowrap"> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
-                    </td>}
-                    <td>
-                      <span className="result-visual d-flex align-items-center">
-                        <i className="fi fi--tick-success"></i>
-                        <span className="ms-3">Passing</span>
+                      <span className="text-nowrap">
+                        ${(Math.abs(Number(listData?.max_loss))).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
-                    </td>
+                    </td>}
+
                   </tr>
                   {isShowObjectives2 && (
                     <tr>
@@ -704,16 +781,16 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
-                      <span> Profit </span>
-                    </td>
-                    {listData && <td>
-                      <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
 
-                      <span className="text-nowrap"> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%) </span>
-                    </td>}
-                    <td>
-                      <span className="result-visual d-flex align-items-center"> <i className="fi fi--modal-close"></i> <span className="ms-3">Not passing</span> </span>
+                      <Tooltip title="Info" >
+                        <span> Profit </span>
+                      </Tooltip>
                     </td>
+                    {
+                      listData && <td>
+                        <span className="text-nowrap"> {Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} </span>
+                      </td>
+                    }
                   </tr>
                   {isShowObjectives3 && (
                     <tr>
@@ -1973,12 +2050,19 @@ const AccountMetriX: React.FC = () => {
                         <input type="hidden" name="deactivated" value="0" />
 
                         <label htmlFor="inp_modal_share_url">Link : </label>
-                        <input className="form-control" id="modal_share_input" />
+                        <input className="form-control" id="modal_share_input" value={
+                          `${window.location.href}?shareId=`
+                        } readOnly
+                        />
 
                         <div className="d-flex gap-2 mt-3">
                           <button
                             type="button"
                             id="modal_share_clipboard"
+                            onClick={() => {
+                              navigator.clipboard.writeText(`${window.location.href}`);
+                              openNotification();
+                            }}
                             className="btn btn-secondary"
                           >
                             Copy URL

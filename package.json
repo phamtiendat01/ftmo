@@ -34,6 +34,7 @@
     "react-datepicker": "^7.4.0",
     "react-dom": "^18.3.1",
     "react-dropzone": "^14.3.5",
+    "react-helmet-async": "^2.0.5",
     "react-leader-line": "^1.0.5",
     "react-leaflet": "4",
     "react-router-dom": "^6.26.2",
@@ -74,6 +75,8 @@
     "@types/leaflet": "^1.9.18",
     "@types/pdf-viewer-reactjs": "^2.2.5",
     "@types/react-big-calendar": "^1.16.1",
+    "@types/react-helmet": "^6.1.11",
+    "@types/react-helmet-async": "^1.0.3",
     "typescript": "^4.9.5"
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"

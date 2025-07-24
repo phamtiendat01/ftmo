@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Layout from 'Layout'
 import './AccountLiveMetriX.scss'
-import HightChart from './HightChart'
+import HightChart, { BaselineChartHandle } from './HightChart'
 import { DatePicker, Tooltip } from 'antd';
-import { mixGetV2 } from 'services/mixin';
+import { mixGetV1, mixGetV2 } from 'services/mixin';
 import TransactionItem from './components/TransactionItem';
 import ClosedTradeItem from './components/ClosedTradeItem';
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import CalanderApi from 'components/CalanderApi';
 import TradingChartLive from './components/TradingChartLive';
-import { Button, Popover } from 'antd';
+import { Button, Popover, notification } from 'antd';
 import type { CollapseProps, TabsProps } from 'antd';
 import { Collapse, ConfigProvider, Tabs } from 'antd';
 
 import dayjs from 'dayjs';
 import { DownOutlined } from '@ant-design/icons';
+import { Helmet } from 'react-helmet-async';
+import TransactionItemMobile from './components/TransactionMobile';
+import { API_URL } from 'env';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProp {
@@ -56,6 +59,7 @@ interface listDataProps {
   max_permitted_loss: number
   net_profit_today: number
   sharpe_ratio: number
+  start_time: string
   timeseries_by_trades: {
     x: string
     y: string
@@ -145,6 +149,8 @@ interface listDataChartProp {
 
 const AccountLiveMetriX: React.FC = () => {
   const { tradePlatform, id } = useParams()
+  const [searchParams] = useSearchParams();
+  const shareId = searchParams.get("shareId");
 
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
@@ -159,7 +165,66 @@ const AccountLiveMetriX: React.FC = () => {
   const [numberMonth, setNumberMonth] = useState<number>(12)
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>('2025-07-01')
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
+  const [isShowModalShare, setShowModalShare] = useState(false);
+  const [mobileCurrentPage, setMobileCurrentPage] = useState(1);
+  const [metaImg, setMetaImg] = useState<string | null>(null);
+  const [shareIDImage, setShareIDImage] = useState<number | null>(null);
   const minumTradingDays = 2;
+  const chartRef = useRef<BaselineChartHandle>(null);
+
+  async function handleShare() {
+    const dataUrl = chartRef.current?.capture();
+    const token = localStorage.getItem('token');
+    if (dataUrl) {
+      const fileName = `metrix_${id}_${dayjs().format('YYYYMMDD_HHmmss')}_${tradePlatform}.png`;
+      const alt_text = `MetriX chart for account ${id} on ${tradePlatform} platform at ${dayjs().format('YYYY-MM-DD HH:mm:ss')}`;
+      const uploadImage = await fetch(`${API_URL}/api/v1/be/media/upload-base64`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          filename: fileName,
+          alt_text: alt_text,
+          image: dataUrl,
+        }),
+      })
+      const uploadImageData = await uploadImage.json();
+      if (!uploadImageData.status) {
+        console.error('Failed to upload image:', uploadImageData);
+        return;
+      }
+      setMetaImg(uploadImageData.data.url);
+      setShareIDImage(uploadImageData.data.id);
+      console.log('Image uploaded successfully:', uploadImageData);
+    }
+  };
+
+  const getMetaImg = async () => {
+    if (!shareId) return;
+    else {
+      const metaImgLink = await fetch(`${API_URL}/api/v1/media/${shareId}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+      const metaImgData = await metaImgLink.json();
+      if (metaImgData) {
+        setMetaImg(metaImgData.url);
+        setShareIDImage(metaImgData.id);
+      } else {
+        console.error('Failed to fetch meta image:', metaImgData);
+      }
+    }
+  }
+  useEffect(() => {
+    getMetaImg();
+  }, [shareId]);
+
   const getData = async () => {
 
     const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
@@ -217,7 +282,6 @@ const AccountLiveMetriX: React.FC = () => {
     const subArcs = document.querySelectorAll('g.subArc');
     const total = subArcs.length;
     const fillCount = Math.floor(total * (percentage / 100));
-
     let color: string
 
     if (percentage < 30) {
@@ -263,6 +327,15 @@ const AccountLiveMetriX: React.FC = () => {
         chartType='percent' />,
     },]
 
+  const [api, contextHolder] = notification.useNotification();
+  const openNotification = () => {
+    api.open({
+      key: 'updatable',
+      type: 'info',
+      message: 'Copy successful',
+      description: 'The URL has been copied to your clipboard.',
+    });
+  };
   const statChartItems: CollapseProps['items'] = [
     {
       key: '1',
@@ -314,7 +387,7 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
             <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Rick Percent</div>
+              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Risk Percent</div>
               <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? (Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2) : '-'} %</div>
             </div>
           </div>
@@ -324,6 +397,28 @@ const AccountLiveMetriX: React.FC = () => {
   ]
   return (
     <Layout>
+      <Helmet>
+        {/* HTML Meta Tags */}
+        <title>
+          Account Live MetriX {id ? id : ''} - Dashboard
+        </title>
+        <meta name="description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+
+        {/* Facebook Meta Tags */}
+        <meta property="og:url" content={``} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta property="og:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta property="og:image" content={metaImg || ""} />
+
+        {/* Twitter Meta Tags */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="twitter:domain" content="" />
+        <meta property="twitter:url" content="" />
+        <meta name="twitter:title" content={`Account Live MetriX ${id ? id : ''} - Dashboard`} />
+        <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
+        <meta name="twitter:image" content={metaImg || ""} />
+      </Helmet>
       <div className='_tw'>
         <div className="_breadcrumbContainer_x7nfb_3 mb-3 mr-0 sm:mx-0">
           <nav className="_breadcrumbWrapper_x7nfb_38">
@@ -351,10 +446,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-              <a href="/account-metrix/1510971109" className="text-labels-medium _link_x7nfb_12">MetriX Application</a>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
               <a className="text-labels-medium _link_x7nfb_12 _activeLink_x7nfb_79">Account Live MetriX {id ? id : ''}</a>
             </div>
           </nav>
@@ -364,7 +455,7 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="rounded-1 bg-background-secondary">
             <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
               <div className="_mainSectionContainer_1aplf_56">
-                <div className="_itemTitleWrapper_1aplf_32 justify-between w-full" >
+                <div className="_itemTitleWrapper_1aplf_32 justify-between md:flex-row flex-col w-full" >
                   <div className="inline-flex align-items-center gap-4">
                     <span className="_itemIcon_1aplf_24">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -417,6 +508,122 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
         </div>
+        {contextHolder}
+        {
+          isShowModalShare && (
+            <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'}`} id="modal_share" role="dialog" aria-modal="true">
+              <div className="modal-backdrop fade show" onClick={() => setShowModalShare(false)}></div>
+              <div className="modal-dialog z-1111" role="document">
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h5 className="modal-title">Sharing</h5>
+                    <button type="button" className="btn-close" onClick={() => setShowModalShare(false)}></button>
+                  </div>
+                  <div className="modal-body">
+                    <div id="modal_share_loaded_body" className="pb-3">
+                      <div>
+                        <p>This page is private. You can publicly share it with other traders using link below.</p>
+
+                        <form id="toggle-share-form">
+                          <input type="hidden" name="type" value="1" />
+                          <input type="hidden" name="login" value="1510971109" />
+                          <input type="hidden" name="deactivated" value="0" />
+
+                          <label htmlFor="inp_modal_share_url">Link : </label>
+                          <input className="form-control" id="modal_share_input" value={
+                            `${window.location.href}?shareId=${shareIDImage ? shareIDImage : ''}`
+                          } readOnly
+                          />
+
+                          <div className="d-flex gap-2 mt-3">
+                            <button
+                              type="button"
+                              id="modal_share_clipboard"
+                              onClick={() => {
+                                navigator.clipboard.writeText(`${window.location.href}?shareId=${shareIDImage ? shareIDImage : ''}`);
+                                openNotification();
+                              }}
+                              className="btn btn-secondary"
+                            >
+                              Copy URL
+                            </button>
+                            <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
+                              Stop sharing
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+
+                      <hr className="share-modal__separator" />
+
+                      <div className="share-modal__label mb-3">
+                        Or share via:
+                      </div>
+
+                      <div id="modal_share_icons" className="d-flex gap-2">
+                        <a
+                          href="#"
+                          target="_blank"
+                          id="modal_share_facebook"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-facebook.svg" alt="facebook" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_twitter"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-x.svg" alt="X" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-pinterest.svg" alt="pinterest" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_linkedin"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-linkedin.svg" alt="linkedin" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_whatsapp"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-whatsapp.svg" alt="whatsapp" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_telegram"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-telegram.svg" alt="telegram" />
+                        </a>
+                        <a
+                          target="_blank"
+                          href="#"
+                          id="modal_share_line"
+                          className="badge badge--circle"
+                        >
+                          <img src="/images/sharing-line.svg" alt="line" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        }
 
         <div className="_liveMetrixGridWithNewComponent_1na7g_94">
           <div className="_liveMetrixActions_1na7g_66 mb-3">
@@ -494,6 +701,10 @@ const AccountLiveMetriX: React.FC = () => {
                   <div>
                     <button
                       type="button"
+                      onClick={() => {
+                        setShowModalShare(true);
+                        handleShare();
+                      }}
                       className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap"
                     >
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-[16px] w-[16px]">
@@ -569,52 +780,42 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Start:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    20 Jun 2025
-                    <span className="relative bottom-[2px] ml-1 text-content-tertiary">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g clipPath="url(#clip0_17_307)">
-                          <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                          <path
-                            d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                            fill="currentColor"
-                          ></path>
-                          <path
-                            d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                            fill="currentColor"
-                          ></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                    </span>
+                    {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
+                    <Tooltip
+                      title={
+                        <span>
+                          In your timezone:<br />
+                          GMT {dayjs().format('Z')}<br />
+                          {listData?.start_time
+                            ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                            : 'N/A'}
+                        </span>
+                      }
+                      placement="top"
+                      overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                    >
+                      <span className="relative bottom-[2px] ml-1 text-content-tertiary">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <g clipPath="url(#clip0_17_307)">
+                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                            <path
+                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                              fill="currentColor"
+                            ></path>
+                            <path
+                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                              fill="currentColor"
+                            ></path>
+                          </g>
+                          <defs>
+                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                          </defs>
+                        </svg>
+                      </span>
+                    </Tooltip>
                   </div>
                 </div>
-                <div className="h-px bg-separators-primary"></div>
-                <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">End:</div>
-                  <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                    03 Jul 2025
-                    <span className="relative bottom-[2px] ml-1 text-content-tertiary" data-state="closed">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g clipPath="url(#clip0_17_307)">
-                          <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                          <path
-                            d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                            fill="currentColor"
-                          ></path>
-                          <path
-                            d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                            fill="currentColor"
-                          ></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                    </span>
-                  </div>
-                </div>
+
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account size:</div>
@@ -627,7 +828,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="h-px bg-separators-primary"></div>
                 <div className="_infoItem_1fok4_3">
-                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform (MT5):</div>
+                  <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform ({tradePlatform}):</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
                     <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">Download</button>
                   </div>
@@ -801,7 +1002,9 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="h-px bg-separators-primary mb-6"></div>
               <div className="relative xl:min-h-[300px] xl:flex-grow">
                 {listData && listData2 &&
-                  <HightChart listData={listData} listData2={listData2} />
+                  <HightChart listData={listData} listData2={listData2}
+                    ref={chartRef}
+                  />
                 }
 
                 {/* <div data-testid="lightweight-chart" className="absolute inset-0">
@@ -883,635 +1086,11 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
                   <div>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <div className="w-full">
-                        <div className="item">
-                          <div className="_card_1w24f_3" data-testid="open-trade-260227789" data-sentry-component="MobileCard" data-sentry-source-file="MobileCard.tsx">
-                            <div className="_titleRow_1w24f_13">
-                              <div className="w-full text-headings-headline text-content-primary">
-                                <div className="flex w-full items-center justify-between">
-                                  <div>Transaction code <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227789</button></div>
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16">
-                                  <span className="text-labels-tiny text-content-tertiary">Command:</span>
-                                  <span className="text-labels-tiny" data-testid="open-trade-type">
-                                    <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
-                                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
-                                        <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
-                                      </svg>
-                                      <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">buy</span>
-                                    </div>
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div></div>
-                            <div>
-                              <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Volume:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Code:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">AUDNZD</span></div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="grip gap-1 border-0 border-b-[1px] border-solid border-separators-primary p-3">
-                                <span className="text-labels-medium text-content-secondary">PnL</span>
-                                <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                  <span className="text-functional-success">
-                                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.07</span></span>
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex gap-2 p-3">
-                                <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Pips</span>
-                                  <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                    <span className="text-functional-success">1.1</span>
-                                  </div>
-                                </div>
-                                <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Duration</span>
-                                  <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                    <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:06</span></span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {isShowTrade && (
-                              <div className="m-3 mt-0">
-                                <div className="mb-3 rounded-[4px] bg-background-primary px-4 py-3 xl:py-6">
-                                  <div className="_tradeSections_1jkqp_16">
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                              d="M10.2991 7.9704H8.0574V4.89698H12.9426V2.84804H8.0574V0H5.9426V2.85828H3.70091C1.66012 2.85828 0 4.4667 0 6.44394C0 8.42117 1.66012 10.0296 3.70091 10.0296H5.9426V13.103H1.0574V15.152H5.9426V18H8.0574V15.152H10.2991C12.3399 15.152 14 13.5435 14 11.5663C14 9.58907 12.3399 7.9704 10.2991 7.9704ZM3.70091 7.9704C2.82326 7.9704 2.1148 7.28401 2.1148 6.43369C2.1148 5.58338 2.82326 4.89698 3.70091 4.89698H5.9426V7.9704H3.70091ZM10.2991 13.0928H8.0574V10.0194H10.2991C11.1767 10.0194 11.8852 10.7057 11.8852 11.5561C11.8852 12.4064 11.1767 13.0928 10.2991 13.0928Z"
-                                              fill="currentColor"
-                                            ></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Order closing price</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Close</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
-                                      </div>
-                                      <div className="_currentSubSection_1jkqp_42">
-                                        <div className="mb-2"><span> Show at</span></div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08062</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Ask</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08072</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Spread</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">0,00010</span></span>
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                              d="M13.157 0H2.84297C1.27509 0 0 1.24233 0 2.76994V13.3067C0 13.6472 0.188902 13.9509 0.491146 14.1166L7.54663 17.8896C7.68831 17.9632 7.84888 18 8 18C8.16056 18 8.31169 17.9632 8.45336 17.8896L15.5089 14.1166C15.8111 13.9509 16 13.6472 16 13.3067V2.76994C16 1.24233 14.7249 0 13.157 0ZM14.111 12.773L8 16.0399L1.88902 12.773V2.76994C1.88902 2.2546 2.31405 1.84049 2.84297 1.84049H13.157C13.686 1.84049 14.111 2.2546 14.111 2.76994V12.773Z"
-                                              fill="currentColor"
-                                            ></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Transaction management</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Stop Loss</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07575</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">SL Pips</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">-47.0</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Take Profit</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">TP Pips</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">24.4</span></span>
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" className="bi bi-check-circle" viewBox="0 0 16 16">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"></path>
-                                            <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Result</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Gross profit</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Overnight fees</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Commission fee</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Net profit</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                              d="M13.2839 4.96012L14.074 3.95706L12.4839 2.86196L11.6444 3.92025C10.8345 3.53374 9.93576 3.26687 8.98762 3.15644V1.84049H11.4567V0H4.54319V1.84049H7.01232V3.15644C3.06172 3.61656 0 6.7454 0 10.546C0 14.6595 3.58517 18 7.99997 18C12.4148 18 15.9999 14.6595 15.9999 10.546C16.0098 8.31902 14.953 6.32209 13.2839 4.96012ZM8.00984 16.1595C4.69134 16.1595 1.98518 13.638 1.98518 10.546C1.98518 7.45399 4.69134 4.93252 8.00984 4.93252C11.3283 4.93252 14.0345 7.45399 14.0345 10.546C14.0345 13.6472 11.3283 16.1595 8.00984 16.1595Z"
-                                              fill="currentColor"
-                                            ></path>
-                                            <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Time</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span>
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 03:43:48</span></span>
-                                          </span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Đã đóng</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span><span>-</span></span>
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <g clipPath="url(#clip0_6_2798)">
-                                              <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
-                                              <path
-                                                d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
-                                                fill="currentColor"
-                                              ></path>
-                                            </g>
-                                            <defs>
-                                              <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                            </defs>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Transaction statistics</span>
-                                        <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
-                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <g clipPath="url(#clip0_17_307)">
-                                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                                              <path
-                                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                                                fill="currentColor"
-                                              ></path>
-                                              <path
-                                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                                                fill="currentColor"
-                                              ></path>
-                                            </g>
-                                            <defs>
-                                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                            </defs>
-                                          </svg>
-                                        </span>
-                                      </div>
-                                      <div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MAE pip</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">-18.0</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MAE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07865</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MAE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span>
-                                              <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 09:50:01</span></span>
-                                            </span>
-                                          </span>
-                                        </div>
-                                      </div>
-                                      <div className="pt-[10px]">
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MFE pip</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">4.0</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MFE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08085</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MFE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span>
-                                              <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 04:26:33</span></span>
-                                            </span>
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                            <div>
-                              <div className="border-0 border-t-[1px] border-solid border-separators-primary">
-                                <button type="button" className="flex w-full justify-center border-none bg-transparent py-2">
-                                  <div className="_showMoreWrapper_1v83m_3" data-testid="show-more-wrapper" data-sentry-component="ShowMore" data-sentry-source-file="ShowMore.tsx">
-                                    <span className="text-labels-small" onClick={() => setShowTrade(!isShowTrade)}> {isShowTrade ? "Hide" : "Show more"}</span>
-                                    <span>
-                                      <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={isShowTrade ? "_rotatedIcon_1v83m_14" : ""} data-sentry-element="ChevronDownIcon" data-sentry-source-file="ShowMore.tsx">
-                                        <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
-                                      </svg>
-                                    </span>
-                                  </div>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="w-full">
-                        <div className="item">
-                          <div className="_card_1w24f_3" data-testid="open-trade-260227755" data-sentry-component="MobileCard" data-sentry-source-file="MobileCard.tsx">
-                            <div className="_titleRow_1w24f_13">
-                              <div className="w-full text-headings-headline text-content-primary">
-                                <div className="flex w-full items-center justify-between">
-                                  <div>Transaction code <button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-content-primary text-headings-headline">260227755</button></div>
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16">
-                                  <span className="text-labels-tiny text-content-tertiary">Command:</span>
-                                  <span className="text-labels-tiny" data-testid="open-trade-type">
-                                    <div className="flex items-center capitalize _sellIcon_1le52_57" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
-                                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="sell-icon">
-                                        <path d="M7.02833 22.0002L7.02833 19.1654L17.1558 19.1654L2 3.99883L4.01133 2.00024L19.1671 17.1668L19.1671 7.01796L22 7.01796L22 22.0002L7.02833 22.0002Z" fill="currentColor"></path>
-                                      </svg>
-                                      <span className="_sellIcon_1le52_57 ml-2 text-labels-tiny md:text-labels-medium">sell</span>
-                                    </div>
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div></div>
-                            <div>
-                              <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Volume:</span><span className="text-labels-tiny" data-testid="open-trade-volume">0.01</span></div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="_innerRecordRow_16bu2_3" data-sentry-component="MobileLabelValueRow" data-sentry-source-file="MobileLabelValueRow.tsx">
-                                <div className="_mobileLabelValueWrapper_16bu2_16"><span className="text-labels-tiny text-content-tertiary">Code:</span><span className="text-labels-tiny" data-testid="open-trade-symbol">GBPUSD</span></div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="grip gap-1 border-0 border-b-[1px] border-solid border-separators-primary p-3">
-                                <span className="text-labels-medium text-content-secondary">PnL</span>
-                                <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                  <span className="text-functional-danger">
-                                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-$7.34</span></span>
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <div className="flex gap-2 p-3">
-                                <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Pips</span>
-                                  <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                    <span className="text-functional-danger">-73.4</span>
-                                  </div>
-                                </div>
-                                <div className="w-full">
-                                  <span className="text-labels-medium text-content-secondary">Duration</span>
-                                  <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                    <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:24</span></span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            {isShowTrade1 && (
-                              <div className="m-3 mt-0">
-                                <div className="mb-3 rounded-[4px] bg-background-primary px-4 py-3 xl:py-6">
-                                  <div className="_tradeSections_1jkqp_16">
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                              d="M10.2991 7.9704H8.0574V4.89698H12.9426V2.84804H8.0574V0H5.9426V2.85828H3.70091C1.66012 2.85828 0 4.4667 0 6.44394C0 8.42117 1.66012 10.0296 3.70091 10.0296H5.9426V13.103H1.0574V15.152H5.9426V18H8.0574V15.152H10.2991C12.3399 15.152 14 13.5435 14 11.5663C14 9.58907 12.3399 7.9704 10.2991 7.9704ZM3.70091 7.9704C2.82326 7.9704 2.1148 7.28401 2.1148 6.43369C2.1148 5.58338 2.82326 4.89698 3.70091 4.89698H5.9426V7.9704H3.70091ZM10.2991 13.0928H8.0574V10.0194H10.2991C11.1767 10.0194 11.8852 10.7057 11.8852 11.5561C11.8852 12.4064 11.1767 13.0928 10.2991 13.0928Z"
-                                              fill="currentColor"
-                                            ></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Order closing price</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">BUY</span></span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08045</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Close</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
-                                      </div>
-                                      <div className="_currentSubSection_1jkqp_42">
-                                        <div className="mb-2"><span>Show at</span></div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08062</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Ask</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08072</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Spread</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">0,00010</span></span>
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                              d="M13.157 0H2.84297C1.27509 0 0 1.24233 0 2.76994V13.3067C0 13.6472 0.188902 13.9509 0.491146 14.1166L7.54663 17.8896C7.68831 17.9632 7.84888 18 8 18C8.16056 18 8.31169 17.9632 8.45336 17.8896L15.5089 14.1166C15.8111 13.9509 16 13.6472 16 13.3067V2.76994C16 1.24233 14.7249 0 13.157 0ZM14.111 12.773L8 16.0399L1.88902 12.773V2.76994C1.88902 2.2546 2.31405 1.84049 2.84297 1.84049H13.157C13.686 1.84049 14.111 2.2546 14.111 2.76994V12.773Z"
-                                              fill="currentColor"
-                                            ></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Transaction management</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Stop Loss</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07575</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">SL Pips</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">-47.0</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Take Profit</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08289</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">TP Pips</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">24.4</span></span>
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" className="bi bi-check-circle" viewBox="0 0 16 16">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"></path>
-                                            <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Result</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Gross profit</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Overnight fees</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Commission fee</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.00</span></span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Net profit</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.10</span></span>
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                              d="M13.2839 4.96012L14.074 3.95706L12.4839 2.86196L11.6444 3.92025C10.8345 3.53374 9.93576 3.26687 8.98762 3.15644V1.84049H11.4567V0H4.54319V1.84049H7.01232V3.15644C3.06172 3.61656 0 6.7454 0 10.546C0 14.6595 3.58517 18 7.99997 18C12.4148 18 15.9999 14.6595 15.9999 10.546C16.0098 8.31902 14.953 6.32209 13.2839 4.96012ZM8.00984 16.1595C4.69134 16.1595 1.98518 13.638 1.98518 10.546C1.98518 7.45399 4.69134 4.93252 8.00984 4.93252C11.3283 4.93252 14.0345 7.45399 14.0345 10.546C14.0345 13.6472 11.3283 16.1595 8.00984 16.1595Z"
-                                              fill="currentColor"
-                                            ></path>
-                                            <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Time</span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Open</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span>
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 03:43:48</span></span>
-                                          </span>
-                                        </span>
-                                      </div>
-                                      <div className="flex pb-2">
-                                        <span className="flex-1 text-labels-small text-content-tertiary">Closed</span>
-                                        <span className="flex-1 text-labels-small text-content-primary">
-                                          <span><span>-</span></span>
-                                        </span>
-                                      </div>
-                                    </div>
-                                    <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
-                                      <div className="flex items-center gap-1 pb-[10px]">
-                                        <span className="text-content-primary">
-                                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <g clipPath="url(#clip0_6_2798)">
-                                              <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
-                                              <path
-                                                d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
-                                                fill="currentColor"
-                                              ></path>
-                                            </g>
-                                            <defs>
-                                              <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                            </defs>
-                                          </svg>
-                                        </span>
-                                        <span className="text-headings-headline text-content-primary">Transaction statistics</span>
-                                        <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
-                                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <g clipPath="url(#clip0_17_307)">
-                                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                                              <path
-                                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                                                fill="currentColor"
-                                              ></path>
-                                              <path
-                                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                                                fill="currentColor"
-                                              ></path>
-                                            </g>
-                                            <defs>
-                                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                            </defs>
-                                          </svg>
-                                        </span>
-                                      </div>
-                                      <div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MAE pip</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">-18.0</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MAE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07865</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MAE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span>
-                                              <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 09:50:01</span></span>
-                                            </span>
-                                          </span>
-                                        </div>
-                                      </div>
-                                      <div className="pt-[10px]">
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MFE pip</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">4.0</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">MFE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08085</span></span>
-                                          </span>
-                                        </div>
-                                        <div className="flex pb-2">
-                                          <span className="flex-1 text-labels-small text-content-tertiary">Time MFE</span>
-                                          <span className="flex-1 text-labels-small text-content-primary">
-                                            <span>
-                                              <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">24 thg 6 2025 04:26:33</span></span>
-                                            </span>
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                            <div>
-                              <div className="border-0 border-t-[1px] border-solid border-separators-primary">
-                                <button type="button" className="flex w-full justify-center border-none bg-transparent py-2">
-                                  <div className="_showMoreWrapper_1v83m_3" data-testid="show-more-wrapper" data-sentry-component="ShowMore" data-sentry-source-file="ShowMore.tsx">
-                                    <span className="text-labels-small" onClick={() => setShowTrade1(!isShowTrade1)}> {isShowTrade1 ? "Hide" : "Show more"}</span>
-                                    <span>
-                                      <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={isShowTrade1 ? "_rotatedIcon_1v83m_14" : ""} data-sentry-element="ChevronDownIcon" data-sentry-source-file="ShowMore.tsx">
-                                        <path fillRule="evenodd" clipRule="evenodd" d="M6.00005 4.53851L1.60976 0.5L0 1.98077L4.3903 6.01929L6 7.5L6.00005 7.50006L12.0001 1.98082L10.3903 0.500053L6.00005 4.53851Z" fill="currentColor"></path>
-                                      </svg>
-                                    </span>
-                                  </div>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      {
+                        listData2 && listData2.positions.map((item: TransactionItemProps, index: number) => (
+                          <TransactionItemMobile data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
+                        ))
+                      }
                     </div>
                   </div>
                 </div>
@@ -1520,7 +1099,13 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_totalTrades_f7gul_42">Total open trades: {listData2?.positions.length}</div>
                 <div className="_pagination_f7gul_3">
                   <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
-                    <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56">
+                    <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
+                      onClick={() => {
+                        if (mobileCurrentPage > 1) {
+                          setMobileCurrentPage(mobileCurrentPage - 1);
+                        }
+                      }} disabled={mobileCurrentPage <= 1} aria-disabled={mobileCurrentPage <= 1}
+                    >
                       <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="text-content-primary">
                         <g clipPath="url(#clip0_1915_519)"><path fillRule="evenodd" clipRule="evenodd" d="M3.46155 5.99995L7.50005 10.3902L6.01928 12L1.98077 7.6097L0.500053 6L6.01923 -0.000103238L7.5 1.6097L3.46155 5.99995Z" fill="currentColor"></path></g>
                         <defs>
@@ -1528,9 +1113,34 @@ const AccountLiveMetriX: React.FC = () => {
                         </defs>
                       </svg>
                     </button>
-                    <span>Page</span><input aria-label="current-page-number" min="1" max="2" type="number" value="1" />
-                    <span>number 2</span>
-                    <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56">
+                    <span className="inline-flex items-center gap-2 _paginationInputContainer_1q9g2_56">
+                      Page
+                      <span className="inline-flex items-center gap-4 m-0">
+                        <input aria-label="current-page-number" min="1" max={
+                          listData2 ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5)) : 1
+                        } className="_paginationInput_1q9g2_56" onChange={(e) => {
+                          const value = Number(e.target.value);
+                          if (value >= 1 && value <= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))) {
+                            setMobileCurrentPage(value);
+                          }
+                        }} type="number" value={mobileCurrentPage} />
+                        <p className="!m-0"> / </p>
+                        <span>
+                          {listData2
+                            ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5))
+                            : 1}
+                        </span>
+                      </span>
+
+                    </span>
+
+                    <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
+                      onClick={() => {
+                        if (mobileCurrentPage < Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))) {
+                          setMobileCurrentPage(mobileCurrentPage + 1);
+                        }
+                      }} disabled={mobileCurrentPage >= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))} aria-disabled={mobileCurrentPage >= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))}
+                    >
                       <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <g clipPath="url(#clip0_1915_521)">
                           <path fillRule="evenodd" clipRule="evenodd" d="M4.53845 6.00005L0.499946 1.60976L1.98072 -2.41256e-07L6.01923 4.3903L7.49995 6L1.98077 12.0001L0.499996 10.3903L4.53845 6.00005Z" fill="currentColor"></path>
@@ -1804,11 +1414,6 @@ const AccountLiveMetriX: React.FC = () => {
                   <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-headings-headline text-content-secondary">Result</div></div>
                   </th>
-                  <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="text-right text-headings-headline text-content-secondary">Summary</div>
-                    </div>
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1816,104 +1421,44 @@ const AccountLiveMetriX: React.FC = () => {
                   <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum Trading Days</div></td>
                   <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
                     {listData && listData.count_trading_days ? listData.count_trading_days : 0}
-                  </div></td>
-                  <td tabIndex={2} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData?.daily_summary && listData.daily_summary.length >= minumTradingDays ? (
-                      <div className="flex justify-end">
-                        <div
-                          aria-hidden="true"
-                          className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
-                          data-sentry-component="FunctionalIcon"
-                          data-sentry-source-file="FunctionalIcon.tsx"
-                        >
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
-                          </svg>
-                        </div>
-                      </div>
-                    ) :
-                      (
-                        <div className="flex justify-end">
-                          <div
-                            aria-hidden="true"
-                            className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-danger-opacity text-symbol-badge-danger-full h-fit w-fit leading-[0px]"
-                            data-sentry-component="FunctionalIcon"
-                            data-sentry-source-file="FunctionalIcon.tsx"
-                          >
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M8.69603 11.9991L1 19.6951L4.30486 23L12.0009 15.304L19.6969 23L23.0018 19.6951L15.3058 11.9991L23 4.30486L19.6951 1L12.0009 8.69424L4.30665 1L1.00179 4.30486L8.69603 11.9991Z" fill="currentColor"></path>
-                            </svg>
-                          </div>
-                        </div>
-                      )
-                    }
+                  </div>
                   </td>
+
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss {listData && <span>-${(Number(listData?.balance_init) * 0.05).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData &&
+                      <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                        <span>
+                          ${Math.abs(Number(listData?.max_daily_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                  <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
-                        </svg>
-                      </div>
-                    </div>
-                  </td>
+
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss  <span>-${listData && <span>{(Number(listData?.balance_init) * 0.1).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>}</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss</div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>-${(Number(listData?.max_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                      <span>
+                        ${Math.abs(Number(listData?.max_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                  <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-success-opacity text-symbol-badge-success-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z" fill="currentColor"></path>
-                        </svg>
-                      </div>
-                    </div>
-                  </td>
+
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Profit Target <span>$500</span></div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Profit </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>{Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                      <span>{(Number(listData.sum_net_profit)) < 0 ? "-":""}${Math.abs(Number(listData.sum_net_profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>}
                   </td>
-                  <td tabIndex={2} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="flex justify-end">
-                      <div
-                        aria-hidden="true"
-                        className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-danger-opacity text-symbol-badge-danger-full h-fit w-fit leading-[0px]"
-                        data-sentry-component="FunctionalIcon"
-                        data-sentry-source-file="FunctionalIcon.tsx"
-                      >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M8.69603 11.9991L1 19.6951L4.30486 23L12.0009 15.304L19.6969 23L23.0018 19.6951L15.3058 11.9991L23 4.30486L19.6951 1L12.0009 8.69424L4.30665 1L1.00179 4.30486L8.69603 11.9991Z" fill="currentColor"></path>
-                        </svg>
-                      </div>
-                    </div>
-                  </td>
+
                 </tr>
               </tbody>
             </table>
@@ -1991,7 +1536,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </svg>
                 </Tooltip>
               </div>
-              <div className="text-center text-buttons-large text-content-primary">{listData && <span>${Number(listData.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
+              <div className="text-center text-buttons-large text-content-primary">{listData && <span>{listData.net_profit_today < 0 ? "-" : ''}${Math.abs(Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
             </div>
           </div>
         </div>
@@ -2486,7 +2031,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </thead>
                           <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
                             {
-                               listData?.journal_closed_trades?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />)) 
+                              listData?.journal_closed_trades?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
                             }
                           </tbody>
                         </table>

@@ -1,5 +1,6 @@
+import dayjs from "dayjs"
 import { useEffect, useState } from "react"
-interface TransactionItemProps {
+export interface TransactionItemProps {
   platform: string | undefined
   data: {
     SymbolName: string
@@ -95,31 +96,78 @@ const TransactionItem = (props: TransactionItemProps) => {
       <tr className={`${isShowTrade ? 'border-none' : ''}`} data-testid="trades-row-260230978">
         <td style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
           <div>
-            <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">{data.Id}</button></div>
+            <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">{data.Id || data.ticket}</button></div>
             <div className="flex items-center capitalize _buyIcon_1le52_53">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 0 ? 'rotate(90deg)' : '', color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>
-                <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
-              </svg>
-              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>{data.TradeType === 1 ? 'Buy' : 'Sell'}</span>
+              {
+                props.platform === 'mt5' ?
+                  (
+                    <></>
+                  )
+                  : (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 0 ? 'rotate(90deg)' : '', color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>
+                      <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
+                    </svg>
+                  )
+              }
+              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>{data.TradeType && data.TradeType === 1 ? 'Buy' : data.TradeType === 0 ? 'Sell' : ""}</span>
             </div>
           </div>
         </td>
+
         <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-          <div className="text-labels-medium text-content-primary"><span>{getDate} {getTime}</span></div>
+          <div className="text-labels-medium text-content-primary">
+            {
+              props.platform === 'mt5' ? (
+                <span>
+                  {
+                    dayjs(data.open_time?.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3')).format('DD MMM YYYY HH:mm:ss')
+                  }
+                </span>
+              ) : (
+                <span>{getDate} {getTime}</span>
+              )
+            }
+          </div>
+
         </td>
-        <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}><div className="text-labels-medium text-content-primary">{data.VolumeInUnits}</div></td>
-        <td style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}><div className="text-labels-medium text-content-primary">{data.SymbolCode}</div></td>
+        <td style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
+          <div className="text-labels-medium text-content-primary">
+            {
+              props.platform === 'mt5' ? (
+                data.volume?.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+              ) : (
+                data.VolumeInUnits.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+              )
+            }
+          </div>
+        </td>
+        <td style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
+          <div className="text-labels-medium text-content-primary">
+            {
+              props.platform === 'mt5' ? (
+                <span className="text-labels-medium text-content-primary">
+                  {data.symbol?.toUpperCase() || data.SymbolName}
+                </span>
+              ) : (
+                <span className="text-labels-medium text-content-primary">
+                  {data.SymbolCode}
+                </span>
+              )
+            }
+          </div>
+        </td>
         <td style={{ width: 216, minWidth: 200, maxWidth: 216 }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span className={`${data.NetProfit < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
+            <span className={`${data.NetProfit || (typeof data.profit === 'number' && data.profit < 0) ? 'text-functional-danger' : 'text-functional-success'}`}>
               {
                 props.platform === 'mt5' ? (
-                  <span>
-                    {typeof data.profit === 'number' && data.profit < 0 && '-'}
+                  <span className={`${typeof data.profit === 'number' && data.profit < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
                     {typeof data.profit === 'number' ? data.profit.toFixed(2) : '-'}
                   </span>
                 ) : (
-                  <span>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span
+                    className={`text-${data.NetProfit < 0 ? 'functional-danger' : 'functional-success'}`}
+                  >{data.NetProfit < 0 && '-'}${(Number(data.NetProfit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 )
               }
 
@@ -128,7 +176,9 @@ const TransactionItem = (props: TransactionItemProps) => {
         </td>
         <td style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span className={`${data.Pips < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>{Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <span className={`${data.Pips < 0 ? '!text-red-500' : '!text-green-400'}`}>
+              {Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
           </div>
         </td>
         <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
@@ -163,7 +213,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                   <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">{data.TradeType === 1 ? 'BUY' : 'SELL'}</span></span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">{data.TradeType === 1 ? 'BUY' : data.TradeType === 0 ? 'SELL' : "NaN"}</span></span>
                 </div>
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
@@ -229,7 +279,15 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">SL Pips</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">-47.0</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">
+                      {
+                        props.platform === 'mt5' ? (
+                          data.sl
+                        ) : (
+                          Number(data.StopLoss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                        )
+                      }
+                    </span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
@@ -241,7 +299,15 @@ const TransactionItem = (props: TransactionItemProps) => {
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">TP Pips</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">24.4</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">
+                      {
+                        props.platform === 'mt5' ? (
+                          data.tp
+                        ) : (
+                          Number(data.TakeProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                        )
+                      }
+                    </span></span>
                   </span>
                 </div>
               </div>

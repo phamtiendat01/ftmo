@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  useImperativeHandle,
+  forwardRef,
+} from "react";
 import { createChart, BaselineSeries } from "lightweight-charts";
 
 const chartOptions = {
@@ -6,30 +12,22 @@ const chartOptions = {
     textColor: "black",
     background: { type: "solid", color: "white" },
   },
-  rightPriceScale: {
-    visible: false, // Ẩn trục phải
-  },
-  leftPriceScale: {
-    visible: true, // Hiện trục trái
-  },
+  rightPriceScale: { visible: false },
+  leftPriceScale: { visible: true },
   grid: {
-    vertLines: {
-      visible: false, // Ẩn các ô dọc
-    },
-    horzLines: {
-      visible: false, // Ẩn các ô ngang
-    },
+    vertLines: { visible: false },
+    horzLines: { visible: false },
   },
   localization: {
     timeFormatter: (timestamp: any) => {
       const date = new Date(timestamp * 1000);
-      const day = date.getDate().toString().padStart(2, '0');
-      const month = date.toLocaleString('en-US', { month: 'short' }); // "Jun"
-      const hour = date.getHours().toString().padStart(2, '0');
-      const minute = date.getMinutes().toString().padStart(2, '0');
+      const day = date.getDate().toString().padStart(2, "0");
+      const month = date.toLocaleString("en-US", { month: "short" });
+      const hour = date.getHours().toString().padStart(2, "0");
+      const minute = date.getMinutes().toString().padStart(2, "0");
       return `${day}.${month} ${hour}:${minute}`;
-    }
-  }
+    },
+  },
 } as any;
 
 const baselineSeriesOptionsDf = {
@@ -45,101 +43,142 @@ const baselineSeriesOptionsDf = {
   axisMarkerVisible: false,
 } as any;
 
-// const data = [
-//   { value: 1, time: 1642425322 },
-//   { value: 8, time: 1642511722 },
-//   { value: 10, time: 1642598122 },
-//   { value: 20, time: 1642684522 },
-//   { value: 3, time: 1642770922 },
-//   { value: 43, time: 1642857322 },
-//   { value: 41, time: 1642943722 },
-//   { value: 43, time: 1643030122 },
-//   { value: 56, time: 1643116522 },
-//   { value: 46, time: 1643202922 },
-// ] as any;
+const getDateTimeMap = (dataTime: string) => {
+  return Math.floor(new Date(dataTime).getTime() / 1000);
+};
 
-const getDateTimeMap = (dataTime: any) => {
-  const d = Math.floor(new Date(dataTime).getTime() / 1000);
-  return d;
-}
+export type BaselineChartHandle = {
+  capture: () => string | null;
+};
 
-function BaselineChart({listData = {} as any, listData2 = {} as any}) {
-  const chartContainerRef = useRef(null);
-  const [data, setData] = useState([]);
-  const [baselineSeriesOptions, setBaselineSeriesOptions] = useState(baselineSeriesOptionsDf as any);
+type Props = {
+  listData?: any;
+  listData2?: any;
+};
 
-  useEffect(() => {
-    if (!listData.timeseries_by_trades || !listData.timeseries_by_trades.length) return;
+const BaselineChart = forwardRef<BaselineChartHandle, Props>(
+  ({ listData = {}, listData2 = {} }, ref) => {
 
-    setBaselineSeriesOptions({
-      ...baselineSeriesOptionsDf,
-      baseValue: {
-        type: "price",
-        price: listData.balance_init
-      },
-    });
-
-    const formattedData = listData.timeseries_by_trades.map((item: any) => ({
-      time: getDateTimeMap(item.x),
-      value: item.y,
-    }))
-    .sort((a: any, b: any) => a.time - b.time);
-    const uniqueData = formattedData.filter(
-      (item: any, index: number, self: any[]) =>
-        index === self.findIndex((d: any) => d.time === item.time)
+    const chartContainerRef = useRef<HTMLDivElement>(null);
+    const chartRef = useRef<any>(null);
+    const [data, setData] = useState<any[]>([]);
+    const [baselineSeriesOptions, setBaselineSeriesOptions] = useState(
+      baselineSeriesOptionsDf
     );
 
-    setData(uniqueData);
-  }, [listData]);
-  useEffect(() => {
-    if (!chartContainerRef.current) return;
+    useEffect(() => {
+      if (!listData.timeseries_by_trades?.length) return;
 
-    const chart = createChart(chartContainerRef.current, chartOptions);
+      setBaselineSeriesOptions({
+        ...baselineSeriesOptionsDf,
+        baseValue: {
+          type: "price",
+          price: listData.balance_init,
+        },
+      });
 
-    const baselineSeries = chart.addSeries(BaselineSeries, baselineSeriesOptions);
-    baselineSeries.setData(data);
+      const formattedData = listData.timeseries_by_trades
+        .map((item: any) => ({
+          time: getDateTimeMap(item.x),
+          value: item.y,
+        }))
+        .sort((a: any, b: any) => a.time - b.time);
 
-    baselineSeries.createPriceLine({
-      price: baselineSeriesOptions.baseValue.price,
-      color: 'black',
-      lineWidth: 1,
-      lineStyle: 2,
-      axisLabelVisible: true,
-      title: 'Account size',
-    });
+      const uniqueData = formattedData.filter(
+        (item: any, index: number, self: any[]) =>
+          index === self.findIndex((d: any) => d.time === item.time)
+      );
 
-    baselineSeries.createPriceLine({
-      price: Number(listData2.equity),
-      color: 'red',
-      lineWidth: 1,
-      lineStyle: 2,
-      axisLabelVisible: true,
-      title: 'Equity',
-    });
+      setData(uniqueData);
+    }, [listData]);
 
-    baselineSeries.createPriceLine({
-      price: Number(listData2.balance),
-      color: 'blue',
-      lineWidth: 1,
-      lineStyle: 2,
-      axisLabelVisible: true,
-      title: 'Balance',
-    });
+    useImperativeHandle(ref, () => ({
+      capture: () => {
+        const container = chartContainerRef.current;
+        if (!container) return null;
 
-    chart.timeScale().fitContent();
+        const canvases = container.querySelectorAll("canvas");
+        if (!canvases.length) return null;
 
-    return () => {
-      chart.remove();
-    };
-  }, [data, listData2]);
+        const width = Math.max(...Array.from(canvases).map((c) => c.width));
+        const height = Math.max(...Array.from(canvases).map((c) => c.height));
 
-  return (
-    <div
-      ref={chartContainerRef}
-      id="container"
-      style={{ width: "100%", height: 400 }}
-    />
-  );
-}
+        const mergedCanvas = document.createElement("canvas");
+        mergedCanvas.width = width;
+        mergedCanvas.height = height;
+        const ctx = mergedCanvas.getContext("2d");
+        if (!ctx) return null;
+
+        canvases.forEach((canvas) => {
+          try {
+            ctx.drawImage(canvas, 0, 0);
+          } catch (err) {
+            console.warn("Error drawing canvas:", err);
+          }
+        });
+
+        return mergedCanvas.toDataURL("image/png");
+      },
+    }));
+
+    useEffect(() => {
+      if (!chartContainerRef.current) return;
+
+      const chart = createChart(chartContainerRef.current, chartOptions);
+      chartRef.current = chart;
+
+      const baselineSeries = chart.addSeries(
+        BaselineSeries,
+        baselineSeriesOptions
+      );
+      baselineSeries.setData(data);
+
+      if (listData2?.equity) {
+        baselineSeries.createPriceLine({
+          price: Number(listData2.equity),
+          color: "red",
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: "Equity",
+        });
+      }
+
+      if (listData2?.balance) {
+        baselineSeries.createPriceLine({
+          price: Number(listData2.balance),
+          color: "blue",
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: "Balance",
+        });
+      }
+
+      baselineSeries.createPriceLine({
+        price: baselineSeriesOptions.baseValue.price,
+        color: "black",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: "Account size",
+      });
+
+      chart.timeScale().fitContent();
+
+      return () => {
+        chart.remove();
+      };
+    }, [data, listData2]);
+
+    return (
+      <div
+        ref={chartContainerRef}
+        id="container"
+        style={{ width: "100%", height: 400 }}
+      />
+    );
+  }
+);
 
 export default BaselineChart;

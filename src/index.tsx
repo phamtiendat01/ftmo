@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { BrowserRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import './App.scss';
 import './styles/styles-theme.scss';
 const root = ReactDOM.createRoot(
@@ -10,8 +11,11 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
+
+  <HelmetProvider>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </HelmetProvider>
 );
 reportWebVitals();
