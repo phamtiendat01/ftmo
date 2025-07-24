@@ -157,11 +157,10 @@ const TransactionItem = (props: TransactionItemProps) => {
         </td>
         <td style={{ width: 216, minWidth: 200, maxWidth: 216 }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span className={`${data.NetProfit < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
+            <span className={`${data.NetProfit || (typeof data.profit === 'number' && data.profit < 0) ? 'text-functional-danger' : 'text-functional-success'}`}>
               {
                 props.platform === 'mt5' ? (
                   <span>
-                    {typeof data.profit === 'number' && data.profit < 0 && '-'}
                     {typeof data.profit === 'number' ? data.profit.toFixed(2) : '-'}
                   </span>
                 ) : (
@@ -174,7 +173,9 @@ const TransactionItem = (props: TransactionItemProps) => {
         </td>
         <td style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span className={`${data.Pips < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>{Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <span className={`${data.Pips < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
+              {Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              }</span>
           </div>
         </td>
         <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>

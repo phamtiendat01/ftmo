@@ -838,3 +838,244 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
         </div>
     )
 }
+
+export const EditAccount = ({ onClose, onSave, account }: {
+    onClose: () => void,
+    onSave: (value: { accountId: string, nickName: string, balanceSize: number, platform: string, broker: string }) => void,
+    account: { accountId: string, nickName: string, balanceSize: number, platform: string, broker: string }
+}) => {
+    const [nickname, setNickname] = useState(account.nickName || '');
+    const [accountId, setAccountId] = useState(account.accountId || '');
+    const [balanceSize, setBalanceSize] = useState(account.balanceSize.toString() || '');
+    const [platform, setPlatform] = useState(account.platform || '');
+    const [broker, setBroker] = useState(account.broker || '');
+    const [eror, setError] = useState([
+        { field: 'accountId', message: '', error: false },
+        { field: 'nickname', message: '', error: false },
+        { field: 'balanceSize', message: '', error: false },
+        { field: 'platform', message: '', error: false },
+        { field: 'broker', message: '', error: false }
+    ]);
+
+    const [brokerList, setBrokerList] = useState<{ value: string, label: string }[]>([]);
+
+    async function checkData() {
+        const errors = [];
+        if (!accountId) {
+            errors.push({ field: 'accountId', message: 'Account ID is required', error: true });
+        }
+        else {
+            errors.push({ field: 'accountId', message: '', error: false });
+        }
+        if (!nickname) {
+            errors.push({ field: 'nickname', message: 'Nickname is required', error: true });
+        }
+        else {
+            errors.push({ field: 'nickname', message: '', error: false });
+        }
+        if (!balanceSize || isNaN(Number(balanceSize)) || Number(balanceSize) <= 0) {
+            errors.push({ field: 'balanceSize', message: 'Balance size must be a positive number', error: true });
+        }
+        else {
+            errors.push({ field: 'balanceSize', message: '', error: false });
+        }
+        if (!platform) {
+            errors.push({ field: 'platform', message: 'Platform is required', error: true });
+        }
+        else {
+            errors.push({ field: 'platform', message: '', error: false });
+        }
+        if (!broker) {
+            errors.push({ field: 'broker', message: 'Broker is required', error: true });
+        }
+        else {
+            errors.push({ field: 'broker', message: '', error: false });
+        }
+        setError(errors);
+        if (errors.some(e => e.error)) {
+            return false;
+        }
+        return true;
+    }
+    async function fetchBrokers() {
+        try {
+            const response = await mixGetV2('/terminal-accounts/brokers');
+            const brokers = (response.data || []).map((value: string) => ({
+                value: value,
+                label: value
+            }));
+
+            setBrokerList(brokers);
+        } catch (error) {
+            console.error('Error fetching brokers:', error);
+        }
+    }
+    useEffect(() => {
+        fetchBrokers();
+    }, []);
+    return (
+        <div
+        >
+            
+            <div className="h-px bg-separators-primary mt-3" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
+            <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex-basis-0 flex h-min min-h-0 flex-shrink flex-grow flex-col overflow-auto pb-4 pt-3">
+                <div className="grid gap-2">
+                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Id</span></div>
+                        <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
+                            <input
+                                type="text"
+                                name="accountId"
+                                value={
+                                    account.accountId
+                                }
+                                disabled
+                                className="_small_fzuuo_13 max-h-[300px] bg-gray-200 w-full rounded border-none  text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
+                            />
+
+                        </div>
+                        {
+                            eror.find(e => e.field === 'accountId')?.error && (
+                                <div className="text-red-500 text-sm mt-1">
+                                    {eror.find(e => e.field === 'accountId')?.message}
+                                </div>
+                            )
+                        }
+                    </div>
+                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">NickName</span></div>
+                        <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
+                            <input
+                                type="text"
+                                name="nickName"
+                                value={nickname}
+                                onChange={(e) => setNickname(e.target.value)}
+                                className="_small_fzuuo_13 max-h-[300px] w-full rounded border-none bg-transparent text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
+                            />
+                        </div>
+                        {
+                            eror.find(e => e.field === 'nickname')?.error && (
+                                <div className="text-red-500 text-sm mt-1">
+                                    {eror.find(e => e.field === 'nickname')?.message}
+                                </div>
+                            )
+                        }
+                    </div>
+                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Init Balance</span></div>
+                        <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
+                            <input
+                                type="text"
+                                name="balanceSize"
+                                value={
+                                    balanceSize
+                                        ? balanceSize.replace(/^(\d+)(\.\d*)?$/, (_, intPart, decimalPart) =>
+                                            intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (decimalPart || '')
+                                        )
+                                        : ''
+                                }
+                                onChange={(e) => {
+                                    let raw = e.target.value.replace(/,/g, '');
+                                    if (raw.indexOf('.') !== -1) {
+                                        const firstDot = raw.indexOf('.');
+                                        raw = raw.slice(0, firstDot + 1) + raw.slice(firstDot + 1).replace(/\./g, '');
+                                    }
+                                    setBalanceSize(raw);
+                                }}
+                                className="_small_fzuuo_13 lining-nums max-h-[300px] !normal-nums w-full rounded border-none bg-transparent text-labels-medium text-content-primary caret-content-active placeholder:text-content-primary focus:text-content-secondary !overflow-x-hidden"
+                            />
+                        </div>
+                        {
+                            eror.find(e => e.field === 'balanceSize')?.error && (
+                                <div className="text-red-500 text-sm mt-1">
+                                    {eror.find(e => e.field === 'balanceSize')?.message}
+                                </div>
+                            )
+                        }
+                    </div>
+                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Platform</span></div>
+                        <ConfigProvider
+                            theme={{
+                                components: {
+                                    Select: {
+                                        zIndexPopup: 2500,
+                                    },
+                                },
+                            }}
+                        >
+
+                            <Select
+                                size="large"
+                                style={{
+                                    zIndex: 2500
+                                }}
+                                placeholder="Select a platform"
+                                onChange={(value) => setPlatform(value)}
+                                options={[
+                                    { value: 'mt4', label: 'MT4' },
+                                    { value: 'mt5', label: 'MT5' },
+                                    { value: 'ctrader', label: 'cTrader' }
+                                ]}
+                                value={platform}
+                            />
+                            {eror.find(e => e.field === 'platform')?.error && (
+                                <div className="text-red-500 text-sm mt-1">
+                                    {eror.find(e => e.field === 'platform')?.message}
+                                </div>
+                            )}
+
+                        </ConfigProvider>
+                    </div>
+                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Broker</span></div>
+
+                        <ConfigProvider
+                            theme={{
+                                components: {
+                                    Select: {
+                                        zIndexPopup: 2500,
+                                    },
+                                },
+                            }}
+                        >
+                            <Select
+                                size="large"
+                                placeholder="Select a broker"
+                                onChange={(value) => setBroker(value)}
+                                options={brokerList}
+                                value={broker}
+                            />
+                            {
+                                eror.find(e => e.field === 'broker')?.error && (
+                                    <div className="text-red-500 text-sm mt-1">
+                                        {eror.find(e => e.field === 'broker')?.message}
+                                    </div>
+                                )
+                            }
+                        </ConfigProvider>
+                    </div>
+                </div>
+            </div>
+            <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
+            <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex flex-col items-stretch justify-end gap-2 pb-4 pt-3 sm:flex-row">
+                <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
+                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onClose()}>Back</button>
+                    <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => {
+                        checkData().then((isValid) => {
+                            if (isValid) {
+                                onSave({
+                                    accountId: accountId,
+                                    nickName: nickname,
+                                    balanceSize: Number(balanceSize.replace(/,/g, '')),
+                                    platform: platform,
+                                    broker: broker
+                                });
+                            }
+                        });
+                    }}>Save</button>
+                </div>
+            </div>
+        </div>
+    )
+}

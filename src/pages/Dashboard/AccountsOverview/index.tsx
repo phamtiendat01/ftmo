@@ -9,18 +9,22 @@ import CredentialsModal, {
 import { ToastContainer, toast } from 'react-toastify';
 import { mixPostV1, mixPostV2 } from "services/mixin";
 import { API_URL } from "env";
+import { Helmet } from "react-helmet-async";
+import { AccountProvider, useAccount } from "components/Provider/account";
 interface UserData {
   accountId: string;
   masterPassword: string;
   readOnlyPassword: string;
   platform: string;
+  broker: string;
 }
 export let userData: UserData[] = [];
+
 
 const Dashboard: React.FC = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [checked, setChecked] = useState(true);
+  const [checked, setChecked] = useState(false);
   const [isShowModalCredentials, setIsShowModalCredentials] = useState(false);
   const [newAccountModal, setNewAccountModal] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState("");
@@ -29,6 +33,7 @@ const Dashboard: React.FC = () => {
   const [loadings, setLoadings] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPage, setTotalPage] = useState<number>(1);
+  const {notVisibleList , setNotVisibleList } = useAccount();
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -54,6 +59,7 @@ const Dashboard: React.FC = () => {
       user: {
         userId: string;
         userName: string;
+        broker: string;
       };
     }>
   >();
@@ -321,6 +327,7 @@ const Dashboard: React.FC = () => {
             user: {
               userId: account.account_number,
               userName: account.nickname || "Unknown User",
+              broker: account.broker || "Unknown Broker",
             },
           }))
         );
@@ -329,6 +336,7 @@ const Dashboard: React.FC = () => {
           masterPassword: account.account_password,
           readOnlyPassword: "",
           platform: account.platform,
+          broker: account.broker || "Unknown Broker",
         }));
         setTotalPage(data.data.total_pages || 1);
       })
@@ -361,100 +369,107 @@ const Dashboard: React.FC = () => {
 
   return (
     <Layout>
-      <div className="accounts-overview _tw">
-        <nav className="breadcrumb__container">
-          <div
-            className="breadcrumb__gradient breadcrumb__gradient--left"
-            data-gradient="left"
-            style={{ display: "none" }}
-          ></div>
-          <ul className="breadcrumb" data-breadcrumb-scroll-container="">
-            <li className="breadcrumb-item">
-              <a href="/accounts-overview">Trader</a>
-            </li>
-            <li className="breadcrumb-item active">Accounts Overview</li>
-          </ul>
-          <div
-            className="breadcrumb__gradient breadcrumb__gradient--right"
-            data-gradient="right"
-            style={{ display: "none" }}
-          ></div>
-        </nav>
+        <Helmet>
+          <title>Accounts Overview</title>
+          <meta name="description" content="Overview of all accounts" />
+          <link rel="canonical" href="/accounts-overview" />
+          <meta property="og:title" content="Accounts Overview" />
+          <meta property="og:description" content="Overview of all accounts" />
+        </Helmet>
+        <div className="accounts-overview _tw">
+          <nav className="breadcrumb__container">
+            <div
+              className="breadcrumb__gradient breadcrumb__gradient--left"
+              data-gradient="left"
+              style={{ display: "none" }}
+            ></div>
+            <ul className="breadcrumb" data-breadcrumb-scroll-container="">
+              <li className="breadcrumb-item">
+                <a href="/accounts-overview">Trader</a>
+              </li>
+              <li className="breadcrumb-item active">Accounts Overview</li>
+            </ul>
+            <div
+              className="breadcrumb__gradient breadcrumb__gradient--right"
+              data-gradient="right"
+              style={{ display: "none" }}
+            ></div>
+          </nav>
 
-        <div className="_sectionHeaderItem_1aplf_3">
-          <div className="_mainSectionContainer_1aplf_56">
-            <div className="_itemTitleWrapper_1aplf_32">
-              <div
-                className="relative flex size-4 items-center justify-center -mr-2"
-                data-sentry-component="Pulse"
-                data-sentry-source-file="Pulse.tsx"
-              >
-                <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
-                <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
-              </div>
-              <h6 className="_itemTitle_1aplf_17 text-headings-h6">
-                Active accounts
-              </h6>
-              <div
-                className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
-                onClick={() => setNewAccountModal(!newAccountModal)}
-              >
-                <p className="flex items-center gap-2 text-blue-500 m-0">
-                  + Add new account
-                </p>
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <label
-                  className="cursor-pointer select-none text-labels-small text-content-primary text-right"
-                  htmlFor="custom-checkbox"
-                  onClick={handleToggle} // Click vào label cũng toggle luôn
+          <div className="_sectionHeaderItem_1aplf_3">
+            <div className="_mainSectionContainer_1aplf_56">
+              <div className="_itemTitleWrapper_1aplf_32">
+                <div
+                  className="relative flex size-4 items-center justify-center -mr-2"
+                  data-sentry-component="Pulse"
+                  data-sentry-source-file="Pulse.tsx"
                 >
-                  Show only visible
-                </label>
-                <button
-                  type="button"
-                  role="checkbox"
-                  aria-checked={checked}
-                  data-state={checked ? "checked" : "unchecked"}
-                  value="on"
-                  id="custom-checkbox"
-                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
-                    }`}
-                  onClick={handleToggle}
+                  <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
+                  <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+                </div>
+                <h6 className="_itemTitle_1aplf_17 text-headings-h6">
+                  Active accounts
+                </h6>
+                <div
+                  className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
+                  onClick={() => setNewAccountModal(!newAccountModal)}
                 >
-                  {checked ? (
-                    <span
-                      className="_indicator_ve4hm_23"
-                      data-sentry-element="RadixCheckbox.Indicator"
-                      data-sentry-source-file="Checkbox.tsx"
-                      style={{ pointerEvents: "none" }}
-                    >
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="_icon_ve4hm_34"
-                        data-sentry-element="CheckIcon"
+                  <p className="flex items-center gap-2 text-blue-500 m-0">
+                    + Add new account
+                  </p>
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <label
+                    className="cursor-pointer select-none text-labels-small text-content-primary text-right"
+                    htmlFor="custom-checkbox"
+                    onClick={handleToggle} // Click vào label cũng toggle luôn
+                  >
+                    Show only visible
+                  </label>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={checked}
+                    data-state={checked ? "checked" : "unchecked"}
+                    value="on"
+                    id="custom-checkbox"
+                    className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
+                      }`}
+                    onClick={handleToggle}
+                  >
+                    {checked ? (
+                      <span
+                        className="_indicator_ve4hm_23"
+                        data-sentry-element="RadixCheckbox.Indicator"
                         data-sentry-source-file="Checkbox.tsx"
+                        style={{ pointerEvents: "none" }}
                       >
-                        <path
-                          d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                          fill="currentColor"
-                        ></path>
-                      </svg>
-                    </span>
-                  ) : null}
-                </button>
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="_icon_ve4hm_34"
+                          data-sentry-element="CheckIcon"
+                          data-sentry-source-file="Checkbox.tsx"
+                        >
+                          <path
+                            d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
+                            fill="currentColor"
+                          ></path>
+                        </svg>
+                      </span>
+                    ) : null}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* <AccountDetail
+          {/* <AccountDetail
           idAccount={0}
           accountId="1510971109"
           accountType="admin"
@@ -485,83 +500,94 @@ const Dashboard: React.FC = () => {
           deleteAccount={deleteAccount}
         /> */}
 
-        {/* Danh sách tài khoản con */}
+          {/* Danh sách tài khoản con */}
 
-        <div
-          className="flex flex-col gap-4 mt-6"
-          data-sentry-component="AccountList"
-          data-sentry-source-file="AccountList.tsx"
-        >
-          {loadings == false ? (
-            (userLevelAccounts ?? []).map((account, index) => (
-              <AccountDetail
-                key={index}
-                idAccount={account.idAccount}
-                accountId={account.accountId}
-                accountBalance={account.accountBalance}
-                index={index}
-                status={account.status}
-                accountType={account.accountType}
-                accountLevel={account.accountLevel}
-                endDate={account.endDate}
-                loginCredentials={account.loginCredentials}
-                perfomance={account.perfomance}
-                platform={account.platform}
-                currency={account.currency}
-                user={account.user}
-                setIsShowModalCredentials={(value, accountId) =>
-                  handleShowModalCredentials(value, accountId)
-                } // Pass the index to the function
-                deleteAccount={deleteAccount}
-              />
-            ))
-          ) : (
-            <div className="flex items-center justify-center h-64">
-              <p className="text-content-primary text-headings-h6">
-                Loading accounts...
-              </p>
-            </div>
-          )
-          }
+          <div
+            className="flex flex-col gap-4 mt-6"
+            data-sentry-component="AccountList"
+            data-sentry-source-file="AccountList.tsx"
+          >
+            {loadings == false ? (
+              (userLevelAccounts ?? [])
+                .filter(account => !checked || !notVisibleList.includes(account.accountId))
+                .map((account, index) => (
+                  <AccountDetail
+                    key={index}
+                    idAccount={account.idAccount}
+                    accountId={account.accountId}
+                    accountBalance={account.accountBalance}
+                    index={index}
+                    status={account.status}
+                    accountType={account.accountType}
+                    accountLevel={account.accountLevel}
+                    endDate={account.endDate}
+                    loginCredentials={account.loginCredentials}
+                    perfomance={account.perfomance}
+                    platform={account.platform}
+                    currency={account.currency}
+                    user={account.user}
+                    setVisible={
+                      (value: boolean) => {
+                        if (value) {
+                          setNotVisibleList(notVisibleList.filter((item) => item !== account.accountId));
+                        } else {
+                          setNotVisibleList([...notVisibleList, account.accountId]);
+                        }
+                      }
+                    }
+                    visible={!notVisibleList.includes(account.accountId)}
+                    setIsShowModalCredentials={(value, accountId) =>
+                      handleShowModalCredentials(value, accountId)
+                    }
+                    deleteAccount={deleteAccount}
+                  />
+                ))
+            ) : (
+              <div className="flex items-center justify-center h-64">
+                <p className="text-content-primary text-headings-h6">
+                  Loading accounts...
+                </p>
+              </div>
+            )}
+          </div>
+          <Pagination
+            className="mt-6"
+            current={currentPage}
+            total={30}
+            align="center"
+            pageSize={10}
+            onChange={(page) => setCurrentPage(page)}
+            showSizeChanger={false}
+            showLessItems={true}
+            showTitle={false}
+            hideOnSinglePage={true}
+          />
+
+          <Footer />
+          {isShowModalCredentials && (
+            <CredentialsModal
+              accountId={selectedAccount}
+              setIsShowModalCredentials={() =>
+                setIsShowModalCredentials(!isShowModalCredentials)
+              }
+            />
+          )}
+          {newAccountModal && (
+            <NewAccountCredentials
+              onClose={() => setNewAccountModal(!newAccountModal)}
+              onSave={async (value) => {
+                if (!value) return;
+                await onSaveNewAccount(
+                  value.accountId,
+                  value.nickName,
+                  value.balanceSize.toString(),
+                  value.platform,
+                  value.broker
+                );
+              }}
+            />
+          )}
         </div>
-        <Pagination
-          className="mt-6"
-          current={currentPage}
-          total={30}
-          align="center"
-          pageSize={10}
-          onChange={(page) => setCurrentPage(page)}
-          showSizeChanger={false}
-          showLessItems={true}
-          showTitle={false}
-          hideOnSinglePage={true}
-        />
-
-        <Footer />
-        {isShowModalCredentials && (
-          <CredentialsModal
-            accountId={selectedAccount}
-            setIsShowModalCredentials={() =>
-              setIsShowModalCredentials(!isShowModalCredentials)
-            }
-          />
-        )}
-        {newAccountModal && (
-          <NewAccountCredentials
-            onClose={() => setNewAccountModal(!newAccountModal)}
-            onSave={async (value) => {
-              if (!value) return;
-              await onSaveNewAccount(
-                value.accountId,
-                value.nickName,
-                value.balanceSize.toString(),
-                value.platform,
-                value.broker
-              );
-            }}
-          />
-        )}
-      </div>
     </Layout>
   );
 };

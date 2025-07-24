@@ -16,6 +16,7 @@ import AccountInfoPage from 'pages/Profiles/accountInfoPage'
 import AccountSecurityoPage from 'pages/Profiles/accountSecurity'
 import EquitySimulator from 'pages/Dashboard/EquitySimulator'
 import TestHelmet from 'pages/TestHelmet';
+import { AccountProvider } from 'components/Provider/account';
 
 declare global {
   interface Window {
@@ -41,27 +42,29 @@ const App: React.FC = () => {
     setCheckLogin(true)
   }, [navigate])
 
-  
+
 
   return (
     <>
-      {checkLogin &&
-        <Routes>
-          <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
-          <Route path='/login' element={<Login />} />
-          <Route path='/profile' element={<Profiles />} />
-          <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
-          <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriX />} />
-          <Route path='/accounts-overview' element={<AccountsOverview />} />
-          <Route path='/accounts-overview/matrix-risk-reward' element={<MaTrixRiskReward />} />
-          <Route path='/free-trial' element={<FreeTrial />} />
-          <Route path='/manager' element={<AccountManager />} />
-          <Route path='/profile/account' element={<AccountInfoPage />} />
-          <Route path='/profile/security' element={<AccountSecurityoPage />} />
-          <Route path='/equity-simulator' element={<EquitySimulator />} />
-          <Route path="/test" element={<TestHelmet />} />
-        </Routes >
-      }
+      <AccountProvider>
+        {checkLogin &&
+          <Routes>
+            <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
+            <Route path='/login' element={<Login />} />
+            <Route path='/profile' element={<Profiles />} />
+            <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
+            <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriX />} />
+            <Route path='/accounts-overview' element={<AccountsOverview />} />
+            <Route path='/accounts-overview/matrix-risk-reward' element={<MaTrixRiskReward />} />
+            <Route path='/free-trial' element={<FreeTrial />} />
+            <Route path='/manager' element={<AccountManager />} />
+            <Route path='/profile/account' element={<AccountInfoPage />} />
+            <Route path='/profile/security' element={<AccountSecurityoPage />} />
+            <Route path='/equity-simulator' element={<EquitySimulator />} />
+            <Route path="/test" element={<TestHelmet />} />
+          </Routes >
+        }
+      </AccountProvider>
     </>
   )
 }

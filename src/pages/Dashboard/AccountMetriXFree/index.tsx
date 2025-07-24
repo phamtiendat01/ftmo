@@ -446,10 +446,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-              <a href={`${tradePlatform?.toLowerCase().replace('4', '5')}/account-metrix/${id}`} className="text-labels-medium _link_x7nfb_12">MetriX Application</a>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
               <a className="text-labels-medium _link_x7nfb_12 _activeLink_x7nfb_79">Account Live MetriX {id ? id : ''}</a>
             </div>
           </nav>
@@ -1427,34 +1423,42 @@ const AccountLiveMetriX: React.FC = () => {
                     {listData && listData.count_trading_days ? listData.count_trading_days : 0}
                   </div>
                   </td>
-                  
+
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
                     <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>${(Number(listData?.max_daily_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData &&
+                      <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                        <span>
+                          ${Math.abs(Number(listData?.max_daily_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                  
+
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="text-body-small text-content-active md:text-body-medium">Maximum loss</div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>${(Number(listData?.max_loss) ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                      <span>
+                        ${Math.abs(Number(listData?.max_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-                 
+
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     <div className="text-body-small text-content-active md:text-body-medium">Profit </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary"><span>{Number(listData.sum_net_profit) < 0 && '-'}${Number(listData.sum_net_profit) < 0 ? (Number(listData.sum_net_profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.sum_net_profit) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                      <span>{(Number(listData.sum_net_profit)) < 0 ? "-":""}${Math.abs(Number(listData.sum_net_profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    </div>}
                   </td>
-                  
+
                 </tr>
               </tbody>
             </table>
