@@ -163,7 +163,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
   const [numberMonth, setNumberMonth] = useState<number>(12)
-  const [closeTimeFrom, setCloseTimeFrom] = useState<string>('2025-07-01')
+  const [closeTimeFrom, setCloseTimeFrom] = useState<string>('*')
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
   const [isShowModalShare, setShowModalShare] = useState(false);
   const [mobileCurrentPage, setMobileCurrentPage] = useState(1);
@@ -478,27 +478,35 @@ const AccountLiveMetriX: React.FC = () => {
 
                     </h5>
                   </div>
-                  <RangePicker className='float-end'
-                    onChange={async (dates, dateStrings) => {
-                      if (dates && dates.length === 2) {
-                        if (dateStrings[0] === '' || dateStrings[1] === '') {
-                          setCloseTimeFrom((prev) => dateStrings[0] !== '*' ? dateStrings[0] : prev);
-                          setCloseTimeTo((prev) => dateStrings[1] !== '*' ? dateStrings[1] : prev);
+                  <div className="inline-flex items-center gap-2 w-[40%] float-end">
+                    <p className="text-labels-small text-content-secondary m-0">
+                      Time Fillter:
+                    </p>
+                    <DatePicker
+                      placeholder='Start date'
+                      onChange={
+                        (date, dateString) => {
+                          if (date) {
+                            setCloseTimeFrom(date.format('YYYY-MM-DD'));
+                          } else {
+                            setCloseTimeFrom('*');
+                          }
+                          setCountSecond(10);
                         }
-                        else {
-                          setCloseTimeFrom((prev) => dateStrings[0] !== '*' ? dateStrings[0] : prev);
-                          setCloseTimeTo((prev) => dateStrings[1] !== '*' ? dateStrings[1] : prev);
+                      } />
+                    <DatePicker
+                      placeholder='End date'
+                      onChange={
+                        (date, dateString) => {
+                          if (date) {
+                            setCloseTimeTo(date.format('YYYY-MM-DD'));
+                          } else {
+                            setCloseTimeTo('*');
+                          }
+                          setCountSecond(10);
                         }
-                      }
-                    }}
-                    allowClear={true}
-                    allowEmpty={[true, true]}
-                    value={[
-                      closeTimeFrom && closeTimeFrom !== '*' ? dayjs(closeTimeFrom) : null,
-                      closeTimeTo && closeTimeTo !== '*' ? dayjs(closeTimeTo) : null
-                    ]}
-
-                  />
+                      } />
+                  </div>
                 </div>
                 <div></div>
               </div>
@@ -1455,7 +1463,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                      <span>{(Number(listData.sum_net_profit)) < 0 ? "-":""}${Math.abs(Number(listData.sum_net_profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span>{(Number(listData.sum_net_profit)) < 0 ? "-" : ""}${Math.abs(Number(listData.sum_net_profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>}
                   </td>
 
