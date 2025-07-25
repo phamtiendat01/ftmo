@@ -75,13 +75,13 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                             <div className="_mobileLabelValueWrapper_16bu2_16">
                                 <span className="text-labels-tiny text-content-tertiary">Command:</span>
                                 {
-                                    data.TradeType === 1 ? (
+                                    data.TradeType === 0 ? (
                                         <span className="text-labels-tiny" data-testid="open-trade-type">
                                             <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
                                                     <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
                                                 </svg>
-                                                <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">buy</span>
+                                                <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">Buy</span>
                                             </div>
                                         </span>
                                     ) :
@@ -91,7 +91,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="sell-icon">
                                                         <path d="M7.02833 22.0002L7.02833 19.1654L17.1558 19.1654L2 3.99883L4.01133 2.00024L19.1671 17.1668L19.1671 7.01796L22 7.01796L22 22.0002L7.02833 22.0002Z" fill="currentColor"></path>
                                                     </svg>
-                                                    <span className="_sellIcon_1le52_57 ml-2 text-labels-tiny md:text-labels-medium">sell</span>
+                                                    <span className="_sellIcon_1le52_57 ml-2 text-labels-tiny md:text-labels-medium">Sell</span>
                                                 </div>
                                             </span>
                                         )

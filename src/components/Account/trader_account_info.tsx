@@ -516,9 +516,12 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     }}
                                 />
                             </Modal>
-                            <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
-                                <i className="ph ph-pencil-simple"></i>
-                            </button>
+                            <Tooltip title={`Edit Account: ${accountId}`}>
+                                <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
+                                    <i className="ph ph-pencil-simple"></i>
+                                </button>
+                            </Tooltip>
+
                             <Popconfirm
                                 title="Delete Account"
                                 description="Are you sure to delete this account?"
@@ -527,9 +530,11 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 okText="Yes"
                                 cancelText="No"
                             >
+                                <Tooltip title={`Delete Account: ${accountId}`}>
                                 <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
                                     <DeleteOutlined size={32} />
                                 </button>
+                                </Tooltip>
                             </Popconfirm>
 
                         </label>

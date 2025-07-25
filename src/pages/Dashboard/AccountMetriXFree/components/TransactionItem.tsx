@@ -109,7 +109,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                     </svg>
                   )
               }
-              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType === 1 ? '#03C7B4' : '#FF3648' }}>{data.TradeType && data.TradeType === 1 ? 'Buy' : data.TradeType === 0 ? 'Sell' : ""}</span>
+              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType === 0 ? '#03C7B4' : '#FF3648' }}>{data.TradeType && data.TradeType === 0 ? 'Buy' : data.TradeType === 1 ? 'Sell' : ""}</span>
             </div>
           </div>
         </td>
