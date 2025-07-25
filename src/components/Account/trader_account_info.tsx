@@ -1,4 +1,4 @@
-import { Button, Modal, Popconfirm, Tooltip } from "antd";
+import { Alert, Button, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
@@ -9,6 +9,7 @@ import { message, Upload, Select } from 'antd';
 import { EditAccount } from "./credentialsModal";
 import { toast } from "react-toastify";
 import { API_URL, API_URL_v2 } from "env";
+import Marquee from 'react-fast-marquee';
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -51,6 +52,14 @@ interface listDataProp {
     time: string
     orders: any
     positions: any
+    alarm: {
+        positions: {
+            position_id: string
+            msg: string
+            volume: string
+            reason: string
+        }[]
+    }[]
     net_profit_today?: string
 }
 interface listData2Prop {
@@ -85,7 +94,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         profit: "",
         time: "",
         orders: [],
-        positions: []
+        positions: [],
+        alarm: [],
     })
     const [listData2, setListData2] = useState<listData2Prop>({
         start_time: "",
@@ -250,17 +260,41 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
     }
 
+    const testAllarm = [
+        {
+            positions: [
+                { position_id: "1", msg: "High risk detected", volume: "2.0", reason: "Margin call" },
+                { position_id: "2", msg: "Low balance warning", volume: "1.5", reason: "Insufficient funds" }
+            ]
+        },
+        {
+            positions: [
+                { position_id: "3", msg: "Trade execution delay", volume: "3.0", reason: "Network issue" }
+            ]
+        }
+    ]
     return (
-        <div className="flex flex-col gap-3">
-            <link
-                rel="stylesheet"
-                type="text/css"
-                href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css"
-            />
-            <link
-                rel="stylesheet"
-                type="text/css"
-                href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"
+        <div className="flex flex-col">
+            <Alert
+                message={
+                    <Marquee
+                        speed={20}
+                        pauseOnHover gradient={false}>
+                        {testAllarm.map((item, index) => (
+                            <span key={index} className="text-content-secondary text-body-medium">
+                                {item.positions.map((pos, posIndex) => (
+                                    <span key={posIndex} className="text-content-primary px-1">
+                                        {pos.msg} - Volume: {pos.volume}|
+                                    </span>
+                                ))}
+                            </span>
+                        ))}
+                    </Marquee>
+                }
+                type="warning"
+                showIcon
+                className="w-full text-content-secondary text-body-medium !m-0 border-none !rounded-b-none"
+                style={{ marginBottom: '10px' }}
             />
             <Modal
                 style={{
@@ -432,32 +466,65 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     </div>
                 </div>
             </Modal>
-            <div className="rounded-1 relative overflow-hidden bg-background-secondary p-3 sm:p-6" data-testid="account-info-card-1510971109">
+            <div className="relative overflow-hidden bg-background-secondary p-3 sm:p-6">
                 <div className="relative">
-                    <div className="flex justify-between">
-                        <div className="">
+                    <div className="flex justify-between w-full">
+                        <div className="w-[80%]">
                             <div className="flex gap-2">
-                                <div className="flex items-center gap-2">
-                                    <p className="m-0 p-2 bg-background-primary rounded-full text-content-secondary w-8 h-8 flex items-center justify-center">
-                                        <i className="ph ph-user"></i>
-                                    </p>
-                                    {user && user.userName ? (
-                                        <span className="text-content-primary text-headings-h6">
-                                            {user.userName}
-                                        </span>
-                                    ) : (
-                                        <span className="text-content-primary text-headings-h6">Unknown User</span>
-                                    )}
-                                    <span className="text-content-secondary text-body-medium"> | </span>
-                                    <span className="text-content-secondary text-body-medium">#{platform?.toUpperCase()}</span>
+                                <div className="flex flex-row gap-2 w-full">
+                                    <div className="flex w-fit items-center gap-2">
+                                        <p className="m-0 p-2 bg-background-primary rounded-full text-content-secondary w-8 h-8 flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#000000" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"></path></svg>
+                                        </p>
+                                        {user && user.userName ? (
+                                            <span className="text-content-primary text-headings-h6">
+                                                {user.userName}
+                                            </span>
+                                        ) : (
+                                            <span className="text-content-primary text-headings-h6">Unknown User</span>
+                                        )}
+                                        <span className="text-content-secondary text-body-medium"> | </span>
+                                        <span className="text-content-secondary text-body-medium">#{platform?.toUpperCase()}</span>
+                                    </div>
+
+
+                                    {
+                                        listData?.alarm && listData?.alarm.length > 0 ? (
+                                            <>
+                                                <Alert
+                                                    message={
+                                                        <Marquee
+                                                            speed={20}
+                                                            pauseOnHover gradient={false}>
+                                                            {testAllarm.map((item, index) => (
+                                                                <span key={index} className="text-content-secondary text-body-medium">
+                                                                    {item.positions.map((pos, posIndex) => (
+                                                                        <span key={posIndex} className="text-content-primary px-1">
+                                                                            {pos.msg} - Volume: {pos.volume}|
+                                                                        </span>
+                                                                    ))}
+                                                                </span>
+                                                            ))}
+                                                        </Marquee>
+                                                    }
+                                                    type="warning"
+                                                    showIcon
+                                                    className="w-[30rem] text-content-secondary text-body-medium !m-0 !p-0 border-none"
+                                                    style={{ marginBottom: '10px' }}
+                                                />
+                                            </>
+                                        ) : (
+                                            null
+                                        )
+                                    }
                                 </div>
                             </div>
-                            <div className="mt-3 flex">
+                            <div className="mt-1 flex">
                                 <span className="text-body-large text-content-secondary">Login:</span>
                                 <h6 className="mb-0 ml-2.5 text-headings-h6 text-content-primary">{accountId}</h6>
                             </div>
                         </div>
-                        <label>
+                        <div className=" flex flex-col pr-2 justify-start items-center">
                             <div className="flex" onClick={() => setVisible(!visible)}>
                                 <span className="mr-3 text-body-large text-content-tertiary max-sm:hidden">Visible</span>
                                 <button
@@ -489,55 +556,55 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </span>
                                 </button>
                             </div>
+                            <div className="flex flex-row items-center">
+                                <Modal
+                                    title={`Edit Account ${accountId}`}
+                                    open={editModal}
+                                    onOk={() => setEditModal(false)}
+                                    onCancel={() => setEditModal(false)}
+                                    width={600}
+                                    footer={null}
+                                    zIndex={1000}
 
-                            <Modal
-                                title={`Edit Account ${accountId}`}
-                                open={editModal}
-                                onOk={() => setEditModal(false)}
-                                onCancel={() => setEditModal(false)}
-                                width={600}
-                                footer={null}
-                                zIndex={1000}
-
-                            >
-                                <EditAccount
-                                    onClose={() => setEditModal(false)}
-                                    onSave={(value) => {
-                                        const { accountId, nickName, balanceSize, platform, broker } = value;
-                                        onEditAccount({ accountId, nickName, balanceSize, platform, broker });
-                                        setEditModal(false);
-                                    }}
-                                    account={{
-                                        accountId: accountId,
-                                        nickName: user?.userName || "Unknown User",
-                                        balanceSize: accountBalance,
-                                        platform: platform || "Unknown Platform",
-                                        broker: user?.broker || "Unknown Broker"
-                                    }}
-                                />
-                            </Modal>
-                            <Tooltip title={`Edit Account: ${accountId}`}>
-                                <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
-                                    <i className="ph ph-pencil-simple"></i>
-                                </button>
-                            </Tooltip>
-
-                            <Popconfirm
-                                title="Delete Account"
-                                description="Are you sure to delete this account?"
-                                onConfirm={() => deleteAccount(idAccount)}
-                                onCancel={() => { }}
-                                okText="Yes"
-                                cancelText="No"
-                            >
-                                <Tooltip title={`Delete Account: ${accountId}`}>
-                                <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
-                                    <DeleteOutlined size={32} />
-                                </button>
+                                >
+                                    <EditAccount
+                                        onClose={() => setEditModal(false)}
+                                        onSave={(value) => {
+                                            const { accountId, nickName, balanceSize, platform, broker } = value;
+                                            onEditAccount({ accountId, nickName, balanceSize, platform, broker });
+                                            setEditModal(false);
+                                        }}
+                                        account={{
+                                            accountId: accountId,
+                                            nickName: user?.userName || "Unknown User",
+                                            balanceSize: Number(listData?.balance) || 0,
+                                            platform: platform || "Unknown Platform",
+                                            broker: user?.broker || "Unknown Broker"
+                                        }}
+                                    />
+                                </Modal>
+                                <Tooltip title={`Edit Account: ${accountId}`}>
+                                    <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#002aff" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
+                                    </button>
                                 </Tooltip>
-                            </Popconfirm>
 
-                        </label>
+                                <Popconfirm
+                                    title="Delete Account"
+                                    description="Are you sure to delete this account?"
+                                    onConfirm={() => deleteAccount(idAccount)}
+                                    onCancel={() => { }}
+                                    okText="Yes"
+                                    cancelText="No"
+                                >
+                                    <Tooltip title={`Delete Account: ${accountId}`}>
+                                        <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
+                                            <DeleteOutlined size={32} />
+                                        </button>
+                                    </Tooltip>
+                                </Popconfirm>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 {visible && (
