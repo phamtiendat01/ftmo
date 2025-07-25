@@ -260,42 +260,37 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
     }
 
-    const testAllarm = [
-        {
-            positions: [
-                { position_id: "1", msg: "High risk detected", volume: "2.0", reason: "Margin call" },
-                { position_id: "2", msg: "Low balance warning", volume: "1.5", reason: "Insufficient funds" }
-            ]
-        },
-        {
-            positions: [
-                { position_id: "3", msg: "Trade execution delay", volume: "3.0", reason: "Network issue" }
-            ]
-        }
-    ]
     return (
         <div className="flex flex-col">
-            <Alert
-                message={
-                    <Marquee
-                        speed={20}
-                        pauseOnHover gradient={false}>
-                        {testAllarm.map((item, index) => (
-                            <span key={index} className="text-content-secondary text-body-medium">
-                                {item.positions.map((pos, posIndex) => (
-                                    <span key={posIndex} className="text-content-primary px-1">
-                                        {pos.msg} - Volume: {pos.volume}|
-                                    </span>
-                                ))}
-                            </span>
-                        ))}
-                    </Marquee>
-                }
-                type="warning"
-                showIcon
-                className="w-full text-content-secondary text-body-medium !m-0 border-none !rounded-b-none"
-                style={{ marginBottom: '10px' }}
-            />
+            {
+                listData?.alarm && listData?.alarm.length > 0 ? (
+                    <>
+                        <Alert
+                            message={
+                                <Marquee
+                                    speed={20}
+                                    pauseOnHover gradient={false}>
+                                    {listData.alarm.map((item, index) => (
+                                        <span key={index} className="text-content-secondary text-body-medium">
+                                            {item.positions.map((pos, posIndex) => (
+                                                <span key={posIndex} className="text-content-primary px-1">
+                                                    {pos.msg} - Volume: {pos.volume}|
+                                                </span>
+                                            ))}
+                                        </span>
+                                    ))}
+                                </Marquee>
+                            }
+                            type="warning"
+                            showIcon
+                            className="w-full text-content-secondary text-body-medium !m-0 border-none !rounded-b-none"
+                            style={{ marginBottom: '10px' }}
+                        />
+                    </>
+                ) : (
+                    null
+                )
+            }
             <Modal
                 style={{
                     top: '5vh',
@@ -488,35 +483,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
 
 
-                                    {
-                                        listData?.alarm && listData?.alarm.length > 0 ? (
-                                            <>
-                                                <Alert
-                                                    message={
-                                                        <Marquee
-                                                            speed={20}
-                                                            pauseOnHover gradient={false}>
-                                                            {testAllarm.map((item, index) => (
-                                                                <span key={index} className="text-content-secondary text-body-medium">
-                                                                    {item.positions.map((pos, posIndex) => (
-                                                                        <span key={posIndex} className="text-content-primary px-1">
-                                                                            {pos.msg} - Volume: {pos.volume}|
-                                                                        </span>
-                                                                    ))}
-                                                                </span>
-                                                            ))}
-                                                        </Marquee>
-                                                    }
-                                                    type="warning"
-                                                    showIcon
-                                                    className="w-[30rem] text-content-secondary text-body-medium !m-0 !p-0 border-none"
-                                                    style={{ marginBottom: '10px' }}
-                                                />
-                                            </>
-                                        ) : (
-                                            null
-                                        )
-                                    }
+
                                 </div>
                             </div>
                             <div className="mt-1 flex">
