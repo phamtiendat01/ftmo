@@ -307,7 +307,7 @@ const Dashboard: React.FC = () => {
             idAccount: account.id,
             accountId: account.account_number,
             index: index,
-            accountBalance: 0,
+            accountBalance: account.balance || 0,
             status: "active",
             accountType: "user",
             accountLevel: "basic",

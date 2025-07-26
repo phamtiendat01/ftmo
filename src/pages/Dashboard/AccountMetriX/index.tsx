@@ -123,7 +123,7 @@ const AccountMetriX: React.FC = () => {
 
   const [metaImg, setMetaImg] = useState<string | null>(null);
   const [shareIDImage, setShareIDImage] = useState<number | null>(null);
-  const [closeTimeFrom, setCloseTimeFrom] = useState<string>(dayjs().subtract(7, 'day').format('YYYY-MM-DD'));
+  const [closeTimeFrom, setCloseTimeFrom] = useState<string>('*');
   const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
   const chartRef = useRef<BaselineChartHandle>(null);
 
@@ -422,27 +422,34 @@ const AccountMetriX: React.FC = () => {
             <h5 className="mb-0">Account MetriX {id}</h5>
           </div>
 
-          <RangePicker className='float-end'
-            onChange={async (dates, dateStrings) => {
-              if (dates && dates.length === 2) {
-                if (dateStrings[0] === '' || dateStrings[1] === '') {
-                  setCloseTimeFrom((prev) => dateStrings[0] !== '*' ? dateStrings[0] : prev);
-                  setCloseTimeTo((prev) => dateStrings[1] !== '*' ? dateStrings[1] : prev);
+          <div className="inline-flex items-center gap-2 w-[40%] float-end">
+            <p className="text-labels-small text-content-secondary m-0">
+              Time Fillter:
+            </p>
+            <DatePicker
+              placeholder='Start date'
+              onChange={
+                (date, dateString) => {
+                  if (date) {
+                    setCloseTimeFrom(date.format('YYYY-MM-DD'));
+                  } else {
+                    setCloseTimeFrom('*');
+                  }
                 }
-                else {
-                  setCloseTimeFrom((prev) => dateStrings[0] !== '*' ? dateStrings[0] : prev);
-                  setCloseTimeTo((prev) => dateStrings[1] !== '*' ? dateStrings[1] : prev);
+              } />
+            <DatePicker
+              placeholder='End date'
+              onChange={
+                (date, dateString) => {
+                  if (date) {
+                    setCloseTimeTo(date.format('YYYY-MM-DD'));
+                  } else {
+                    setCloseTimeTo('*');
+                  }
+                  
                 }
-              }
-            }}
-            allowClear={true}
-            allowEmpty={[true, true]}
-            value={[
-              closeTimeFrom && closeTimeFrom !== '*' ? dayjs(closeTimeFrom) : null,
-              closeTimeTo && closeTimeTo !== '*' ? dayjs(closeTimeTo) : null
-            ]}
-
-          />
+              } />
+          </div>
         </div>
 
         <div className="actions-bar">
