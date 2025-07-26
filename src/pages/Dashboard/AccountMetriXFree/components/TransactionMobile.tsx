@@ -121,7 +121,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                         <div className="grip gap-1 border-0 border-b-[1px] border-solid border-separators-primary p-3">
                             <span className="text-labels-medium text-content-secondary">PnL</span>
                             <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                <span className="text-functional-success">
+                                <span>
                                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
                                         <span>
                                             {
@@ -131,7 +131,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                                                         {typeof data.profit === 'number' ? data.profit.toFixed(2) : '-'}
                                                     </span>
                                                 ) : (
-                                                    <span>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                    <span className={`${data.TradeType == 1 ? "text-functional-danger": "text-functional-success"} `}>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                                 )
                                             }
                                         </span>
@@ -145,7 +145,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                             <div className="w-full">
                                 <span className="text-labels-medium text-content-secondary">Pips</span>
                                 <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                    <span className="text-functional-success">
+                                    <span className={`${data.TradeType == 1 ? "text-functional-danger": "text-functional-success"} `}>
                                         {Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
                                 </div>
@@ -179,7 +179,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                                         </div>
                                         <div className="flex pb-2">
                                             <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">
-                                                {data.TradeType === 1 ? (
+                                                {data.TradeType === 0 ? (
                                                     <span className="text-functional-success">Buy</span>
                                                 ) : (
                                                     <span className="text-functional-danger">Sell</span>
