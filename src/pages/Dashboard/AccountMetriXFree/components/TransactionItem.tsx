@@ -214,7 +214,7 @@ const TransactionItem = (props: TransactionItemProps) => {
                   <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">{data.TradeType === 1 ? 'BUY' : data.TradeType === 0 ? 'SELL' : "NaN"}</span></span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">{data.TradeType === 0 ? 'BUY' : data.TradeType === 1 ? 'SELL' : "NaN"}</span></span>
                 </div>
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
