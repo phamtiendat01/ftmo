@@ -2044,7 +2044,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </tbody>
                         </table>
                       </div>
-                      <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
+                      {/* <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
                         <div>
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             <div className="w-full">
@@ -2678,7 +2678,7 @@ const AccountLiveMetriX: React.FC = () => {
                             </div>
                           </div>
                         </div>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>
