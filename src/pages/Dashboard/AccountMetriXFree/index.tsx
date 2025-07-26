@@ -1937,7 +1937,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <div>
                     <div className="" data-sentry-component="TradesTable" data-sentry-source-file="TradesTable.tsx">
                       <div style={{ maxHeight: '750px', overflowY: 'scroll' }}>
-                        <table className="_table_11ccc_13 dn-1400">
+                        <table className="_table_11ccc_13">
                           <thead>
                             <tr>
                               <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
