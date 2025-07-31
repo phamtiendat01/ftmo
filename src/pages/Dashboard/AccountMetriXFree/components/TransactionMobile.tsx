@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { TransactionItemProps } from "./TransactionItem";
 
 const TransactionItemMobile = (props: TransactionItemProps) => {
-    const { data } = props;
+    const { data, platform } = props;
     const [isOpen, setIsOpen] = useState(false);
 
     const toggleDetails = () => {
@@ -75,27 +75,55 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                             <div className="_mobileLabelValueWrapper_16bu2_16">
                                 <span className="text-labels-tiny text-content-tertiary">Command:</span>
                                 {
-                                    data.TradeType === 0 ? (
-                                        <span className="text-labels-tiny" data-testid="open-trade-type">
-                                            <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
-                                                    <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
-                                                </svg>
-                                                <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">Buy</span>
-                                            </div>
-                                        </span>
-                                    ) :
-                                        (
+                                    platform === 'mt5' ? (
+                                        data.type === 1 ? (
                                             <span className="text-labels-tiny" data-testid="open-trade-type">
-                                                <div className="flex items-center capitalize _sellIcon_1le52_57" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
+                                                <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="sell-icon">
                                                         <path d="M7.02833 22.0002L7.02833 19.1654L17.1558 19.1654L2 3.99883L4.01133 2.00024L19.1671 17.1668L19.1671 7.01796L22 7.01796L22 22.0002L7.02833 22.0002Z" fill="currentColor"></path>
                                                     </svg>
-                                                    <span className="_sellIcon_1le52_57 ml-2 text-labels-tiny md:text-labels-medium">Sell</span>
+
+                                                    <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">Buy</span>
                                                 </div>
                                             </span>
+                                        ) :
+                                            (
+                                                <span className="text-labels-tiny" data-testid="open-trade-type">
+                                                    <div className="flex items-center capitalize _sellIcon_1le52_57" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
+                                                            <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
+                                                        </svg>
+                                                        <span className="_sellIcon_1le52_57 ml-2 text-labels-tiny md:text-labels-medium">Sell</span>
+                                                    </div>
+                                                </span>
+                                            )
+                                    )
+                                        :
+                                        (
+                                            data.TradeType === 0 ? (
+                                                <span className="text-labels-tiny" data-testid="open-trade-type">
+                                                    <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
+                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="sell-icon">
+                                                            <path d="M7.02833 22.0002L7.02833 19.1654L17.1558 19.1654L2 3.99883L4.01133 2.00024L19.1671 17.1668L19.1671 7.01796L22 7.01796L22 22.0002L7.02833 22.0002Z" fill="currentColor"></path>
+                                                        </svg>
+                                                        <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium">Buy</span>
+                                                    </div>
+                                                </span>
+                                            ) :
+                                                (
+                                                    <span className="text-labels-tiny" data-testid="open-trade-type">
+                                                        <div className="flex items-center capitalize _sellIcon_1le52_57" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
+                                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon">
+                                                                <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
+                                                            </svg>
+
+                                                            <span className="_sellIcon_1le52_57 ml-2 text-labels-tiny md:text-labels-medium">Sell</span>
+                                                        </div>
+                                                    </span>
+                                                )
                                         )
                                 }
+
                             </div>
                         </div>
                     </div>
@@ -131,7 +159,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                                                         {typeof data.profit === 'number' ? data.profit.toFixed(2) : '-'}
                                                     </span>
                                                 ) : (
-                                                    <span className={`${data.TradeType == 1 ? "text-functional-danger": "text-functional-success"} `}>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                                    <span className={`${data.TradeType == 1 ? "text-functional-danger" : "text-functional-success"} `}>{data.NetProfit < 0 && '-'}${data.NetProfit < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                                 )
                                             }
                                         </span>
@@ -145,7 +173,7 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                             <div className="w-full">
                                 <span className="text-labels-medium text-content-secondary">Pips</span>
                                 <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
-                                    <span className={`${data.TradeType == 1 ? "text-functional-danger": "text-functional-success"} `}>
+                                    <span className={`${data.TradeType == 1 ? "text-functional-danger" : "text-functional-success"} `}>
                                         {Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                     </span>
                                 </div>
@@ -179,11 +207,23 @@ const TransactionItemMobile = (props: TransactionItemProps) => {
                                         </div>
                                         <div className="flex pb-2">
                                             <span className="flex-1 text-labels-small text-content-tertiary">Command</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">
-                                                {data.TradeType === 0 ? (
-                                                    <span className="text-functional-success">Buy</span>
-                                                ) : (
-                                                    <span className="text-functional-danger">Sell</span>
-                                                )}
+                                                {
+                                                    platform === 'mt5' ? (
+                                                        data.type === 0 ? (
+                                                            <span className="text-functional-danger">Sell</span>
+                                                        ) : (
+                                                            <span className="text-functional-success">Buy</span>
+                                                        )
+                                                    ) : (
+                                                        data.TradeType === 1 ? (
+                                                            <span className="text-functional-danger">Sell</span>
+                                                        ) : (
+                                                            <span className="text-functional-success">Buy</span>
+                                                        )
+
+                                                    )
+
+                                                }
 
                                             </span></span>
                                         </div>

@@ -91,6 +91,7 @@ interface TransactionItemProps {
   Id: number
   GrossProfit: number
   EntryPrice: number
+  LastUpdateTime: string
   StopLoss: number
   TakeProfit: number | null
   NetProfit: number

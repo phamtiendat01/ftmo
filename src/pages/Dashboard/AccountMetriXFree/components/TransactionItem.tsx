@@ -15,6 +15,7 @@ export interface TransactionItemProps {
     Swap: number
     Commissions: number
     EntryTime: string
+    LastUpdateTime: string
     Pips: number
     Label: string | null
     Comment: string | null
@@ -66,27 +67,6 @@ const TransactionItem = (props: TransactionItemProps) => {
 
   const [isShowTrade, setShowTrade] = useState<boolean>(false)
 
-  function formatDurationFromNow(isoStart: string): string {
-    const start = new Date(isoStart);
-    const now = new Date();
-
-    if (isNaN(start.getTime())) return "";
-
-    const diffInSeconds = Math.floor((now.getTime() - start.getTime()) / 1000);
-
-    if (diffInSeconds < 0) return "00:00:00"; // Tương lai
-
-    const days = Math.floor(diffInSeconds / (60 * 60 * 24));
-    const hours = Math.floor((diffInSeconds % (60 * 60 * 24)) / 3600);
-    const minutes = Math.floor((diffInSeconds % 3600) / 60);
-    const seconds = diffInSeconds % 60;
-
-    const pad = (n: number) => n.toString().padStart(2, "0");
-    const timePart = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-
-    return days > 0 ? `${days}d ${timePart}` : timePart;
-  }
-
   useEffect(() => {
     formatFullDate(data.EntryTime)
   }, [data])
@@ -94,22 +74,31 @@ const TransactionItem = (props: TransactionItemProps) => {
   return (
     <>
       <tr className={`${isShowTrade ? 'border-none' : ''}`} data-testid="trades-row-260230978">
-        <td style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
+        <td style={{ width: '100px', minWidth: '100px' }}>
           <div>
             <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">{data.Id || data.ticket}</button></div>
             <div className="flex items-center capitalize _buyIcon_1le52_53">
               {
                 props.platform === 'mt5' ?
                   (
-                    <></>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.type === 1 ? 'rotate(90deg)' : '', color: data.type === 1 ? '#03C7B4' : '#FF3648' }}>
+                      <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
+                    </svg>
                   )
                   : (
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 1 ? 'rotate(90deg)' : '', color: data.TradeType === 0 ? '#03C7B4' : '#FF3648' }}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 0 ? 'rotate(90deg)' : '', color: data.TradeType === 0 ? '#03C7B4' : '#FF3648' }}>
                       <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
                     </svg>
                   )
               }
-              <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType === 0 ? '#03C7B4' : '#FF3648' }}>{data.TradeType && data.TradeType === 0 ? 'Buy' : data.TradeType === 1 ? 'Sell' : ""}</span>
+              {
+                props.platform === 'mt5' ? (
+                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.type == 1 ? '#03C7B4' : '#FF3648' }}>{data.type == 1 ? 'Buy' : data.type == 0 ? 'Sell' : ""}</span>
+                ) : (
+                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType == 0 ? '#03C7B4' : '#FF3648' }}>{data.TradeType == 0 ? 'Buy' : data.TradeType == 1 ? 'Sell' : ""}</span>
+                )
+              }
+
             </div>
           </div>
         </td>
@@ -134,9 +123,9 @@ const TransactionItem = (props: TransactionItemProps) => {
           <div className="text-labels-medium text-content-primary">
             {
               props.platform === 'mt5' ? (
-                data.volume?.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+                data.volume?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
               ) : (
-                data.VolumeInUnits.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+                data.VolumeInUnits.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
               )
             }
           </div>
@@ -179,12 +168,25 @@ const TransactionItem = (props: TransactionItemProps) => {
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
             <span className={`${data.Pips < 0 ? '!text-red-500' : '!text-green-400'}`}>
               {Number(data.Pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
+            </span>
           </div>
         </td>
         <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
-            <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">{formatDurationFromNow(data.EntryTime)}</span></span>
+            <span>
+              {
+                props.platform === 'mt5' ? (
+                  <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
+                    No Data
+                    {/* {dayjs(data.open_time?.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3')).format('DD MMM YYYY HH:mm:ss')} */}
+                  </span>
+                ) : (
+                  <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
+                    {Math.floor((new Date(data.LastUpdateTime).getTime() - new Date(data.EntryTime).getTime()) / (1000 * 60 * 60 * 24))} days
+                  </span>
+                )
+              }
+            </span>
           </div>
         </td>
         <td style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
@@ -196,7 +198,7 @@ const TransactionItem = (props: TransactionItemProps) => {
             </button>
           </div>
         </td>
-      </tr>
+      </tr >
       {isShowTrade && <tr>
         <td colSpan={8} className="_detailTableItem_11ccc_3">
           <div className="mb-3 rounded-[4px] bg-background-primary px-4 py-3 xl:py-6">
@@ -214,7 +216,26 @@ const TransactionItem = (props: TransactionItemProps) => {
                   <span className="text-headings-headline text-content-primary">Giá đóng lệnh</span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">{data.TradeType === 0 ? 'BUY' : data.TradeType === 1 ? 'SELL' : "NaN"}</span></span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">Lệnh</span><span className="flex-1 text-labels-small text-content-primary"><span className="text-content-primary">
+                    {
+                      props.platform === 'mt5' ? (
+                        data.type === 0 ? (
+                          <span className="text-functional-danger">Sell</span>
+                        ) : (
+                          <span className="text-functional-success">Buy</span>
+                        )
+
+                      ) : (
+                        data.TradeType === 1 ? (
+                          <span className="text-functional-danger">Sell</span>
+                        ) : (
+                          <span className="text-functional-success">Buy</span>
+                        )
+
+                      )
+                    }
+
+                  </span></span>
                 </div>
                 <div className="flex pb-2">
                   <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
@@ -445,7 +466,8 @@ const TransactionItem = (props: TransactionItemProps) => {
             </div>
           </div>
         </td>
-      </tr>}
+      </tr>
+      }
     </>
   )
 }
