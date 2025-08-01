@@ -59,7 +59,7 @@ const ClosedTradeItem = (props: ClosedTradeItemProps) => {
 
   return (
     <tr>
-      <td style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
+      <td style={{ width: '100px', minWidth: '100px', }}>
         <div>
           <div className="flex"><button type="button" className="max-w-[100px] truncate border-none bg-transparent p-0 text-labels-medium text-content-primary">{data.history_id}</button></div>
           <div className="flex items-center capitalize _buyIcon_1le52_53" data-sentry-component="TradeTypeCell" data-sentry-source-file="TradeTypeCell.tsx">
