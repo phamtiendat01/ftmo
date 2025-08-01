@@ -155,7 +155,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [searchTradingJounal, setSearchTradingJournal] = useState<string>('');
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
-  const [sortBy, setSortBy] = useState<'close_time_desc' | 'close_time_asc'>('close_time_desc');
+  const [sortBy, setSortBy] = useState<'close_time_desc' | 'close_time_asc'>('close_time_asc');
   const [isShowLine, setShowLine] = useState(true);
   const [isShowTrade, setShowTrade] = useState(false);
   const [isShowTrade1, setShowTrade1] = useState(false);
@@ -1805,7 +1805,7 @@ const AccountLiveMetriX: React.FC = () => {
                             <div className="css-138nhis">
                               <div className="css-ca5q89-singleValue">
                                 {
-                                  sortBy === 'close_time_desc' ? 'Close Time Newest to Oldest' : sortBy === 'close_time_asc' ? 'Close Time Oldest to Newest' : 'Select Sort By'
+                                  sortBy === 'close_time_desc' ? 'Close Time Oldest to Newest' : sortBy === 'close_time_asc' ? 'Close Time Newest to Oldest' : 'Select Sort By'
                                 }
                               </div>
                               <div className="css-1b33x7g" data-value="">
@@ -1855,11 +1855,11 @@ const AccountLiveMetriX: React.FC = () => {
                             <div className="one-option" onClick={() => {
                               setShowSelectGDL(!isShowSelectGDL);
                               setSortBy('close_time_desc');
-                            }} style={{ fontSize: '10px' }}>Close Time Newest to Oldest</div>
+                            }} style={{ fontSize: '10px' }}>Close Time Oldest to Newest</div>
                             <div className="one-option" onClick={() => {
                               setShowSelectGDL(!isShowSelectGDL);
                               setSortBy('close_time_asc');
-                            }} style={{ fontSize: '10px' }}>Close Time Oldest to Newest</div>
+                            }} style={{ fontSize: '10px' }}>Close Time Newest to Oldest</div>
                           </div>
                         </div>
                       </div>
@@ -2063,8 +2063,8 @@ const AccountLiveMetriX: React.FC = () => {
                                 }
                               ).filter((item: any) =>
                                 item.symbol?.toLowerCase().includes(searchTradingJounal.toLowerCase()) ||
-                                (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()) )
-                              )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
+                                (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()))
+                              )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item}/>))
                             }
                           </tbody>
                         </table>
