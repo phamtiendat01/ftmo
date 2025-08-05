@@ -1,0 +1,38 @@
+.Login-page {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100dvh;
+	.card-custom {
+		max-width: 472px;
+		width: 100%;
+		border-radius: 15px;
+		.ant-card-body {
+			padding: 40px;
+			.ant-typography {
+				margin-bottom: 20px;
+			}
+			.link-box {
+				text-align: end;
+			}
+			a {
+				// text-decoration: none;
+				&:hover {
+					color: #262729;
+					text-decoration: underline;
+				}
+			}
+		}
+	}
+	.card-custom-forget{
+		.sub-title{
+			strong{
+				font-weight: 700;
+			}
+		}
+		.link{
+			color: #262729;
+			text-decoration: underline;
+		}
+	}
+}

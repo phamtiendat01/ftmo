@@ -1,6 +1,7 @@
 import React from 'react';
-import { Button, Card, Form, Input, Typography, message } from 'antd';
-import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
+import { Button, Card, Form, Input, Typography, message,Checkbox  } from 'antd';
+import { UserOutlined, LockOutlined, GoogleOutlined } from '@ant-design/icons';
 import './styles.scss'
 import { mixPostV1 } from 'services/mixin'
 
@@ -28,7 +29,7 @@ const LoginPage = () => {
     <div className="Login-page">
       <Card className="card-custom">
         <Typography.Title level={2} className="text-center text-gray-800 mb-6">
-          Đăng Nhập
+          ĐĂNG NHẬP
         </Typography.Title>
         <Form
           form={form}
@@ -36,13 +37,14 @@ const LoginPage = () => {
           onFinish={onFinish}
           layout="vertical"
           initialValues={{ remember: true }}
+          size='large'
         >
           <Form.Item
             name="email"
             rules={[{ required: true, message: 'Vui lòng nhập Email!' }]}
           >
             <Input
-              prefix={<UserOutlined className="text-gray-500" />}
+              // prefix={<UserOutlined className="text-gray-500" />}
               placeholder="Email"
               className="rounded-lg"
             />
@@ -53,7 +55,7 @@ const LoginPage = () => {
             rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
           >
             <Input.Password
-              prefix={<LockOutlined className="text-gray-500" />}
+              // prefix={<LockOutlined className="text-gray-500" />}
               placeholder="Mật khẩu"
               className="rounded-lg"
             />
@@ -64,6 +66,21 @@ const LoginPage = () => {
               Đăng Nhập
             </Button>
           </Form.Item>
+
+          <Form.Item>
+              <Button type="primary" htmlType="submit" icon={<GoogleOutlined />} block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
+                  Đăng nhập bằng Google
+              </Button>
+          </Form.Item>
+
+          <div className='remember-forgot'>
+              <Checkbox>Ghi nhớ mật khẩu</Checkbox>
+              <Link to='/forget-password'>Quên mật khẩu</Link>
+          </div>
+
+          <div className='link-box'>
+              <Link to='/sign-up'>Đăng ký</Link>
+          </div>
         </Form>
       </Card>
     </div>
