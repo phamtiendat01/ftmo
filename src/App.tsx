@@ -10,6 +10,7 @@ import AccountMetriX from 'pages/Dashboard/AccountMetriX'
 import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import MaTrixRiskReward from 'pages/Dashboard/AccountsOverview/MaTrixRiskReward'
+import Numerologist from 'pages/Dashboard/Numerologist';
 import Login from 'pages/Login'
 import SignUp from 'pages/SignUp'
 import ForgetPassword from 'pages/SignUp/ForgetPassword'
@@ -70,6 +71,7 @@ const App: React.FC = () => {
             <Route path='/profile/security' element={<AccountSecurityoPage />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/test" element={<TestHelmet />} />
+            <Route path="/numerologist" element={<Numerologist />} />
           </Routes >
         }
       </AccountProvider>
