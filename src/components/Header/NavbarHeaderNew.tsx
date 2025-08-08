@@ -148,6 +148,15 @@ const Sidebar: React.FC = () => {
                 </div>
 
               </a></li>
+              <li>
+                  <a className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/numerologist">
+                    <div className="icon-link">
+                      <i className="icon-link__icon fi fi--social-media"></i>
+                      <span className="icon-link__text">Numerologist</span>
+                    </div>
+                    <i className="link-tooltip link-tooltip--locked"></i>
+                  </a>
+              </li>
             <li className="sidebar__item">
               <div className="sidebar__separator "></div>
             </li>
