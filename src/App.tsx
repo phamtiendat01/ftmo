@@ -20,6 +20,7 @@ import AccountSecurityoPage from 'pages/Profiles/accountSecurity'
 import EquitySimulator from 'pages/Dashboard/EquitySimulator'
 import TestHelmet from 'pages/TestHelmet';
 import { AccountProvider } from 'components/Provider/account';
+import Numerology from 'pages/Numerology';
 
 declare global {
   interface Window {
@@ -70,6 +71,7 @@ const App: React.FC = () => {
             <Route path='/profile/security' element={<AccountSecurityoPage />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/test" element={<TestHelmet />} />
+            <Route path="/numerology" element={<Numerology />} />
           </Routes >
         }
       </AccountProvider>
