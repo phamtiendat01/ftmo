@@ -11,6 +11,8 @@ interface NavItem {
 	id: number;
 	img: string;
 	title: string;
+	mainTitle?: string
+	content?: any
 }
 
 interface SliderLayoutProps {
