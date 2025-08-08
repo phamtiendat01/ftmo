@@ -28,51 +28,95 @@ interface SliderLayoutProps {
 }
 
 const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], children}) => {
-	const [currentIndex, setCurrentIndex] = useState(Math.ceil(nav.length / 2) - 1);
+	const middleIndex = Math.ceil(nav.length / 2) - 1;
+	const [currentIndex, setCurrentIndex] = useState(middleIndex);
 	const sliderSingleRef = useRef<SliderType | null>(null);
 	const sliderNavRef = useRef<SliderType | null>(null);
+	const [isTablet, setIsTablet] = useState(false);
 
 	useEffect(() => {
-		sliderSingleRef.current?.slickGoTo(currentIndex);
-		sliderNavRef.current?.slickGoTo(currentIndex);
+		const checkWidth = () => {
+		const w = window.innerWidth;
+		setIsTablet(w >= 767 && w <= 992);
+		};
+
+		checkWidth(); // chạy lần đầu
+		window.addEventListener("resize", checkWidth);
+
+		return () => window.removeEventListener("resize", checkWidth);
 	}, []);
 
-	const handleNavClick = (id: number) => {
-		const index = nav.findIndex((item) => item.id === id);
-		if (index !== -1) {
-			sliderSingleRef.current?.slickGoTo(index);
-			setCurrentIndex(index);
-		}
-	};
+	const navWithPadding = nav.length < 6 && isTablet ? [
+      ...nav,
+      ...Array(2).fill({
+        id: -1,
+		img: '',
+        title: "",
+        isDummy: true
+      })
+    ] : nav;
+
+	useEffect(() => {
+		sliderNavRef.current?.slickGoTo(middleIndex, true); // true = không animate
+		sliderSingleRef.current?.slickGoTo(middleIndex); // true = không animate
+	}, []);
+
+	useEffect(() => {
+		console.log(`currentIndex: ${currentIndex}`)
+	}, [currentIndex]);
+
+	const handleNavClick = (index: number) => {
+		sliderSingleRef.current?.slickGoTo(index);
+		sliderNavRef.current?.slickGoTo(index);
+		setCurrentIndex(index);
+		console.log(`handleNavClick → index: ${index}`)
+  	};
 
 	const settingsNav = {
-		slidesToShow: 7,
-		slidesToScroll: 7,
+		slidesToShow: 5,
+		slidesToScroll: 5,
 		dots: false,
-		// customPaging: function (i) {
-		// 	return <div className="custom-dot">{i + 1}</div>;
-		// },
-		// appendDots: dots => <ul className="custom-dot-list">{dots}</ul>,
 		infinite: false,
 		arrows: false,
-		swipe: true,
-		draggable: true,
-		// responsive: [
-		// 	{ breakpoint: 1024, settings: { slidesToShow: 5, slidesToScroll: 5 } },
-		// 	{ breakpoint: 640, settings: { slidesToShow: 4, slidesToScroll: 4 } },
-		// 	{ breakpoint: 420, settings: { slidesToShow: 3, slidesToScroll: 3 } },
-		// ],
+		swipe: false,
+		draggable: false,
 		responsive: [
 			{
-				breakpoint: 768,
+				breakpoint: 992,
+				settings: {
+					swipe: false,
+					draggable: false,
+					slidesToShow: 3,
+					slidesToScroll: 1,
+					centerMode: true, 
+					centerPadding: "0px" ,
+					dots: true,
+					beforeChange: (current: number, next: number) => {
+						// console.log("beforeChange → next:", next);
+						sliderSingleRef.current?.slickGoTo(next);
+						setCurrentIndex(next);
+					},
+				}
+			},
+			{
+				breakpoint: 767,
 				settings: {
 					swipe: true,
 					draggable: true,
-					slidesToShow: 1, // 👈 mỗi lần chỉ 1 item
+					slidesToShow: 1,
 					slidesToScroll: 1,
+					dots: true,
+					beforeChange: (current: number, next: number) => {
+						// console.log("beforeChange → next:", next);
+						sliderSingleRef.current?.slickGoTo(next);
+						setCurrentIndex(next);
+					},
 				}
+				
 			}
+			
 		]
+		
 	};
 
 	const settingsSingle = {
@@ -82,15 +126,29 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 		fade: false,
 		adaptiveHeight: true,
 		infinite: false,
-		speed: 1200,
+		speed: 400,
 		swipe: false,
 		draggable: false,
-		rtl: true,
 		cssEase: "cubic-bezier(0.77, 0, 0.18, 1)",
-		beforeChange: (_: number, next: number) => {
-			sliderNavRef.current?.slickGoTo(next);
-			setCurrentIndex(next);
+		// beforeChange: (_: number, next: number) => {
+		// 	// sliderNavRef.current?.slickGoTo(next);
+		// 	setCurrentIndex(next);
+		// },
+
+		beforeChange: (current: number, next: number) => {
+			console.log("beforeChange → next:", next);
+			// sliderNavRef.current?.slickGoTo(next);
+			// setCurrentIndex(next);
 		},
+		
+		// beforeChange: (_: number, next: number) => {
+		// 	if (isFirstRender.current) {
+		// 	isFirstRender.current = false; // Bỏ qua lần đầu
+		// 	return;
+		// 	}
+		// 	console.log("next:", next);
+		// 	// setCurrentIndex(next);
+		// },
 	};
 
 	return (
@@ -98,19 +156,26 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 			{/* Nav Slider */}
 			<div className="slider slider-nav">
 				<Slider ref={sliderNavRef} {...settingsNav}>
-					{nav.map((item) => (
-						<div key={item.id} onClick={() => handleNavClick(item.id)} className="nav-item">
+					{navWithPadding.map((item, index) => (
+						
+						<div 
+							key={`${item.id}-${index}`} 
+							onClick={() => !item.isDummy && handleNavClick(index)}
+							className={`nav-item ${item.isDummy ? "dummy-slide" : ""}`}
+						>
 							<div className='icon'>
-								<img src={item.img} alt="img" />
+								{!item.isDummy && <img src={item.img} alt="img" />}
 							</div>
 							<h3 className="text">
 								<span>
-									{item.title.split(" ").map((word, idx) => (
-									<div key={idx}>{word}</div>
+									{item.title.split(" ").map((word: string, idx: number) => (
+										<div key={idx}>{word}</div>
 									))}
+									{/* {item.title} */}
 								</span>
 							</h3>
 						</div>
+										
 					))}
 				</Slider>
 			</div>
