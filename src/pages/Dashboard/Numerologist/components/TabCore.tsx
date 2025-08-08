@@ -26,27 +26,40 @@ function TabCore() {
 				({currentIndex, listTitle, sliderSingleRef, settingsSingle, nav})=>(
 					<div className="numerlogy-tab tab-core">
 						<div className="slider slider-single">
-								<Slider ref={sliderSingleRef} {...settingsSingle}>
-									{nav.map((item,index) => (
-										<div key={item.id}>
-											<div className="title-main">{listTitle?.[index]}</div>
-											<div className='body-content'>
+							<Slider ref={sliderSingleRef} {...settingsSingle}>
+								{nav.map((item,index) => (
+									<div key={item.id}>
+										<div className="title-main">{listTitle?.[index]}</div>
+										<div className='body-content'>
+											<div className="desktop-only">
 												<div className="btn-box1">
 													<div className="btn2 btn-green"> DOWNLOAD FULL REPORT </div>	
 													<div className="btn2 btn-green">  Access My Full Report  </div>
 												</div>
-												<div className="content">
-													<span className="title-sub">PHUONG, YOUR LIFE PATH IS 3.</span>
-													<div dangerouslySetInnerHTML={{ __html: content }}/>
-												</div>
 											</div>
-											{/* <h3>
-												<span>{item.title}</span>
-											</h3> */}
+											<div className="content">
+												<span className="title-sub">PHUONG, YOUR LIFE PATH IS 3.</span>
+												<div dangerouslySetInnerHTML={{ __html: content }}/>
+											</div>
 										</div>
-									))}
-								</Slider>
+										{/* <h3>
+											<span>{item.title}</span>
+										</h3> */}
+									</div>
+								))}
+							</Slider>
+						</div>
+						<div className="mobile-only">
+							<div className="btn-box-mobile">
+								<div className="btn-next">
+									<span>Next Reading</span>
+									<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="icon-btn">
+										<path d="M12.9039 12.0001L5.5 3.95122L8.21474 1L18.3334 12.0001L8.21484 23.0001L5.5001 20.0488L12.9039 12.0001Z" fill="currentColor"></path>
+									</svg>
+								</div>
+								<div className="report-button"> Access My Full Report </div>
 							</div>
+						</div>
 					</div>
 				)
 			}

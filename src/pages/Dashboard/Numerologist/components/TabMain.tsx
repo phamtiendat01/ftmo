@@ -60,9 +60,20 @@ const TabMain = () => {
 						</div>
 
 						<div className="slider slider-single">
-							<Slider ref={sliderSingleRef} {...settingsSingle}>
-								{nav.map((item) => (
-									<div key={item.id}>
+							<Slider 
+								ref={sliderSingleRef} 
+								{...settingsSingle}
+								// beforeChange={() => {
+								// 	if (document.activeElement instanceof HTMLElement) {
+								// 	document.activeElement.blur();
+								// 	}
+								// }}
+							>
+								{/* { nav.map((item, index) => (
+									<div key={index}>
+										<h1>{item}</h1>
+										<h1>index: {index}</h1>
+										<h1>currentIndex: {currentIndex}</h1>
 										<div className="body-top">
 											<h3 className="title">YOUR RULING PLANET TODAY IS MERCURY.</h3>
 											<div className="desktop-only">
@@ -73,8 +84,32 @@ const TabMain = () => {
 										</div>
 										<div className='body-content' dangerouslySetInnerHTML={{ __html: content }}/>
 									</div>
+								))} */}
+								{nav.map((item,index) => (	
+									<div key={index} className={`content-of-nav-${index}`}>
+										<div className="body-top">
+												<h3 className="title">YOUR RULING PLANET TODAY IS MERCURY.</h3>
+												<div className="desktop-only">
+													<div className="btn-green">
+														UNLOCK THE <span>NEXT 30 DAYS</span>
+													</div>
+												</div>
+											</div>
+										<div className='body-content' dangerouslySetInnerHTML={{ __html: content }}/>
+									</div>
 								))}
 							</Slider>
+						</div>
+						<div className="mobile-only">
+							<div className="btn-box-mobile">
+								<div className="btn-next">
+									<span>Next Reading</span>
+									<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="icon-btn">
+										<path d="M12.9039 12.0001L5.5 3.95122L8.21474 1L18.3334 12.0001L8.21484 23.0001L5.5001 20.0488L12.9039 12.0001Z" fill="currentColor"></path>
+									</svg>
+								</div>
+								<div className="report-button"> Access My Full Report </div>
+							</div>
 						</div>
 					</div>
 				)
