@@ -43,7 +43,7 @@ function SignUp() {
 				</div>
 				{activeIndex===0 && <LoginPage/>}
 				
-				{activeIndex===1 && <FormSignUp/>}
+				{activeIndex===1 && <FormSignUp setActiveIndex={setActiveIndex}/>}
 			</Card>
 			
 	</div>;
