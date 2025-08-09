@@ -40,6 +40,7 @@ const LoginPage = () => {
         >
           <Form.Item
             name="email"
+            label='Email'
             rules={[{ required: true, message: 'Vui lòng nhập Email!' }]}
           >
             <Input
@@ -51,6 +52,7 @@ const LoginPage = () => {
 
           <Form.Item
             name="password"
+            label='Mật khẩu'
             rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
           >
             <Input.Password
@@ -60,11 +62,20 @@ const LoginPage = () => {
             />
           </Form.Item>
 
+           <div className='remember-forgot'>
+              <Checkbox>Ghi nhớ mật khẩu</Checkbox>
+              <Link to='/forget-password' className='text-blue-600'>Quên mật khẩu</Link>
+          </div>
+          
           <Form.Item>
-            <Button type="primary" htmlType="submit" block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
+            <Button type="primary" htmlType="submit" block className="btn-submit">
               Đăng Nhập
             </Button>
           </Form.Item>
+
+          {/* <div className='link-box'>
+              <Link to='/sign-up'>Đăng ký</Link>
+          </div> */}
 
           {/* <Form.Item>
               <Button type="primary" htmlType="submit" icon={<GoogleOutlined />} block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
@@ -72,14 +83,9 @@ const LoginPage = () => {
               </Button>
           </Form.Item> */}
 
-          <div className='remember-forgot'>
-              <Checkbox>Ghi nhớ mật khẩu</Checkbox>
-              <Link to='/forget-password'>Quên mật khẩu</Link>
-          </div>
+         
 
-          {/* <div className='link-box'>
-              <Link to='/sign-up'>Đăng ký</Link>
-          </div> */}
+          
         </Form>
       </div>
     // <div className="Login-page">
