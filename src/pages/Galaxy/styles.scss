@@ -1,0 +1,269 @@
+html {
+  scroll-behavior: smooth
+}
+.galaxy-container {
+  @keyframes pulse {
+      0% {
+          transform: scale(1)
+      }
+
+      50% {
+          transform: scale(1.07)
+      }
+
+      to {
+          transform: scale(1)
+      }
+  }
+
+  html {
+      scroll-padding-top: 80px
+  }
+
+  .bg_primary {
+      position: relative;
+      padding-bottom: 0
+  }
+
+  .main-btn {
+      font-weight: 700
+  }
+
+  .img-responsive {
+      display: block;
+      max-width: 100%;
+      height: auto
+  }
+
+  .pulse {
+      animation: pulse 1.5s infinite
+  }
+
+  .footer:before {
+      top: -25px;
+      transform: rotateX(45deg)
+  }
+
+  .about-numerology__sub-title {
+      color: "#111111"!important
+  }
+
+  .about-numerology__sub {
+      border-left: 2px solid #f4a636;
+      padding-left: 1rem
+  }
+
+  .default-bg {
+      color: #fff!important;
+      background-image: linear-gradient(0deg,#f4aa36,#f37335)
+  }
+
+  .text-primary {
+      color: #ff8906
+  }
+
+  .hand {
+      z-index: 2;
+      display: inline-block;
+      animation: spin 20s infinite linear
+  }
+
+  .bg_number {
+      position: relative;
+      overflow: hidden
+  }
+
+  .number {
+      font-family: Poetsen One,sans-serif;
+      font-weight: 400;
+      font-size: 110px;
+      font-style: normal;
+      color: #fff;
+      z-index: 1000;
+      text-shadow: 0 0 10px #fff,0 0 20px #fff,0 0 30px #fff,0 0 40px #ff1177,0 0 70px #ff1177,0 0 80px #ff1177,0 0 100px #ff1177,0 0 150px #ff1177;
+      animation: pulse 1.6s infinite ease-in-out
+  }
+
+  .list-numbers__content-item {
+      background-color: #fff;
+      border-radius: 10px!important;
+      position: relative;
+      box-shadow: -2px 0 28px #0000000d;
+      border: 1px solid rgb(231,231,231);
+      text-align: center;
+      transition: all .3s linear
+  }
+
+  .list-numbers__content-item:hover {
+      background-image: linear-gradient(0deg,#f4aa36,#f37335);
+      border-color: #e7e7e7;
+      cursor: pointer
+  }
+
+  .list-numbers__content-item>span {
+      font-size: 64px;
+      background-color: #fff;
+      border: .3px solid rgba(243,115,53,.16);
+      box-shadow: -2px 0 15px #0000000f;
+      height: 110px;
+      width: 110px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 14px 0;
+      border-radius: 100%;
+      font-weight: 700;
+      transition: all .3s linear;
+      color: #111
+  }
+
+  .testimonial__number {
+      font-size: 4rem;
+      color: #fff!important;
+      text-shadow: 1px 1px 3px rgba(0,0,0,.4),-1px -1px 3px rgba(0,0,0,.4);
+      font-weight: 400;
+      position: absolute;
+      right: 15px;
+      bottom: 0;
+      z-index: 2
+  }
+
+  .numerology-form:after {
+      z-index: 1;
+      bottom: -20px
+  }
+
+  .sector-group {
+      transition: transform .3s ease;
+      transform-origin: 150px 150px;
+      z-index: 2
+  }
+
+  .sector-group:hover {
+      cursor: pointer;
+      transform: scale(1.1)
+  }
+
+  .life-chart--wrapper {
+      background-color: #00000073!important
+  }
+
+  .animate-rotate-reverse img {
+      animation: rotated 120s infinite linear reverse
+  }
+
+  .animate-rotate img {
+      animation: rotated 120s infinite linear
+  }
+
+  .first-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1
+  }
+
+  .second-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2
+  }
+
+  .third-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 3
+  }
+
+  @keyframes rotated {
+      0% {
+          -webkit-transform: rotate(0);
+          transform: rotate(0)
+      }
+
+      to {
+          -webkit-transform: rotate(360deg);
+          transform: rotate(360deg)
+      }
+  }
+
+  @keyframes spin {
+      0% {
+          -webkit-transform: rotate(0deg);
+          transform: rotate(0)
+      }
+
+      to {
+          -webkit-transform: rotate(360deg);
+          transform: rotate(360deg)
+      }
+  }
+
+  @keyframes floatFade {
+      0% {
+          transform: translateY(0);
+          opacity: 0
+      }
+
+      20% {
+          opacity: 1
+      }
+
+      50% {
+          transform: translateY(-30px);
+          opacity: .6
+      }
+
+      80% {
+          opacity: 1
+      }
+
+      to {
+          transform: translateY(0);
+          opacity: 0
+      }
+  }
+
+  @keyframes rotate-slow {
+      0% {
+          transform: rotate(0)
+      }
+
+      to {
+          transform: rotate(360deg)
+      }
+  }
+
+  @keyframes pulse {
+      0% {
+          transform: scale(1)
+      }
+
+      50% {
+          transform: scale(1.1)
+      }
+
+      to {
+          transform: scale(1)
+      }
+  }
+
+  .rotating-group {
+      transform-origin: 150px 150px;
+      animation: rotate-slow 40s linear infinite
+  }
+
+  .css-gdkq0u {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    // background-image: url('../../../public/images/bg1.webp');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: right center
+  }
+}
