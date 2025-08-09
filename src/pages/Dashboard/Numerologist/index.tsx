@@ -97,16 +97,26 @@ const Dashboard: React.FC = () => {
 
     useEffect(() => {
         getToday()
+        getData()
     }, [])
 
     const getData = async(date?: string) => {
 
-        const [day, month, year] = getBirth.split("/");
+        const day = JSON.parse(localStorage.getItem('user') || '{}').birthday
+        console.log(day)
+        function formatDate(dateString: string) {
+            const date = new Date(dateString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // tháng bắt đầu từ 0
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
 
-        const formattedDate = `${year}-${month}-${day}`;
+        const getDay = formatDate(day)
+        console.log(getDay)
 
         const res = await mixPostV1('/api/v1/daily-reading', {
-            "birth_date": formattedDate, 
+            "birth_date": getDay, 
             "current_date": date ? date : today
         })
 
@@ -115,7 +125,6 @@ const Dashboard: React.FC = () => {
             setIsShow(true)
         }
     }
-
 
     return (
         <Layout>
@@ -160,7 +169,7 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>}
 
-                <div className="left-block-numerlogist">
+                {/* <div className="left-block-numerlogist">
                     <div className="form-getdata">
                         <div className="title-form">Tra Cứu Số Học Online</div>
                         <div className="wrap-inputs">
@@ -178,7 +187,7 @@ const Dashboard: React.FC = () => {
                             </button>
                         </div>
                     </div>
-                </div>
+                </div> */}
             </div>
         </Layout>
     );

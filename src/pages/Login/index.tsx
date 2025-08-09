@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, Form, Input, Typography, message,Checkbox  } from 'antd';
-import { UserOutlined, LockOutlined, GoogleOutlined } from '@ant-design/icons';
+import { UserOutlined, LockOutlined, GoogleOutlined,MailOutlined } from '@ant-design/icons';
 import './styles.scss'
 import { mixPostV1 } from 'services/mixin'
 
@@ -26,11 +26,10 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="Login-page">
-      <Card className="card-custom">
-        <Typography.Title level={2} className="text-center text-gray-800 mb-6">
+      <div className="form-signup">
+        {/* <Typography.Title level={2} className="text-center text-gray-800 mb-6">
           ĐĂNG NHẬP
-        </Typography.Title>
+        </Typography.Title> */}
         <Form
           form={form}
           name="login_form"
@@ -44,7 +43,7 @@ const LoginPage = () => {
             rules={[{ required: true, message: 'Vui lòng nhập Email!' }]}
           >
             <Input
-              // prefix={<UserOutlined className="text-gray-500" />}
+              prefix={<MailOutlined className="text-gray-500" />}
               placeholder="Email"
               className="rounded-lg"
             />
@@ -55,7 +54,7 @@ const LoginPage = () => {
             rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
           >
             <Input.Password
-              // prefix={<LockOutlined className="text-gray-500" />}
+              prefix={<LockOutlined className="text-gray-500" />}
               placeholder="Mật khẩu"
               className="rounded-lg"
             />
@@ -67,23 +66,24 @@ const LoginPage = () => {
             </Button>
           </Form.Item>
 
-          <Form.Item>
+          {/* <Form.Item>
               <Button type="primary" htmlType="submit" icon={<GoogleOutlined />} block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
                   Đăng nhập bằng Google
               </Button>
-          </Form.Item>
+          </Form.Item> */}
 
           <div className='remember-forgot'>
               <Checkbox>Ghi nhớ mật khẩu</Checkbox>
               <Link to='/forget-password'>Quên mật khẩu</Link>
           </div>
 
-          <div className='link-box'>
+          {/* <div className='link-box'>
               <Link to='/sign-up'>Đăng ký</Link>
-          </div>
+          </div> */}
         </Form>
-      </Card>
-    </div>
+      </div>
+    // <div className="Login-page">
+    // </div>
   );
 };
 
