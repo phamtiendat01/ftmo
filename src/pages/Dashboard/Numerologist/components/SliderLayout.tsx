@@ -164,6 +164,7 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 							className={`nav-item ${item.isDummy ? "dummy-slide" : ""}`}
 						>
 							<div className='icon'>
+								<div className="bg-rotated"></div>
 								{!item.isDummy && <img src={item.img} alt="img" />}
 							</div>
 							<h3 className="text">
