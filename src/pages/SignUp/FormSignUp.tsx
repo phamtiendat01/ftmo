@@ -171,7 +171,7 @@ function FormSignUp(props: FormSignUpProp) {
 				</Form.Item>
 
 				<Form.Item>
-					<Button type="primary" htmlType="submit" block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
+					<Button type="primary" htmlType="submit" block className="btn-submit">
 						Đăng ký
 					</Button>
 				</Form.Item>
