@@ -1,10 +1,12 @@
-import { Button, Card, Form, Input, Typography, message, DatePicker } from 'antd';
-import { GoogleOutlined, UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, CalendarOutlined } from '@ant-design/icons';
+import { Button, Card, Form, Input, Typography, message, DatePicker,Tooltip } from 'antd';
+import { GoogleOutlined, UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, CalendarOutlined,InfoCircleOutlined, } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 import './SignUp.scss'
+import InfoPopup from './DobPopup';
 import { mixPostV1 } from 'services/mixin';
+import { useState } from 'react';
 
 
 dayjs.extend(customParseFormat);
@@ -15,6 +17,8 @@ interface FormSignUpProp {
 }
 
 function FormSignUp(props: FormSignUpProp) {
+
+	const [showPopup, setShowPopup] = useState(false);
 
 	const [form] = Form.useForm();
 
@@ -73,12 +77,12 @@ function FormSignUp(props: FormSignUpProp) {
 			>
 				<Form.Item
 					name="name"
-					label="Họ tên"
-					rules={[{ required: true, message: 'Vui lòng nhập Tên!' }]}
+					label="Full Name"
+					rules={[{ required: true, message: 'Full Name is required!!' }]}
 				>
 					<Input
 						prefix={<UserOutlined className="text-gray-500" />}
-						placeholder="Vui lòng nhập Họ và tên"
+						placeholder="Enter your full name"
 						className="rounded-lg"
 					/>
 				</Form.Item>
@@ -87,76 +91,106 @@ function FormSignUp(props: FormSignUpProp) {
 					name="email"
 					label="Email"
 					rules={[
-						{ required: true, message: 'Vui lòng nhập Email!' },
-						{ type: 'email', message: 'Email không hợp lệ! (vd: abc@xyz.com)' }
+						{ required: true, message: 'Email is required!' },
+						{ type: 'email', message: 'Email invalid! (ex: abc@xyz.com)' }
 					]}
 				>
 					<Input
 						prefix={<MailOutlined className="text-gray-500" />}
-						placeholder="Vui lòng nhập Email"
+						placeholder="Enter your Email"
 						className="rounded-lg"
 					/>
 				</Form.Item>
 
 				<Form.Item
 					name="phone"
-					label='Số điện thoại'
-					rules={[{ required: true, message: 'Vui lòng nhập Số điện thoại!' }]}
+					label='Phone'
+					rules={[{ required: true, message: 'Phone is required!' }]}
 				>
 					<Input
-						prefix={<PhoneOutlined className="text-gray-500" />}
-						placeholder="Vui lòng nhập số điện thoại"
+						prefix={<PhoneOutlined className="text-gray-500 phone-icon" />}
+						placeholder="Enter your phone"
 						className="rounded-lg"
 					/>
 				</Form.Item>
 
 				<Form.Item
 					name="password"
-					label='Mật khẩu'
+					label='Password'
 					rules={[
-						{ required: true, message: "Vui lòng nhập mật khẩu!" },
-						{ min: 6, message: "Mật khẩu phải có ít nhất 6 ký tự!" }
+						{ required: true, message: "Password is required!" },
+						{ min: 6, message: "Password must be at least 6 characters!" }
 					]}
 				>
-					<Input
+					<Input.Password
 						// prefix={<UserOutlined className="text-gray-500" />}
 						prefix={<LockOutlined className="text-gray-500" />}
-						placeholder="Vui lòng nhập mật khẩu"
+						placeholder="Enter your password"
 						className="rounded-lg"
 					/>
 				</Form.Item>
 
 				<Form.Item
 					name="password_confirmation"
-					label='Nhập lại mật khẩu'
+					label='Confirm Password'
 					rules={[
-						{ required: true, message: "Vui lòng nhập lại mật khẩu!" },
-						{ min: 6, message: "Mật khẩu phải có ít nhất 6 ký tự!" },
+						{ required: true, message: "Confirm Password is required!" },
+						{ min: 6, message: "Password must be at least 6 characters!" },
 						({ getFieldValue }) => ({
 							validator(_, value) {
 								if (!value || getFieldValue('password') === value) {
 									return Promise.resolve();
 								}
 								return Promise.reject(
-									new Error("Mật khẩu nhập lại không khớp!")
+									new Error("Passwords do not match!")
 								);
 							},
 						}),
 					]}
 				>
-					<Input
+					<Input.Password
 						// prefix={<UserOutlined className="text-gray-500" />}
 						prefix={<LockOutlined className="text-gray-500" />}
-						placeholder="Vui lòng nhập mật khẩu"
+						placeholder="Enter your confirm password"
 						className="rounded-lg"
 					/>
 				</Form.Item>
 
 				<Form.Item
 					name="birthday"
-					label='Ngày sinh'
-					rules={[{ required: true, message: 'Vui lòng nhập ngày sinh!' }]}
+					// label={
+					// 	<div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+					// 	<span>Ngày sinh</span>
+					// 	<Tooltip>
+					// 		<InfoCircleOutlined
+					// 		style={{ color: "#1890ff", cursor: "pointer" }}
+					// 		onClick={() => setShowPopup(true)}
+					// 		/>
+					// 	</Tooltip>
+					// 	</div>
+					// }
+					className='item-date'
+					label="Date of Birth"
+					extra={
+						<Tooltip>
+						<InfoCircleOutlined
+							style={{ color: "#1890ff", cursor: "pointer" }}
+							onClick={() => setShowPopup(true)}
+						/>
+						</Tooltip>
+					}
+					rules={[{ required: true, message: 'Date of Birth is required!' }]}
 				>
+					{/* <button
+						type="button"
+						onClick={() => setShowPopup(true)}
+						className="text-blue-500 hover:text-blue-700 transition-colors"
+						title="Why do we need your birth date?"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>
+						</svg>
+					</button> */}
 					<DatePicker
 						style={{ width: '100%' }}
 						prefix={<CalendarOutlined className="text-gray-500" />}
@@ -165,14 +199,14 @@ function FormSignUp(props: FormSignUpProp) {
 					/>
 					{/* <Input
 						// prefix={<LockOutlined className="text-gray-500" />}
-						placeholder="Vui lòng nhập ngày sinh"
+						placeholder="Enter ngày sinh"
 						className="rounded-lg"
 					/> */}
 				</Form.Item>
 
 				<Form.Item>
 					<Button type="primary" htmlType="submit" block className="btn-submit">
-						Đăng ký
+						Register
 					</Button>
 				</Form.Item>
 
@@ -187,6 +221,7 @@ function FormSignUp(props: FormSignUpProp) {
 				</div> */}
 
 			</Form>
+			<InfoPopup isOpen={showPopup} onClose={() => setShowPopup(false)}/>
 		</div>
 	);
 }
