@@ -136,9 +136,9 @@ const TabMain = (props: TabMainProp) => {
 											<div className="body-top">
 												<h3 className="title">{item.mainTitle}</h3>
 												<div className="desktop-only">
-													<div className="btn-green">
+													{/* <div className="btn-green">
 														UNLOCK THE <span>NEXT 30 DAYS</span>
-													</div>
+													</div> */}
 												</div>
 											</div>
 											<div className='body-content' dangerouslySetInnerHTML={{ __html: item.content }} />
