@@ -93,10 +93,10 @@ const Sidebar: React.FC = () => {
               </a>
             </li>
 
-            <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="#">
+            <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="/numerologist">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--premium"></i>
-                <span className="icon-link__text">Premium</span>
+                <span className="icon-link__text">Trader Identity Blueprint</span>
               </div>
 
             </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
