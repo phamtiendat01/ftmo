@@ -74,7 +74,7 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 
 	const settingsNav = {
 		slidesToShow: 5,
-		slidesToScroll: 5,
+		slidesToScroll: 1,
 		dots: false,
 		infinite: false,
 		arrows: false,
@@ -84,18 +84,13 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 			{
 				breakpoint: 992,
 				settings: {
-					swipe: false,
-					draggable: false,
+					swipe: true,
+					draggable: true,
 					slidesToShow: 3,
 					slidesToScroll: 1,
 					centerMode: true, 
 					centerPadding: "0px" ,
 					dots: true,
-					beforeChange: (current: number, next: number) => {
-						// console.log("beforeChange → next:", next);
-						sliderSingleRef.current?.slickGoTo(next);
-						setCurrentIndex(next);
-					},
 				}
 			},
 			{
