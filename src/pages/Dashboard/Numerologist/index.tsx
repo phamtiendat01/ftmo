@@ -7,9 +7,22 @@ import Layout from 'LayoutOfNumerologist'
 import './styles.scss'
 import TabMain from './components/TabMain';
 import TabCore from './components/TabCore';
+import Galaxy from './components/Galaxy';
 import { mixPostV1 } from 'services/mixin';
+import { Row, Col, Input, DatePicker, Button, Typography, Card } from "antd";
+const { Title, Paragraph } = Typography;
 
 const Dashboard: React.FC = () => {
+    const [isShowValue, setShowValue] = useState(false)
+    const [lastName, setLastName] = useState("");
+    const [dob, setDob] = useState<any>(null);
+
+    const handleSubmit = () => {
+        setShowValue(true);
+        console.log("Last Name:", lastName);
+        console.log("Date of Birth:", dob ? dob.format("DD/MM/YYYY") : "");
+    };
+
     const [activeTab, setActiveTab] = useState<'main' | 'core'>('main')
     const [isShow, setIsShow] = useState<boolean>(false)
     const [getBirth, setGetBirth] = useState<string>('11/02/2005')
@@ -128,6 +141,62 @@ const Dashboard: React.FC = () => {
 
     return (
         <Layout>
+           { !isShowValue && (
+            <div className='page-numerology page-numerology-none-date'>
+                <div className='space-bg__image'></div>
+                <Row gutter={24} style={{ margin: "0 auto", padding: "24px 12px" }}>
+                    {/* Form bên trái */}
+                    <Col xs={24} md={14}>
+                        <Card style={{ borderRadius: 6 }}>
+                        <Title level={4} style={{ marginBottom: 16 }}>
+                            Discover Your Secrets through Numerology
+                        </Title>
+                        <div style={{ marginBottom: 8, fontWeight: 500 }}>Last Name</div>
+                        <Input
+                            placeholder="Last Name"
+                            style={{ marginBottom: 16, height: 40 }}
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
+                        />
+
+                        <div style={{ marginBottom: 8, fontWeight: 500 }}>Date of Birth</div>
+                        <DatePicker
+                            placeholder="Select Date"
+                            format="DD/MM/YYYY"
+                            style={{ width: "100%", height: 40, marginBottom: 20 }}
+                            value={dob}
+                            onChange={(date) => setDob(date)}
+                        />
+
+                        <div className="ctrl-btn-decode">
+                          <Button
+                              type="primary"
+                              block
+                              style={{ height: 44, maxWidth: 250, margin: "0 auto" }}
+                              onClick={handleSubmit}
+                          >
+                              DECODE MY PERSONAL YEAR
+                          </Button>
+                        </div>
+                        </Card>
+                    </Col>
+
+                    {/* Thông tin bên phải */}
+                    <Col xs={24} md={10} className="mt-767-16px">
+                        <Title level={4} style={{ marginTop: 0 }}>
+                        Numerology – Your Destiny Blueprint
+                        </Title>
+                        <Paragraph style={{ fontSize: 14, color: "#555" }}>
+                        Enter your full name and date of birth to uncover your life roadmap, hidden potential, and
+                        key turning points in this year. This free tool from tracuutuanso.com helps you understand
+                        yourself deeply and make wiser decisions in career, love, and life.
+                        </Paragraph>
+                        <Galaxy />
+                    </Col>
+                </Row>
+            </div>
+          )}
+          { isShowValue && (
             <div className='page-numerology'>
 
                 {/* <nav className="breadcrumb__container mb-3">
@@ -147,7 +216,7 @@ const Dashboard: React.FC = () => {
                         <div
                             className={`tab ${activeTab === 'main' ? 'active' : ''}`}
                             onClick={() => handleClickTab('main')}
-                        >My Daily <br />reading</div>
+                        >My Daily Reading</div>
                         {/* <div
                             className={`tab ${activeTab === 'core' ? 'active' : ''}`}
                             onClick={() => handleClickTab('core')}
@@ -155,6 +224,17 @@ const Dashboard: React.FC = () => {
                         {/* <div className='tab-head-border-bottom'>
                             <img src='/images/border-bottom.png' alt='border'/>
                         </div> */}
+                    </div>
+                    <div className="one-option-2colum">
+                      <div className="left-content">Your Name</div>
+                      <div className="right-content">PHAN CAO HUÂN</div>
+                    </div>
+                    <div className="one-option-2colum">
+                      <div className="left-content">Your Date of Birth</div>
+                      <div className="right-content">01/01/1990</div>
+                    </div>
+                    <div className='img-bg-title'>
+                      <img src='/images/bg-title-1.png' alt='border'/>
                     </div>
                     <div className='tab-content-container'>
                         {/* <div id='tab-main' className='tab-content active'>
@@ -189,6 +269,7 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div> */}
             </div>
+          )}
         </Layout>
     );
 }
