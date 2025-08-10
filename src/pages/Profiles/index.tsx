@@ -1,10 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Layout from 'Layout'
 import './styles.scss'
 
 const Dashboard: React.FC = () => {
   const [isModalShown, setModalShown] = useState(false);
   const [isShowFormEdit, setShowFormEdit] = useState(false);
+  const [username, setUsername] = useState<string>('')
+  const [emailUser, setEmailUser] = useState<string>('')
 
   const handleShowFormEdit = () => {
     setShowFormEdit(!isShowFormEdit);
@@ -53,6 +55,20 @@ const Dashboard: React.FC = () => {
     setShowFormEdit(false); // ✅ ẩn form chỉnh sửa
     // 👉 Nếu cần gửi lên server thì xử lý fetch tại đây
   };
+
+  useEffect(() => {
+    const getUser = localStorage.getItem('user')
+    if (getUser) {
+      try {
+        const user = JSON.parse(getUser)
+        const getUsername = `${user.last_name} ${user.first_name}`
+        setUsername(getUsername)
+        setEmailUser(user.email)
+      } catch (error) {
+        console.error('Lỗi parse JSON:', error)
+      }
+    }
+  }, [])
 
   return (
     <Layout>
@@ -128,7 +144,7 @@ const Dashboard: React.FC = () => {
             </div>
             <div className="profile-bio__info-wrap">
               <div className="profile-bio__info-name profile-bio__row mb-2">
-                <span className="profile-bio__row-label">phan cao huân</span>
+                <span className="profile-bio__row-label">{ username }</span>
                 <i
                   className="fi fi--edit profile-bio__row-icon--md"
                   onClick={handleShowFormEdit}
@@ -140,7 +156,7 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="profile-bio__info-email profile-bio__row mb-2 text-break">
                 <i className="fi fi--user fi--primary profile-bio__row-icon"></i>
-                <span className="profile-bio__row-label">phancaohuan1989@gmail.com</span>
+                <span className="profile-bio__row-label">{ emailUser }</span>
               </div>
               <div className="profile-bio__row">
                 <i className="fi fi--coin-stack fi--primary profile-bio__row-icon"></i>
