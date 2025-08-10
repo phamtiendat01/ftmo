@@ -10,13 +10,18 @@ import AccountMetriX from 'pages/Dashboard/AccountMetriX'
 import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import MaTrixRiskReward from 'pages/Dashboard/AccountsOverview/MaTrixRiskReward'
+import Numerologist from 'pages/Dashboard/Numerologist';
 import Login from 'pages/Login'
+import SignUp from 'pages/SignUp'
+import ForgetPassword from 'pages/SignUp/ForgetPassword'
+import NewPassword from 'pages/SignUp/NewPassword';
 import AccountManager from 'pages/Dashboard/Manager'
 import AccountInfoPage from 'pages/Profiles/accountInfoPage'
 import AccountSecurityoPage from 'pages/Profiles/accountSecurity'
 import EquitySimulator from 'pages/Dashboard/EquitySimulator'
 import TestHelmet from 'pages/TestHelmet';
 import { AccountProvider } from 'components/Provider/account';
+import Numerology from 'pages/Numerology';
 
 declare global {
   interface Window {
@@ -32,7 +37,7 @@ const App: React.FC = () => {
   const [checkLogin, setCheckLogin] = useState(false)
 
   useEffect(() => {
-    const notLogin = ['/login']
+    const notLogin = ['/login','/sign-up','/forget-password','/reset-password']
     if (notLogin.includes(location.pathname) === false && !token) {
       navigate('/login')
     }
@@ -50,7 +55,12 @@ const App: React.FC = () => {
         {checkLogin &&
           <Routes>
             <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
+           
             <Route path='/login' element={<Login />} />
+            <Route path='/sign-up' element={<SignUp />} />
+            <Route path='/forget-password' element={<ForgetPassword />} />
+            <Route path='/reset-password' element={<NewPassword />} />
+
             <Route path='/profile' element={<Profiles />} />
             <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
             <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriX />} />
@@ -62,6 +72,8 @@ const App: React.FC = () => {
             <Route path='/profile/security' element={<AccountSecurityoPage />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/test" element={<TestHelmet />} />
+            <Route path="/numerology" element={<Numerology />} />
+            <Route path="/numerologist" element={<Numerologist />} />
           </Routes >
         }
       </AccountProvider>

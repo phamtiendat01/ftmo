@@ -1,0 +1,201 @@
+.Login-page {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100dvh;
+	.card-custom {
+		max-width: 472px;
+		width: 100%;
+		border-radius: 15px;
+		.ant-card-body {
+			padding: 40px;
+			.ant-typography {
+				margin-bottom: 20px;
+			}
+			.link-box {
+				text-align: end;
+			}
+			a {
+				// text-decoration: none;
+				&:hover {
+					color: #262729;
+					text-decoration: underline;
+				}
+			}
+		}
+	}
+	.card-custom-forget{
+		.sub-title{
+			strong{
+				font-weight: 700;
+			}
+		}
+		.link{
+			color: #262729;
+			text-decoration: underline;
+		}
+	}
+}
+.sign-up-page{
+	min-height: 100vh;
+	background: linear-gradient(to bottom right,#ffffff,#eff6ff,#faf5ff);
+	// display: flex;
+	// justify-content: center;
+	// align-items: center;
+}
+.signUp-container{
+	display: grid;
+	// align-items: center;
+	// display: flex;
+	// justify-content: center;
+	// align-items: center;
+	gap: 48px;
+	max-width: 1152px;
+	width: 100%;
+	height: fit-content;
+	margin: 0 auto;
+	padding: 20px 16px;
+	.intro{
+		align-self: center;
+		height: fit-content;
+		.text-gray-600{
+			font-weight: 400	;
+		}
+		.btn-destiny{
+			border-radius: 9999px;
+			overflow: hidden;
+			color: #1d4ed8;
+			font-size: 16px;
+			svg{
+				width: 16px;
+			}
+			span{
+				margin-left: 8px;
+				font-size: 14px;
+				text-align: end;
+			}
+		}
+		.title-main{
+			font-size: 2.5rem;
+			font-weight: 700;
+			@media screen and (min-width: 1024px) {
+				font-size: 3rem;
+			}
+		}
+		.intro-info{
+			.bg-blue-100{
+				color: #2563eb;
+			}
+			.bg-purple-100{
+				color: #9333ea;
+			}
+			.text-title{
+				font-size: 16px;
+				color: #1f2937
+			}
+		}
+	}
+	.card-custom{
+		flex: 1;
+		width: 100%;
+		height: fit-content;
+		box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),0 8px 10px -6px rgba(0, 0, 0, 0.1);
+		.btn-box{
+			padding: 4px;
+			--tw-bg-opacity: 1;
+			text-align: center;
+			background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
+			border-radius: .5rem;
+			display: flex;
+			button{
+				flex: 1;
+				--tw-text-opacity: 1;
+				color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+				border-radius: .5rem;
+				padding: 8px 16px;
+				font-size: 14px;
+				font-weight: 500;
+				line-height: 20px;
+			}
+			button.active{
+				color: #111827;
+				background-color: #ffffff
+			}
+		}
+		.text-sub{
+			.text-title{
+				color: rgba(31, 41, 55, 1);
+				font-weight: 700;
+				font-size: 1.5rem;
+			}
+			.text-sub-title{
+				color: rgb(75, 85, 99);
+				font-weight: 400;
+				font-size: 1rem;
+			}
+		}
+		.text-blue-600{
+			color: #2563eb;
+		}
+		.form{
+			font-weight: 400;
+			.ant-form-item-label{
+				padding-bottom: 8px;
+				.ant-form-item-required{	
+					font-weight: 500;
+					&::before{
+						display: none;
+					}
+				}
+			}
+			.ant-form-item-control-input{
+				.ant-input-prefix{
+					color: #9ca3af;
+					margin-right: 10px;
+					font-size: 18px;
+				}
+				.ant-input-affix-wrapper-lg{
+					padding: 12px 11px;
+				}
+			}
+			 .remember-forgot{
+				display: flex;
+				justify-content: space-between;
+				margin-bottom: 20px;
+				a{
+					text-decoration: none;
+					font-weight: 500;
+				}
+			}
+			.btn-submit{
+				transition-property: all;
+				transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+				transition-duration: 0.15s;
+				color: #ffffff;
+				font-weight: 500;
+				padding-top: 1.5rem;
+				padding-bottom: 1.5rem;
+				background-image: linear-gradient(to right, #3b82f6, #9333ea);
+				border-radius: 0.5rem;
+				transform: translate(0, 0) rotate(0) skew(0, 0) scale(1, 1);
+				width: 100%;
+				&:hover{
+					background-image: linear-gradient(to right, #2563eb, #7e22ce);
+  					transform: translate(0, 0) rotate(0) skew(0, 0) scale(1.02, 1.02);
+				}
+			}
+		}
+		.link-box{
+			width: fit-content;
+			margin: 0 auto;
+			display: flex;
+			gap: 2px;
+			p{
+				cursor: pointer;
+			}
+		}
+	}
+	@media screen and (min-width:1024px){
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

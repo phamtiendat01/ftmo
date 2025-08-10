@@ -91,6 +91,7 @@ interface TransactionItemProps {
   Id: number
   GrossProfit: number
   EntryPrice: number
+  LastUpdateTime: string
   StopLoss: number
   TakeProfit: number | null
   NetProfit: number
@@ -151,9 +152,10 @@ const AccountLiveMetriX: React.FC = () => {
   const { tradePlatform, id } = useParams()
   const [searchParams] = useSearchParams();
   const shareId = searchParams.get("shareId");
-
+  const [searchTradingJounal, setSearchTradingJournal] = useState<string>('');
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
+  const [sortBy, setSortBy] = useState<'close_time_desc' | 'close_time_asc'>('close_time_asc');
   const [isShowLine, setShowLine] = useState(true);
   const [isShowTrade, setShowTrade] = useState(false);
   const [isShowTrade1, setShowTrade1] = useState(false);
@@ -1801,7 +1803,11 @@ const AccountLiveMetriX: React.FC = () => {
                           <span id="react-select-47-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
                           <div className="css-vwm274-control py-4px" onClick={() => setShowSelectGDL(!isShowSelectGDL)}>
                             <div className="css-138nhis">
-                              <div className="css-ca5q89-singleValue">Close Time ↓</div>
+                              <div className="css-ca5q89-singleValue">
+                                {
+                                  sortBy === 'close_time_desc' ? 'Close Time Oldest to Newest' : sortBy === 'close_time_asc' ? 'Close Time Newest to Oldest' : 'Select Sort By'
+                                }
+                              </div>
                               <div className="css-1b33x7g" data-value="">
                                 <input
                                   className=""
@@ -1846,8 +1852,14 @@ const AccountLiveMetriX: React.FC = () => {
                             </div>
                           </div>
                           <div className={`list-options-pnl ${isShowSelectGDL ? 'active' : ''}`}>
-                            <div className="one-option" onClick={() => setShowSelectGDL(!isShowSelectGDL)} style={{ fontSize: '10px' }}>Close Time ↓</div>
-                            <div className="one-option" onClick={() => setShowSelectGDL(!isShowSelectGDL)} style={{ fontSize: '10px' }}>Close Time ↑</div>
+                            <div className="one-option" onClick={() => {
+                              setShowSelectGDL(!isShowSelectGDL);
+                              setSortBy('close_time_desc');
+                            }} style={{ fontSize: '10px' }}>Close Time Oldest to Newest</div>
+                            <div className="one-option" onClick={() => {
+                              setShowSelectGDL(!isShowSelectGDL);
+                              setSortBy('close_time_asc');
+                            }} style={{ fontSize: '10px' }}>Close Time Newest to Oldest</div>
                           </div>
                         </div>
                       </div>
@@ -1871,7 +1883,8 @@ const AccountLiveMetriX: React.FC = () => {
                                   aria-activedescendant=""
                                   aria-describedby="react-select-15-placeholder"
                                   type="text"
-                                  value=""
+                                  value={searchTradingJounal}
+                                  onChange={(e) => setSearchTradingJournal(e.target.value)}
                                   placeholder='Key...'
                                   style={{
                                     color: 'rgb(38, 39, 41)',
@@ -2039,7 +2052,19 @@ const AccountLiveMetriX: React.FC = () => {
                           </thead>
                           <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
                             {
-                              listData?.journal_closed_trades?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
+                              listData?.journal_closed_trades?.sort(
+                                (a, b) => {
+                                  if (sortBy === 'close_time_desc') {
+                                    return new Date(b.opentime).getTime() - new Date(a.opentime).getTime();
+                                  } else if (sortBy === 'close_time_asc') {
+                                    return new Date(a.opentime).getTime() - new Date(b.opentime).getTime();
+                                  }
+                                  return 0;
+                                }
+                              ).filter((item: any) =>
+                                item.symbol?.toLowerCase().includes(searchTradingJounal.toLowerCase()) ||
+                                (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()))
+                              )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item}/>))
                             }
                           </tbody>
                         </table>

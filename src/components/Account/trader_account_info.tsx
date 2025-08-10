@@ -58,8 +58,14 @@ interface listDataProp {
             msg: string
             volume: string
             reason: string
+        }[],
+        orders: {
+            order_id: string
+            msg: string
+            volume: string
+            reason: string
         }[]
-    }[]
+    }
     net_profit_today?: string
 }
 interface listData2Prop {
@@ -95,7 +101,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         time: "",
         orders: [],
         positions: [],
-        alarm: [],
+        alarm: { positions: [], orders: [] },
     })
     const [listData2, setListData2] = useState<listData2Prop>({
         start_time: "",
@@ -124,7 +130,17 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
         if (res.status) {
-            setListData(res.data)
+            setListData({
+                login_id: res.data.login_id,
+                extra_id: res.data.extra_id,
+                equity: res.data.equity,
+                balance: res.data.balance,
+                profit: res.data.profit,
+                time: formatDateTime(res.data.time),
+                orders: res.data.orders || [],
+                positions: res.data.positions || [],
+                alarm: res.alarm || []
+            })
             setListData2(res2.metrics)
         }
     }
@@ -263,20 +279,18 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     return (
         <div className="flex flex-col">
             {
-                listData?.alarm && listData?.alarm.length > 0 ? (
+                listData?.alarm && listData?.alarm.positions.length > 0 ? (
                     <>
                         <Alert
                             message={
                                 <Marquee
                                     speed={20}
                                     pauseOnHover gradient={false}>
-                                    {listData.alarm.map((item, index) => (
+                                    {listData.alarm.positions.map((item, index) => (
                                         <span key={index} className="text-content-secondary text-body-medium">
-                                            {item.positions.map((pos, posIndex) => (
-                                                <span key={posIndex} className="text-content-primary px-1">
-                                                    {pos.msg} - Volume: {pos.volume}|
-                                                </span>
-                                            ))}
+                                            <span key={index} className="text-content-primary px-1">
+                                                {item.msg} - Volume: {item.volume}
+                                            </span>
                                         </span>
                                     ))}
                                 </Marquee>
