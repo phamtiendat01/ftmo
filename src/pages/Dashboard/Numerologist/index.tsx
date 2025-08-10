@@ -126,12 +126,23 @@ const Dashboard: React.FC = () => {
     useEffect(() => {
         getToday()
         const birthday = localStorage.getItem('birthday')
-        const lastname = localStorage.getItem('lastname')
-        if (birthday && lastname) {
-            const formatday = formatDate(birthday)
-            setShowBirthday(formatday)
-            setLastName(lastname)
-            getData()
+        const userString = localStorage.getItem('user')
+
+        if (userString) {
+            try {
+                const parseData = JSON.parse(userString)
+                const lastname = `${parseData.last_name || ''} ${parseData.first_name || ''}`
+
+                if (birthday) {
+                    const formatday = formatDate(birthday)
+                    setShowBirthday(formatday)
+                    getData()
+                }
+
+                setLastName(lastname)
+            } catch (error) {
+                console.error('Lỗi parse JSON user:', error)
+            }
         }
     }, [])
 
