@@ -70,7 +70,7 @@ function SignUp() {
 					</div>
 					<div className='text-sub'>
 						<Typography.Title level={2} className="text-center text-title mb-6">
-							{activeIndex===0 && 'Welcome Back'}
+							{activeIndex===0 && 'Welcome Lumir'}
 							{activeIndex===1 && 'Create Account'}
 						</Typography.Title>
 						<Text className="block text-center text-sub-title mb-6 w-fit mx-auto">
