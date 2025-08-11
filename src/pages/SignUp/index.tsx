@@ -3,16 +3,34 @@ import { Link } from 'react-router-dom';
 import FormSignUp from './FormSignUp';
 import './SignUp.scss'
 import LoginPage from 'pages/Login';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const { Text } = Typography;
 
 
 function SignUp() {
 	const [activeIndex, setActiveIndex]=useState(0)
+	const [regisSuccess, setRegisSuccess] = useState<number>(0)
 
 	const handleClick = (index:number)=>{
 		setActiveIndex(index)
 	}
+
+	useEffect(() => {
+		if (regisSuccess > 0) {
+			toast.success("Đăng ký thành công!", {
+				position: "top-right",
+				autoClose: 3000,
+				hideProgressBar: false,
+				closeOnClick: true,
+				pauseOnHover: true,
+				draggable: true,
+				theme: "colored",
+			})
+		}
+	}, [regisSuccess])
+
 	return <div className="sign-up-page">
 			{/* <div className='logo-box'>
 				<img className='logo' src='./images/logo-lumir-trang_dark.svg' alt='logo'/>
@@ -81,7 +99,7 @@ function SignUp() {
 					<div className='form'>
 						{activeIndex===0 && <LoginPage/>}
 						
-						{activeIndex===1 && <FormSignUp setActiveIndex={setActiveIndex}/>}
+						{activeIndex===1 && <FormSignUp setActiveIndex={setActiveIndex} setRegisSuccess={setRegisSuccess} regisSuccess={regisSuccess}/>}
 					</div>
 					{activeIndex===0 && (
 						<div className='link-box'>
@@ -96,6 +114,7 @@ function SignUp() {
 						</div>
 					)}
 				</Card>
+				<ToastContainer />
 			</div>
 			
 	</div>;

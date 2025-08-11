@@ -1,5 +1,5 @@
-import { Button, Card, Form, Input, Typography, message, DatePicker,Tooltip } from 'antd';
-import { GoogleOutlined, UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, CalendarOutlined,InfoCircleOutlined, } from '@ant-design/icons';
+import { Button, Form, Input, DatePicker,Tooltip } from 'antd';
+import { UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, CalendarOutlined,InfoCircleOutlined, } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
@@ -14,6 +14,8 @@ const dateFormatList = ['DD/MM/YYYY', 'DD/MM/YY', 'DD-MM-YYYY', 'DD-MM-YY'];
 
 interface FormSignUpProp {
 	setActiveIndex: (x: number) => void
+	setRegisSuccess: (x: number) => void
+	regisSuccess: number
 }
 
 function FormSignUp(props: FormSignUpProp) {
@@ -22,7 +24,7 @@ function FormSignUp(props: FormSignUpProp) {
 
 	const [form] = Form.useForm();
 
-	const {setActiveIndex} = props
+	const {setActiveIndex, regisSuccess, setRegisSuccess} = props
 
 	const onFinish = async (values: any) => {
 
@@ -62,6 +64,7 @@ function FormSignUp(props: FormSignUpProp) {
 
 		if (res.status) {
 			setActiveIndex(0)
+			setRegisSuccess(regisSuccess + 1)
 		}
 	};
 

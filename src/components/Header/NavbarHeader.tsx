@@ -6,6 +6,7 @@ const NavbarHeader: React.FC = () => {
     const [isSidebarShown, setSidebarShown] = useState(false);
     const [username, setUsername] = useState<string>('')
     const [emailUser, setEmailUser] = useState<string>('')
+    const [avatarLetter, setAvatarLetter] = useState<string>('')
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
     const toggleActions = () => {
@@ -21,6 +22,8 @@ const NavbarHeader: React.FC = () => {
             try {
                 const user = JSON.parse(getUser)
                 const getUsername = `${user.last_name} ${user.first_name}`
+                const getAvatar = user.last_name.slice(0, 1)
+                setAvatarLetter(getAvatar)
                 setUsername(getUsername)
                 setEmailUser(user.email)
             } catch (error) {
@@ -85,7 +88,7 @@ const NavbarHeader: React.FC = () => {
                         >{ username }</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
                             <img src="" alt="" className="avatar__img d-none" />
-                            <div className="avatar__badge">h</div>
+                            <div className="avatar__badge">{ avatarLetter }</div>
                         </div>
                         <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
                             <div
