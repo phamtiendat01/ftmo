@@ -55,11 +55,11 @@ function FormSignUp(props: FormSignUpProp) {
 			password_confirmation: values.password_confirmation,
 			fullname: values.name,
 			phone: values.phone,
-			birthday: formatDate(values.birthday.$d),
+			birthday: values.birthday? formatDate(values.birthday.$d) : '',
 			first_name: getFirstName(values.name),
 			last_name: getLastName(values.name)
 		}
-
+		
 		const res = await mixPostV1('/api/v1/sign-up', params)
 
 		if (res.status) {
@@ -182,7 +182,6 @@ function FormSignUp(props: FormSignUpProp) {
 						/>
 						</Tooltip>
 					}
-					rules={[{ required: true, message: 'Date of Birth is required!' }]}
 				>
 					{/* <button
 						type="button"
@@ -197,7 +196,10 @@ function FormSignUp(props: FormSignUpProp) {
 					<DatePicker
 						style={{ width: '100%' }}
 						prefix={<CalendarOutlined className="text-gray-500" />}
-						defaultValue={dayjs(dayjs(), dateFormatList[0])} format={dateFormatList}
+						onChange={(date) => {
+							console.log('Ngày chọn:', date ? date.format('YYYY-MM-DD') : null);
+						}}
+						// defaultValue={dayjs(dayjs(), dateFormatList[0])} format={dateFormatList}
 					// defaultValue={dayjs()}
 					/>
 					{/* <Input

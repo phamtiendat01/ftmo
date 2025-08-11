@@ -125,7 +125,6 @@ const Dashboard: React.FC = () => {
 
     useEffect(() => {
         getToday()
-        const birthday = localStorage.getItem('birthday')
         const userString = localStorage.getItem('user')
 
         if (userString) {
@@ -133,7 +132,8 @@ const Dashboard: React.FC = () => {
                 const parseData = JSON.parse(userString)
                 const lastname = `${parseData.last_name || ''} ${parseData.first_name || ''}`
 
-                if (birthday) {
+                if (parseData.birthday || localStorage.getItem('birthday')) {
+                    const birthday = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData.birthday.split(" ")[0]
                     const formatday = formatDate(birthday)
                     setShowBirthday(formatday)
                     getData()
@@ -148,16 +148,24 @@ const Dashboard: React.FC = () => {
 
     const getData = async (date?: string) => {
 
-        const day = localStorage.getItem('birthday') || ''
+        const userString = localStorage.getItem('user')
+        console.log(userString)
+        if (userString) {
+            const parseData = JSON.parse(userString)
 
-        const res = await mixPostV1('/api/v1/daily-reading', {
-            "birth_date": day,
-            "current_date": date ? date : today
-        })
+            console.log(parseData)
 
-        if (res.status) {
-            setListData(res.data)
-            setShowValue(true)
+            const day = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData?.birthday ? parseData.birthday.split(" ")[0] : ''
+
+            const res = await mixPostV1('/api/v1/daily-reading', {
+                "birth_date": day,
+                "current_date": date ? date : today
+            })
+
+            if (res.status) {
+                setListData(res.data)
+                setShowValue(true)
+            }
         }
     }
 
