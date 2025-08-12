@@ -93,13 +93,24 @@ const Sidebar: React.FC = () => {
               </a>
             </li>
 
-            <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="/numerologist">
+            {/* <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="/numerologist">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--premium"></i>
                 <span className="icon-link__text">Trader Identity Blueprint</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
+            </a></li> */}
+            <li>
+              <a className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/numerologist">
+                <div className="icon-link">
+                  <i className="icon-link__icon fi fi--premium"></i>
+                  <span className="icon-link__text">Trader Identity Blueprint</span>
+                </div>
+                <i className="link-tooltip link-tooltip--locked"></i>
+              </a>
+            </li>
+            
+            <li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user"></i>
                 <span className="icon-link__text">Profile</span>
@@ -148,15 +159,6 @@ const Sidebar: React.FC = () => {
                 </div>
 
               </a></li>
-              <li>
-                  <a className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/numerologist">
-                    <div className="icon-link">
-                      <i className="icon-link__icon fi fi--social-media"></i>
-                      <span className="icon-link__text">Numerologist</span>
-                    </div>
-                    <i className="link-tooltip link-tooltip--locked"></i>
-                  </a>
-              </li>
             <li className="sidebar__item">
               <div className="sidebar__separator "></div>
             </li>

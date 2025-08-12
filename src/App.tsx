@@ -11,6 +11,7 @@ import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import MaTrixRiskReward from 'pages/Dashboard/AccountsOverview/MaTrixRiskReward'
 import Numerologist from 'pages/Dashboard/Numerologist';
+import NumberlogistProduct from 'pages/Dashboard/Numerologist/Products';
 import Login from 'pages/Login'
 import SignUp from 'pages/SignUp'
 import ForgetPassword from 'pages/SignUp/ForgetPassword'
@@ -74,6 +75,7 @@ const App: React.FC = () => {
             <Route path="/test" element={<TestHelmet />} />
             <Route path="/numerology" element={<Numerology />} />
             <Route path="/numerologist" element={<Numerologist />} />
+            <Route path="/numerologist-products" element={<NumberlogistProduct />} />
           </Routes >
         }
       </AccountProvider>
