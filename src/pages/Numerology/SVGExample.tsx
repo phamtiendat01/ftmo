@@ -6,7 +6,7 @@ interface SvgExampleProp {
 
 export default function SvgExample(props: SvgExampleProp) {
 
-  const {dataList} = props
+  const { dataList } = props
 
   const [isShowPopup, setIsShowPopup] = useState<boolean>(false)
 
@@ -144,10 +144,10 @@ export default function SvgExample(props: SvgExampleProp) {
           </div>
         </div>
         <div className="second-connect-line">
-          <p className="first-line"/>
-          <p className="second-line"/>
-          <p className="third-line"/>
-          <p className="last-line"/>
+          <p className="first-line" />
+          <p className="second-line" />
+          <p className="third-line" />
+          <p className="last-line" />
         </div>
         <div className="third-circle">
           <div className="wrap-circle">
@@ -199,7 +199,7 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="wrap-half-circle">
           <svg width="200" height="180" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(true)}>
-            <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="black" stroke-width="3"/>
+            <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="black" stroke-width="3" />
           </svg>
           <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(true)}>Thiếu</p>
           <div className="wrap-numbers">
@@ -211,7 +211,7 @@ export default function SvgExample(props: SvgExampleProp) {
         <div className="third-connect-line">
           <p />
           <svg width="180" height="120" xmlns="http://www.w3.org/2000/svg">
-            <path d="M 10 120 Q 90 50, 180 120" stroke="black" fill="none" stroke-width="1"/>
+            <path d="M 10 120 Q 90 50, 180 120" stroke="black" fill="none" stroke-width="1" />
           </svg>
         </div>
         <div className="fourth-circle">
@@ -235,7 +235,7 @@ export default function SvgExample(props: SvgExampleProp) {
           </div>
         </div>
         <div className="fifth-circle">
-          <p className="line"/>
+          <p className="line" />
           <div className="wrap-circle-img">
             <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(true)}>
               <circle
@@ -266,9 +266,9 @@ export default function SvgExample(props: SvgExampleProp) {
                 S250,60 300,100
                 S375,100 400,75
                 S475,20 500,35
-              " 
-                fill="none" 
-                stroke="black" 
+              "
+                fill="none"
+                stroke="black"
                 stroke-width="1"
               />
             </svg>
