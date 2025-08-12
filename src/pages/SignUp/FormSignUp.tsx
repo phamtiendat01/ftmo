@@ -10,8 +10,6 @@ import { useState } from 'react';
 
 
 dayjs.extend(customParseFormat);
-const dateFormatList = ['DD/MM/YYYY', 'DD/MM/YY', 'DD-MM-YYYY', 'DD-MM-YY'];
-
 interface FormSignUpProp {
 	setActiveIndex: (x: number) => void
 	setRegisSuccess: (x: number) => void
@@ -196,9 +194,10 @@ function FormSignUp(props: FormSignUpProp) {
 					</button> */}
 					<DatePicker
 						style={{ width: '100%' }}
+						format="DD-MM-YYYY"
 						prefix={<CalendarOutlined className="text-gray-500" />}
 						onChange={(date) => {
-							console.log('Ngày chọn:', date ? date.format('YYYY-MM-DD') : null);
+							console.log('Ngày chọn:', date ? date.format('DD-MM-YYYY') : null);
 						}}
 						// defaultValue={dayjs(dayjs(), dateFormatList[0])} format={dateFormatList}
 					// defaultValue={dayjs()}
