@@ -61,15 +61,15 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 		sliderSingleRef.current?.slickGoTo(middleIndex); // true = không animate
 	}, []);
 
-	useEffect(() => {
-		console.log(`currentIndex: ${currentIndex}`)
-	}, [currentIndex]);
+	// useEffect(() => {
+	// 	console.log(`currentIndex: ${currentIndex}`)
+	// }, [currentIndex]);
 
 	const handleNavClick = (index: number) => {
 		sliderSingleRef.current?.slickGoTo(index);
 		sliderNavRef.current?.slickGoTo(index);
 		setCurrentIndex(index);
-		console.log(`handleNavClick → index: ${index}`)
+		// console.log(`handleNavClick → index: ${index}`)
   	};
 
 	const settingsNav = {
@@ -131,7 +131,7 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 		// },
 
 		beforeChange: (current: number, next: number) => {
-			console.log("beforeChange → next:", next);
+			// console.log("beforeChange → next:", next);
 			// sliderNavRef.current?.slickGoTo(next);
 			// setCurrentIndex(next);
 		},
@@ -159,7 +159,7 @@ const SliderLayout: React.FC<SliderLayoutProps> = ({nav, listTitle = [], childre
 							className={`nav-item ${item.isDummy ? "dummy-slide" : ""}`}
 						>
 							<div className='icon'>
-								<div className="bg-rotated"></div>
+								<div className={`${index===currentIndex ? 'bg-rotated':''}`}></div>
 								{!item.isDummy && <img src={item.img} alt="img" />}
 							</div>
 							<h3 className="text">
