@@ -10,8 +10,6 @@ import { useState } from 'react';
 
 
 dayjs.extend(customParseFormat);
-const dateFormatList = ['DD/MM/YYYY', 'DD/MM/YY', 'DD-MM-YYYY', 'DD-MM-YY'];
-
 interface FormSignUpProp {
 	setActiveIndex: (x: number) => void
 	setRegisSuccess: (x: number) => void
@@ -36,28 +34,15 @@ function FormSignUp(props: FormSignUpProp) {
 			return `${year}-${month}-${day}`;
 		}
 
-		function getLastName(fullName: string) {
-			if (!fullName || typeof fullName !== 'string') return '';
-			const parts = fullName.trim().split(/\s+/);
-			return parts[0] || '';
-		}
-
-		function getFirstName(fullName: string) {
-			if (!fullName || typeof fullName !== 'string') return '';
-			const parts = fullName.trim().split(/\s+/);
-			if (parts.length === 1) return parts[0]; // nếu chỉ 1 từ
-			return parts.slice(1).join(' ') || '';
-		}
-
 		const params = {
 			email: values.email,
 			password: values.password,
 			password_confirmation: values.password_confirmation,
-			fullname: values.name,
+			fullname: `${values.firstName} ${values.lastName}`,
 			phone: values.phone,
 			birthday: values.birthday? formatDate(values.birthday.$d) : '',
-			first_name: getFirstName(values.name),
-			last_name: getLastName(values.name)
+			first_name: values.firstName,
+			last_name: values.lastName
 		}
 		
 		const res = await mixPostV1('/api/v1/sign-up', params)
@@ -78,17 +63,31 @@ function FormSignUp(props: FormSignUpProp) {
 				size='large'
 				initialValues={{ remember: true }}
 			>
-				<Form.Item
-					name="name"
-					label="Full Name"
-					rules={[{ required: true, message: 'Full Name is required!!' }]}
-				>
-					<Input
-						prefix={<UserOutlined className="text-gray-500" />}
-						placeholder="Enter your full name"
-						className="rounded-lg"
-					/>
-				</Form.Item>
+				<div className="wrap-inputs-fullname">
+					<Form.Item
+						name="firstName"
+						label="First Name"
+						rules={[{ required: true, message: 'First Name is required!!' }]}
+					>
+						<Input
+							prefix={<UserOutlined className="text-gray-500" />}
+							placeholder="Enter your first name"
+							className="rounded-lg"
+						/>
+					</Form.Item>
+
+					<Form.Item
+						name="lastName"
+						label="Last Name"
+						rules={[{ required: true, message: 'Last Name is required!!' }]}
+					>
+						<Input
+							prefix={<UserOutlined className="text-gray-500" />}
+							placeholder="Enter your last name"
+							className="rounded-lg"
+						/>
+					</Form.Item>
+				</div>
 
 				<Form.Item
 					name="email"
@@ -195,9 +194,10 @@ function FormSignUp(props: FormSignUpProp) {
 					</button> */}
 					<DatePicker
 						style={{ width: '100%' }}
+						format="DD-MM-YYYY"
 						prefix={<CalendarOutlined className="text-gray-500" />}
 						onChange={(date) => {
-							console.log('Ngày chọn:', date ? date.format('YYYY-MM-DD') : null);
+							console.log('Ngày chọn:', date ? date.format('DD-MM-YYYY') : null);
 						}}
 						// defaultValue={dayjs(dayjs(), dateFormatList[0])} format={dateFormatList}
 					// defaultValue={dayjs()}

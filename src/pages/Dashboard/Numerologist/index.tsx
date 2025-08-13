@@ -13,7 +13,7 @@ import { Row, Col, Input, DatePicker, Button, Typography, Card } from "antd";
 const { Title, Paragraph } = Typography;
 
 const Dashboard: React.FC = () => {
-    const [isShowValue, setShowValue] = useState(false)
+    const [isShowValue, setShowValue] = useState<number>(0)
     const [lastName, setLastName] = useState("");
     const [dob, setDob] = useState<any>(null);
     const [today, setToday] = useState<string>('')
@@ -31,7 +31,7 @@ const Dashboard: React.FC = () => {
             const formatday = dob.format("DD/MM/YYYY")
             setShowBirthday(formatday)
             setListData(res.data)
-            setShowValue(true)
+            setShowValue(1)
         }
     };
 
@@ -137,6 +137,8 @@ const Dashboard: React.FC = () => {
                     const formatday = formatDate(birthday)
                     setShowBirthday(formatday)
                     getData()
+                } else {
+                    setShowValue(2)
                 }
 
                 setLastName(lastname)
@@ -149,11 +151,9 @@ const Dashboard: React.FC = () => {
     const getData = async (date?: string) => {
 
         const userString = localStorage.getItem('user')
-        console.log(userString)
+
         if (userString) {
             const parseData = JSON.parse(userString)
-
-            console.log(parseData)
 
             const day = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData?.birthday ? parseData.birthday.split(" ")[0] : ''
 
@@ -164,14 +164,14 @@ const Dashboard: React.FC = () => {
 
             if (res.status) {
                 setListData(res.data)
-                setShowValue(true)
+                setShowValue(1)
             }
         }
     }
 
     return (
         <Layout>
-            {!isShowValue && (
+            {isShowValue === 2 && (
                 <div className='page-numerology page-numerology-none-date'>
                     <div className='space-bg__image'></div>
                     <Row gutter={24} style={{ margin: "0 auto", padding: "24px 12px" }}>
@@ -226,7 +226,7 @@ const Dashboard: React.FC = () => {
                     </Row>
                 </div>
             )}
-            {isShowValue && (
+            {isShowValue === 1 && (
                 <div className='page-numerology'>
 
                     {/* <nav className="breadcrumb__container mb-3">
