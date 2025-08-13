@@ -438,6 +438,14 @@
               }
             }
 
+            @media only screen and (max-width: 580px) {
+              .second-line{
+                width: 203px;
+                top: -21px;
+                left: 39px;
+              }
+            }
+
             .third-line{
               position: absolute;
               transform: rotate(320deg);
@@ -451,6 +459,14 @@
               .third-line{
                 width: 196px;
                 top: -20px;
+              }
+            }
+
+            @media only screen and (max-width: 580px) {
+              .third-line{
+                width: 203px;
+                top: -21px;
+                right: 39px;
               }
             }
 
