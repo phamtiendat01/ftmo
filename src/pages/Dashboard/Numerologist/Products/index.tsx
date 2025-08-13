@@ -55,10 +55,10 @@ function Products() {
 		<Layout>
 			<div className='numerologist-product'>
 				<ProductSlider/>
-				<h1>My Product</h1>
+				<h1 className='title-product'>My Product</h1>
 				<ProductContent data={data1}/>
-				 {/* <h1>YOUR RECOMMENDATIONS</h1>
-				<ProductContent/> */}
+				<h1 className='title-product'>YOUR RECOMMENDATIONS</h1>
+				<ProductContent data={data1}/>
 			</div>
 		</Layout>
 	 );

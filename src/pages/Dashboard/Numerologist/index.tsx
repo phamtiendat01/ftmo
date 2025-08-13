@@ -255,14 +255,14 @@ const Dashboard: React.FC = () => {
                             <img src='/images/border-bottom.png' alt='border'/>
                         </div> */}
                         </div>
-                        <div className="one-option-2colum">
+                        {/* <div className="one-option-2colum">
                             <div className="left-content">Your Name</div>
                             <div className="right-content">{lastName}</div>
                         </div>
                         <div className="one-option-2colum">
                             <div className="left-content">Your Date of Birth</div>
                             <div className="right-content">{showBirthday}</div>
-                        </div>
+                        </div> */}
                         <div className='img-bg-title'>
                             <img src='/images/bg-title-1.png' alt='border' />
                         </div>

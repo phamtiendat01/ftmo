@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import type SliderType from "react-slick";
 import SliderOrig from "react-slick";
+import { CloseOutlined } from '@ant-design/icons';
 
 import './styles.scss'
 
@@ -39,6 +40,29 @@ const ProductContent = ({ data }: ProductContentProps) => {
 		draggable: true,
 		slideClass: "custom",
 		cssEase: "cubic-bezier(0.77, 0, 0.18, 1)",
+		responsive: [
+			{
+				breakpoint: 1400,
+				settings: {
+					slidesToShow: 3,
+					slidesToScroll: 1,
+				}
+			},
+			{
+				breakpoint: 767,
+				settings: {
+					slidesToShow: 2,
+					slidesToScroll: 2,
+				}
+			},
+			// {
+			// 	breakpoint: 376,
+			// 	settings: {
+			// 		slidesToShow: 1,
+			// 		slidesToScroll: 1,
+			// 	}
+			// },
+		]
 		// beforeChange: (current: number, next: number) => {
 		// 	console.log("beforeChange → next:", next);
 		// 	sliderRef.current?.slickGoTo(next);
@@ -63,31 +87,43 @@ const ProductContent = ({ data }: ProductContentProps) => {
 									<div className="content">
 										<span className="title">{item.title}</span>
 										<span className="sub-title">{item.subTitle}</span>
+										<div className="btn-arrow">
+											<img src="./images/icon_arrow.png" alt="icon"/>
+										</div>
 									</div>
-								</div>
+								</div>	
 							</div>
 						</div>
 					))}
 				</Slider>
 			</div>
-			{data.map((item,index)=>(
-				<div className={`main-content ${currentIndex===index ?'selected':''}`}>
+			<div className="main-container">
+				{data.map((item,index)=>(
 					<div
-						className="bg-main"
-						style={{backgroundImage:`url(${item.bg})`}}
+						className={`main-content ${currentIndex===index ?'selected':''}`}
 					>
-						<div className="product-content-header">
-							<span>Over View</span>
-						</div>
-						<div className="content">
-							<h1>{item.title}</h1>
-							<div dangerouslySetInnerHTML={{ __html: item.content }}/>
-							<button>View Free Reading</button>
+						<div
+							className="bg-main"
+							style={{backgroundImage:`url(${item.bg})`}}
+						>
+							<CloseOutlined 
+								className="icon-close"
+								onClick={()=> setCurrentIndex(-1)}
+							/>
+							{/* <div className="product-content-header">
+								<span>Over View</span>
+								<CloseOutlined />
+							</div> */}
+							<div className="content">
+								<h1 className="titlev1">{item.title}</h1>
+								<div className='contentv1'dangerouslySetInnerHTML={{ __html: item.content }}/>
+								<button>View Free Reading</button>
+							</div>
 						</div>
 					</div>
-				</div>
-				
-			))}
+					
+				))}
+			</div>
 		</div>
 	)
 }
