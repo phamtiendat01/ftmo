@@ -1500,7 +1500,33 @@
             h3{
               color: #e9b460;
             }
+
+            svg{
+              position: absolute;
+              top: 1rem;
+              right: 1rem;
+              cursor: pointer;
+            }
           }
+
+          @media only screen and (max-width: 1280px) {
+            .content{
+              width: 500px;
+            }
+          }
+
+          @media only screen and (max-width: 640px) {
+            .content{
+              width: 450px;
+            }
+          }
+
+          @media only screen and (max-width: 480px) {
+            .content{
+              width: 350px;
+            }
+          }
+
 
           .bg-content{
             width: 100%;

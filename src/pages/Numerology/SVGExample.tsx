@@ -374,27 +374,31 @@ export default function SvgExample(props: SvgExampleProp) {
       {isShowPopup !== 0 && <div className="wrap-popup">
         <div className="content">
           {isShowPopup === 1 && <h3>{maturityContent.title}</h3>}
-          {isShowPopup === 1 && <div dangerouslySetInnerHTML={{ __html: maturityContent.content }}/>}
+          {isShowPopup === 1 && <div dangerouslySetInnerHTML={{ __html: maturityContent.content }} />}
           {isShowPopup === 2 && <h3>{lifepathContent.title}</h3>}
-          {isShowPopup === 2 && <div dangerouslySetInnerHTML={{ __html: lifepathContent.content }}/>}
+          {isShowPopup === 2 && <div dangerouslySetInnerHTML={{ __html: lifepathContent.content }} />}
           {isShowPopup === 3 && <h3>{linkConnectionContent.title}</h3>}
-          {isShowPopup === 3 && <div dangerouslySetInnerHTML={{ __html: linkConnectionContent.content }}/>}
+          {isShowPopup === 3 && <div dangerouslySetInnerHTML={{ __html: linkConnectionContent.content }} />}
           {isShowPopup === 4 && <h3>{lifePurposeContent.title}</h3>}
-          {isShowPopup === 4 && <div dangerouslySetInnerHTML={{ __html: lifePurposeContent.content }}/>}
+          {isShowPopup === 4 && <div dangerouslySetInnerHTML={{ __html: lifePurposeContent.content }} />}
           {isShowPopup === 5 && <h3>{birthdayContent.title}</h3>}
-          {isShowPopup === 5 && <div dangerouslySetInnerHTML={{ __html: birthdayContent.content }}/>}
+          {isShowPopup === 5 && <div dangerouslySetInnerHTML={{ __html: birthdayContent.content }} />}
           {isShowPopup === 6 && <h3>{soulContent.title}</h3>}
-          {isShowPopup === 6 && <div dangerouslySetInnerHTML={{ __html: soulContent.content }}/>}
+          {isShowPopup === 6 && <div dangerouslySetInnerHTML={{ __html: soulContent.content }} />}
           {isShowPopup === 7 && <h3>{personalityContent.title}</h3>}
-          {isShowPopup === 7 && <div dangerouslySetInnerHTML={{ __html: personalityContent.content }}/>}
+          {isShowPopup === 7 && <div dangerouslySetInnerHTML={{ __html: personalityContent.content }} />}
           {isShowPopup === 9 && <h3>{passionContent.title}</h3>}
-          {isShowPopup === 9 && <div dangerouslySetInnerHTML={{ __html: passionContent.content }}/>}
+          {isShowPopup === 9 && <div dangerouslySetInnerHTML={{ __html: passionContent.content }} />}
           {isShowPopup === 10 && <h3>{soulPersonalityLinkContent.title}</h3>}
-          {isShowPopup === 10 && <div dangerouslySetInnerHTML={{ __html: soulPersonalityLinkContent.content }}/>}
+          {isShowPopup === 10 && <div dangerouslySetInnerHTML={{ __html: soulPersonalityLinkContent.content }} />}
           {isShowPopup === 11 && <h3>{subconsciousStrengthContent.title}</h3>}
-          {isShowPopup === 11 && <div dangerouslySetInnerHTML={{ __html: subconsciousStrengthContent.content }}/>}
+          {isShowPopup === 11 && <div dangerouslySetInnerHTML={{ __html: subconsciousStrengthContent.content }} />}
           {isShowPopup === 12 && <h3>{alignmentSignalsContent.title}</h3>}
-          {isShowPopup === 12 && <div dangerouslySetInnerHTML={{ __html: alignmentSignalsContent.content }}/>}
+          {isShowPopup === 12 && <div dangerouslySetInnerHTML={{ __html: alignmentSignalsContent.content }} />}
+
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6" onClick={() => setIsShowPopup(0)}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
         </div>
 
         <div className="bg-content" onClick={() => setIsShowPopup(0)} />
