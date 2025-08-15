@@ -13,6 +13,7 @@ const LoginPage = () => {
       email: values.email,  
       password: values.password,
     });
+
     if(res.status) {
       localStorage.setItem('token', res.data.access_token);
       localStorage.setItem('user', JSON.stringify(res.data.info));
