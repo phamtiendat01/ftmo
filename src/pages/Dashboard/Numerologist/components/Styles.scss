@@ -1,5 +1,6 @@
 
 .page-numerology{
+	--primary-color:#e9b460;
 	padding: 0 16px;
 	@media screen and (min-width: 1200px) {
 		.slider-nav{
@@ -38,7 +39,7 @@
 					}
 					.text{
 						margin-top: 3px;
-						color: #FF8906;
+						color: var(--primary-color);
 						text-transform: uppercase;
 						text-align: center;
 						font-size: 15px;
@@ -54,7 +55,7 @@
 				.nav-item{
 					animation: pulsing_img 2.8s ease-in-out infinite;
 					.icon{
-						background-color: #FF9016;
+						background-color: var(--primary-color);
 					}
 					.text{
 						display:none;
@@ -112,7 +113,7 @@
 			.slick-slide.slick-current {
 				.nav-item{
 					.icon{
-						background-color: #FF9016;
+						background-color: var(--primary-color);
 						transform: scale(1);
     					opacity: 1;
 					}
@@ -141,7 +142,7 @@
 				.slick-active{
 					button{
 						&::before{
-							color: #FF8906;
+							color: var(--primary-color);
 							opacity: 1;
 						}
 					}
@@ -183,7 +184,7 @@
 			justify-content: center;
 			position: relative;
 			.date{
-				color: #FF8906;
+				color: var(--primary-color);
 				font-size: 16px;
 				font-weight: 600;
 				white-space: nowrap;
@@ -209,7 +210,7 @@
 				}
 			}
 			.btn-prev{
-				border-right: 1px solid #FF8906;
+				border-right: 1px solid var(--primary-color);
 				position: relative;
 				padding-right: 15px;
 				&::after{
@@ -219,7 +220,7 @@
 					height: 0;
 					border-style: solid;
 					border-width: 2.5px 5px 2.5px 0;
-					border-color: transparent #FF8906 transparent transparent;
+					border-color: transparent var(--primary-color) transparent transparent;
 					right: 0;
 					top: 25px;
 				}
@@ -246,7 +247,7 @@
 				}
 			}
 			.btn-next{
-				border-left: 1px solid #FF8906;
+				border-left: 1px solid var(--primary-color);
 				position: relative;
 				padding-left: 15px;
 				&::after{
@@ -256,7 +257,7 @@
 					height: 0;
 					border-style: solid;
 					border-width: 2.5px 0 2.5px 5px;
-					border-color: transparent transparent transparent #FF8906;
+					border-color: transparent transparent transparent var(--primary-color);
 					left: 0;
 					top: 25px;
 				}
@@ -350,7 +351,7 @@
 					border-radius: 50%;
 					justify-content: center;
 					align-items: center;
-					border: 1px solid #FF8906;
+					border: 1px solid var(--primary-color);
 					&::after {
 						display: none;
 					}
@@ -480,9 +481,8 @@
 			}
 		}
 		&:nth-child(3){
-			.nav-item{					
+			.nav-item{
 				.icon{
-					// background-color: #FF9016;
 					img{
 						height: 40px;
 						@media screen and (max-width: 767px) {
@@ -548,7 +548,7 @@
 			}
 			.text{
 				margin-top: 3px;
-				color: #FF8906;
+				color: var(--primary-color);
 				text-transform: uppercase;
 				text-align: center;
 				font-size: 15px;
@@ -691,7 +691,7 @@ html {
   }
 
   .text-primary {
-      color: #ff8906
+      color: var(--primary-color)
   }
 
   .hand {

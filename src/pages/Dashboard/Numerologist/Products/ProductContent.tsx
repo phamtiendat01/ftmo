@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type SliderType from "react-slick";
 import SliderOrig from "react-slick";
 import { CloseOutlined } from '@ant-design/icons';
+import { Link } from "react-router-dom";
 
 import './styles.scss'
 
@@ -10,12 +11,12 @@ const Slider = SliderOrig as unknown as React.ComponentType<any>;
 
 interface ProductContentProps {
   data: {
+	id: string;
     img: string;
     bg: string;
     title: string;
     subTitle: string;
     content: string;
-    href: string;
   }[];
 }
 
@@ -117,7 +118,9 @@ const ProductContent = ({ data }: ProductContentProps) => {
 							<div className="content">
 								<h1 className="titlev1">{item.title}</h1>
 								<div className='contentv1'dangerouslySetInnerHTML={{ __html: item.content }}/>
-								<button>View Free Reading</button>
+								<button>
+									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
+								</button>
 							</div>
 						</div>
 					</div>

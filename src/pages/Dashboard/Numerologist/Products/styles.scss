@@ -1,5 +1,5 @@
 .numerologist-product{
-	--primary-color:#FF8906;
+	--primary-color:#e9b460;
 	background-color: #fff;
 	padding: 20px 0 0;
 	.slider{
@@ -269,8 +269,12 @@
 							margin-top: 27px;
 							border-radius: 5px;
 							background-color: var(--primary-color);
-							color: #fff;
 							text-transform: uppercase;
+							a{
+								color: #fff;
+								text-decoration: none;
+
+							}
 							// text-decoration: none;
 						}
 					}
@@ -455,5 +459,93 @@
 		// 	opacity: 1;
 		// }
 		
+	}
+}
+.numer-product-detail{
+	--primary-color:#e9b460;
+	background-color: #fff;
+	padding: 20px;
+	@media screen and (max-width:768px) {
+		padding: 10px;
+	}
+	header{
+		text-align: center;
+		.detail-sub-title{
+			font-size: 21px;
+			font-weight: 300;
+		}
+		.detail-title{
+			font-size: 42px;
+			font-weight: 600;
+			line-height: 56px;
+			margin: 21px 0 56px;
+			text-transform: capitalize;
+			color: var(--primary-color);
+		}
+	}
+	.detail-container{
+		font-weight: 300;
+		font-size: 18px;
+		width: 90%;
+		margin: 0 auto;
+		h1{
+			font-size: 25px;
+			font-weight: 700;
+			line-height: 40px;
+			margin-top: 30px;
+			padding: 10px 0;
+			text-align: center;
+			color: var(--primary-color);
+			background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 245, 230, 0.6) 50%, rgba(255, 255, 255, 0) 100%);
+		}
+		h2{
+			font-size: 18px;
+			line-height: 25px;
+		}
+		ul{
+			padding:0;
+		}
+		.grid_5{
+			display: grid;
+			grid-template-columns: repeat(5, 1fr);
+		}
+		.col{
+			width: 50%;
+		}
+		.fl{
+			float: left;
+		}
+		.fr{
+			float: right;
+		}
+	}
+	@media screen and (max-width:768px) {
+		header{
+			.detail-sub-title{
+				font-size: 16px;
+			}
+			.detail-title{
+				font-size: 30px;
+				line-height: 44px;
+				// text-align: start;
+			}
+		}
+		.detail-container{
+			font-size: 16px;
+			width: 100%;
+			h1{
+				font-size: 16px;
+				line-height: 30px;
+			}
+			h2{
+				font-size: 16px;
+			}
+			.grid_5{
+				display: block;
+			}
+			.col{
+				width: 100%;
+			}
+		}
 	}
 }
