@@ -105,12 +105,12 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">My Daily Readings </span>
                       </div>
                     </Link>
-                    <a className="sidebar__link " data-testid="navTicker" id="menuTicker" href="#">
+                    <Link className={`sidebar__link${useLocation().pathname === "/numerology" ? " active" : ""}`} data-testid="navTicker" id="menuTicker" to="/numerology">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ticker"></i>
                         <span className="icon-link__text">My Core Numbers</span>
                       </div>
-                    </a>
+                    </Link>
                     <Link className={`sidebar__link${useLocation().pathname === "/numerologist-products" ? " active" : ""}`} data-testid="navNumerologistproduct" id="menuNumerologistproduct" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" to="/numerologist-products">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--list-reload"></i>
