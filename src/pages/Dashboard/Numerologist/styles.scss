@@ -1,4 +1,5 @@
 .page-numerology{
+    --primary-color: #e9b460;
     position: relative;
     overflow: hidden;
     .space-bg__image{
@@ -30,7 +31,7 @@
                 text-transform: uppercase;
                 font-weight: 700;
                 transition: all 0.3s ease;
-                color: #FF8906;
+                color: var(--primary-color);
                 margin-bottom: 24px;
                 &:hover{
                     cursor: pointer;
@@ -72,7 +73,7 @@
             }
             .right-content {
                 font-weight: 700;
-                color: #FF8906;
+                color: var(--primary-color);
                 flex-grow: 1;
             }
         }
