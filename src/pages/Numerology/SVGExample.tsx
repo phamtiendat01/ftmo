@@ -33,7 +33,7 @@ export default function SvgExample(props: SvgExampleProp) {
   ) => {
     try {
       const res = await mixGetV1(
-        `/api/v1/be/numerology_indices?key=${keyword}&number=${nummer}&locale=vi&page=1&limit=1`
+        `/api/v1/be/numerology_indices?key=${keyword}&number=${nummer}&locale=en&page=1&limit=1`
       )
 
       if (res.status) {
