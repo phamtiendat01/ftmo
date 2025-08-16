@@ -67,11 +67,11 @@ const TabMain = (props: TabMainProp) => {
 		let imgLink = `/images/numerlogist/dailynumberreading_${listData.calculated_number}.png`
 
 		const data = [
-			{ id: 1, img: "/images/numerlogist/diamond.png", title: `${listData.daily_index[1].type} Insight`, mainTitle: listData.daily_index[1].title, content: listData.daily_index[1].description },
-			{ id: 2, img: "/images/numerlogist/star.png", title: `${listData.daily_index[2].type} Insight`, mainTitle: listData.daily_index[2].title, content: listData.daily_index[2].description },
-			{ id: 3, img: imgLink, title: `${listData.daily_index[0].type} Insight`, mainTitle: listData.daily_index[0].title, content: listData.daily_index[0].description },
-			{ id: 4, img: "/images/numerlogist/crystalreading_6_icon.png", title: `${listData.daily_index[3].type} Insight`, mainTitle: listData.daily_index[3].title, content: listData.daily_index[3].description },
-			{ id: 5, img: "/images/numerlogist/planetreading_friday_icon.png", title: `${listData.daily_index[4].type} Insight`, mainTitle: listData.daily_index[4].title, content: listData.daily_index[4].description },
+			{ id: 1, img: "/images/numerlogist/diamond.png", title: `${listData.daily_index[1].type ? listData.daily_index[1].type : '' } Insight`, mainTitle: listData.daily_index[1].title ? listData.daily_index[1].title : '', content: listData.daily_index[1].description ? listData.daily_index[1].description : '' },
+			{ id: 2, img: "/images/numerlogist/star.png", title: `${listData.daily_index[2].type ? listData.daily_index[2].type : '' } Insight`, mainTitle: listData.daily_index[2].title ? listData.daily_index[2].title : '', content: listData.daily_index[2].description ? listData.daily_index[2].description : '' },
+			{ id: 3, img: imgLink, title: `${listData.daily_index[0].type ? listData.daily_index[0].type : '' } Insight`, mainTitle: listData.daily_index[0].title ? listData.daily_index[0].title : '', content: listData.daily_index[0].description ? listData.daily_index[0].description : '' },
+			{ id: 4, img: "/images/numerlogist/crystalreading_6_icon.png", title: `${listData.daily_index[3].type ? listData.daily_index[3].type : '' } Insight`, mainTitle: listData.daily_index[3].title ? listData.daily_index[3].title : '', content: listData.daily_index[3].description ? listData.daily_index[3].description : '' },
+			{ id: 5, img: "/images/numerlogist/planetreading_friday_icon.png", title: `${listData.daily_index[4].type ? listData.daily_index[4].type : '' } Insight`, mainTitle: listData.daily_index[4].title ? listData.daily_index[4].title : '', content: listData.daily_index[4].description ? listData.daily_index[4].description : '' },
 		];
 
 		setnav(data)
@@ -79,21 +79,22 @@ const TabMain = (props: TabMainProp) => {
 		// const title = listData.daily_index.map((item: any) => `YOUR DAILY ${item.type}`)
 
 		const title = [
-			`YOUR DAILY ${listData.daily_index[1].type}`,
-			`YOUR DAILY ${listData.daily_index[2].type}`,
-			`YOUR DAILY ${listData.daily_index[0].type}`,
-			`YOUR DAILY ${listData.daily_index[3].type}`,
-			`YOUR DAILY ${listData.daily_index[4].type}`,
+			`YOUR DAILY ${listData.daily_index[1].type ? listData.daily_index[1].type : ''}`,
+			`YOUR DAILY ${listData.daily_index[2].type ? listData.daily_index[1].type : ''}`,
+			`YOUR DAILY ${listData.daily_index[0].type ? listData.daily_index[1].type : ''}`,
+			`YOUR DAILY ${listData.daily_index[3].type ? listData.daily_index[1].type : ''}`,
+			`YOUR DAILY ${listData.daily_index[4].type ? listData.daily_index[1].type : ''}`,
 		]
 		
 		setListTitle(title)
 
-		const dayNow = formatToLongDate(listData.current_date)
-		const previous = getPreviousDate(listData.current_date);
+		console.log(listData.current_date)
+		const dayNow = formatToLongDate(listData.current_date ? listData.current_date : '2025-08-15')
+		const previous = getPreviousDate(listData.current_date ? listData.current_date : '2025-08-15');
 		setDayPre(previous)
-  	const next = getNextDate(listData.current_date);
+  	const next = getNextDate(listData.current_date ? listData.current_date : '2025-08-15');
 		setDayNext(next)
-		console.log(previous)
+
 		setCurrentDay(dayNow)
 		setPreDay(formatToLongDate(previous))
 		setNextDay(formatToLongDate(next))
