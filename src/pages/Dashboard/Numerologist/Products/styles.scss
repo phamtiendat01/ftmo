@@ -519,6 +519,109 @@
 			float: right;
 		}
 	}
+	.order-box{
+		.ant-card{
+			margin: 20px auto;
+			.ant-card-head{
+				background-color: var(--primary-color);
+				.ant-card-head-title {
+					white-space: wrap;
+					font-size: 27px;
+					color: #fff;
+					text-align: center;
+					margin: 5px 0;
+				}
+				.price-old {
+					position: relative;
+				}
+				.price-old.overlay {
+					&::before{
+						position: absolute;
+						content: "";
+						left: 0;
+						top: 50%;
+						right: 0;
+						border-top: 2px solid white;
+						border-color: inherit;
+						transform: rotate(-30deg);
+					}
+					&::after{
+						position: absolute;
+						content: "";
+						left: 0;
+						top: 50%;
+						right: 0;
+						border-top: 2px solid white;
+						border-color: inherit;
+						transform: rotate(30deg);
+					}
+				}
+			}
+			.ant-card-body{
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				font-weight: 300;
+				font-size: 14px;
+				background: linear-gradient(to bottom, #ffffff 0%, #c1c1c1 100%);
+				.btn-order{
+					background: linear-gradient(to bottom, #fbc357 0%, var(--primary-color) 100%);
+					// filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fbc357', endColorstr='#ea8615',GradientType=0 );
+					// border: 1px solid #D27812;
+					border-radius: 5px;
+					box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+					color: #fff;
+					display: inline-block;
+					font-size: 28px;
+					font-weight: 700;
+					height: 70px;
+					line-height: 70px;
+					margin: 14px auto 20px auto;
+					text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
+					text-decoration: none;
+					text-transform: uppercase;
+					width: 80%;
+					max-width: 300px;
+					&:hover{
+						background: -webkit-linear-gradient(top, #fbda57 0%, #eaa215 100%);
+					}
+				}
+				.text{
+					display: flex;
+					width: fit-content;
+					gap: 5px;
+					.icon-block{
+						flex: 1;
+					}
+				}
+				.pay-list{
+					display: flex;
+					gap: 10px;
+					margin-top: 20px;
+					img{
+						width: 55px;
+						height: 45px;
+						&:hover{
+							cursor: pointer;
+						}
+					}
+				}
+				.secure{
+					margin-top: 20px;
+				}
+				.order-info{
+					margin-top: 20px;
+					display: flex;
+					align-items: center;
+					gap: 15px;
+					.info-img{
+						width: 80px;
+						height: 80px;
+					}
+				}
+			}
+		}
+	}
 	@media screen and (max-width:768px) {
 		header{
 			.detail-sub-title{
@@ -545,6 +648,26 @@
 			}
 			.col{
 				width: 100%;
+			}
+		}
+		.ant-card{
+			width: 100% !important;
+			.ant-card-head{
+				.ant-card-head-title {
+					font-size: 20px !important;
+				}
+			}
+			.ant-card-body .btn-order {
+				font-size: 20px !important;
+				height: 50px !important;
+				line-height: 50px !important;
+				max-width: 250px !important;
+			}
+			.ant-card-body .order-info{
+				display: block !important;
+				.info-img{
+					margin: 0 auto;
+				}
 			}
 		}
 	}
