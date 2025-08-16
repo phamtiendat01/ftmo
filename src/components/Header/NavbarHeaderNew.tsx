@@ -16,6 +16,8 @@ const Sidebar: React.FC = () => {
   const [isOpenSP, setIsOpenSP] = useState(false);
   const [isOpenUD, setIsOpenUD] = useState(false);
   const [isOpenLang, setIsOpenLang] = useState(false);
+  const [isOpenNum, setisOpenNum] = useState(false);
+
 
   const toggleCollapse = () => {
     setIsOpen((prev) => !prev);
@@ -31,6 +33,9 @@ const Sidebar: React.FC = () => {
 
   const toggleCollapseLang = () => {
     setIsOpenLang((prev) => !prev);
+  };
+  const toggleCollapseNum = () => {
+    setisOpenNum((prev) => !prev);
   };
 
   return (
@@ -83,6 +88,40 @@ const Sidebar: React.FC = () => {
               </a>
             </li> */}
 
+            <li className="sidebar__item">
+              <div
+                className={`sidebar__link ${isOpenNum ? "" : "collapsed"}`}
+                onClick={toggleCollapseNum}
+                data-bs-toggle="collapse"
+              >
+                <div className="sidebar__collapse-heading">Trader Identity Blueprint</div>
+              </div>
+              <div className={`sidebar__collapse ${isOpenNum ? "show" : ""}`}>
+                <ul className="collapse__links">
+                  <li className="collapse__item">
+                    <Link className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" to="/numerologist">
+                      <div className="icon-link">
+                        <i className="icon-link__icon fi fi--ecal"></i>
+                        <span className="icon-link__text">My Daily Readings </span>
+                      </div>
+                    </Link>
+                    <a className="sidebar__link " data-testid="navTicker" id="menuTicker" href="#">
+                      <div className="icon-link">
+                        <i className="icon-link__icon fi fi--ticker"></i>
+                        <span className="icon-link__text">My Core Numbers</span>
+                      </div>
+                    </a>
+                    <Link className={`sidebar__link${useLocation().pathname === "/numerologist-products" ? " active" : ""}`} data-testid="navNumerologistproduct" id="menuNumerologistproduct" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" to="/numerologist-products">
+                      <div className="icon-link">
+                        <i className="icon-link__icon fi fi--list-reload"></i>
+                        <span className="icon-link__text">Your Recommendations</span>
+                      </div>
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </li>
+
             <li>
               <a className={`sidebar__link${useLocation().pathname === "/equity-simulator" ? " active" : ""}`} data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
                 <div className="icon-link">
@@ -92,14 +131,26 @@ const Sidebar: React.FC = () => {
                 <i className="link-tooltip link-tooltip--locked"></i>
               </a>
             </li>
+            
 
-            <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="#">
+            {/* <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="/numerologist">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--premium"></i>
-                <span className="icon-link__text">Premium</span>
+                <span className="icon-link__text">Trader Identity Blueprint</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
+            </a></li> */}
+            <li>
+              {/* <a className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/numerologist">
+                <div className="icon-link">
+                  <i className="icon-link__icon fi fi--premium"></i>
+                  <span className="icon-link__text">Trader Identity Blueprint</span>
+                </div>
+                <i className="link-tooltip link-tooltip--locked"></i>
+              </a> */}
+            </li>
+            
+            <li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user"></i>
                 <span className="icon-link__text">Profile</span>
@@ -148,15 +199,6 @@ const Sidebar: React.FC = () => {
                 </div>
 
               </a></li>
-              <li>
-                  <a className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/numerologist">
-                    <div className="icon-link">
-                      <i className="icon-link__icon fi fi--social-media"></i>
-                      <span className="icon-link__text">Numerologist</span>
-                    </div>
-                    <i className="link-tooltip link-tooltip--locked"></i>
-                  </a>
-              </li>
             <li className="sidebar__item">
               <div className="sidebar__separator "></div>
             </li>
@@ -239,7 +281,8 @@ const Sidebar: React.FC = () => {
                   </li>
                 </ul>
               </div>
-            </li><li className="sidebar__item"><div className="sidebar__separator "></div></li><li className="sidebar__item">
+            </li>
+            <li className="sidebar__item"><div className="sidebar__separator "></div></li><li className="sidebar__item">
               <div
                 className={`sidebar__link ${isOpenSP ? "" : "collapsed"}`}
                 onClick={toggleCollapseSP}

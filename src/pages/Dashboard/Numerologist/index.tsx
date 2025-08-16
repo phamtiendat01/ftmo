@@ -13,21 +13,31 @@ import { Row, Col, Input, DatePicker, Button, Typography, Card } from "antd";
 const { Title, Paragraph } = Typography;
 
 const Dashboard: React.FC = () => {
-    const [isShowValue, setShowValue] = useState(false)
+    const [isShowValue, setShowValue] = useState<number>(0)
     const [lastName, setLastName] = useState("");
     const [dob, setDob] = useState<any>(null);
+    const [today, setToday] = useState<string>('')
+    const [showBirthday, setShowBirthday] = useState<string>('')
 
-    const handleSubmit = () => {
-        setShowValue(true);
-        console.log("Last Name:", lastName);
-        console.log("Date of Birth:", dob ? dob.format("DD/MM/YYYY") : "");
+    const handleSubmit = async () => {
+        const res = await mixPostV1('/api/v1/daily-reading', {
+            "birth_date": dob.format("YYYY-MM-DD"),
+            "current_date": today
+        })
+
+        if (res.status) {
+            localStorage.setItem('birthday', dob.format("YYYY-MM-DD"))
+            localStorage.setItem('lastname', lastName)
+            const formatday = dob.format("DD/MM/YYYY")
+            setShowBirthday(formatday)
+            setListData(res.data)
+            setShowValue(1)
+        }
     };
 
     const [activeTab, setActiveTab] = useState<'main' | 'core'>('main')
-    const [isShow, setIsShow] = useState<boolean>(false)
     const [getBirth, setGetBirth] = useState<string>('11/02/2005')
     const [listData, setListData] = useState<any>()
-    const [today, setToday] = useState<string>('')
 
     const handleBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let input = e.target.value.replace(/\D/g, '').slice(0, 8);
@@ -104,102 +114,122 @@ const Dashboard: React.FC = () => {
         const dd = String(today.getDate()).padStart(2, '0');
         const mm = String(today.getMonth() + 1).padStart(2, '0');
         const yyyy = today.getFullYear();
-        const data =  `${yyyy}-${mm}-${dd}`;
+        const data = `${yyyy}-${mm}-${dd}`;
         setToday(data)
     };
 
+    function formatDate(input: string) {
+        const [year, month, day] = input.split("-");
+        return `${day}/${month}/${year}`;
+    }
+
     useEffect(() => {
         getToday()
-        getData()
+        const userString = localStorage.getItem('user')
+
+        if (userString) {
+            try {
+                const parseData = JSON.parse(userString)
+                const lastname = `${parseData.last_name || ''} ${parseData.first_name || ''}`
+
+                if (parseData.birthday || localStorage.getItem('birthday')) {
+                    const birthday = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData.birthday.split(" ")[0]
+                    const formatday = formatDate(birthday)
+                    setShowBirthday(formatday)
+                    getData()
+                } else {
+                    setShowValue(2)
+                }
+
+                setLastName(lastname)
+            } catch (error) {
+                console.error('Lỗi parse JSON user:', error)
+            }
+        }
     }, [])
 
-    const getData = async(date?: string) => {
+    const getData = async (date?: string) => {
 
-        const day = JSON.parse(localStorage.getItem('user') || '{}').birthday
-        console.log(day)
-        function formatDate(dateString: string) {
-            const date = new Date(dateString);
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0'); // tháng bắt đầu từ 0
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
+        const userString = localStorage.getItem('user')
 
-        const getDay = formatDate(day)
-        console.log(getDay)
+        if (userString) {
+            const parseData = JSON.parse(userString)
 
-        const res = await mixPostV1('/api/v1/daily-reading', {
-            "birth_date": getDay, 
-            "current_date": date ? date : today
-        })
+            const day = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData?.birthday ? parseData.birthday.split(" ")[0] : ''
 
-        if (res.status) {
-            setListData(res.data)
-            setIsShow(true)
+            const res = await mixPostV1('/api/v1/daily-reading', {
+                "birth_date": day,
+                "current_date": date ? date : today
+            })
+
+            if (res.status) {
+                setListData(res.data)
+                setShowValue(1)
+            }
         }
     }
 
     return (
         <Layout>
-           { !isShowValue && (
-            <div className='page-numerology page-numerology-none-date'>
-                <div className='space-bg__image'></div>
-                <Row gutter={24} style={{ margin: "0 auto", padding: "24px 12px" }}>
-                    {/* Form bên trái */}
-                    <Col xs={24} md={14}>
-                        <Card style={{ borderRadius: 6 }}>
-                        <Title level={4} style={{ marginBottom: 16 }}>
-                            Discover Your Secrets through Numerology
-                        </Title>
-                        <div style={{ marginBottom: 8, fontWeight: 500 }}>Last Name</div>
-                        <Input
-                            placeholder="Last Name"
-                            style={{ marginBottom: 16, height: 40 }}
-                            value={lastName}
-                            onChange={(e) => setLastName(e.target.value)}
-                        />
+            {isShowValue === 2 && (
+                <div className='page-numerology page-numerology-none-date'>
+                    <div className='space-bg__image'></div>
+                    <Row gutter={24} style={{ margin: "0 auto", padding: "24px 12px" }}>
+                        {/* Form bên trái */}
+                        <Col xs={24} md={14}>
+                            <Card style={{ borderRadius: 6 }}>
+                                <Title level={4} style={{ marginBottom: 16 }}>
+                                    Discover Your Secrets through Numerology
+                                </Title>
+                                <div style={{ marginBottom: 8, fontWeight: 500 }}>Last Name</div>
+                                <Input
+                                    placeholder="Last Name"
+                                    style={{ marginBottom: 16, height: 40 }}
+                                    value={lastName}
+                                    onChange={(e) => setLastName(e.target.value)}
+                                />
 
-                        <div style={{ marginBottom: 8, fontWeight: 500 }}>Date of Birth</div>
-                        <DatePicker
-                            placeholder="Select Date"
-                            format="DD/MM/YYYY"
-                            style={{ width: "100%", height: 40, marginBottom: 20 }}
-                            value={dob}
-                            onChange={(date) => setDob(date)}
-                        />
+                                <div style={{ marginBottom: 8, fontWeight: 500 }}>Date of Birth</div>
+                                <DatePicker
+                                    placeholder="Select Date"
+                                    format="DD/MM/YYYY"
+                                    style={{ width: "100%", height: 40, marginBottom: 20 }}
+                                    value={dob}
+                                    onChange={(date) => setDob(date)}
+                                />
 
-                        <div className="ctrl-btn-decode">
-                          <Button
-                              type="primary"
-                              block
-                              style={{ height: 44, maxWidth: 250, margin: "0 auto" }}
-                              onClick={handleSubmit}
-                          >
-                              DECODE MY PERSONAL YEAR
-                          </Button>
-                        </div>
-                        </Card>
-                    </Col>
+                                <div className="ctrl-btn-decode">
+                                    <Button
+                                        type="primary"
+                                        block
+                                        style={{ height: 44, maxWidth: 250, margin: "0 auto" }}
+                                        onClick={handleSubmit}
+                                    >
+                                        DECODE MY PERSONAL YEAR
+                                    </Button>
+                                </div>
+                            </Card>
+                        </Col>
 
-                    {/* Thông tin bên phải */}
-                    <Col xs={24} md={10} className="mt-767-16px">
-                        <Title level={4} style={{ marginTop: 0 }}>
-                        Numerology – Your Destiny Blueprint
-                        </Title>
-                        <Paragraph style={{ fontSize: 14, color: "#555" }}>
-                        Enter your full name and date of birth to uncover your life roadmap, hidden potential, and
-                        key turning points in this year. This free tool from tracuutuanso.com helps you understand
-                        yourself deeply and make wiser decisions in career, love, and life.
-                        </Paragraph>
-                        <Galaxy />
-                    </Col>
-                </Row>
-            </div>
-          )}
-          { isShowValue && (
-            <div className='page-numerology'>
+                        {/* Thông tin bên phải */}
+                        <Col xs={24} md={10} className="mt-767-16px">
+                            <Title level={4} style={{ marginTop: 0 }}>
+                                Numerology – Your Destiny Blueprint
+                            </Title>
+                            <Paragraph style={{ fontSize: 14, color: "#555" }}>
+                                Enter your full name and date of birth to uncover your life roadmap, hidden potential, and
+                                key turning points in this year. This free tool from tracuutuanso.com helps you understand
+                                yourself deeply and make wiser decisions in career, love, and life.
+                            </Paragraph>
+                            <Galaxy />
+                        </Col>
+                    </Row>
+                </div>
+            )}
+            {isShowValue === 1 && (
+                <div className='page-numerology'>
 
-                {/* <nav className="breadcrumb__container mb-3">
+                    {/* <nav className="breadcrumb__container mb-3">
                     <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>
                     <ul className="breadcrumb" data-breadcrumb-scroll-container="">
                         <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
@@ -209,47 +239,46 @@ const Dashboard: React.FC = () => {
                     </ul>
                     <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
                 </nav> */}
-                {isShow && <div className='space-bg__image'></div>}
+                    <div className='space-bg__image'></div>
 
-                {isShow && <div className='numerologist-container'>
-                    <div className='tab-head'>
-                        <div
-                            className={`tab ${activeTab === 'main' ? 'active' : ''}`}
-                            onClick={() => handleClickTab('main')}
-                        >My Daily Reading</div>
-                        {/* <div
+                    <div className='numerologist-container'>
+                        <div className='tab-head'>
+                            <div
+                                className={`tab ${activeTab === 'main' ? 'active' : ''}`}
+                                onClick={() => handleClickTab('main')}
+                            >My Daily Reading</div>
+                            {/* <div
                             className={`tab ${activeTab === 'core' ? 'active' : ''}`}
                             onClick={() => handleClickTab('core')}
                         >My core <br />numbers</div> */}
-                        {/* <div className='tab-head-border-bottom'>
+                            {/* <div className='tab-head-border-bottom'>
                             <img src='/images/border-bottom.png' alt='border'/>
                         </div> */}
-                    </div>
-                    <div className="one-option-2colum">
-                      <div className="left-content">Your Name</div>
-                      <div className="right-content">PHAN CAO HUÂN</div>
-                    </div>
-                    <div className="one-option-2colum">
-                      <div className="left-content">Your Date of Birth</div>
-                      <div className="right-content">01/01/1990</div>
-                    </div>
-                    <div className='img-bg-title'>
-                      <img src='/images/bg-title-1.png' alt='border'/>
-                    </div>
-                    <div className='tab-content-container'>
-                        {/* <div id='tab-main' className='tab-content active'>
+                        </div>
+                        {/* <div className="one-option-2colum">
+                            <div className="left-content">Your Name</div>
+                            <div className="right-content">{lastName}</div>
+                        </div>
+                        <div className="one-option-2colum">
+                            <div className="left-content">Your Date of Birth</div>
+                            <div className="right-content">{showBirthday}</div>
+                        </div> */}
+                        <div className='img-bg-title'>
+                            <img src='/images/bg-title-1.png' alt='border' />
+                        </div>
+                        <div className='tab-content-container'>
+                            {/* <div id='tab-main' className='tab-content active'>
                             
                         </div>
                         <div id='tab-core' className='tab-content active'>
                             
                         </div> */}
-                        {activeTab === 'main' && <TabMain listData={listData} getData={getData} />}
-                        {/* {activeTab === 'core' && <TabCore />} */}
-                        {/* <MySlider/> */}
+                            {activeTab === 'main' && <TabMain listData={listData} getData={getData} />}
+                            {/* {activeTab === 'core' && <TabCore />} */}
+                            {/* <MySlider/> */}
+                        </div>
                     </div>
-                </div>}
-
-                {/* <div className="left-block-numerlogist">
+                    {/* <div className="left-block-numerlogist">
                     <div className="form-getdata">
                         <div className="title-form">Tra Cứu Số Học Online</div>
                         <div className="wrap-inputs">
@@ -268,8 +297,8 @@ const Dashboard: React.FC = () => {
                         </div>
                     </div>
                 </div> */}
-            </div>
-          )}
+                </div>
+            )}
         </Layout>
     );
 }

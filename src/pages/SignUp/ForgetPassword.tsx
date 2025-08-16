@@ -15,10 +15,10 @@ function ForgetPassword() {
 			{!isShowNotification ? (
 				<Card className="card-custom card-custom-forget">
 					<Typography.Title level={2} className="text-center text-gray-800 mb-6">
-						QUÊN MẬT KHẨU
+						Forgot Password?
 					</Typography.Title>
 					<Text className="block text-center text-gray-800 mb-6 w-fit mx-auto">
-						Nhập email và làm theo hướng dẫn của chúng tôi
+						Submit your email and follow instructions
 					</Text>
 					<Form
 						name='forgetpass-form'
@@ -28,13 +28,13 @@ function ForgetPassword() {
 						>
 							<Form.Item>
 								<Input
-									placeholder="Email"
+									placeholder="Enter email"
 								/>
 							</Form.Item>
 
 							<Form.Item>
 								<Button  onClick={handleSubmit} type="primary" htmlType="submit" block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
-									Gửi
+									Reset Password	
 								</Button>
 							</Form.Item>
 						</Form>
@@ -42,14 +42,14 @@ function ForgetPassword() {
 			): (
 				<Card className="card-custom card-custom-forget">
 					<Typography.Title level={2} className="text-center text-gray-800 mb-6">
-						VUI LÒNG KIỂM TRA EMAIL
+						Check Your Email
 					</Typography.Title>
 					<Text className="block text-center text-gray-800 mb-6 w-fit mx-auto sub-title">
-						Chúng tôi đã gửi hướng dẫn đặt lại mật khẩu vào email <strong>xxx@gmail.com</strong>
+						We’ve sent instructions on how to reset your password to <strong>xxx@gmail.com</strong>
 					</Text>
 					<Text italic className="block text-center text-gray-800 mb-6 w-fit mx-auto">
-						Không nhận được email?&nbsp;
-						<Link className='link' to='/login'>Gửi lại</Link>
+						Email not received?&nbsp;
+						<Link className='link' to='/sign-up'>Resend</Link>
 					</Text>
 				</Card>
 			)}

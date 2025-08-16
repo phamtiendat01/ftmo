@@ -4,7 +4,9 @@ const NavbarHeader: React.FC = () => {
     const [showActions, setShowActions] = useState(false);
     const [showMessages, setShowMessages] = useState(false);
     const [isSidebarShown, setSidebarShown] = useState(false);
-
+    const [username, setUsername] = useState<string>('')
+    const [emailUser, setEmailUser] = useState<string>('')
+    const [avatarLetter, setAvatarLetter] = useState<string>('')
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
     const toggleActions = () => {
@@ -13,6 +15,22 @@ const NavbarHeader: React.FC = () => {
     const toggleMessages = () => {
         setShowMessages((prev) => !prev);
     };
+
+    useEffect(() => {
+        const getUser = localStorage.getItem('user')
+        if (getUser) {
+            try {
+                const user = JSON.parse(getUser)
+                const getUsername = `${user.last_name} ${user.first_name}`
+                const getAvatar = user.last_name.slice(0, 1)
+                setAvatarLetter(getAvatar)
+                setUsername(getUsername)
+                setEmailUser(user.email)
+            } catch (error) {
+                console.error('Lỗi parse JSON:', error)
+            }
+        }
+    }, [])
     // Click outside để ẩn
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -67,10 +85,10 @@ const NavbarHeader: React.FC = () => {
                         <span
                             className="navbar-link nav-item text--medium d-none d-sm-flex cursor-pointer"
                             onClick={toggleActions}
-                        >phan cao</span>
+                        >{ username }</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
                             <img src="" alt="" className="avatar__img d-none" />
-                            <div className="avatar__badge">h</div>
+                            <div className="avatar__badge">{ avatarLetter }</div>
                         </div>
                         <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
                             <div
@@ -174,11 +192,11 @@ const NavbarHeader: React.FC = () => {
                                 </div>
                                 <div className="quick-actions__header-body">
                                     <div className="quick-actions__header-titletext--contrast">
-                                        phan cao huân
+                                        { username }
                                     </div>
                                     <div className="quick-actions__header-subtitle">
                                         <i className="fi fi--user fi--primary quick-actions__header-body-icon"></i>
-                                        <span className="text-break" id="quick-actions-profile-email"> phancaohuan1989@gmail.com</span>
+                                        <span className="text-break" id="quick-actions-profile-email">{ emailUser }</span>
                                     </div>
                                     <div className="quick-actions__header-subtitle">
                                         <i className="fi fi--coin-stack fi--primary quick-actions__header-body-icon"></i>
@@ -234,6 +252,8 @@ const NavbarHeader: React.FC = () => {
                             <div className="quick-actions__footer">
                                 <div onClick={() => {
                                     localStorage.removeItem('token')
+                                    localStorage.removeItem('birthday')
+                                    localStorage.removeItem('lastname')
                                     window.location.href = '/sign-up'
                                 }} className="btn btn-primary w-100" data-clear-local-storage="true">
                                     Log Out

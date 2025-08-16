@@ -13,6 +13,7 @@ const LoginPage = () => {
       email: values.email,  
       password: values.password,
     });
+
     if(res.status) {
       localStorage.setItem('token', res.data.access_token);
       localStorage.setItem('user', JSON.stringify(res.data.info));
@@ -41,35 +42,35 @@ const LoginPage = () => {
           <Form.Item
             name="email"
             label='Email'
-            rules={[{ required: true, message: 'Vui lòng nhập Email!' }]}
+            rules={[{ required: true, message: 'Email is required!' }]}
           >
             <Input
               prefix={<MailOutlined className="text-gray-500" />}
-              placeholder="Email"
+              placeholder="Enter your email address"
               className="rounded-lg"
             />
           </Form.Item>
 
           <Form.Item
             name="password"
-            label='Mật khẩu'
-            rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
+            label='Password'
+            rules={[{ required: true, message: 'Password is required!' }]}
           >
             <Input.Password
               prefix={<LockOutlined className="text-gray-500" />}
-              placeholder="Mật khẩu"
+              placeholder="Enter your password"
               className="rounded-lg"
             />
           </Form.Item>
 
            <div className='remember-forgot'>
-              <Checkbox>Ghi nhớ mật khẩu</Checkbox>
-              <Link to='/forget-password' className='text-blue-600'>Quên mật khẩu</Link>
+              <Checkbox>Remember me</Checkbox>
+              <Link to='/forget-password' className='text-blue-600'>Forgot password?</Link>
           </div>
           
           <Form.Item>
             <Button type="primary" htmlType="submit" block className="btn-submit">
-              Đăng Nhập
+              Sign In
             </Button>
           </Form.Item>
 

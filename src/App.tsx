@@ -11,6 +11,8 @@ import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import MaTrixRiskReward from 'pages/Dashboard/AccountsOverview/MaTrixRiskReward'
 import Numerologist from 'pages/Dashboard/Numerologist';
+import NumberlogistProduct from 'pages/Dashboard/Numerologist/Products';
+import ProductDetail from 'pages/Dashboard/Numerologist/Products/ProductDetail';
 import Login from 'pages/Login'
 import SignUp from 'pages/SignUp'
 import ForgetPassword from 'pages/SignUp/ForgetPassword'
@@ -39,7 +41,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const notLogin = ['/login','/sign-up','/forget-password','/reset-password']
     if (notLogin.includes(location.pathname) === false && !token) {
-      navigate('/login')
+      navigate('/sign-up')
     }
     if (notLogin.includes(location.pathname) === true && token) {
       navigate('/')
@@ -74,6 +76,8 @@ const App: React.FC = () => {
             <Route path="/test" element={<TestHelmet />} />
             <Route path="/numerology" element={<Numerology />} />
             <Route path="/numerologist" element={<Numerologist />} />
+            <Route path="/numerologist-products" element={<NumberlogistProduct />} />
+            <Route path="/numerologist-products/:id" element={<ProductDetail />} />
           </Routes >
         }
       </AccountProvider>

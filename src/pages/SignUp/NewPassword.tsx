@@ -6,7 +6,7 @@ function NewPassword() {
 		<div className="Login-page">
 	  <Card className="card-custom">
 		<Typography.Title level={2} className="text-center text-gray-800 mb-6">
-			ĐẶT LẠI MẬT KHẨU
+			Reset Password
 		</Typography.Title>
 		<Form
 		  name="login_form"
@@ -16,34 +16,34 @@ function NewPassword() {
 		>
 		  <Form.Item
 			name="password"
-			rules={[{ required: true, message: 'Vui lòng nhập mật khẩu mới!' }]}
+			rules={[{ required: true, message: 'New password is required!' }]}
 		  >
 			<Input.Password
 			  // prefix={<UserOutlined className="text-gray-500" />}
-			  placeholder="Nhập mật khẩu mới"
+			  placeholder="Enter new password"
 			  className="rounded-lg"
 			/>
 		  </Form.Item>
 
 		  <Form.Item
 			name="cofirm_password"
-			rules={[{ required: true, message: 'Vui lòng xác nhận mật khẩu mới!' }]}
+			rules={[{ required: true, message: 'Confirm new password is required!' }]}
 		  >
 			<Input.Password
 			  // prefix={<LockOutlined className="text-gray-500" />}
-			  placeholder="Xác nhận mật khẩu mới"
+			  placeholder="Confirm new password"
 			  className="rounded-lg"
 			/>
 		  </Form.Item>
 
 		  <Form.Item>
 			<Button type="primary" htmlType="submit" block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
-			   Đổi mật khẩu
+			   Change Password
 			</Button>
 		  </Form.Item>
 
 		<Text italic className="block text-center text-gray-800 mb-6 w-fit mx-auto">
-				Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua thông báo này.
+			If you didn’t request a password change, please ignore this
 		</Text>
 		</Form>
 	  </Card>

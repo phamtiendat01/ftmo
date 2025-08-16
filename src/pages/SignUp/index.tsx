@@ -3,17 +3,38 @@ import { Link } from 'react-router-dom';
 import FormSignUp from './FormSignUp';
 import './SignUp.scss'
 import LoginPage from 'pages/Login';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 const { Text } = Typography;
 
 
 function SignUp() {
 	const [activeIndex, setActiveIndex]=useState(0)
+	const [regisSuccess, setRegisSuccess] = useState<number>(0)
 
 	const handleClick = (index:number)=>{
 		setActiveIndex(index)
 	}
+
+	useEffect(() => {
+		if (regisSuccess > 0) {
+			toast.success("Đăng ký thành công!", {
+				position: "top-right",
+				autoClose: 3000,
+				hideProgressBar: false,
+				closeOnClick: true,
+				pauseOnHover: true,
+				draggable: true,
+				theme: "colored",
+			})
+		}
+	}, [regisSuccess])
+
 	return <div className="sign-up-page">
+			{/* <div className='logo-box'>
+				<img className='logo' src='./images/logo-lumir-trang_dark.svg' alt='logo'/>
+			</div> */}
 			<div className='signUp-container'>
 				<div className='intro'>
 					<button className='bg-blue-100 flex py-2 px-6 mb-4 btn-destiny'>
@@ -29,7 +50,7 @@ function SignUp() {
 					<p className='text-lg text-gray-600 leading-relaxed'>
 						Numerology is the science that studies the relationship between numbers and financial success. Register to discover the secrets of your trading personality, lucky timing, and investment strategies that suit you.
 					</p>
-					<div className='grid sm:grid-cols-2 gap-4 intro-info'>
+					<div className='grid grid-cols-2 gap-4 intro-info'>
 						<div className='bg-white rounded-xl p-6 shadow-sm border border-gray-100'>
 							<div className='w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3'>
 								<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -67,7 +88,7 @@ function SignUp() {
 					</div>
 					<div className='text-sub'>
 						<Typography.Title level={2} className="text-center text-title mb-6">
-							{activeIndex===0 && 'Welcome Back'}
+							{activeIndex===0 && 'Welcome Lumir'}
 							{activeIndex===1 && 'Create Account'}
 						</Typography.Title>
 						<Text className="block text-center text-sub-title mb-6 w-fit mx-auto">
@@ -78,21 +99,22 @@ function SignUp() {
 					<div className='form'>
 						{activeIndex===0 && <LoginPage/>}
 						
-						{activeIndex===1 && <FormSignUp setActiveIndex={setActiveIndex}/>}
+						{activeIndex===1 && <FormSignUp setActiveIndex={setActiveIndex} setRegisSuccess={setRegisSuccess} regisSuccess={regisSuccess}/>}
 					</div>
 					{activeIndex===0 && (
 						<div className='link-box'>
-								<p>Không có tài khoản?</p>
-								<p className='text-blue-600' onClick={()=>setActiveIndex(1)}>Đăng ký</p>
+								<p>Don't have an account?</p>
+								<p className='text-blue-600' onClick={()=>setActiveIndex(1)}>Create account</p>
 						</div>
 					)}
 					{activeIndex===1 && (
 						<div className='link-box'>
-								<p>Đã có tài khoản?</p>
-								<p className='text-blue-600' onClick={()=>setActiveIndex(0)}>Đăng nhập</p>
+								<p>Already have an account?</p>
+								<p className='text-blue-600' onClick={()=>setActiveIndex(0)}>Sign in now</p>
 						</div>
 					)}
 				</Card>
+				<ToastContainer />
 			</div>
 			
 	</div>;
