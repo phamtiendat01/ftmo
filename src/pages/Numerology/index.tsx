@@ -7,7 +7,7 @@ import Layout from 'Layout'
 const Numerology = () => {
 
   const [getName, setGetName] = useState<string>('Nguyễn văn An')
-  const [getBirth, setGetBirth] = useState<string>('12/12/2000')
+  const [getBirth, setGetBirth] = useState<string>('')
   const [dataList, getDataList] = useState<any>()
 
   const handleBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,8 +96,27 @@ const Numerology = () => {
     }
   }
 
+  function formatDate(dateString:string) {
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // tháng tính từ 0
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+  }
+
   useEffect(() => {
     getData()
+
+    const localeData = localStorage.getItem('user')
+
+    if (localeData) {
+      const handleData = JSON.parse(localeData)
+
+      setGetName(`${handleData.first_name} ${handleData.last_name}`)
+      const handleDate = handleData.birthday ? formatDate(handleData.birthday) : ''
+      setGetBirth(handleDate)
+    }
   }, [])
 
   return (
@@ -137,6 +156,7 @@ const Numerology = () => {
 
             <div className="right-block">
               {dataList && <SvgExample dataList={dataList} />}
+              {!dataList && <p className='text-please-enter'>Please enter your birthday to show your star chart</p>}
             </div>
           </div>
         </div>
