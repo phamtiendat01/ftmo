@@ -1349,6 +1349,7 @@
                     transform: translateY(-50%);
                     background-color: #f4f4f4;
                     padding: 1px 8px;
+                    z-index: 10;
                   }
                 }
               }
@@ -1591,6 +1592,33 @@
                     &:last-child{
                       top: 20px;
                     }
+
+                    &:nth-child(2){
+                      top: 25px;
+                    }
+
+                    &:nth-child(3){
+                      top: 34px;
+                    }
+
+                    &:nth-child(4){
+                      top: 47px;
+                    }
+                    &:nth-child(5) {
+                      top: 53px;
+                    }
+                    &:nth-child(6) {
+                      top: 39px;
+                    }
+                    &:nth-child(8) {
+                      top: 61px;
+                    }
+                    &:nth-child(9) {
+                      top: 38px;
+                    }
+                    &:nth-child(10) {
+                      top: 18px;
+                    }
                   }
                 }
               }
@@ -1611,6 +1639,26 @@
                     }
                     &:nth-child(2){
                       top: 30px;
+                    }
+                  }
+                }
+              }
+            }
+            @media only screen and (max-width: 361px) {
+              .wrap-wave{
+                width: 100%;
+
+                .wrap-nuts{
+                  width: 100%;
+                  position: relative;
+                  top: -75px;
+
+                  .nut{
+                    &:nth-child(2){
+                      top: 27px;
+                    }
+                    &:last-child{
+                      top: 20px;
                     }
                   }
                 }
