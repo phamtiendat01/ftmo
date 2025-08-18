@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import './style.scss'
-import SvgExample from './SVGExample'
+// import SvgExample from './SVGExample'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
+import ScrollUnlocker from './ScrollUnlocker'
 
 const Numerology = () => {
 
   const [getName, setGetName] = useState<string>('Nguyễn văn An')
-  const [getBirth, setGetBirth] = useState<string>('12/12/2000')
+  const [getBirth, setGetBirth] = useState<string>('')
   const [dataList, getDataList] = useState<any>()
+
+  const SvgExample = React.lazy(() => import("./SVGExample"));
 
   const handleBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let input = e.target.value.replace(/\D/g, '').slice(0, 8);
@@ -96,12 +99,32 @@ const Numerology = () => {
     }
   }
 
+  function formatDate(dateString: string) {
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // tháng tính từ 0
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+  }
+
   useEffect(() => {
     getData()
-  }, [])
+
+    const localeData = localStorage.getItem('user')
+
+    if (localeData) {
+      const handleData = JSON.parse(localeData)
+
+      setGetName(`${handleData.first_name} ${handleData.last_name}`)
+      const handleDate = handleData.birthday ? formatDate(handleData.birthday) : ''
+      setGetBirth(handleDate)
+    }
+  }, [getBirth])
 
   return (
     <Layout>
+      <ScrollUnlocker />
       <div className="wrap-page">
         <div className="container">
           <div className="slit-page">
@@ -136,7 +159,15 @@ const Numerology = () => {
             </div>
 
             <div className="right-block">
-              {dataList && <SvgExample dataList={dataList} />}
+              {dataList ? (
+                <Suspense fallback={<div>Loading chart...</div>}>
+                  <SvgExample dataList={dataList} />
+                </Suspense>
+              ) : (
+                <p className="text-please-enter">
+                  Please enter your birthday to show your star chart
+                </p>
+              )}
             </div>
           </div>
         </div>

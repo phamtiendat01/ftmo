@@ -110,6 +110,16 @@
       .right-block{
         flex-basis: 50%;
 
+        .text-please-enter{
+          width: 100%;
+          height: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          text-align: center;
+          font-size: 24px;
+        }
+
         .wrap-chart{
           width: 505px;
           height: 650px;
@@ -312,11 +322,40 @@
             }
           }
 
+          @media only screen and (max-width: 400px) {
+            .first-connect-line{
+              top: 128px;
+              width: 100%;
+            }
+          }
+
+          @media only screen and (max-width: 380px) {
+            .first-connect-line{
+              top: 120px;
+              width: 100%;
+
+              p{
+                width: 193px;
+
+                &:first-child{
+                  transform: rotate(305deg);
+                  position: absolute;
+                  right: 47%;
+                }
+                &:nth-child(2){
+                  position: absolute;
+                  left: 47%;
+                  transform: rotate(55deg);
+                }
+              }
+            }
+          }
+
           .second-circle{
             position: absolute;
             top: 200px;
             width: 100%;
-            z-index: 10;
+            z-index: 20;
             
             .circle-items{
               display: flex;
@@ -572,6 +611,13 @@
                 }
               }
 
+              @media only screen and (max-width: 400px) {
+                .infor-wave {
+                  left: 5.2%;
+                  gap: 5px;
+                }
+              }
+
               .info-wave-bottom{
                 display: flex;
                 position: absolute;
@@ -630,11 +676,25 @@
                   left: 40px;
                 }
               }
+              @media only screen and (max-width: 425px) {
+                .info-wave-bottom {
+                  gap: 18.5%;
+                  left: 32px;
+                }
+              }
             }
 
             @media only screen and (max-width: 480px) {
               .wave-item{
                 width: 75%;
+                top: 0px;
+                left: 49%;
+              }
+            }
+
+            @media only screen and (max-width: 400px) {
+              .wave-item{
+                width: 68%;
                 top: 0px;
                 left: 49%;
               }
@@ -862,6 +922,13 @@
             }
           }
 
+          
+          @media only screen and (max-width: 480px) {
+            .third-circle{
+              z-index: 20;
+            }
+          }
+
           .name-birth-info{
             position: absolute;
             top: 49%;
@@ -939,6 +1006,12 @@
             }
           }
 
+          @media only screen and (max-width: 420px) {
+            .wrap-half-circle{
+              left: 50px;
+            }
+          }
+
           .third-connect-line{
             position: absolute;
             width: 100%;
@@ -979,6 +1052,12 @@
               svg{
                 left: 53%;
                 top: -25px;
+              }
+            }
+            @media only screen and (max-width: 430px) {
+              svg{
+                left: 53%;
+                top: -28px;
               }
             }
           }
@@ -1270,6 +1349,7 @@
                     transform: translateY(-50%);
                     background-color: #f4f4f4;
                     padding: 1px 8px;
+                    z-index: 10;
                   }
                 }
               }
@@ -1469,6 +1549,116 @@
                     &:nth-child(10) {
                       left: 93%;
                       top: 15px;
+                    }
+                  }
+                }
+              }
+            }
+
+            @media only screen and (max-width: 420px) {
+              .wrap-wave{
+                width: 100%;
+
+                .wrap-nuts{
+                  width: 100%;
+                  position: relative;
+                  top: -83px;
+                }
+              }
+            }
+
+            @media only screen and (max-width: 400px) {
+              .wrap-wave{
+                width: 100%;
+
+                .wrap-nuts{
+                  width: 100%;
+                  position: relative;
+                  top: -79px;
+                }
+              }
+            }
+
+            @media only screen and (max-width: 380px) {
+              .wrap-wave{
+                width: 100%;
+
+                .wrap-nuts{
+                  width: 100%;
+                  position: relative;
+                  top: -78px;
+
+                  .nut{
+                    &:last-child{
+                      top: 20px;
+                    }
+
+                    &:nth-child(2){
+                      top: 25px;
+                    }
+
+                    &:nth-child(3){
+                      top: 34px;
+                    }
+
+                    &:nth-child(4){
+                      top: 47px;
+                    }
+                    &:nth-child(5) {
+                      top: 53px;
+                    }
+                    &:nth-child(6) {
+                      top: 39px;
+                    }
+                    &:nth-child(8) {
+                      top: 61px;
+                    }
+                    &:nth-child(9) {
+                      top: 38px;
+                    }
+                    &:nth-child(10) {
+                      top: 18px;
+                    }
+                  }
+                }
+              }
+            }
+
+            @media only screen and (max-width: 370px) {
+              .wrap-wave{
+                width: 100%;
+
+                .wrap-nuts{
+                  width: 100%;
+                  position: relative;
+                  top: -78px;
+
+                  .nut{
+                    &:first-child{
+                      top: 29px;
+                    }
+                    &:nth-child(2){
+                      top: 30px;
+                    }
+                  }
+                }
+              }
+            }
+            @media only screen and (max-width: 361px) {
+              .wrap-wave{
+                width: 100%;
+
+                .wrap-nuts{
+                  width: 100%;
+                  position: relative;
+                  top: -75px;
+
+                  .nut{
+                    &:nth-child(2){
+                      top: 27px;
+                    }
+                    &:last-child{
+                      top: 20px;
                     }
                   }
                 }
