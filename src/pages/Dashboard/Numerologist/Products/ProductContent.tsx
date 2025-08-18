@@ -9,18 +9,7 @@ import './styles.scss'
 
 const Slider = SliderOrig as unknown as React.ComponentType<any>;
 
-interface ProductContentProps {
-  data: {
-	id: string;
-    img: string;
-    bg: string;
-    title: string;
-    subTitle: string;
-    content: string;
-  }[];
-}
-
-const ProductContent = ({ data }: ProductContentProps) => {
+const ProductContent = ({ data, typeC }: any) => {
 	const sliderRef = useRef<SliderType | null>(null);
 	const [currentIndex, setCurrentIndex]=useState<number>(-1)
 
@@ -74,20 +63,20 @@ const ProductContent = ({ data }: ProductContentProps) => {
 	return(
 		<div className="product-content">
 			<div className="main-slider">
-				<Slider ref={sliderRef} {...settingSlider}>
-					{data.map((item,index)=>(
-						<div key={index}>
+				{data.length > 0 && <Slider ref={sliderRef} {...settingSlider}>
+					{data.map((item: any)=>(
+						<div key={item.id}>
 							<div 
-								onClick={()=>handleShow(index)}
-								className={`slider-container ${currentIndex===index ? 'selected':''} ${currentIndex!==-1 ? 'height-154':''}`}
+								onClick={()=>handleShow(item.id)}
+								className={`slider-container ${currentIndex===item.id ? 'selected':''} ${currentIndex!==-1 ? 'height-154':''}`}
 								style={{
-									backgroundImage:`url(${item.img})`,
+									backgroundImage:`url(${item.image_url})`,
 								}}
 							>
-								<div className={`bg-content ${currentIndex===index?'selected':''}`}>
+								<div className={`bg-content ${currentIndex===item.id?'selected':''}`}>
 									<div className="content">
 										<span className="title">{item.title}</span>
-										<span className="sub-title">{item.subTitle}</span>
+										<span className="sub-title">{item.subtitle}</span>
 										<div className="btn-arrow">
 											<img src="./images/icon_arrow.png" alt="icon"/>
 										</div>
@@ -96,16 +85,18 @@ const ProductContent = ({ data }: ProductContentProps) => {
 							</div>
 						</div>
 					))}
-				</Slider>
+				</Slider>}
+				{data.length === 0 && typeC === 1 && <p>No product you choice</p>}
+				{data.length === 0 && typeC === 2 && <p>Please provide your birthday</p>}
 			</div>
 			<div className="main-container">
-				{data.map((item,index)=>(
+				{data.map((item: any)=>(
 					<div
-						className={`main-content ${currentIndex===index ?'selected':''}`}
+						className={`main-content ${currentIndex===item.id ?'selected':''}`}
 					>
 						<div
 							className="bg-main"
-							style={{backgroundImage:`url(${item.bg})`}}
+							style={{backgroundImage:`url(${item.image_url})`}}
 						>
 							<CloseOutlined 
 								className="icon-close"
@@ -117,7 +108,7 @@ const ProductContent = ({ data }: ProductContentProps) => {
 							</div> */}
 							<div className="content">
 								<h1 className="titlev1">{item.title}</h1>
-								<div className='contentv1'dangerouslySetInnerHTML={{ __html: item.content }}/>
+								<div className='contentv1'dangerouslySetInnerHTML={{ __html: item.description }}/>
 								<button>
 									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
 								</button>
