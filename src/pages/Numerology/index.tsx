@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import './style.scss'
-import SvgExample from './SVGExample'
+// import SvgExample from './SVGExample'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
+import ScrollUnlocker from './ScrollUnlocker'
 
 const Numerology = () => {
 
   const [getName, setGetName] = useState<string>('Nguyễn văn An')
   const [getBirth, setGetBirth] = useState<string>('')
   const [dataList, getDataList] = useState<any>()
+
+  const SvgExample = React.lazy(() => import("./SVGExample"));
 
   const handleBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let input = e.target.value.replace(/\D/g, '').slice(0, 8);
@@ -96,7 +99,7 @@ const Numerology = () => {
     }
   }
 
-  function formatDate(dateString:string) {
+  function formatDate(dateString: string) {
     const date = new Date(dateString);
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0"); // tháng tính từ 0
@@ -117,10 +120,11 @@ const Numerology = () => {
       const handleDate = handleData.birthday ? formatDate(handleData.birthday) : ''
       setGetBirth(handleDate)
     }
-  }, [])
+  }, [getBirth])
 
   return (
     <Layout>
+      <ScrollUnlocker />
       <div className="wrap-page">
         <div className="container">
           <div className="slit-page">
@@ -155,8 +159,15 @@ const Numerology = () => {
             </div>
 
             <div className="right-block">
-              {dataList && <SvgExample dataList={dataList} />}
-              {!dataList && <p className='text-please-enter'>Please enter your birthday to show your star chart</p>}
+              {dataList ? (
+                <Suspense fallback={<div>Loading chart...</div>}>
+                  <SvgExample dataList={dataList} />
+                </Suspense>
+              ) : (
+                <p className="text-please-enter">
+                  Please enter your birthday to show your star chart
+                </p>
+              )}
             </div>
           </div>
         </div>
