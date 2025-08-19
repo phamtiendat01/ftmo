@@ -83,7 +83,7 @@ export default function SvgExample(props: SvgExampleProp) {
             </svg>
             <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>{dataList.numerology_indices.maturity.number}</p>
           </div>
-          <p className="first-title">Trưởng thành</p>
+          <p className="first-title">Maturity</p>
           <div className="slit-first-circlee">
             <div className="block-item">
               <p>CB</p>
@@ -140,7 +140,7 @@ export default function SvgExample(props: SvgExampleProp) {
                   strokeWidth={2}
                 />
               </svg>
-              <p>Sứ mệnh</p>
+              <p>Mission</p>
               <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>{dataList.numerology_indices.life_purpose.number}</span>
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>
             <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>{dataList.numerology_indices.birth_day.number}</p>
-            <span>Ngày sinh</span>
+            <span>Birthday</span>
           </div>
           <div className="wrap-circle">
             <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>
@@ -228,7 +228,7 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>
             <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>{dataList.numerology_indices.soul.number}</p>
-            <span className="span-nth-second">Linh hồn</span>
+            <span className="span-nth-second">Soul</span>
           </div>
           <div className="wrap-circle">
             <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>
@@ -268,7 +268,7 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="fourth-circle">
           <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(9)}>
-            <div className="rectangle">Đam Mê</div>
+            <div className="rectangle">Passion</div>
             <p>{dataList.numerology_indices.passion.number}</p>
           </div>
           <div className="wrap-circle-img">

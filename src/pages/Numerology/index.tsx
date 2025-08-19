@@ -138,21 +138,21 @@ const Numerology = () => {
         <div className="container">
           <div className="slit-page">
             <div className="left-block">
-              <h6>BEQ FAMILY SỐ HỌC</h6>
+              <h6>BEQ Family Numerology</h6>
               <h1>
-                Khám Phá <br />
-                <span>Con Số Cá Nhân</span> <br />
-                Bí Mật Tên Và Ngày Sinh
+                Explore <br />
+                <span>Personal Number</span> <br />
+                Secrets of Name and Date of Birth
               </h1>
               <div className="form-getdata">
-                <div className="title-form">Tra Cứu Số Học Online</div>
+                <div className="title-form">Online Numerology Lookup</div>
                 <div className="wrap-inputs">
                   <div className="name-input">
-                    <label htmlFor="">Họ Tên</label>
+                    <label htmlFor="">Full Name</label>
                     <input type="text" value={getName} onChange={(e) => setGetName(e.target.value)} />
                   </div>
                   <div className="birth-input">
-                    <label htmlFor="">Sinh nhật</label>
+                    <label htmlFor="">Birthday</label>
                     <input type="text" value={getBirth} onChange={handleBirthChange} />
                   </div>
                 </div>
@@ -161,7 +161,7 @@ const Numerology = () => {
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                     </svg>
-                    Tra cứu ngay
+                    Check Now
                   </button>
                 </div>
               </div>
