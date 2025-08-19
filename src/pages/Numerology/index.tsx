@@ -3,7 +3,7 @@ import './style.scss'
 // import SvgExample from './SVGExample'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
-import ScrollUnlocker from './ScrollUnlocker'
+import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker'
 
 const Numerology = () => {
 

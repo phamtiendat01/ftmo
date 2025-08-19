@@ -10,6 +10,7 @@ import TabCore from './components/TabCore';
 import Galaxy from './components/Galaxy';
 import { mixPostV1 } from 'services/mixin';
 import { Row, Col, Input, DatePicker, Button, Typography, Card } from "antd";
+import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
 const { Title, Paragraph } = Typography;
 
 const Dashboard: React.FC = () => {
@@ -171,6 +172,7 @@ const Dashboard: React.FC = () => {
 
     return (
         <Layout>
+            <ScrollUnlocker />
             {isShowValue === 2 && (
                 <div className='page-numerology page-numerology-none-date'>
                     <div className='space-bg__image'></div>

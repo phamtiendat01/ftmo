@@ -7,6 +7,7 @@ import "slick-carousel/slick/slick-theme.css";
 import './styles.scss'
 import { useEffect, useState } from 'react';
 import { mixGetV1 } from 'services/mixin';
+import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
 
 interface productProps {
 	id: number
@@ -77,6 +78,7 @@ function Products() {
 
 	return (
 		<Layout>
+			<ScrollUnlocker />
 			<div className='numerologist-product'>
 				{product2.length > 0 && <ProductSlider products={product2} />}
 				<h1 className='title-product'>My Product</h1>

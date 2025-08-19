@@ -92,6 +92,7 @@ const ProductContent = ({ data, typeC }: any) => {
 			<div className="main-container">
 				{data.map((item: any)=>(
 					<div
+						key={item.id}
 						className={`main-content ${currentIndex===item.id ?'selected':''}`}
 					>
 						<div
