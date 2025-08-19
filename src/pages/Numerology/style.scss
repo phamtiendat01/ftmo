@@ -52,11 +52,25 @@
             display: flex;
 
             .name-input{
-              flex-basis: 60%;
+              flex-basis: 45%;
             }
 
             .birth-input{
-              flex-basis: 40%;
+              flex-basis: 55%;
+
+              .ant-picker{
+                padding: 0;
+
+                .ant-picker-input{
+                  input{
+                    background-color: #f4f4f4;
+                  }
+                  
+                  .ant-picker-suffix{
+                    display: none;
+                  }
+                }
+              }
             }
 
             .name-input, .birth-input{

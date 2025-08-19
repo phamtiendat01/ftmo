@@ -3,101 +3,43 @@ import './style.scss'
 // import SvgExample from './SVGExample'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
+import dayjs from 'dayjs'
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker'
+import { Form, DatePicker, Tooltip } from 'antd';
+import { CalendarOutlined, InfoCircleOutlined, } from '@ant-design/icons';
 
 const Numerology = () => {
 
   const [getName, setGetName] = useState<string>('Nguyễn văn An')
   const [getBirth, setGetBirth] = useState<string>('')
   const [dataList, getDataList] = useState<any>()
+  const [today, setToday] = useState<string>('')
 
   const SvgExample = React.lazy(() => import("./SVGExample"));
 
-  const handleBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.target.value.replace(/\D/g, '').slice(0, 8);
-
-    let day = '';
-    let month = '';
-    let year = '';
-
-    if (input.length >= 2) {
-      day = input.slice(0, 2);
-      let dayNum = parseInt(day);
-      if (dayNum > 31) day = '31';
-    } else {
-      day = input.slice(0, input.length);
-    }
-
-    if (input.length >= 4) {
-      month = input.slice(2, 4);
-      let monthNum = parseInt(month);
-      if (monthNum > 12) month = '12';
-    } else if (input.length > 2) {
-      month = input.slice(2);
-    }
-
-    if (input.length > 4) {
-      year = input.slice(4);
-    }
-
-    // Kiểm tra ngày hợp lệ
-    if (day && month && year.length >= 4) {
-      const dayNum = parseInt(day);
-      const monthNum = parseInt(month);
-      const yearNum = parseInt(year);
-
-      const maxDay = getMaxDayOfMonth(monthNum, yearNum);
-      if (dayNum > maxDay) {
-        day = String(maxDay).padStart(2, '0');
-      }
-    }
-
-    // Format lại
-    let formatted = '';
-    if (input.length <= 2) {
-      formatted = day;
-    } else if (input.length <= 4) {
-      formatted = `${day}/${month}`;
-    } else {
-      formatted = `${day}/${month}/${year}`;
-    }
-
-    setGetBirth(formatted);
-  };
-
-  const getMaxDayOfMonth = (month: number, year: number): number => {
-    if (month === 2) {
-      return isLeapYear(year) ? 29 : 28;
-    } else if ([4, 6, 9, 11].includes(month)) {
-      return 30;
-    } else {
-      return 31;
-    }
-  };
-
-  const isLeapYear = (year: number): boolean => {
-    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const getToday = () => {
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2, '0');
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const yyyy = today.getFullYear();
+    setToday(`${dd}/${mm}/${yyyy}`);
   };
 
   const getData = async () => {
-    const getToday = (): string => {
-      const today = new Date();
-      const dd = String(today.getDate()).padStart(2, '0');
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const yyyy = today.getFullYear();
-      return `${dd}/${mm}/${yyyy}`;
-    };
-
     // const res = await mixPostV1('/api/v1/pwi/calculate', {
     //   full_name: getName,
     //   date_of_birth: getBirth,
     //   current_date: getToday
     // })
 
+    console.log(getBirth, today)
+
+    const newDate = getBirth.replaceAll("-", "/");
+
     const res = await mixPostV1('/api/v1/numerology/calculate', {
       full_name: getName,
-      date_of_birth: getBirth,
-      current_date: getToday,
+      date_of_birth: newDate,
+      current_date: today,
       locale: 'en'
     })
 
@@ -115,8 +57,9 @@ const Numerology = () => {
     return `${day}/${month}/${year}`;
   }
 
-  useEffect(() => {
+  const handleDataDate = () => {
     const localeData = localStorage.getItem('user')
+    getToday()
 
     if (localeData) {
       const handleData = JSON.parse(localeData)
@@ -124,10 +67,16 @@ const Numerology = () => {
       setGetName(`${handleData.first_name} ${handleData.last_name}`)
       const handleDate = handleData.birthday ? formatDate(handleData.birthday) : ''
       setGetBirth(handleDate)
+    }
+  }
 
-      if (getBirth) {
-        getData()
-      }
+  useEffect(() => {
+    handleDataDate()
+  }, [])
+
+  useEffect(() => {
+    if (getBirth) {
+      getData()
     }
   }, [getBirth])
 
@@ -153,7 +102,15 @@ const Numerology = () => {
                   </div>
                   <div className="birth-input">
                     <label htmlFor="">Birthday</label>
-                    <input type="text" value={getBirth} onChange={handleBirthChange} />
+                    {/* <input type="text" value={getBirth} onChange={handleBirthChange} /> */}
+                    <DatePicker
+                      style={{ width: '100%' }}
+                      format="DD-MM-YYYY"
+                      value={getBirth ? dayjs(getBirth, "DD/MM/YYYY") : null}
+                      onChange={(_, dateString) => {
+                        setGetBirth(dateString as string);
+                      }}
+                    />
                   </div>
                 </div>
                 <div className="wrap-btn-search">

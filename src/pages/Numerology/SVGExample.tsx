@@ -49,7 +49,7 @@ export default function SvgExample(props: SvgExampleProp) {
   }
 
   useEffect(() => {
-    if (dataList && countEnter > 0) {
+    if (dataList) {
       getData('maturity', setMaturityContent, dataList.numerology_indices.maturity.number)
       getData('life_path', setLifepathContent, dataList.numerology_indices.life_path.number)
       getData('link_connection', setLinkConnectionContent, dataList.numerology_indices.link_connection.number)
@@ -57,7 +57,7 @@ export default function SvgExample(props: SvgExampleProp) {
       getData('birth_day', setBirthdayContent, dataList.numerology_indices.birth_day.number)
       getData('soul', setSoulContent, dataList.numerology_indices.soul.number)
       getData('personality', setPersonalityContent, dataList.numerology_indices.personality.number)
-      getData('passion', setPassionContent, dataList.numerology_indices.passion.number)
+      getData('passion', setPassionContent, dataList.numerology_indices.passion[0].number)
       getData('soul_personality_link', setSoulPersonalityLinkContent, dataList.numerology_indices.soul_personality_link.number)
       getData('subconscious_strength', setSubconsciousStrengthContent, dataList.numerology_indices.subconscious_strength.number)
       getData('alignment_signals', setAlignmentSignalsContent, dataList.numerology_indices.alignment_signals.personal_year.number)
