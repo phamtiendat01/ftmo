@@ -88,10 +88,17 @@ const Numerology = () => {
       return `${dd}/${mm}/${yyyy}`;
     };
 
-    const res = await mixPostV1('/api/v1/pwi/calculate', {
+    // const res = await mixPostV1('/api/v1/pwi/calculate', {
+    //   full_name: getName,
+    //   date_of_birth: getBirth,
+    //   current_date: getToday
+    // })
+
+    const res = await mixPostV1('/api/v1/numerology/calculate', {
       full_name: getName,
       date_of_birth: getBirth,
-      current_date: getToday
+      current_date: getToday,
+      locale: 'en'
     })
 
     if (res.success) {
@@ -109,8 +116,6 @@ const Numerology = () => {
   }
 
   useEffect(() => {
-    getData()
-
     const localeData = localStorage.getItem('user')
 
     if (localeData) {
@@ -119,6 +124,10 @@ const Numerology = () => {
       setGetName(`${handleData.first_name} ${handleData.last_name}`)
       const handleDate = handleData.birthday ? formatDate(handleData.birthday) : ''
       setGetBirth(handleDate)
+
+      if (getBirth) {
+        getData()
+      }
     }
   }, [getBirth])
 
@@ -159,7 +168,7 @@ const Numerology = () => {
             </div>
 
             <div className="right-block">
-              {dataList ? (
+              {dataList && getBirth ? (
                 <Suspense fallback={<div>Loading chart...</div>}>
                   <SvgExample dataList={dataList} />
                 </Suspense>
