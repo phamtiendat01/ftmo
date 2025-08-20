@@ -43,9 +43,15 @@ function Products() {
 			const getDate = formatDate(dataDate)
 			const res = await mixGetV1(`/api/v1/be/products?locale=en&date_of_birth=${getDate}`)
 
+			const res2 = await mixGetV1(`/api/v1/be/featured_products?locale=en&page=1&limit=3&date_of_birth=${getDate}`)
+
 			if (res.status) {
 				setProducts(res.data.items)
 				setProducts2(res.data.items.slice(0, 3))
+			}
+
+			if (res2.status) {
+				setProducts2(res2.data.items)
 			}
 		}
 	}
@@ -58,7 +64,19 @@ function Products() {
 			const res = await mixGetV1(`/api/v1/be/orders?locale=en&user_id=${data.id}`)
 
 			if (res.status) {
-				setBoughtProducts(res.data.items)
+
+				const handleData = res.data.items.map((item: any) => ({
+					created_at: item.created_at,
+					description: item.product.description,
+					id: item.product.id,
+					image: item.product.image,
+					image_url: item.product.image,
+					subtitle: item.product.subtitle,
+					title: item.product.title,
+					updated_at: item.updated_at
+				}))
+
+				setBoughtProducts(handleData)
 			}
 		}
 	}
