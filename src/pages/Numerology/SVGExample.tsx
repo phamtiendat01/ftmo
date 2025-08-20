@@ -171,20 +171,20 @@ export default function SvgExample(props: SvgExampleProp) {
               </div>
               <div className="wrap-number-info">
                 <div className="text-info">
-                  <p>{dataList.numerology_indices.challenge.challenge_1.number}</p>
                   <p>{dataList.numerology_indices.milestone_phase.milestone_1.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_1.number}</p>
                 </div>
                 <div className="text-info">
-                  <p>{dataList.numerology_indices.challenge.challenge_2.number}</p>
                   <p>{dataList.numerology_indices.milestone_phase.milestone_2.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_2.number}</p>
                 </div>
                 <div className="text-info">
-                  <p>{dataList.numerology_indices.challenge.challenge_3.number}</p>
                   <p>{dataList.numerology_indices.milestone_phase.milestone_3.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_3.number}</p>
                 </div>
                 <div className="text-info">
-                  <p>{dataList.numerology_indices.challenge.challenge_4.number}</p>
                   <p>{dataList.numerology_indices.milestone_phase.milestone_4.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_4.number}</p>
                 </div>
               </div>
             </div>

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { mixGetV1, mixPostV1 } from "services/mixin";
+import { ToastContainer, toast } from "react-toastify";
 
 const NavbarHeader: React.FC = () => {
     const [showActions, setShowActions] = useState(false);
@@ -7,6 +9,8 @@ const NavbarHeader: React.FC = () => {
     const [username, setUsername] = useState<string>('')
     const [emailUser, setEmailUser] = useState<string>('')
     const [avatarLetter, setAvatarLetter] = useState<string>('')
+    const [idLast, setIdLast] = useState<number>()
+
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
     const toggleActions = () => {
@@ -15,6 +19,47 @@ const NavbarHeader: React.FC = () => {
     const toggleMessages = () => {
         setShowMessages((prev) => !prev);
     };
+
+    const getIdLast = async () => {
+        const res = await mixGetV1('/api/v1/be/point_ledger')
+
+        if (res.status) {
+            setIdLast(res.data.items[0].id)
+        }
+    }
+
+    const buyPoint = async () => {
+        getIdLast()
+
+        const localeData = localStorage.getItem('user')
+
+        if (localeData) {
+            const id = JSON.parse(localeData).id
+
+            const res = await mixPostV1('/api/v1/be/point_ledger/purchase', {
+                "user_id": id,
+                "provider": "bank_transfer",
+                "amount_cents": 1000000,
+                "currency": "VND",
+                "status": "succeeded",
+                "idempotency_key": `purchase_${idLast}`,
+                "meta": { "note": "Topup 1000k" }
+            })
+
+            if (res.status) {
+                toast.success('Purched point successful', {
+                    position: "top-right",
+                    autoClose: 3000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            }
+        }
+    }
 
     useEffect(() => {
         const getUser = localStorage.getItem('user')
@@ -85,10 +130,10 @@ const NavbarHeader: React.FC = () => {
                         <span
                             className="navbar-link nav-item text--medium d-none d-sm-flex cursor-pointer"
                             onClick={toggleActions}
-                        >{ username }</span>
+                        >{username}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
                             <img src="" alt="" className="avatar__img d-none" />
-                            <div className="avatar__badge">{ avatarLetter }</div>
+                            <div className="avatar__badge">{avatarLetter}</div>
                         </div>
                         <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
                             <div
@@ -192,11 +237,11 @@ const NavbarHeader: React.FC = () => {
                                 </div>
                                 <div className="quick-actions__header-body">
                                     <div className="quick-actions__header-titletext--contrast">
-                                        { username }
+                                        {username}
                                     </div>
                                     <div className="quick-actions__header-subtitle">
                                         <i className="fi fi--user fi--primary quick-actions__header-body-icon"></i>
-                                        <span className="text-break" id="quick-actions-profile-email">{ emailUser }</span>
+                                        <span className="text-break" id="quick-actions-profile-email">{emailUser}</span>
                                     </div>
                                     <div className="quick-actions__header-subtitle">
                                         <i className="fi fi--coin-stack fi--primary quick-actions__header-body-icon"></i>
@@ -249,6 +294,11 @@ const NavbarHeader: React.FC = () => {
                                     </li>
                                 </ul>
                             </div>
+                            <div className="quick-actions__footer" style={{ padding: "0 24px" }}>
+                                <div className="btn btn-primary w-100" data-clear-local-storage="true" onClick={buyPoint}>
+                                    Buy Point
+                                </div>
+                            </div>
                             <div className="quick-actions__footer">
                                 <div onClick={() => {
                                     localStorage.removeItem('token')
@@ -263,6 +313,7 @@ const NavbarHeader: React.FC = () => {
                     </div>
                 </div>
             </div>
+            <ToastContainer />
         </nav>
     );
 }
