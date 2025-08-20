@@ -1,6 +1,7 @@
 import Layout from 'Layout'
 import ProductSlider from './ProductSlider';
 import ProductContent from './ProductContent';
+import ProductContent2 from './ProductContent2';
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -47,7 +48,8 @@ function Products() {
 
 			if (res.status) {
 				setProducts(res.data.items)
-				setProducts2(res.data.items.slice(0, 3))
+				// console.log(res.data.items)
+				// setProducts2(res.data.items.slice(0, 3))
 			}
 
 			if (res2.status) {
@@ -67,12 +69,12 @@ function Products() {
 
 				const handleData = res.data.items.map((item: any) => ({
 					created_at: item.created_at,
-					description: item.product.description,
-					id: item.product.id,
-					image: item.product.image,
-					image_url: item.product.image,
-					subtitle: item.product.subtitle,
-					title: item.product.title,
+					description: item.product ? item.product.description : '',
+					id: item.product ? item.product.id : '',
+					image: item.product ? item.product.image : '',
+					image_url: item.product ? item.product.image : '',
+					subtitle: item.product ? item.product.subtitle : '',
+					title: item.product ? item.product.title : '',
 					updated_at: item.updated_at
 				}))
 
@@ -102,7 +104,7 @@ function Products() {
 				<h1 className='title-product'>My Product</h1>
 				<ProductContent data={boughtProducts} typeC={1} />
 				<h1 className='title-product'>YOUR RECOMMENDATIONS</h1>
-				<ProductContent data={products} typeC={2} />
+				<ProductContent2 data={products} typeC={2} />
 			</div>
 		</Layout>
 	);

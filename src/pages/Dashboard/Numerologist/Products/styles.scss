@@ -283,7 +283,9 @@
 			.main-content.selected{
 				display: block;
 				animation: slideInContent 0.8s ease-in-out forwards;
-				height: 30vw;
+				height: max-content;
+				padding: 12px 0;
+				// height: 30vw;
 				// opacity: 1;
 				// visibility: visible;
 				// transform: translateY(0);	
