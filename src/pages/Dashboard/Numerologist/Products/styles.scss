@@ -181,6 +181,8 @@
 					}
 					.slider-container.selected{
 						position: relative;
+						height: max-content;
+						padding: 8px 0;
 						border: 4px solid var(--primary-color);
 						.bg-content{
 							opacity: 1;
@@ -223,6 +225,7 @@
 				.bg-main{
 					position: relative;
 					display: flex;
+					gap: 16px;
 					align-items: center;
 					height: 100%;
 					width: 100%;
@@ -277,6 +280,16 @@
 							}
 							// text-decoration: none;
 						}
+					}
+
+					.wrap-img{
+						width: 50%;
+					}
+				}
+
+				@media only screen and (max-width: 600px) {
+					.bg-main {
+						flex-direction: column;
 					}
 				}
 			}

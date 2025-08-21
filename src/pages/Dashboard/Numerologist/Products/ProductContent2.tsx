@@ -103,7 +103,7 @@ const ProductContent = ({ data, typeC }: any) => {
 					>
 						<div
 							className="bg-main"
-							style={{ backgroundImage: `url(${item.image_url})` }}
+							style={{ backgroundImage: `url(${item.banner_image})` }}
 						>
 							<CloseOutlined
 								className="icon-close"
@@ -118,14 +118,18 @@ const ProductContent = ({ data, typeC }: any) => {
 								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction.description).description }} />} */}
 								{detailData?.map((item2: any) => (
 									<div>
-										<h3>{item2.title}</h3>
-										<div dangerouslySetInnerHTML={{ __html: item2.description}} />
+										{/* <h3>{item2.title}</h3> */}
+										<div dangerouslySetInnerHTML={{ __html: item2.subtitle}} />
 									</div>
 								))}
 								{/* <div className='contentv1'>{item.subtitle}</div> */}
 								<button>
 									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
 								</button>
+							</div>
+
+							<div className="wrap-img">
+								<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
 							</div>
 						</div>
 					</div>

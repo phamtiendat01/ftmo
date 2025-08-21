@@ -91,7 +91,7 @@ function ProductDetail() {
                 {desc?.map((item2: any) => (
                     <div>
                         <h3>{item2.title}</h3>
-                        <div dangerouslySetInnerHTML={{ __html: item2.description }} />
+                        <div dangerouslySetInnerHTML={{ __html: item2.content }} />
                     </div>
                 ))}
                 <div className='order-box'>
