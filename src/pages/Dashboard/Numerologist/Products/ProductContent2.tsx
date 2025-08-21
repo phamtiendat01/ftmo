@@ -14,9 +14,11 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [currentIndex, setCurrentIndex] = useState<number>(-1)
 	const [detailData, setDetailData] = useState<any>()
 
-	const handleShow = (index: number, data: any) => {
-		if (data) {
-			setDetailData(JSON.parse(data.introduction))
+	console.log(data[0])
+
+	const handleShow = (index: number, dataSelect: any) => {
+		if (dataSelect) {
+			setDetailData(JSON.parse(dataSelect))
 		}
 		setCurrentIndex(index)
 	}
@@ -71,7 +73,7 @@ const ProductContent = ({ data, typeC }: any) => {
 					{data.map((item: any) => (
 						<div key={item.id}>
 							<div
-								onClick={() => handleShow(item.id, item)}
+								onClick={() => handleShow(item.id, item.introduction)}
 								className={`slider-container ${currentIndex === item.id ? 'selected' : ''} ${currentIndex !== -1 ? 'height-154' : ''}`}
 								style={{
 									backgroundImage: `url(${item.image_url})`,
