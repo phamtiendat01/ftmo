@@ -1,6 +1,5 @@
 import { Card } from 'antd';
 import Layout from 'Layout'
-import { dataHTML } from './MockData'
 import './styles.scss'
 import { useParams } from "react-router-dom";
 import { mixGetV1, mixPostV1 } from 'services/mixin';
@@ -18,7 +17,6 @@ function ProductDetail() {
 
         if (res.status) {
             setDetailData(res.data)
-            console.log(res.data)
             const getDesc = res.data.description ? JSON.parse(res.data.description) : ''
 
             setDesc(getDesc)
