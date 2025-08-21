@@ -14,8 +14,6 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [currentIndex, setCurrentIndex] = useState<number>(-1)
 	const [detailData, setDetailData] = useState<any>()
 
-	console.log(data[0])
-
 	const handleShow = (index: number, dataSelect: any) => {
 		if (dataSelect) {
 			setDetailData(JSON.parse(dataSelect))
@@ -24,8 +22,9 @@ const ProductContent = ({ data, typeC }: any) => {
 	}
 
 	const settingSlider = {
+		slidesToScroll: 1,
+		centerMode: false,  
 		slidesToShow: 4,
-		slidesToScroll: 4,
 		dots: false,
 		arrows: true,
 		fade: false,
@@ -69,7 +68,7 @@ const ProductContent = ({ data, typeC }: any) => {
 	return (
 		<div className="product-content">
 			<div className="main-slider">
-				{data.length > 0 && <Slider ref={sliderRef} {...settingSlider}>
+				{data.length > 0 && <Slider ref={sliderRef} {...settingSlider} className="force-left">
 					{data.map((item: any) => (
 						<div key={item.id}>
 							<div

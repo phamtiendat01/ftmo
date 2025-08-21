@@ -710,3 +710,14 @@
 		}
 	}
 }
+
+.force-left .slick-track {
+	display: flex !important;
+	justify-content: flex-start !important;
+	transform: translate3d(0, 0, 0) !important; // ép bỏ translate auto-center
+	margin: 0;
+}
+
+.force-left .slick-slide {
+	float: none !important;
+}
