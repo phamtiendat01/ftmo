@@ -42,14 +42,12 @@ function Products() {
 			const data = JSON.parse(localData)
 			const dataDate = data.birthday !== null ? data.birthday : ''
 			const getDate = formatDate(dataDate)
-			const res = await mixGetV1(`/api/v1/be/products?locale=en&date_of_birth=${getDate}`)
+			const res = await mixGetV1(`/api/v1/be/products?locale=en`)
 
-			const res2 = await mixGetV1(`/api/v1/be/featured_products?locale=en&page=1&limit=3&date_of_birth=${getDate}`)
+			const res2 = await mixGetV1('/api/v1/be/products?locale=en&page=1&limit=3')
 
 			if (res.status) {
 				setProducts(res.data.items)
-				// console.log(res.data.items)
-				// setProducts2(res.data.items.slice(0, 3))
 			}
 
 			if (res2.status) {
