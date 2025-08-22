@@ -18,7 +18,6 @@ function ProductDetail() {
         if (res.status) {
             setDetailData(res.data)
             const getDesc = res.data.description ? JSON.parse(res.data.description) : ''
-            console.log(getDesc)
             setDesc(getDesc)
         }
     }
@@ -88,15 +87,17 @@ function ProductDetail() {
                     </div>
                 </header>
                 {/* <div className='detail-container' dangerouslySetInnerHTML={{ __html: desc?.description }}></div> */}
-                {desc?.map((item2: any) => (
-                    <div>
-                        <h3>{item2?.title}</h3>
-                        <div className={`wrap-content-detail ${item2.position === 'Left' && 'left'} ${item2.position === 'Right' && 'right'} ${item2.position === 'Top' && 'top'} ${item2.position === 'Bottom' && 'bottom'}`}>
-                            <img src={`${item2.image}`} loading='lazy' alt={item2.title} style={{ display: item2.position === 'NoImage' ? 'none' : 'block' }} />
-                            <div dangerouslySetInnerHTML={{ __html: item2.content }} />
+                <div className="wrap-section-bodies">
+                    {desc?.map((item2: any) => (
+                        <div className='section-body'>
+                            <h3>{item2?.title}</h3>
+                            <div className={`wrap-content-detail ${item2.position === 'Left' && 'left'} ${item2.position === 'Right' && 'right'} ${item2.position === 'Top' && 'top'} ${item2.position === 'Bottom' && 'bottom'}`}>
+                                <img src={`${item2.image}`} loading='lazy' alt={item2.title} style={{ display: item2.position === 'NoImage' ? 'none' : 'block' }} />
+                                <div dangerouslySetInnerHTML={{ __html: item2.content }} />
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    ))}
+                </div>
                 <div className='order-box'>
                     <Card
                         title={

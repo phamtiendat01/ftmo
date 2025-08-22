@@ -504,6 +504,18 @@
 	--primary-color:#e9b460;
 	background-color: #fff;
 	padding: 20px;
+
+	.wrap-section-bodies{
+		display: flex;
+		flex-direction: column;
+		gap: 60px;
+
+		.section-body{
+			h3{
+				text-align: center;
+			}
+		}
+	}
 	@media screen and (max-width:768px) {
 		padding: 10px;
 	}

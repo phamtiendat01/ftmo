@@ -20,7 +20,7 @@ const ProductContent = ({ data, typeC }: any) => {
 
 	function formatDate(dateStr: string): string {
 		const date = new Date(dateStr);
-		
+
 		const day = String(date.getDate()).padStart(2, "0");
 		const month = String(date.getMonth() + 1).padStart(2, "0"); // tháng bắt đầu từ 0
 		const year = date.getFullYear();
@@ -88,11 +88,21 @@ const ProductContent = ({ data, typeC }: any) => {
 		// },
 	}
 
-	function replaceTemplate(str: string, data: Record<string, string | number>) {
-		return str.replace(/{{(.*?)}}/g, (_, key) => {
-			return data[key.trim()] !== undefined ? String(data[key.trim()]) : `{{${key}}}`
-		})
+	function replaceTemplate(str: any, data: Record<string, string | number>) {
+		if (typeof str !== "string") {
+			return "" // nếu null/undefined/không phải string thì trả rỗng
+		}
+
+		try {
+			return str.replace(/{{(.*?)}}/g, (_, key) => {
+				return data[key.trim()] !== undefined ? String(data[key.trim()]) : `{{${key}}}`
+			})
+		} catch (e) {
+			console.error("replaceTemplate error:", e)
+			return str
+		}
 	}
+
 
 	return (
 		<div className="product-content">
@@ -131,7 +141,7 @@ const ProductContent = ({ data, typeC }: any) => {
 					>
 						<div
 							className="bg-main"
-							style={{ backgroundImage: `url(${item.banner_image})` }}
+							style={{ backgroundImage: `url(${item.banner_image_url})` }}
 						>
 							<CloseOutlined
 								className="icon-close"
