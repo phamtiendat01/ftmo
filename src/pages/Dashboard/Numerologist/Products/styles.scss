@@ -712,8 +712,12 @@
 	}
 
 	.wrap-content-detail{
+		margin-top: 8px;
+		
 		img{
 			flex-basis: 50%;
+			max-width: 50%;
+			object-fit: contain;
 		}
 
 		div{
@@ -723,18 +727,22 @@
 
 	.left{
 		display: flex;
+		gap: 16px;
 		flex-direction: row;
 	}
 	.right{
 		display: flex;
+		gap: 16px;
 		flex-direction: row-reverse;
 	}
 	.top{
 		display: flex;
+		gap: 16px;
 		flex-direction: column;
 	}
 	.bottom{
 		display: flex;
+		gap: 16px;
 		flex-direction: column-reverse;
 	}
 }
