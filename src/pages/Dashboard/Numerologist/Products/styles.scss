@@ -10,7 +10,7 @@
 			display: grid !important;
 			grid-template-columns: 1fr 267px;
 			gap: 80px;
-			background-size:cover;
+			background-size: cover;
 			.content{
 				.title{
 					color: var(--primary-color);
@@ -116,7 +116,7 @@
 					}
 					.slider-container{
 						height: 350px;
-						background-size: cover;
+						background-size: contain;
 						background-repeat:no-repeat;
 						background-position: center center;
 						transition: all 0.5s ease;
