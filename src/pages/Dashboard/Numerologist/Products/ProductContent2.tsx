@@ -13,17 +13,40 @@ const ProductContent = ({ data, typeC }: any) => {
 	const sliderRef = useRef<SliderType | null>(null);
 	const [currentIndex, setCurrentIndex] = useState<number>(-1)
 	const [detailData, setDetailData] = useState<any>()
+	const [name, setName] = useState<string>('')
+	const [email, setEmail] = useState<string>('')
+	const [birtday, setBirthday] = useState<string>('')
+	const [phone, setPhone] = useState<string>('')
+
+	function formatDate(dateStr: string): string {
+		const date = new Date(dateStr);
+		
+		const day = String(date.getDate()).padStart(2, "0");
+		const month = String(date.getMonth() + 1).padStart(2, "0"); // tháng bắt đầu từ 0
+		const year = date.getFullYear();
+
+		return `${day}/${month}/${year}`;
+	}
 
 	const handleShow = (index: number, dataSelect: any) => {
 		if (dataSelect) {
-			setDetailData(JSON.parse(dataSelect))
+			const test = localStorage.getItem('user')
+			if (test) {
+				const test1 = JSON.parse(test)
+				const handleDate = test1.birthday ? formatDate(test1.birthday) : ''
+				setName(test1.last_name ? test1.last_name : '')
+				setBirthday(handleDate)
+				setPhone(test1.phone ? test1.phone : '')
+				setEmail(test1.email ? test1.email : '')
+				setDetailData(JSON.parse(dataSelect))
+			}
 		}
 		setCurrentIndex(index)
 	}
 
 	const settingSlider = {
 		slidesToScroll: 1,
-		centerMode: false,  
+		centerMode: false,
 		slidesToShow: 4,
 		dots: false,
 		arrows: true,
@@ -63,6 +86,12 @@ const ProductContent = ({ data, typeC }: any) => {
 		// 	sliderRef.current?.slickGoTo(next);
 		// 	setCurrentIndex(next)
 		// },
+	}
+
+	function replaceTemplate(str: string, data: Record<string, string | number>) {
+		return str.replace(/{{(.*?)}}/g, (_, key) => {
+			return data[key.trim()] !== undefined ? String(data[key.trim()]) : `{{${key}}}`
+		})
 	}
 
 	return (
@@ -115,12 +144,16 @@ const ProductContent = ({ data, typeC }: any) => {
 							<div className="content">
 								<h1 className="titlev1">{item.title}</h1>
 								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
-								{detailData?.map((item2: any) => (
-									<div>
-										{/* <h3>{item2.title}</h3> */}
-										<div dangerouslySetInnerHTML={{ __html: item2.description}} />
-									</div>
-								))}
+								{detailData?.map((item2: any, index: number) => {
+									const replacedDescription = replaceTemplate(item2.description, { name, birtday, email, phone })
+
+									return (
+										<div key={index}>
+											{/* <h3>{item2.title}</h3> */}
+											<div dangerouslySetInnerHTML={{ __html: replacedDescription }} />
+										</div>
+									)
+								})}
 								{/* <div className='contentv1'>{item.subtitle}</div> */}
 								<button>
 									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>

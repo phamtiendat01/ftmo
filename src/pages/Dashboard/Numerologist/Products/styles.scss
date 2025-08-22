@@ -302,11 +302,12 @@
 					.wrap-img{
 						width: 50%;
 						display: flex;
-						justify-content: center;
+						justify-content: flex-end;
 						align-items: center;
+						padding-right: 24px;
 
 						img{
-							width: 42%;
+							width: 43%;
 						}
 					}
 				}
