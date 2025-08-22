@@ -709,6 +709,33 @@
 			}
 		}
 	}
+
+	.wrap-content-detail{
+		img{
+			flex-basis: 50%;
+		}
+
+		div{
+			flex-basis: 50%;
+		}
+	}
+
+	.left{
+		display: flex;
+		flex-direction: row;
+	}
+	.right{
+		display: flex;
+		flex-direction: column-reverse;
+	}
+	.top{
+		display: flex;
+		flex-direction: column;
+	}
+	.bottom{
+		display: flex;
+		flex-direction: column-reverse;
+	}
 }
 
 .force-left .slick-track {

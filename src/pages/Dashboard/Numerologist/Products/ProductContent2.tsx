@@ -114,11 +114,11 @@ const ProductContent = ({ data, typeC }: any) => {
 							</div> */}
 							<div className="content">
 								<h1 className="titlev1">{item.title}</h1>
-								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction.description).description }} />} */}
+								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
 								{detailData?.map((item2: any) => (
 									<div>
 										{/* <h3>{item2.title}</h3> */}
-										<div dangerouslySetInnerHTML={{ __html: item2.subtitle}} />
+										<div dangerouslySetInnerHTML={{ __html: item2.description}} />
 									</div>
 								))}
 								{/* <div className='contentv1'>{item.subtitle}</div> */}
