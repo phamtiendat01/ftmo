@@ -508,11 +508,13 @@
 	.wrap-section-bodies{
 		display: flex;
 		flex-direction: column;
-		gap: 60px;
 
 		.section-body{
 			h3{
 				text-align: center;
+				margin: 40px 0 35px 0;
+				background: linear-gradient(to right, rgba(123, 14, 97, 0) 0%, #E9B460 50%, rgba(123, 14, 97, 0) 100%);
+				padding: 21px 0;
 			}
 		}
 	}
@@ -529,7 +531,7 @@
 			font-size: 42px;
 			font-weight: 600;
 			line-height: 56px;
-			margin: 21px 0 56px;
+			margin: 21px 0 0 0;
 			text-transform: capitalize;
 			color: var(--primary-color);
 		}
