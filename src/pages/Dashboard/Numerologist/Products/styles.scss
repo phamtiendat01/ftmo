@@ -10,7 +10,7 @@
 			display: grid !important;
 			grid-template-columns: 1fr 267px;
 			gap: 80px;
-			background-size:cover;
+			background-size: cover;
 			.content{
 				.title{
 					color: var(--primary-color);
@@ -116,19 +116,26 @@
 					}
 					.slider-container{
 						height: 350px;
-						background-size: cover;
+						background-size: contain;
 						background-repeat:no-repeat;
 						background-position: center center;
 						transition: all 0.5s ease;
+						position: relative;
 						&:hover{
 							transform: scale(1.1);
 						}
 						.bg-content {
+							position: absolute; 
+							top: 0;
+							left: 0;
+							right: 0;
+							bottom: 0;
+
 							opacity: 0;
 							visibility: hidden;
 							transition: opacity 0.3s ease, visibility 0.3s ease;
+							background-color: rgba(0, 0, 0, 0.8);
 							height: 100%;
-							background-color: rgba($color: #000000, $alpha: 0.8);
 							.content{
 								height: 100%;
 								padding: 0 18px;
@@ -138,10 +145,20 @@
 								.title{
 									font-size: 26px;
 									color: #fff;
+									display: -webkit-box;  
+									-webkit-line-clamp: 3;  
+									-webkit-box-orient: vertical;
+									overflow: hidden;  
+									text-overflow: ellipsis;
 								}
 								.sub-title{
-									font-size: 16px;
+									font-size: 14px;
 									color: var(--primary-color);
+									display: -webkit-box;  
+									-webkit-line-clamp: 4;  
+									-webkit-box-orient: vertical;
+									overflow: hidden;  
+									text-overflow: ellipsis;
 								}
 								.btn-arrow{
 									display: flex;
@@ -181,6 +198,8 @@
 					}
 					.slider-container.selected{
 						position: relative;
+						height: 100;
+						padding: 8px 0;
 						border: 4px solid var(--primary-color);
 						.bg-content{
 							opacity: 1;
@@ -223,6 +242,7 @@
 				.bg-main{
 					position: relative;
 					display: flex;
+					gap: 16px;
 					align-items: center;
 					height: 100%;
 					width: 100%;
@@ -278,12 +298,31 @@
 							// text-decoration: none;
 						}
 					}
+
+					.wrap-img{
+						width: 50%;
+						display: flex;
+						justify-content: flex-end;
+						align-items: center;
+						padding-right: 24px;
+
+						img{
+							width: 43%;
+						}
+					}
+				}
+
+				@media only screen and (max-width: 600px) {
+					.bg-main {
+						flex-direction: column;
+					}
 				}
 			}
 			.main-content.selected{
 				display: block;
 				animation: slideInContent 0.8s ease-in-out forwards;
-				height: 30vw;
+				min-height: 100%;
+				// height: 30vw;
 				// opacity: 1;
 				// visibility: visible;
 				// transform: translateY(0);	
@@ -465,6 +504,20 @@
 	--primary-color:#e9b460;
 	background-color: #fff;
 	padding: 20px;
+
+	.wrap-section-bodies{
+		display: flex;
+		flex-direction: column;
+
+		.section-body{
+			h3{
+				text-align: center;
+				margin: 40px 0 35px 0;
+				background: linear-gradient(to right, rgba(123, 14, 97, 0) 0%, #E9B460 50%, rgba(123, 14, 97, 0) 100%);
+				padding: 21px 0;
+			}
+		}
+	}
 	@media screen and (max-width:768px) {
 		padding: 10px;
 	}
@@ -478,7 +531,7 @@
 			font-size: 42px;
 			font-weight: 600;
 			line-height: 56px;
-			margin: 21px 0 56px;
+			margin: 21px 0 0 0;
 			text-transform: capitalize;
 			color: var(--primary-color);
 		}
@@ -671,4 +724,50 @@
 			}
 		}
 	}
+
+	.wrap-content-detail{
+		margin-top: 8px;
+		
+		img{
+			flex-basis: 50%;
+			max-width: 50%;
+			object-fit: contain;
+		}
+
+		div{
+			flex-basis: 50%;
+		}
+	}
+
+	.left{
+		display: flex;
+		gap: 16px;
+		flex-direction: row;
+	}
+	.right{
+		display: flex;
+		gap: 16px;
+		flex-direction: row-reverse;
+	}
+	.top{
+		display: flex;
+		gap: 16px;
+		flex-direction: column;
+	}
+	.bottom{
+		display: flex;
+		gap: 16px;
+		flex-direction: column-reverse;
+	}
+}
+
+.force-left .slick-track {
+	display: flex !important;
+	justify-content: flex-start !important;
+	transform: translate3d(0, 0, 0) !important; // ép bỏ translate auto-center
+	margin: 0;
+}
+
+.force-left .slick-slide {
+	float: none !important;
 }

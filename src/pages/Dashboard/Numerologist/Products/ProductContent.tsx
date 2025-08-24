@@ -92,6 +92,7 @@ const ProductContent = ({ data, typeC }: any) => {
 			<div className="main-container">
 				{data.map((item: any)=>(
 					<div
+						key={item.id}
 						className={`main-content ${currentIndex===item.id ?'selected':''}`}
 					>
 						<div
@@ -109,6 +110,7 @@ const ProductContent = ({ data, typeC }: any) => {
 							<div className="content">
 								<h1 className="titlev1">{item.title}</h1>
 								<div className='contentv1'dangerouslySetInnerHTML={{ __html: item.description }}/>
+								{/* <div className='contentv1'>{item.subtitle}</div> */}
 								<button>
 									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
 								</button>

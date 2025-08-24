@@ -22,6 +22,8 @@ export default function SvgExample(props: SvgExampleProp) {
   const [subconsciousStrengthContent, setSubconsciousStrengthContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
   const [alignmentSignalsContent, setAlignmentSignalsContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
 
+  const [countEnter, setCountEnter] = useState<number>(0)
+
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
   };
@@ -35,7 +37,6 @@ export default function SvgExample(props: SvgExampleProp) {
       const res = await mixGetV1(
         `/api/v1/be/numerology_indices?key=${keyword}&number=${nummer}&locale=en&page=1&limit=1`
       )
-
       if (res.status) {
         setMethod({
           title: res.data.items[0].title ?? "",
@@ -49,18 +50,20 @@ export default function SvgExample(props: SvgExampleProp) {
 
   useEffect(() => {
     if (dataList) {
-      getData('maturity', setMaturityContent, dataList.pwi_indices.maturity)
-      getData('life_path', setLifepathContent, dataList.pwi_indices.life_path)
-      getData('link_connection', setLinkConnectionContent, dataList.pwi_indices.link_connection)
-      getData('life_purpose', setlifePurposeContent, dataList.pwi_indices.life_purpose)
-      getData('birth_day', setBirthdayContent, dataList.pwi_indices.birth_day)
-      getData('soul', setSoulContent, dataList.pwi_indices.soul)
-      getData('personality', setPersonalityContent, dataList.pwi_indices.personality)
-      getData('passion', setPassionContent, dataList.pwi_indices.passion)
-      getData('soul_personality_link', setSoulPersonalityLinkContent, dataList.pwi_indices.soul_personality_link)
-      getData('subconscious_strength', setSubconsciousStrengthContent, dataList.pwi_indices.subconscious_strength)
-      getData('alignment_signals', setAlignmentSignalsContent, dataList.pwi_indices.alignment_signals.personal_year)
+      getData('maturity', setMaturityContent, dataList.numerology_indices.maturity.number)
+      getData('life_path', setLifepathContent, dataList.numerology_indices.life_path.number)
+      getData('link_connection', setLinkConnectionContent, dataList.numerology_indices.link_connection.number)
+      getData('life_purpose', setlifePurposeContent, dataList.numerology_indices.life_purpose.number)
+      getData('birth_day', setBirthdayContent, dataList.numerology_indices.birth_day.number)
+      getData('soul', setSoulContent, dataList.numerology_indices.soul.number)
+      getData('personality', setPersonalityContent, dataList.numerology_indices.personality.number)
+      getData('passion', setPassionContent, dataList.numerology_indices.passion[0].number)
+      getData('soul_personality_link', setSoulPersonalityLinkContent, dataList.numerology_indices.soul_personality_link.number)
+      getData('subconscious_strength', setSubconsciousStrengthContent, dataList.numerology_indices.subconscious_strength.number)
+      getData('alignment_signals', setAlignmentSignalsContent, dataList.numerology_indices.alignment_signals.personal_year.number)
     }
+
+    setCountEnter(countEnter + 1)
   }, [dataList])
 
   return (
@@ -68,7 +71,7 @@ export default function SvgExample(props: SvgExampleProp) {
       <div className="wrap-chart">
         <div className="first-circle">
           <div className="wrap-first-circle">
-            <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>
+            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>
               <circle
                 cx={75}
                 cy={75}
@@ -78,17 +81,17 @@ export default function SvgExample(props: SvgExampleProp) {
                 strokeWidth={2}
               />
             </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>{dataList.pwi_indices.maturity}</p>
+            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>{dataList.numerology_indices.maturity.number}</p>
           </div>
-          <p className="first-title">Trưởng thành</p>
+          <p className="first-title">Maturity</p>
           <div className="slit-first-circlee">
             <div className="block-item">
               <p>CB</p>
-              <p>{dataList.pwi_indices.balance}</p>
+              <p>{dataList.numerology_indices.balance.number}</p>
             </div>
             <div className="block-item">
               <p>TDLT</p>
-              <p>{dataList.pwi_indices.rational_thinking}</p>
+              <p>{dataList.numerology_indices.rational_thinking.number}</p>
             </div>
           </div>
         </div>
@@ -99,7 +102,7 @@ export default function SvgExample(props: SvgExampleProp) {
         <div className="second-circle">
           <div className="circle-items">
             <div className="avg-item">
-              <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(2)}>
+              <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(2)}>
                 <circle
                   cx={75}
                   cy={75}
@@ -110,10 +113,10 @@ export default function SvgExample(props: SvgExampleProp) {
                 />
               </svg>
               <p>ĐĐ</p>
-              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(2)}>{dataList.pwi_indices.life_path}</span>
+              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(2)}>{dataList.numerology_indices.life_path.number}</span>
             </div>
             <div className="special-item">
-              <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(3)}>
+              <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(3)}>
                 <circle
                   cx={75}
                   cy={75}
@@ -124,10 +127,10 @@ export default function SvgExample(props: SvgExampleProp) {
                 />
               </svg>
               <p>LK</p>
-              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(3)}>{dataList.pwi_indices.link_connection}</span>
+              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(3)}>{dataList.numerology_indices.link_connection.number}</span>
             </div>
             <div className="avg-item">
-              <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>
+              <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>
                 <circle
                   cx={75}
                   cy={75}
@@ -137,14 +140,14 @@ export default function SvgExample(props: SvgExampleProp) {
                   strokeWidth={2}
                 />
               </svg>
-              <p>Sứ mệnh</p>
-              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>{dataList.pwi_indices.life_purpose}</span>
+              <p>Mission</p>
+              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>{dataList.numerology_indices.life_purpose.number}</span>
             </div>
           </div>
           <div className="curve-item">
             <svg width="90%" height="200" viewBox="0 0 600 200">
               <path d="M 0 150 A 500 500 0 0 1 600 150"
-                stroke="black" stroke-width="1" fill="none" />
+                stroke="black" strokeWidth="1" fill="none" />
             </svg>
           </div>
           <div className="wave-item">
@@ -159,7 +162,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 Q265,25 290,50
                 Q315,75 340,50
                 Q365,25 390,50
-              " stroke="black" stroke-width="1" fill="transparent" />
+              " stroke="black" strokeWidth="1" fill="transparent" />
             </svg>
             <div className="infor-wave">
               <div className="text-info">
@@ -168,25 +171,25 @@ export default function SvgExample(props: SvgExampleProp) {
               </div>
               <div className="wrap-number-info">
                 <div className="text-info">
-                  <p>{dataList.pwi_indices.challenge.challenge_1}</p>
-                  <p>{dataList.pwi_indices.milestone_phase.milestone_1}</p>
+                  <p>{dataList.numerology_indices.milestone_phase.milestone_1.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_1.number}</p>
                 </div>
                 <div className="text-info">
-                  <p>{dataList.pwi_indices.challenge.challenge_2}</p>
-                  <p>{dataList.pwi_indices.milestone_phase.milestone_2}</p>
+                  <p>{dataList.numerology_indices.milestone_phase.milestone_2.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_2.number}</p>
                 </div>
                 <div className="text-info">
-                  <p>{dataList.pwi_indices.challenge.challenge_3}</p>
-                  <p>{dataList.pwi_indices.milestone_phase.milestone_3}</p>
+                  <p>{dataList.numerology_indices.milestone_phase.milestone_3.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_3.number}</p>
                 </div>
                 <div className="text-info">
-                  <p>{dataList.pwi_indices.challenge.challenge_4}</p>
-                  <p>{dataList.pwi_indices.milestone_phase.milestone_4}</p>
+                  <p>{dataList.numerology_indices.milestone_phase.milestone_4.number}</p>
+                  <p>{dataList.numerology_indices.challenge.challenge_4.number}</p>
                 </div>
               </div>
             </div>
             <div className="info-wave-bottom">
-              {dataList.pwi_indices.age_milestones.map((item: number) => (
+              {dataList.numerology_indices.age_milestones.ages.map((item: number) => (
                 <p key={item}>{item}</p>
               ))}
             </div>
@@ -200,7 +203,7 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="third-circle">
           <div className="wrap-circle">
-            <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>
+            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>
               <circle
                 cx={75}
                 cy={75}
@@ -210,11 +213,11 @@ export default function SvgExample(props: SvgExampleProp) {
                 strokeWidth={2}
               />
             </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>{dataList.pwi_indices.birth_day}</p>
-            <span>Ngày sinh</span>
+            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>{dataList.numerology_indices.birth_day.number}</p>
+            <span>Birthday</span>
           </div>
           <div className="wrap-circle">
-            <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>
+            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>
               <circle
                 cx={75}
                 cy={75}
@@ -224,11 +227,11 @@ export default function SvgExample(props: SvgExampleProp) {
                 strokeWidth={2}
               />
             </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>{dataList.pwi_indices.soul}</p>
-            <span className="span-nth-second">Linh hồn</span>
+            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>{dataList.numerology_indices.soul.number}</p>
+            <span className="span-nth-second">Soul</span>
           </div>
           <div className="wrap-circle">
-            <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>
+            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>
               <circle
                 cx={75}
                 cy={75}
@@ -238,7 +241,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 strokeWidth={2}
               />
             </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>{dataList.pwi_indices.personality}</p>
+            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>{dataList.numerology_indices.personality.number}</p>
             <span>Nhân cách</span>
           </div>
         </div>
@@ -248,28 +251,28 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="wrap-half-circle">
           <svg width="200" height="180" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="black" stroke-width="3" />
+            <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="black" strokeWidth="3" />
           </svg>
           <p>Thiếu</p>
           <div className="wrap-numbers">
-            {dataList.pwi_indices.missing_aspects.map((item: number) => (
-              <span key={item}>{item}</span>
+            {dataList.numerology_indices.missing_aspects.map((item: any) => (
+              <span key={item.number}>{item.number}</span>
             ))}
           </div>
         </div>
         <div className="third-connect-line">
           <p />
           <svg width="180" height="120" xmlns="http://www.w3.org/2000/svg">
-            <path d="M 10 120 Q 90 50, 180 120" stroke="black" fill="none" stroke-width="1" />
+            <path d="M 10 120 Q 90 50, 180 120" stroke="black" fill="none" strokeWidth="1" />
           </svg>
         </div>
         <div className="fourth-circle">
           <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(9)}>
-            <div className="rectangle">Đam Mê</div>
-            <p>{dataList.pwi_indices.passion}</p>
+            <div className="rectangle">Passion</div>
+            <p>{dataList.numerology_indices.passion.number}</p>
           </div>
           <div className="wrap-circle-img">
-            <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(10)}>
+            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(10)}>
               <circle
                 cx={75}
                 cy={75}
@@ -279,14 +282,14 @@ export default function SvgExample(props: SvgExampleProp) {
                 strokeWidth={2}
               />
             </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(10)}>{dataList.pwi_indices.soul_personality_link}</p>
+            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(10)}>{dataList.numerology_indices.soul_personality_link.number}</p>
             <span>LK LH - NC</span>
           </div>
         </div>
         <div className="fifth-circle">
           <p className="line" />
           <div className="wrap-circle-img">
-            <svg width="auto" height="auto" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(11)}>
+            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(11)}>
               <circle
                 cx={75}
                 cy={75}
@@ -296,7 +299,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 strokeWidth={2}
               />
             </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(11)}>{dataList.pwi_indices.subconscious_strength}</p>
+            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(11)}>{dataList.numerology_indices.subconscious_strength.number}</p>
             <span>SMTT</span>
           </div>
         </div>
@@ -307,7 +310,7 @@ export default function SvgExample(props: SvgExampleProp) {
             <p />
           </div>
           <div className="wrap-wave">
-            <svg width="auto" height="auto" viewBox="0 0 500 150">
+            <svg viewBox="0 0 500 150">
               <path d="
                 M0,55
                 C0,60 40,20 100,75
@@ -318,49 +321,49 @@ export default function SvgExample(props: SvgExampleProp) {
               "
                 fill="none"
                 stroke="black"
-                stroke-width="1"
+                strokeWidth="1"
               />
             </svg>
             <div className="wrap-nuts">
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 0 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>0</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>0</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 1 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>1</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>1</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 2 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>2</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>2</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 3 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>3</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>3</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 4 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>4</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>4</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 5 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>5</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>5</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 6 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>6</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>6</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 7 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>7</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>7</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 8 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>8</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>8</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.pwi_indices.alignment_signals.personal_year === 9 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>9</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>9</span>}
               </div>
             </div>
           </div>

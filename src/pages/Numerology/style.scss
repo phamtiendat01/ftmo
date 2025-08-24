@@ -52,11 +52,25 @@
             display: flex;
 
             .name-input{
-              flex-basis: 60%;
+              flex-basis: 45%;
             }
 
             .birth-input{
-              flex-basis: 40%;
+              flex-basis: 55%;
+
+              .ant-picker{
+                padding: 0;
+
+                .ant-picker-input{
+                  input{
+                    background-color: #f4f4f4;
+                  }
+                  
+                  .ant-picker-suffix{
+                    display: none;
+                  }
+                }
+              }
             }
 
             .name-input, .birth-input{
@@ -351,6 +365,28 @@
             }
           }
 
+          @media only screen and (max-width: 360px) {
+            .first-connect-line{
+              top: 130px;
+              width: 100%;
+
+              p{
+                width: 180px;
+
+                &:first-child{
+                  transform: rotate(305deg);
+                  position: absolute;
+                  right: 44%;
+                }
+                &:nth-child(2){
+                  position: absolute;
+                  left: 44%;
+                  transform: rotate(55deg);
+                }
+              }
+            }
+          }
+
           .second-circle{
             position: absolute;
             top: 200px;
@@ -596,6 +632,11 @@
                     gap: 24%;
                   }
                 }
+                @media only screen and (max-width: 360px) {
+                  .wrap-number-info {
+                    gap: 21.5%;
+                  }
+                }
               }
 
               @media only screen and (max-width: 580px) {
@@ -679,6 +720,12 @@
               @media only screen and (max-width: 425px) {
                 .info-wave-bottom {
                   gap: 18.5%;
+                  left: 32px;
+                }
+              }
+              @media only screen and (max-width: 360px) {
+                .info-wave-bottom {
+                  gap: 17%;
                   left: 32px;
                 }
               }
@@ -783,6 +830,14 @@
                 left: 20px;
               }
             }
+            @media only screen and (max-width: 360px) {
+              .second-line{
+                width: 169px;
+                top: -29px;
+                left: 20px;
+                transform: rotate(45deg);
+              }
+            }
 
             .third-line{
               position: absolute;
@@ -842,6 +897,14 @@
                 width: 169px;
                 top: -29px;
                 right: 20px;
+              }
+            }
+            @media only screen and (max-width: 360px) {
+              .third-line{
+                width: 169px;
+                top: -29px;
+                right: 20px;
+                transform: rotate(315deg);
               }
             }
 
@@ -1009,6 +1072,17 @@
           @media only screen and (max-width: 420px) {
             .wrap-half-circle{
               left: 50px;
+            }
+          }
+
+          @media only screen and (max-width: 360px) {
+            .wrap-half-circle{
+              left: 42px;
+
+              svg{
+                width: 105px;
+                height: 65px;
+              }
             }
           }
 

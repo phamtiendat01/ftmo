@@ -1,12 +1,14 @@
 import Layout from 'Layout'
 import ProductSlider from './ProductSlider';
 import ProductContent from './ProductContent';
+import ProductContent2 from './ProductContent2';
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import './styles.scss'
 import { useEffect, useState } from 'react';
 import { mixGetV1 } from 'services/mixin';
+import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
 
 interface productProps {
 	id: number
@@ -40,11 +42,16 @@ function Products() {
 			const data = JSON.parse(localData)
 			const dataDate = data.birthday !== null ? data.birthday : ''
 			const getDate = formatDate(dataDate)
-			const res = await mixGetV1(`/api/v1/be/products?locale=en&date_of_birth=${getDate}`)
+			const res = await mixGetV1(`/api/v1/be/products?locale=en`)
+
+			const res2 = await mixGetV1('/api/v1/be/products?locale=en&page=1&limit=3')
 
 			if (res.status) {
 				setProducts(res.data.items)
-				setProducts2(res.data.items.slice(0, 3))
+			}
+
+			if (res2.status) {
+				setProducts2(res2.data.items)
 			}
 		}
 	}
@@ -57,7 +64,19 @@ function Products() {
 			const res = await mixGetV1(`/api/v1/be/orders?locale=en&user_id=${data.id}`)
 
 			if (res.status) {
-				setBoughtProducts(res.data.items)
+
+				const handleData = res.data.items.map((item: any) => ({
+					created_at: item.created_at,
+					description: item.product ? item.product.description : '',
+					id: item.product ? item.product.id : '',
+					image: item.product ? item.product.image : '',
+					image_url: item.product ? item.product.image : '',
+					subtitle: item.product ? item.product.subtitle : '',
+					title: item.product ? item.product.title : '',
+					updated_at: item.updated_at
+				}))
+
+				setBoughtProducts(handleData)
 			}
 		}
 	}
@@ -77,12 +96,13 @@ function Products() {
 
 	return (
 		<Layout>
+			<ScrollUnlocker />
 			<div className='numerologist-product'>
 				{product2.length > 0 && <ProductSlider products={product2} />}
 				<h1 className='title-product'>My Product</h1>
 				<ProductContent data={boughtProducts} typeC={1} />
 				<h1 className='title-product'>YOUR RECOMMENDATIONS</h1>
-				<ProductContent data={products} typeC={2} />
+				<ProductContent2 data={products} typeC={2} />
 			</div>
 		</Layout>
 	);

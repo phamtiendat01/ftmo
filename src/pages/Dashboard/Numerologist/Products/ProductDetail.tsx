@@ -1,36 +1,118 @@
 import { Card } from 'antd';
 import Layout from 'Layout'
-import {dataHTML} from './MockData'
 import './styles.scss'
+import { useParams } from "react-router-dom";
+import { mixGetV1, mixPostV1 } from 'services/mixin';
+import { useEffect, useState } from 'react';
+import { ToastContainer, toast } from "react-toastify";
 
 function ProductDetail() {
-    return ( 
+
+    const { id } = useParams<{ id: string }>();
+    const [detailData, setDetailData] = useState<any>()
+    const [desc, setDesc] = useState<any>()
+
+    const getData = async () => {
+        const res = await mixGetV1(`/api/v1/be/products/${id}`)
+
+        if (res.status) {
+            setDetailData(res.data)
+            const getDesc = res.data.description ? JSON.parse(res.data.description) : ''
+            setDesc(getDesc)
+        }
+    }
+
+
+    const handleBuy = async () => {
+        const localeData = localStorage.getItem('user')
+
+        if (localeData) {
+            const idData = JSON.parse(localeData).id
+
+            const res = await mixPostV1('/api/v1/be/orders/purchase-with-points', {
+                "user_id": idData,
+                "product_id": id
+            })
+
+            if (res.status) {
+                toast.success('Purched product successful', {
+                    position: "top-right",
+                    autoClose: 3000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            } else {
+                toast.error('Purched failed', {
+                    position: "top-right",
+                    autoClose: 3000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            }
+        } else {
+            toast.error('Failed load data locale', {
+                position: "top-right",
+                autoClose: 3000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+            });
+        }
+    }
+
+    useEffect(() => {
+        getData()
+    }, [])
+
+    return (
         <Layout>
             <div className='numer-product-detail'>
                 <header>
                     <div className='detail-sub-title'>
-                        8/3/8/6/7 = the sacred code of a life and personality so unique, it can only belong to you...
+                        {desc?.title}
                     </div>
                     <div className='detail-title'>
-                        <span>Ta, Surely By Now You’re Well Aware of What A Unique, Beautiful & Infinitely Powerful Creature You Are…</span>
+                        <span>{detailData?.title}</span>
                     </div>
                 </header>
-                <div className='detail-container' dangerouslySetInnerHTML={{ __html: dataHTML }}></div>
+                {/* <div className='detail-container' dangerouslySetInnerHTML={{ __html: desc?.description }}></div> */}
+                <div className="wrap-section-bodies">
+                    {desc?.map((item2: any) => (
+                        <div className='section-body'>
+                            <h3>{item2?.title}</h3>
+                            <div className={`wrap-content-detail ${item2.position === 'Left' && 'left'} ${item2.position === 'Right' && 'right'} ${item2.position === 'Top' && 'top'} ${item2.position === 'Bottom' && 'bottom'}`}>
+                                <img src={`${item2.image}`} loading='lazy' alt={item2.title} style={{ display: item2.position === 'NoImage' ? 'none' : 'block' }} />
+                                <div dangerouslySetInnerHTML={{ __html: item2.content }} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
                 <div className='order-box'>
-                    <Card 
+                    <Card
                         title={
                             <>
-                            Click The Button Below &amp; Pay Only{" "}
-                            <span className="price-old overlay">$29.99</span>{" "}
-                            <span className="price-new">$14.99</span> For Your Personality Decoder Today
+                                Click The Button Below &amp; Pay Only{" "}
+                                <span className="price-old overlay">$29.99</span>{" "}
+                                <span className="price-new">${detailData?.point_price}</span> For Your Personality Decoder Today
                             </>
                         }
-                        variant="borderless" 
+                        variant="borderless"
                         style={{ width: 650 }}
                     >
-                        <button className='btn-order'>order now</button>
+                        <button className='btn-order' onClick={handleBuy}>order now</button>
                         <div className='text'>
-                            <img className='icon-block' src='/images/numerlogist/lock.png' alt='icon-block'/>
+                            <img className='icon-block' src='/images/numerlogist/lock.png' alt='icon-block' />
                             <span>All orders are processed on a secure server</span>
                         </div>
                         <div className='pay-list'>
@@ -40,17 +122,19 @@ function ProductDetail() {
                             <img className='pay-item' src='/images/numerlogist/method_image_4.jpg' alt='pay-item' />
                         </div>
                         <div className='secure'>
-                            <img className='secure-img' src='/images/numerlogist/mcafee-icon.png' alt='secure-img'/>
+                            <img className='secure-img' src='/images/numerlogist/mcafee-icon.png' alt='secure-img' />
                         </div>
                         <div className='order-info'>
-                            <img src='/images/numerlogist/guarantee-1-year.png' className='info-img' alt='info-img'/>
+                            <img src='/images/numerlogist/guarantee-1-year.png' className='info-img' alt='info-img' />
                             <span>Order now and you’ll have your complete 36-page Personality Decoder sent to you within seconds. We know you’ll get tremendous value from this detailed analysis but, if for any reason you decide that you're not 100% satisfied with your report, just send us an email at support@numerologist.com within <strong>365 days of your date of purchase</strong> - and we'll refund you, no questions asked.</span>
                         </div>
                     </Card>
                 </div>
             </div>
+
+            <ToastContainer />
         </Layout>
-     );
+    );
 }
 
 export default ProductDetail;
