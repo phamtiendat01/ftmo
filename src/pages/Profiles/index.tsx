@@ -4,6 +4,7 @@ import './styles.scss'
 import { DatePicker } from 'antd';
 import dayjs from 'dayjs'
 import { mixGetV1, mixPostV1, mixPutV1 } from 'services/mixin';
+import { toast } from "react-toastify";
 
 const Dashboard: React.FC = () => {
   const [isModalShown, setModalShown] = useState(false);
@@ -103,9 +104,31 @@ const Dashboard: React.FC = () => {
       if (res.status) {
         const res2 = await mixGetV1(`/api/v1/be/user/${idUser}`)
 
+        toast.success('Updated account information successfully', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+
         if (res2.status) {
           localStorage.setItem('user', JSON.stringify(res.data))
         }
+      } else {
+        toast.error('Updated account information failed', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
       }
     } else {
       if (country === '') {
@@ -123,6 +146,17 @@ const Dashboard: React.FC = () => {
       if (dateHandle === '') {
         setBirthdayNotice(true)
       }
+
+      toast.error('Updated account information failed', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
     }
   }
 
