@@ -423,3 +423,16 @@
   width: 100% !important;
   max-width: 100% !important;
 }
+
+.cts-input-birthday{
+  .ant-picker{
+    padding: 10px 20px;
+    border: none;
+    background-color: #f1f1f1;
+  }
+}
+
+.valid-feedback{
+  margin-top: 8px;
+  display: block!important;
+}

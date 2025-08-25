@@ -18,6 +18,7 @@ function ProductDetail() {
         if (res.status) {
             setDetailData(res.data)
             const getDesc = res.data.description ? JSON.parse(res.data.description) : ''
+            console.log(getDesc[2])
             setDesc(getDesc)
         }
     }
@@ -70,6 +71,13 @@ function ProductDetail() {
             });
         }
     }
+
+    useEffect(() => {
+        window.scrollTo({
+        top: 0,
+        behavior: "smooth", 
+        });
+    }, []);
 
     useEffect(() => {
         getData()

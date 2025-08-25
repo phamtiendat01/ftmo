@@ -150,13 +150,13 @@ const Sidebar: React.FC = () => {
               </a> */}
             </li>
             
-            <li className="sidebar__item"><a className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" href="#">
+            <li className="sidebar__item"><Link className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" to="/profile">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user"></i>
                 <span className="icon-link__text">Profile</span>
               </div>
 
-            </a></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">
+            </Link></li><li className="sidebar__item"><a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user-duo"></i>
                 <span className="icon-link__text">LUMIR Traders</span>

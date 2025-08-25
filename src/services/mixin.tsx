@@ -127,6 +127,31 @@ export const mixPostV2 = async (url: string, param: any, option = {} as any) => 
   return temp
 }
 
+export const mixPutV1 = async (url: string, param: any, option = {} as any) => {
+  const token = mixToken()
+  const formData = new FormData()
+  Object.keys(param).map((keyParam: any) => {
+    formData.append(keyParam, param[keyParam])
+    return true
+  })
+
+  const response = await fetch(`${API_URL}${url}`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(param),
+  })
+  if (!response.ok) {
+    if (response.status === 401) {
+      mixLogOut()
+    }
+  }
+  const temp = await response.json()
+  return temp
+}
+
 export const mixPutV2 = async (url: string, param: any, option = {} as any) => {
   const token = mixToken()
   const formData = new FormData()
