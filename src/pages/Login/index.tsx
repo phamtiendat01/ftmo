@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, Form, Input, Typography, message,Checkbox  } from 'antd';
-import { UserOutlined, LockOutlined, GoogleOutlined,MailOutlined } from '@ant-design/icons';
+import { LockOutlined,MailOutlined } from '@ant-design/icons';
+import { FcGoogle } from "react-icons/fc";
+import { BsTwitterX } from "react-icons/bs";
+import { FaFacebookF, FaApple} from "react-icons/fa";
 import './styles.scss'
 import { mixPostV1 } from 'services/mixin'
 
@@ -26,6 +29,22 @@ const LoginPage = () => {
     }
   };
 
+  const handleLoginGoogle = async () => {
+    // logic login here
+    return;
+  };
+  const handleLoginFacebook = async () => {
+    // logic login here
+    return;
+  };  
+  const handleLoginTwitter = async () => {
+    // logic login here
+    return;
+  };
+  const handleLoginApple = async () => {
+    // logic login here
+    return;
+  };
   return (
       <div className="form-signup">
         {/* <Typography.Title level={2} className="text-center text-gray-800 mb-6">
@@ -77,18 +96,52 @@ const LoginPage = () => {
           {/* <div className='link-box'>
               <Link to='/sign-up'>Đăng ký</Link>
           </div> */}
-
-          {/* <Form.Item>
-              <Button type="primary" htmlType="submit" icon={<GoogleOutlined />} block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
-                  Đăng nhập bằng Google
-              </Button>
-          </Form.Item> */}
-
-         
-
           
         </Form>
+        <div className="flex items-center mb-4">
+          <div className="flex-grow border-t border-gray-300"></div>
+            <span className="mx-2 text-gray-500 text-sm">or</span>
+          <div className="flex-grow border-t border-gray-300"></div>
+        </div>
+        <div className='flex gap-2 mb-2'>
+          <button
+            type="button"
+            onClick={handleLoginGoogle}
+            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+          >
+            <FcGoogle className="w-5 h-5" />
+            Continue with Google
+          </button>
+          <button
+            type="button"
+            onClick={handleLoginTwitter}
+            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+          >
+            <BsTwitterX className="w-5 h-5" />
+            Continue with X
+          </button>
+        </div>
+
+        <div className='flex gap-2 mb-4'>
+          <button
+            type="button"
+            onClick={handleLoginFacebook}
+            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+          >
+            <FaFacebookF className="w-4 h-4 text-blue-600" />
+            Continue with Facebook
+          </button>
+          <button
+            type="button"
+            onClick={handleLoginApple}
+            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+          >
+            <FaApple className="w-5 h-5" />
+            Continue with Apple
+          </button>
+        </div>
       </div>
+      
     // <div className="Login-page">
     // </div>
   );
