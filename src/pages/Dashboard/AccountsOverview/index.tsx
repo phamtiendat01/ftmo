@@ -597,11 +597,19 @@ const Footer = () => {
   return (
     <>
       <div className="mt-6">
+        <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
+          Connect To Your Trader Account
+        </h3>
+        <p>
+          Complete 2 steps to unlock personalized reports 
+          & earn extra bonus points!
+        </p>
         <div
           className="grid grid-cols-1 gap-6 md:grid-cols-2"
           data-sentry-component="PotentialAccount"
           data-sentry-source-file="PotentialAccount.tsx"
         >
+          {/* first card */}
           <div
             className="relative flex h-full flex-col justify-between overflow-hidden rounded-[4px] bg-background-secondary px-3 py-6 text-center"
             data-sentry-component="PotentialAccountBox"
@@ -655,38 +663,67 @@ const Footer = () => {
               </div>
             </div>
             <div>
-              <div className="mb-2 grid justify-center">
+              <div className="grid justify-center">
                 <span className="flex w-fit justify-center rounded-[5px] border-solid border-border-secondary p-3 text-content-active">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M18.4909 6.6135L19.4725 5.27607L17.497 3.81595L16.4541 5.22699C15.4479 4.71166 14.3314 4.35583 13.1534 4.20859V2.45399H16.2209V0H7.63197V2.45399H10.6995V4.20859C5.79147 4.82209 1.98779 8.99387 1.98779 14.0614C1.98779 19.546 6.44178 24 11.9264 24C17.4111 24 21.8651 19.546 21.8651 14.0614C21.8774 11.092 20.5645 8.42945 18.4909 6.6135ZM11.9387 21.546C7.81601 21.546 4.45405 18.184 4.45405 14.0614C4.45405 9.93865 7.81601 6.57669 11.9387 6.57669C16.0614 6.57669 19.4234 9.93865 19.4234 14.0614C19.4234 18.1963 16.0614 21.546 11.9387 21.546Z"
-                      fill="currentColor"
-                    ></path>
-                    <path
-                      d="M12.8588 8.40491H11.0183V14.0736C11.0183 14.5767 11.4355 14.9939 11.9386 14.9939H17.6073V13.1534H12.8588V8.40491Z"
-                      fill="currentColor"
-                    ></path>
+                  <svg 
+                    xmlns="http://www.w3.org/2000/svg" 
+                    width="80" 
+                    height="80" 
+                    viewBox="0 0 24 24" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    stroke-width="2" 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    className="lucide lucide-bot-message-square-icon lucide-bot-message-square">
+                    <path d="M12 6V2H8"/>
+                    <path d="M15 11v2"/>
+                    <path d="M2 12h2"/>
+                    <path d="M20 12h2"/>
+                    <path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>
+                    <path d="M9 11v2"/>
                   </svg>
                 </span>
               </div>
-              <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
-                Free Trial
+              <h3 className="mx-8 mb-2 text-headings-h4 text-content-primary">
+                Install LUMIR BOT (Recommend)
               </h3>
-              <div className="mb-3 text-headings-headline text-functional-active">
-                Master your skills
+              <div className="mx-8 mb-2 text-headings-headline text-functional-active">
+                Download and install the LUMIR BOT to
+                connect your MT5 of cTrader account.
               </div>
-              <div className="mx-5 mb-3 text-body-small text-content-tertiary">
-                Practice your trading without risking anything, and be ready for
-                the real challenge when it comes!
-              </div>
+              {/* <div className="mx-5 mb-3 text-body-small text-content-tertiary">
+                Complete to unlock personalized reports 
+                & earn extra bonus points!
+              </div> */}
             </div>
-            <ul className="mb-0 list-none p-6">
+            <ul className="mb-0 list-none px-6">
+              <li className="align-start mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
+                <div
+                  aria-hidden="true"
+                  className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-primary-opacity text-symbol-badge-primary-full h-fit w-fit leading-[0px]"
+                  data-sentry-component="FunctionalIcon"
+                  data-sentry-source-file="FunctionalIcon.tsx"
+                >
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M5 12H19M12 5L19 12L12 19"
+                      stroke="currentColor"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                Install the official LUMIR BOT to 
+                automatically sync your MT5/cTrader account
+              </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
                   aria-hidden="true"
@@ -695,19 +732,21 @@ const Footer = () => {
                   data-sentry-source-file="FunctionalIcon.tsx"
                 >
                   <svg
-                    width="24"
-                    height="24"
+                    width="28"
+                    height="28"
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                   >
                     <path
-                      d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                      fill="currentColor"
-                    ></path>
+                      d="M12 4V20M4 12H20"
+                      stroke="currentColor"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                    />
                   </svg>
                 </div>
-                No eligibility for LUMIR Account
+                Two-Factor Authentication, real-time data updates
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -729,60 +768,18 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                14 days
-              </li>
-              <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
-                <div
-                  aria-hidden="true"
-                  className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-primary-opacity text-symbol-badge-primary-full h-fit w-fit leading-[0px]"
-                  data-sentry-component="FunctionalIcon"
-                  data-sentry-source-file="FunctionalIcon.tsx"
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                      fill="currentColor"
-                    ></path>
-                  </svg>
-                </div>
-                Basic Account Analysis
-              </li>
-              <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
-                <div
-                  aria-hidden="true"
-                  className="_svgXs_12opb_18 p-[6px] rounded-[4px] bg-symbol-badge-primary-opacity text-symbol-badge-primary-full h-fit w-fit leading-[0px]"
-                  data-sentry-component="FunctionalIcon"
-                  data-sentry-source-file="FunctionalIcon.tsx"
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                      fill="currentColor"
-                    ></path>
-                  </svg>
-                </div>
-                Limited Apps
+                + 100 points for successful connection
               </li>
             </ul>
             <a
-              href="/free-trial"
-              className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 relative z-0 mt-3 _fullWidth_rcmwj_278"
+              href="/"
+              className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 relative z-0 mt-3 text-black _fullWidth_rcmwj_278"
             >
-              Start Free Trial
+              Get Points Now
             </a>
           </div>
+
+          {/* second card */}
           <div
             className="relative flex h-full flex-col justify-between overflow-hidden rounded-[4px] bg-background-secondary px-3 py-6 text-center"
             data-sentry-component="PotentialAccountBox"
@@ -838,48 +835,14 @@ const Footer = () => {
             <div>
               <div className="mb-2 grid justify-center">
                 <span className="flex w-fit justify-center rounded-[5px] border-solid border-border-secondary p-3 text-content-active">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <g clip-path="url(#clip0_22_213)">
-                      <path
-                        d="M17.2818 6.71587C17.8188 6.71587 18.2581 6.2765 18.2581 5.7395V2.97637C18.2581 2.43937 17.8188 2 17.2818 2H0.97637C0.439367 2 0 2.43937 0 2.97637V14.3901C0 14.9271 0.439367 15.3665 0.97637 15.3665H17.2818C17.8188 15.3665 18.2581 14.9271 18.2581 14.3901C18.2581 13.8531 17.8188 13.4138 17.2818 13.4138H1.95274V3.95274H16.3054V5.7395C16.3054 6.28627 16.7448 6.71587 17.2818 6.71587Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M6.68847 7.27241L3.31024 10.6604L4.34519 11.6954L6.68847 9.34232L8.53381 11.1877L13.0056 6.71588L11.9706 5.68093L8.53381 9.11775L6.68847 7.27241Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M17.2826 13.4138C13.5821 13.4138 10.5651 16.4307 10.5651 20.1312C10.5651 20.6682 11.0045 21.1076 11.5415 21.1076C12.0785 21.1076 12.5179 20.6682 12.5179 20.1312C12.5179 17.5048 14.6561 15.3665 17.2826 15.3665C19.909 15.3665 22.0473 17.5048 22.0473 20.1312C22.0473 20.6682 22.4866 21.1076 23.0236 21.1076C23.5606 21.1076 24 20.6682 24 20.1312V20.0628C24 20.0531 24 20.0336 24 20.0238C23.9414 16.3722 20.9537 13.4138 17.2826 13.4138Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M21.6061 9.08848C21.6061 6.70614 19.6631 4.76316 17.2808 4.76316C14.8984 4.76316 12.9555 6.70614 12.9555 9.08848C12.9555 11.4708 14.8984 13.4138 17.2808 13.4138C19.6631 13.4138 21.6061 11.4806 21.6061 9.08848ZM17.2808 11.4611C15.9725 11.4611 14.9082 10.3968 14.9082 9.08848C14.9082 7.78014 15.9725 6.7159 17.2808 6.7159C18.5891 6.7159 19.6534 7.78014 19.6534 9.08848C19.6534 10.3968 18.5891 11.4611 17.2808 11.4611Z"
-                        fill="currentColor"
-                      ></path>
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_22_213">
-                        <rect width="24" height="24" fill="currentColor"></rect>
-                      </clipPath>
-                    </defs>
-                  </svg>
+                  <img src="/images/xlsx.svg" className="w-16 h-16 text-green-600" alt="" />
                 </span>
               </div>
-              <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
-                LUMIR Challenge
+              <h3 className="m-0 mb-2 text-headings-h4 text-content-primary">
+                Upload Trading History (CSV/Excel)
               </h3>
-              <div className="mb-3 text-headings-headline text-functional-active">
-                Trade up to $200,000 LUMIR Account
-              </div>
-              <div className="mx-5 mb-3 text-body-small text-content-tertiary">
-                Show us your trading skills. Pass the Evaluation Course and
-                receive the LUMIR Account!
+              <div className="mx-8 mb-2 text-headings-headline text-functional-active">
+                Upload your trade history as an Excel (xlsx) file from your broker.
               </div>
             </div>
             <ul className="mb-0 list-none p-6">
@@ -903,7 +866,8 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                We provide you with up to $200,000 LUMIR Account
+                If you are not ready to install BOT, 
+                you can download the transaction history file.
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -925,7 +889,7 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                Prove your trading skills
+                Get transaction reports within 24 hours
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -947,7 +911,7 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                Full Account Analysis
+                + 50 points for successful upload
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -956,28 +920,38 @@ const Footer = () => {
                   data-sentry-component="FunctionalIcon"
                   data-sentry-source-file="FunctionalIcon.tsx"
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                      fill="currentColor"
-                    ></path>
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  width="28" 
+                  height="28" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  stroke-width="4" 
+                  stroke-linecap="round" 
+                  stroke-linejoin="round" 
+                  className="lucide lucide-message-circle-warning-icon lucide-message-circle-warning text-red-400">
+                    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M12 8v4"/><path d="M12 16h.01"/>
                   </svg>
+
                 </div>
-                Premium Apps
+                Note: you can do both ways to get maximum points and multiple reporting modes
               </li>
             </ul>
-            <a
-              href="/start-challenge"
-              className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 relative z-0 mt-3 _fullWidth_rcmwj_278"
-            >
-              Start LUMIR Challenge
-            </a>
+            <div className="flex gap-2">
+              <a
+                href="#"
+                className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-[#e9b460] text-black outline outline-2 outline-[#e9b460] outline-offset-0 _fullWidth_rcmwj_278"
+              >
+                Install LUMIR BOT now
+              </a>
+              <a
+                href="#"
+                className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-white text-black outline outline-2 outline-gray-400 outline-offset-0 _fullWidth_rcmwj_278"
+              >
+                Upload file Excel
+              </a>
+            </div>
           </div>
         </div>
       </div>
