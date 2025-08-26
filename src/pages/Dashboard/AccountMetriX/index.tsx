@@ -8,7 +8,7 @@ import type { InputRef } from 'antd';
 import type { SelectProps } from 'antd';
 import ContactUsModal from './ContactUsModal';
 import CurrentResults from './components/CurrentResults';
-import { mixGetV2 } from 'services/mixin';
+import { mixGetV1, mixGetV2 } from 'services/mixin';
 import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -184,13 +184,15 @@ const AccountMetriX: React.FC = () => {
   const inputRef = useRef<InputRef>(null);
 
   const getData = async () => {
-    const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
+    // const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
+    // console.log(res)
+    const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
     const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
 
-    if (res.status && res2.status) {
-      setListData(res.metrics)
-      if (res.metrics.daily_summary) {
-        const dailyReverse = [...res.metrics.daily_summary].reverse()
+    if (res3.success && res2.status) {
+      setListData(res3.data)
+      if (res3.data.daily_summary) {
+        const dailyReverse = [...res3.data.daily_summary].reverse()
         setDailySummary(dailyReverse)
       }
       setListData2(res2.data)
@@ -374,9 +376,9 @@ const AccountMetriX: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    getData()
-  }, [id])
+  // useEffect(() => {
+  //   getData()
+  // }, [id])
   return (
     <Layout>
       <Helmet>
