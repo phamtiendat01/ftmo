@@ -1,13 +1,14 @@
 
 import { useRef, useState } from "react";
 import type SliderType from "react-slick";
-import SliderOrig from "react-slick";
+import Slider from "react-slick";
 import { CloseOutlined } from '@ant-design/icons';
 import { Link } from "react-router-dom";
 
 import './styles.scss'
+import TestSlider from "./TestSlider";
 
-const Slider = SliderOrig as unknown as React.ComponentType<any>;
+// const Slider = SliderOrig as unknown as React.ComponentType<any>;
 
 const ProductContent = ({ data, typeC }: any) => {
 	const sliderRef = useRef<SliderType | null>(null);
@@ -48,7 +49,7 @@ const ProductContent = ({ data, typeC }: any) => {
 		slidesToScroll: 1,
 		centerMode: false,
 		slidesToShow: 4,
-		dots: false,
+		dots: true,
 		arrows: true,
 		fade: false,
 		adaptiveHeight: true,
@@ -107,7 +108,7 @@ const ProductContent = ({ data, typeC }: any) => {
 	return (
 		<div className="product-content">
 			<div className="main-slider">
-				{data.length > 0 && <Slider ref={sliderRef} {...settingSlider} className="force-left">
+				{data.length > 0 && <Slider {...settingSlider} className="force-left">
 					{data.map((item: any) => (
 						<div key={item.id}>
 							<div
@@ -132,6 +133,7 @@ const ProductContent = ({ data, typeC }: any) => {
 				</Slider>}
 				{data.length === 0 && typeC === 1 && <p>No product you choice</p>}
 				{data.length === 0 && typeC === 2 && <p>Please provide your birthday</p>}
+				{/* <TestSlider data={data} handleShow={handleShow} currentIndex={currentIndex} /> */}
 			</div>
 			<div className="main-container">
 				{data.map((item: any) => (

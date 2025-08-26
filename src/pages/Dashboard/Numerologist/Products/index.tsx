@@ -99,8 +99,8 @@ function Products() {
 			<ScrollUnlocker />
 			<div className='numerologist-product'>
 				{product2.length > 0 && <ProductSlider products={product2} />}
-				<h1 className='title-product'>My Product</h1>
-				<ProductContent data={boughtProducts} typeC={1} />
+				{boughtProducts.length > 0 && <h1 className='title-product'>My Product</h1>}
+				{boughtProducts.length > 0 && <ProductContent data={boughtProducts} typeC={1} />}
 				<h1 className='title-product'>YOUR RECOMMENDATIONS</h1>
 				<ProductContent2 data={products} typeC={2} />
 			</div>
