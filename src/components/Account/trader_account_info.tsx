@@ -2,7 +2,7 @@ import { Alert, Button, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
-import { mixDelV2, mixGetV2, mixPostV1 } from "services/mixin";
+import { mixDelV2, mixGetV1, mixGetV2, mixPostV1 } from "services/mixin";
 import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
@@ -129,9 +129,10 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
     const getData = async () => {
         const res = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${accountId}`)
-        const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
+        const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
+        // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
-        if (res.status) {
+        if (res.status && res3.success) {
             setListData({
                 login_id: res.data.login_id,
                 extra_id: res.data.extra_id,
@@ -143,7 +144,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 positions: res.data.positions || [],
                 alarm: res.alarm || []
             })
-            setListData2(res2.metrics)
+            setListData2(res3.data)
         }
     }
 
