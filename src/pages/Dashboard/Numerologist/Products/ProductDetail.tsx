@@ -5,10 +5,13 @@ import { useParams } from "react-router-dom";
 import { mixGetV1, mixPostV1 } from 'services/mixin';
 import { useEffect, useState } from 'react';
 import { ToastContainer, toast } from "react-toastify";
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"
+
 
 function ProductDetail() {
 
     const { id } = useParams<{ id: string }>();
+    const [userId, setUserId] = useState<number>()
     const [detailData, setDetailData] = useState<any>()
     const [desc, setDesc] = useState<any>()
 
@@ -22,6 +25,18 @@ function ProductDetail() {
         }
     }
 
+    const initialOptions = {
+        "clientId": "AdphNSOOqYVzVBFbvGgWqPm0z5296JAchw5hl9AiPguR-mGjsqIzxpI699FNbb_g6gWTUHJUMtJCOCVs",
+        "enable-funding": "venmo",
+        "disable-funding": "",
+        "buyer-country": "VN",
+        currency: "USD",
+        "data-page-type": "product-details",
+        components: "buttons",
+        "data-sdk-integration-source": "developer-studio",
+    };
+
+    const [message, setMessage] = useState("")
 
     const handleBuy = async () => {
         const localeData = localStorage.getItem('user')
@@ -86,6 +101,12 @@ function ProductDetail() {
     }, []);
 
     useEffect(() => {
+        const localeData = localStorage.getItem('user')
+
+        if (localeData) {
+            const idData = JSON.parse(localeData).id
+            setUserId(idData)
+        }
         getData()
     }, [])
 
@@ -111,7 +132,7 @@ function ProductDetail() {
                             </div>
                             {item2.hasButton && (<div className='wrap-button'>
                                 <button onClick={scrollToOrderBox}>
-                                    <span>Buy now</span>
+                                    <span>Unlock My Personalized Report</span>
                                     <img src="/images/animationclick.gif" loading='lazy' alt="Animation Click" />
                                 </button>
                             </div>)}
@@ -130,7 +151,117 @@ function ProductDetail() {
                         variant="borderless"
                         style={{ width: 650 }}
                     >
-                        <button className='btn-order' onClick={handleBuy}>order now</button>
+                        {/* <button className='btn-order' onClick={handleBuy}>order now</button> */}
+                        <PayPalScriptProvider options={initialOptions}>
+                            <PayPalButtons
+                                style={{
+                                    shape: "rect",
+                                    layout: "vertical",
+                                    color: "gold",
+                                    label: "paypal",
+                                }}
+                                createOrder={async () => {
+                                    try {
+                                        // const response = await fetch("/api/v1/be/orders/paypal/create", {
+                                        //     method: "POST",
+                                        //     headers: {
+                                        //         "Content-Type": "application/json",
+                                        //     },
+                                        //     // use the "body" param to optionally pass additional order information
+                                        //     // like product ids and quantities
+                                        //     body: JSON.stringify({
+                                        //         cart: [
+                                        //             {
+                                        //                 user_id: userId,
+                                        //                 product_id: id,
+                                        //                 return_url: "https://example.com/success",
+                                        //                 cancel_url: "https://example.com/cancel",
+                                        //                 quantity: 1
+                                        //             },
+                                        //         ],
+                                        //     }),
+                                        // });
+
+                                        const res = await mixPostV1('/api/v1/be/orders/paypal/create', {
+                                            user_id: userId,
+                                            product_id: id,
+                                            return_url: "https://example.com/success",
+                                            cancel_url: "https://example.com/cancel",
+                                            quantity: 1
+                                        })
+
+                                        const orderData = await res.json();
+
+                                        if (orderData.status) {
+                                            return orderData.id;
+                                        } else {
+                                            const errorDetail = orderData?.details?.[0];
+                                            const errorMessage = errorDetail
+                                                ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})`
+                                                : JSON.stringify(orderData);
+
+                                            throw new Error(errorMessage);
+                                        }
+                                    } catch (error) {
+                                        console.error(error);
+                                        setMessage(
+                                            `Could not initiate PayPal Checkout...${error}`
+                                        );
+                                    }
+                                }}
+                                onApprove={async (data: any, actions: any) => {
+                                    try {
+                                        const response = await fetch(
+                                            `/api/orders/${data.orderID}/capture`,
+                                            {
+                                                method: "POST",
+                                                headers: {
+                                                    "Content-Type": "application/json",
+                                                },
+                                            }
+                                        );
+
+                                        const orderData = await response.json();
+                                        // Three cases to handle:
+                                        //   (1) Recoverable INSTRUMENT_DECLINED -> call actions.restart()
+                                        //   (2) Other non-recoverable errors -> Show a failure message
+                                        //   (3) Successful transaction -> Show confirmation or thank you message
+
+                                        const errorDetail = orderData?.details?.[0];
+
+                                        if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
+                                            // (1) Recoverable INSTRUMENT_DECLINED -> call actions.restart()
+                                            // recoverable state, per https://developer.paypal.com/docs/checkout/standard/customize/handle-funding-failures/
+                                            return actions.restart();
+                                        } else if (errorDetail) {
+                                            // (2) Other non-recoverable errors -> Show a failure message
+                                            throw new Error(
+                                                `${errorDetail.description} (${orderData.debug_id})`
+                                            );
+                                        } else {
+                                            // (3) Successful transaction -> Show confirmation or thank you message
+                                            // Or go to another URL:  actions.redirect('thank_you.html');
+                                            const transaction =
+                                                orderData.purchase_units[0].payments
+                                                    .captures[0];
+                                            setMessage(
+                                                `Transaction ${transaction.status}: ${transaction.id}. See console for all available details`
+                                            );
+                                            console.log(
+                                                "Capture result",
+                                                orderData,
+                                                JSON.stringify(orderData, null, 2)
+                                            );
+                                        }
+                                    } catch (error) {
+                                        console.error(error);
+                                        setMessage(
+                                            `Sorry, your transaction could not be processed...${error}`
+                                        );
+                                    }
+                                }}
+                            />
+                        </PayPalScriptProvider>
                         <div className='text'>
                             <img className='icon-block' src='/images/numerlogist/lock.png' alt='icon-block' />
                             <span>All orders are processed on a secure server</span>
