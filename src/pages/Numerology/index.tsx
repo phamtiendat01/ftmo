@@ -1,12 +1,8 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import './style.scss'
-// import SvgExample from './SVGExample'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
-import dayjs from 'dayjs'
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker'
-import { Form, DatePicker, Tooltip } from 'antd';
-import { CalendarOutlined, InfoCircleOutlined, } from '@ant-design/icons';
 import { Link } from 'react-router-dom'
 
 const Numerology = () => {
@@ -32,8 +28,6 @@ const Numerology = () => {
     //   date_of_birth: getBirth,
     //   current_date: getToday
     // })
-
-    console.log(getBirth, today)
 
     const newDate = getBirth.replaceAll("-", "/");
 
@@ -96,9 +90,30 @@ const Numerology = () => {
               </h1>
               <div className="form-getdata">
                 <ul>
-                  <li>Uncover whether your decisions are driven by logic, emotion, discipline, or intuition.</li>
-                  <li>Reveal the hidden patterns shaping your trades.</li>
-                  <li>Identify the strengths to amplify & the weaknesses to adjust for sustainable success.</li>
+                  <li>
+                    <label>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    </label>
+                    <span>Uncover whether your decisions are driven by logic, emotion, discipline, or intuition.</span>
+                  </li>
+                  <li>
+                    <label>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    </label>
+                    <span>Reveal the hidden patterns shaping your trades.</span>
+                  </li>
+                  <li>
+                    <label>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    </label>
+                    <span>RIdentify the strengths to amplify & the weaknesses to adjust for sustainable success.</span>
+                  </li>
                 </ul>
                 {/* <div className="title-form">Online Numerology Lookup</div> */}
                 {/* <div className="wrap-inputs">

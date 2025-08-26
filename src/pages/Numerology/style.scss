@@ -20,7 +20,7 @@
 
         h1{
           font-weight: 700;
-          font-size: 3rem;
+          font-size: 2rem;
           line-height: 1.2;
           margin-bottom: 30px;
 
@@ -40,11 +40,31 @@
           padding: 16px;
           margin-bottom: 30px;
 
-          ul{
-            li{
-              list-style: disc;
+          ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+
+            li {
+              display: flex;
+              gap: 6px;
+
+              label{
+                background-color: #e9b460;
+                border-radius: 50%;
+                width: max-content;
+                height: max-content;
+                padding: 2px;
+                margin-top: 3px;
+
+                svg{
+                  width: 15px;
+                  height: 15px;
+                  color: #ffffff;
+                }
+              }
             }
-          }
+}
 
           .title-form{
             margin-bottom: 30px;
@@ -1853,5 +1873,23 @@
       border-radius: 50rem;
       text-decoration: none;
     }
+  }
+}
+
+.back-btn{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  margin-bottom: 36px;
+
+  svg{
+    font-size: 14px;
+    width: 16px;
+    height: 16px;
+  }
+
+  span{
+    font-size: 18px;
   }
 }

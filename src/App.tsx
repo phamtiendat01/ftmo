@@ -24,6 +24,7 @@ import EquitySimulator from 'pages/Dashboard/EquitySimulator'
 import TestHelmet from 'pages/TestHelmet';
 import { AccountProvider } from 'components/Provider/account';
 import Numerology from 'pages/Numerology';
+import DetailStar from 'pages/Numerology/DetailStar';
 
 declare global {
   interface Window {
@@ -75,6 +76,7 @@ const App: React.FC = () => {
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/test" element={<TestHelmet />} />
             <Route path="/numerology" element={<Numerology />} />
+            <Route path="/detail-numerology/:slug/:id" element={<DetailStar />} />
             <Route path="/numerologist" element={<Numerologist />} />
             <Route path="/numerologist-products" element={<NumberlogistProduct />} />
             <Route path="/numerologist-products/:id" element={<ProductDetail />} />
