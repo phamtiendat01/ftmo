@@ -125,7 +125,7 @@ function ProductDetail() {
                 <div className="wrap-section-bodies">
                     {desc?.map((item2: any) => (
                         <div className='section-body'>
-                            <h3>{item2?.title}</h3>
+                            {item2.title && <h3>{item2.title}</h3>}
                             <div className={`wrap-content-detail ${item2.position === 'Left' && 'left'} ${item2.position === 'Right' && 'right'} ${item2.position === 'Top' && 'top'} ${item2.position === 'Bottom' && 'bottom'}`}>
                                 <img src={`${item2.image}`} loading='lazy' alt={item2.title} style={{ display: item2.position === 'NoImage' ? 'none' : 'block' }} />
                                 <div dangerouslySetInnerHTML={{ __html: item2.content }} />
