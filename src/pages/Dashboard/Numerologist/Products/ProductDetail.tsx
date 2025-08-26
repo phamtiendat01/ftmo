@@ -71,6 +71,20 @@ function ProductDetail() {
         }
     }
 
+    const scrollToOrderBox = () => {
+        document.getElementById("order-box")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    };
+
+    useEffect(() => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    }, []);
+
     useEffect(() => {
         getData()
     }, [])
@@ -95,10 +109,16 @@ function ProductDetail() {
                                 <img src={`${item2.image}`} loading='lazy' alt={item2.title} style={{ display: item2.position === 'NoImage' ? 'none' : 'block' }} />
                                 <div dangerouslySetInnerHTML={{ __html: item2.content }} />
                             </div>
+                            {item2.hasButton && (<div className='wrap-button'>
+                                <button onClick={scrollToOrderBox}>
+                                    <span>Buy now</span>
+                                    <img src="/images/animationclick.gif" loading='lazy' alt="Animation Click" />
+                                </button>
+                            </div>)}
                         </div>
                     ))}
                 </div>
-                <div className='order-box'>
+                <div id="order-box" className='order-box'>
                     <Card
                         title={
                             <>

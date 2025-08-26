@@ -1,12 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Layout from 'Layout'
 import './styles.scss'
+import { DatePicker } from 'antd';
+import dayjs from 'dayjs'
+import { mixGetV1, mixPostV1, mixPutV1 } from 'services/mixin';
+import { toast } from "react-toastify";
 
 const Dashboard: React.FC = () => {
   const [isModalShown, setModalShown] = useState(false);
   const [isShowFormEdit, setShowFormEdit] = useState(false);
   const [username, setUsername] = useState<string>('')
   const [emailUser, setEmailUser] = useState<string>('')
+  const [getBirth, setGetBirth] = useState<string>('')
+  const [firstName, setFirstName] = useState<string>('')
+  const [lastName, setLastName] = useState<string>('')
+  const [phone, setPhone] = useState<string>('')
+  const [country, setCountry] = useState<string>('')
+  const [gender, setGender] = useState<number | null>()
+  const [city, setCity] = useState<string>('')
+  const [address, setAddress] = useState<string>('')
+  const [postalCode, setpostalCode] = useState<string>('')
+  const [idUser, setIduser] = useState<number | null>(null)
+  const [countryNotice, setCountryNotice] = useState<boolean>(false)
+  const [cityNotice, setCityNotice] = useState<boolean>(false)
+  const [addressNotice, setAddressNotice] = useState<boolean>(false)
+  const [birthdayNotice, setBirthdayNotice] = useState<boolean>(false)
+  const [postalNotice, setPostalNotice] = useState<boolean>(false)
 
   const handleShowFormEdit = () => {
     setShowFormEdit(!isShowFormEdit);
@@ -29,6 +48,10 @@ const Dashboard: React.FC = () => {
       handleUpload(file);
     }
   };
+
+  useEffect(() => {
+    console.log(avatarPreview)
+  }, [avatarPreview])
 
   const handleDrop = (e: React.DragEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,14 +79,124 @@ const Dashboard: React.FC = () => {
     // 👉 Nếu cần gửi lên server thì xử lý fetch tại đây
   };
 
+  const editFuncs = async () => {
+    function convertDate(input: string): string {
+      const [day, month, year] = input.split("/");
+      return `${year}-${month}-${day}`;
+    }
+
+    const dateHandle = convertDate(getBirth)
+
+    if (country && city && address && postalCode && dateHandle && gender) {
+      const res = await mixPutV1(`/api/v1/be/user/${idUser}`, {
+        first_name: firstName,
+        last_name: lastName,
+        phone: phone,
+        country: country,
+        city: city,
+        address: address,
+        postal_code: postalCode,
+        birthday: dateHandle,
+        is_active: true,
+        gender: gender,
+      })
+
+      if (res.status) {
+        const res2 = await mixGetV1(`/api/v1/be/user/${idUser}`)
+
+        toast.success('Updated account information successfully', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+
+        if (res2.status) {
+          localStorage.setItem('user', JSON.stringify(res.data))
+        }
+      } else {
+        toast.error('Updated account information failed', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      }
+    } else {
+      if (country === '') {
+        setCountryNotice(true)
+      } 
+      if (city === '') {
+        setCityNotice(true)
+      } 
+      if (address === '') {
+        setAddressNotice(true)
+      } 
+      if (postalCode === '') {
+        setPostalNotice(true)
+      } 
+      if (dateHandle === '') {
+        setBirthdayNotice(true)
+      }
+
+      toast.error('Updated account information failed', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (country !== '') setCountryNotice(false)
+    if (city !== '') setCityNotice(false)
+    if (address !== '') setAddressNotice(false)
+    if (postalCode !== '') setPostalNotice(false)
+    if (getBirth !== '') setBirthdayNotice(false)
+  }, [country, city, address, postalCode, getBirth])
+
   useEffect(() => {
     const getUser = localStorage.getItem('user')
+
+    function formatDate(input: string): string {
+      const date = new Date(input);
+
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+
+      return `${day}/${month}/${year}`;
+    }
+
     if (getUser) {
       try {
         const user = JSON.parse(getUser)
         const getUsername = `${user.last_name} ${user.first_name}`
         setUsername(getUsername)
         setEmailUser(user.email)
+        const handleBirthday = user.birthday ? formatDate(user.birthday) : ''
+        setGetBirth(handleBirthday)
+        setFirstName(user.first_name)
+        setLastName(user.last_name)
+        setPhone(user.phone)
+        setCountry(user.country ? user.country : '')
+        setGender(user.gender ? user.gender : 1)
+        setCity(user.city ? user.city : '')
+        setAddress(user.address ? user.address : '')
+        setIduser(user.id)
       } catch (error) {
         console.error('Lỗi parse JSON:', error)
       }
@@ -144,7 +277,7 @@ const Dashboard: React.FC = () => {
             </div>
             <div className="profile-bio__info-wrap">
               <div className="profile-bio__info-name profile-bio__row mb-2">
-                <span className="profile-bio__row-label">{ username }</span>
+                <span className="profile-bio__row-label">{username}</span>
                 <i
                   className="fi fi--edit profile-bio__row-icon--md"
                   onClick={handleShowFormEdit}
@@ -156,7 +289,7 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="profile-bio__info-email profile-bio__row mb-2 text-break">
                 <i className="fi fi--user fi--primary profile-bio__row-icon"></i>
-                <span className="profile-bio__row-label">{ emailUser }</span>
+                <span className="profile-bio__row-label">{emailUser}</span>
               </div>
               <div className="profile-bio__row">
                 <i className="fi fi--coin-stack fi--primary profile-bio__row-icon"></i>
@@ -279,31 +412,60 @@ const Dashboard: React.FC = () => {
         </div>
         <div className={`modal-backdrop fade ${isModalShown ? 'show' : ''}`} onClick={handleShowModal}></div>
 
-        <form action="/profile/change_personal_info" method="post" className="needs-validation mt-4" noValidate={true} id="form_profile" data-submit-prevent-message="Biểu mẫu có chứa dữ liệu không được phép gửi đi.">
+        {/* action="/profile/change_personal_info" method="post" */}
+
+        <div className="needs-validation mt-4" id="form_profile" data-submit-prevent-message="Biểu mẫu có chứa dữ liệu không được phép gửi đi.">
           <h6>Client</h6>
           <div className="portlet mt-3 mb-4 pt-0">
             <div className="portlet__body">
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="first_name" className="form-label">First Name</label>
-                  <input type="text" id="first_name" name="first_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value="phan cao" />
+                  <input type="text" id="first_name" name="first_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                   <div className="invalid-feedback">First name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="last_name" className="form-label">Last Name</label>
-                  <input type="text" id="last_name" name="last_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value="huân" />
+                  <input type="text" id="last_name" name="last_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={lastName} onChange={(e) => setLastName(e.target.value)} />
                   <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6">
                   <label htmlFor="title" className="form-label">Title</label>
-                  <select id="title" name="title" className="form-select " required>
+                  {/* <select id="title" name="title" className="form-select " required value={gender ?? ""} onChange={(e) => setGender(Number(e.target.value))}>
                     <option value="Mr" selected={true}> Mr </option>
                     <option value="Mrs"> Mrs </option>
                     <option value="Ms"> Ms </option>
                     <option value="Mx"> Mx </option>
+                  </select> */}
+                  <select
+                    id="title"
+                    name="title"
+                    className="form-select"
+                    required
+                    value={gender !== null ? gender : ""}
+                    onChange={(e) =>
+                      setGender(Number(e.target.value))
+                    }
+                  >
+                    <option value="">Select gender</option>
+                    <option value={0}>Nữ</option>
+                    <option value={1}>Nam</option>
                   </select>
+                </div>
+                <div className="col-12 col-md-6 cts-input-birthday">
+                  <label htmlFor="" className='form-label'>Birthday</label>
+                  <DatePicker
+                    style={{ width: '100%' }}
+                    format="DD/MM/YYYY"
+                    value={getBirth ? dayjs(getBirth, "DD/MM/YYYY") : null}
+                    onChange={(_, dateString) => {
+                      setGetBirth(dateString as string);
+                    }}
+                    className='form-select'
+                  />
+                  <div className={birthdayNotice ? 'valid-feedback' : 'invalid-feedback'}>Birthday cannot empty.</div>
                 </div>
               </div>
             </div>
@@ -315,19 +477,22 @@ const Dashboard: React.FC = () => {
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="phone" className="form-label">Phone Number</label>
-                  <input type="tel" id="phone" name="phone" pattern="^(?=.*\d)[ 0-9\+\-\(\)]{5,20}$" className="form-control " required={true} value="+84909506018" />
+                  <input type="tel" id="phone" name="phone" pattern="^(?=.*\d)[ 0-9\+\-\(\)]{5,20}$" className="form-control " required={true} value={phone} onChange={(e) => setPhone(e.target.value)} />
                   <div className="invalid-feedback">Phone number must contain only digits, '+', '-', '(', ')' and must be between 5 and 20 characters long.</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="email" className="form-label">Email Address</label>
-                  <input type="email" id="email" name="email" className="form-control form-control--disabled" disabled={true} readOnly={true} value="phancaohuan1989@gmail.com" />
+                  <input type="email" id="email" name="email" className="form-control form-control--disabled" disabled={true} readOnly={true} value={emailUser} />
                   <div className="invalid-feedback">Email is required</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="country" className="form-label">Country of Residence</label>
-                  <select id="country" name="country" className="form-select " required={true}>
+                  <select id="country" name="country" className="form-select " required={true} value={country} onChange={(e) => setCountry(e.target.value)}>
+                    <option value="" disabled>
+                      -- Select country --
+                    </option>
                     <option value="AX" data-country-id="9"> Åland Islands </option>
                     <option value="AL" data-country-id="10"> Albania </option>
                     <option value="DZ" data-country-id="11"> Algeria </option>
@@ -490,14 +655,14 @@ const Dashboard: React.FC = () => {
                     <option value="AE" data-country-id="236"> United Arab Emirates </option>
                     <option value="GB" data-country-id="7"> United Kingdom </option>
                     <option value="UY" data-country-id="239"> Uruguay </option>
-                    <option selected={true} value="VN" data-country-id="243"> Viet Nam </option>
+                    <option value="VN" data-country-id="243"> Viet Nam </option>
                     <option value="VG" data-country-id="244"> Virgin Islands, British </option>
                     <option value="WF" data-country-id="246"> Wallis and Futuna </option>
                     <option value="YE" data-country-id="248"> Yemen </option>
                     <option value="ZM" data-country-id="249"> Zambia </option>
                     <option value="ZW" data-country-id="250"> Zimbabwe </option>
                   </select>
-                  <div className="invalid-feedback">Quốc gia không được để trống.</div>
+                  <div className={countryNotice ? 'valid-feedback' : 'invalid-feedback'}>Country cannot empty.</div>
                 </div>
                 <div id="states" className="form-group col-12 col-md-6 mb-4 d-none">
                   <label htmlFor="state" className="form-label">Bang</label>
@@ -605,20 +770,20 @@ const Dashboard: React.FC = () => {
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="city" className="form-label">City</label>
-                  <input type="text" id="city" name="city" pattern="^[^&lt;&gt;]{1,50}$" className="form-control " required={true} value="Hồ Chí Minh" />
-                  <div className="invalid-feedback">City must be between 1 and 50 characters.</div>
+                  <input type="text" id="city" name="city" pattern="^[^&lt;&gt;]{1,50}$" className="form-control " required={true} value={city} onChange={(e) => setCity(e.target.value)} placeholder='Please fill your city' />
+                  <div className={cityNotice ? 'valid-feedback' : 'invalid-feedback'}>City must be between 1 and 50 characters.</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="street" className="form-label">Address</label>
-                  <input type="text" id="street" name="street" pattern="^[^&lt;&gt;]{1,100}$" className="form-control " required={true} value="51 Yên Thế" />
-                  <div className="invalid-feedback">Address must be between 1 and 100 characters.</div>
+                  <input type="text" id="street" name="street" pattern="^[^&lt;&gt;]{1,100}$" className="form-control " required={true} value={address} onChange={(e) => setAddress(e.target.value)} placeholder='Please fill your address' />
+                  <div className={addressNotice ? 'valid-feedback' : 'invalid-feedback'}>Address must be between 1 and 100 characters.</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6">
                   <label htmlFor="zip_code" className="form-label">Postal Code</label>
-                  <input type="text" id="zip_code" name="zip_code" pattern="^(?!\s)[ a-zA-Z0-9\-\._\/]{3,10}(?&lt;!\s)$" className="form-control " required={true} value="700000" />
-                  <div className="invalid-feedback">Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
+                  <input type="text" id="zip_code" name="zip_code" pattern="^(?!\s)[ a-zA-Z0-9\-\._\/]{3,10}(?&lt;!\s)$" className="form-control " required={true} value={postalCode} onChange={(e) => setpostalCode(e.target.value)} placeholder='Please fill your postal code' />
+                  <div className={postalNotice ? 'valid-feedback' : 'invalid-feedback'}>Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
                 </div>
               </div>
             </div>
@@ -641,11 +806,11 @@ const Dashboard: React.FC = () => {
           </div>
           <div className="text-center mb-5">
             <input type="hidden" name="csrf-token" value="e390c6c53614f7733371ba7fb6be2374" />
-            <button id="submit-personal-information" type="submit" className="btn-primary btn col-8 mb-3 col-md-4 mx-md-3 my-md-0">
+            <button id="submit-personal-information" type="submit" className="btn-primary btn col-8 mb-3 col-md-4 mx-md-3 my-md-0" onClick={editFuncs}>
               Save
             </button>
           </div>
-        </form>
+        </div>
 
         <div className="footer mb-5 mb-md-auto">
           <div className="row my-4 small">

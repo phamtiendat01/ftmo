@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { mixGetV1 } from "services/mixin";
+import { useNavigate } from "react-router-dom";
 
 interface SvgExampleProp {
   dataList: any
@@ -7,71 +6,24 @@ interface SvgExampleProp {
 
 export default function SvgExample(props: SvgExampleProp) {
 
+  const navigate = useNavigate()
+
   const { dataList } = props
-
-  const [isShowPopup, setIsShowPopup] = useState<number>(0)
-  const [maturityContent, setMaturityContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [lifepathContent, setLifepathContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [linkConnectionContent, setLinkConnectionContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [lifePurposeContent, setlifePurposeContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [birthdayContent, setBirthdayContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [soulContent, setSoulContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [personalityContent, setPersonalityContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [passionContent, setPassionContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [soulPersonalityLinkContent, setSoulPersonalityLinkContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [subconsciousStrengthContent, setSubconsciousStrengthContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-  const [alignmentSignalsContent, setAlignmentSignalsContent] = useState<{ title: string; content: string }>({ title: "", content: "" })
-
-  const [countEnter, setCountEnter] = useState<number>(0)
 
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
   };
 
-  const getData = async (
-    keyword: string,
-    setMethod: React.Dispatch<React.SetStateAction<{ title: string; content: string }>>,
-    nummer: string,
-  ) => {
-    try {
-      const res = await mixGetV1(
-        `/api/v1/be/numerology_indices?key=${keyword}&number=${nummer}&locale=en&page=1&limit=1`
-      )
-      if (res.status) {
-        setMethod({
-          title: res.data.items[0].title ?? "",
-          content: res.data.items[0].description ?? ""
-        })
-      }
-    } catch (err) {
-      console.error("Lỗi khi lấy dữ liệu:", err)
-    }
+  const detailPage = (slug: string, id: number) => {
+    navigate(`/detail-numerology/${slug}/${id}`)
   }
-
-  useEffect(() => {
-    if (dataList) {
-      getData('maturity', setMaturityContent, dataList.numerology_indices.maturity.number)
-      getData('life_path', setLifepathContent, dataList.numerology_indices.life_path.number)
-      getData('link_connection', setLinkConnectionContent, dataList.numerology_indices.link_connection.number)
-      getData('life_purpose', setlifePurposeContent, dataList.numerology_indices.life_purpose.number)
-      getData('birth_day', setBirthdayContent, dataList.numerology_indices.birth_day.number)
-      getData('soul', setSoulContent, dataList.numerology_indices.soul.number)
-      getData('personality', setPersonalityContent, dataList.numerology_indices.personality.number)
-      getData('passion', setPassionContent, dataList.numerology_indices.passion[0].number)
-      getData('soul_personality_link', setSoulPersonalityLinkContent, dataList.numerology_indices.soul_personality_link.number)
-      getData('subconscious_strength', setSubconsciousStrengthContent, dataList.numerology_indices.subconscious_strength.number)
-      getData('alignment_signals', setAlignmentSignalsContent, dataList.numerology_indices.alignment_signals.personal_year.number)
-    }
-
-    setCountEnter(countEnter + 1)
-  }, [dataList])
 
   return (
     <>
       <div className="wrap-chart">
         <div className="first-circle">
           <div className="wrap-first-circle">
-            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>
+            {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('maturity', dataList.numerology_indices.maturity.number)}>
               <circle
                 cx={75}
                 cy={75}
@@ -80,8 +32,8 @@ export default function SvgExample(props: SvgExampleProp) {
                 fill="none"
                 strokeWidth={2}
               />
-            </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(1)}>{dataList.numerology_indices.maturity.number}</p>
+            </svg>}
+            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('maturity', dataList.numerology_indices.maturity.number)}>{dataList.numerology_indices.maturity.number}</p>}
           </div>
           <p className="first-title">Maturity</p>
           <div className="slit-first-circlee">
@@ -102,7 +54,7 @@ export default function SvgExample(props: SvgExampleProp) {
         <div className="second-circle">
           <div className="circle-items">
             <div className="avg-item">
-              <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(2)}>
+              {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)}>
                 <circle
                   cx={75}
                   cy={75}
@@ -111,12 +63,12 @@ export default function SvgExample(props: SvgExampleProp) {
                   fill="none"
                   strokeWidth={2}
                 />
-              </svg>
+              </svg>}
               <p>ĐĐ</p>
-              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(2)}>{dataList.numerology_indices.life_path.number}</span>
+              {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)}>{dataList.numerology_indices.life_path.number}</span>}
             </div>
             <div className="special-item">
-              <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(3)}>
+              {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)}>
                 <circle
                   cx={75}
                   cy={75}
@@ -125,12 +77,12 @@ export default function SvgExample(props: SvgExampleProp) {
                   fill="none"
                   strokeWidth={2}
                 />
-              </svg>
+              </svg>}
               <p>LK</p>
-              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(3)}>{dataList.numerology_indices.link_connection.number}</span>
+              {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)}>{dataList.numerology_indices.link_connection.number}</span>}
             </div>
             <div className="avg-item">
-              <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>
+              {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)}>
                 <circle
                   cx={75}
                   cy={75}
@@ -139,9 +91,9 @@ export default function SvgExample(props: SvgExampleProp) {
                   fill="none"
                   strokeWidth={2}
                 />
-              </svg>
+              </svg>}
               <p>Mission</p>
-              <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(4)}>{dataList.numerology_indices.life_purpose.number}</span>
+              {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)}>{dataList.numerology_indices.life_purpose.number}</span>}
             </div>
           </div>
           <div className="curve-item">
@@ -203,7 +155,7 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="third-circle">
           <div className="wrap-circle">
-            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>
+            {dataList && <svg viewBox="0 0 150 150" onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}>
               <circle
                 cx={75}
                 cy={75}
@@ -212,12 +164,12 @@ export default function SvgExample(props: SvgExampleProp) {
                 fill="none"
                 strokeWidth={2}
               />
-            </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(5)}>{dataList.numerology_indices.birth_day.number}</p>
+            </svg>}
+            {dataList && <p onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}>{dataList.numerology_indices.birth_day.number}</p>}
             <span>Birthday</span>
           </div>
           <div className="wrap-circle">
-            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>
+            {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}>
               <circle
                 cx={75}
                 cy={75}
@@ -226,12 +178,12 @@ export default function SvgExample(props: SvgExampleProp) {
                 fill="none"
                 strokeWidth={2}
               />
-            </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(6)}>{dataList.numerology_indices.soul.number}</p>
+            </svg>}
+            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}>{dataList.numerology_indices.soul.number}</p>}
             <span className="span-nth-second">Soul</span>
           </div>
           <div className="wrap-circle">
-            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>
+            {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}>
               <circle
                 cx={75}
                 cy={75}
@@ -240,8 +192,8 @@ export default function SvgExample(props: SvgExampleProp) {
                 fill="none"
                 strokeWidth={2}
               />
-            </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(7)}>{dataList.numerology_indices.personality.number}</p>
+            </svg>}
+            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}>{dataList.numerology_indices.personality.number}</p>}
             <span>Nhân cách</span>
           </div>
         </div>
@@ -267,12 +219,12 @@ export default function SvgExample(props: SvgExampleProp) {
           </svg>
         </div>
         <div className="fourth-circle">
-          <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(9)}>
+          {dataList && <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }} onClick={() => detailPage('passion', dataList.numerology_indices.passion[0].number)}>
             <div className="rectangle">Passion</div>
-            <p>{dataList.numerology_indices.passion.number}</p>
-          </div>
+            <p>{dataList.numerology_indices.passion[0].number}</p>
+          </div>}
           <div className="wrap-circle-img">
-            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(10)}>
+            {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}>
               <circle
                 cx={75}
                 cy={75}
@@ -281,15 +233,15 @@ export default function SvgExample(props: SvgExampleProp) {
                 fill="none"
                 strokeWidth={2}
               />
-            </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(10)}>{dataList.numerology_indices.soul_personality_link.number}</p>
+            </svg>}
+            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}>{dataList.numerology_indices.soul_personality_link.number}</p>}
             <span>LK LH - NC</span>
           </div>
         </div>
         <div className="fifth-circle">
           <p className="line" />
           <div className="wrap-circle-img">
-            <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(11)}>
+            {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}>
               <circle
                 cx={75}
                 cy={75}
@@ -298,8 +250,8 @@ export default function SvgExample(props: SvgExampleProp) {
                 fill="none"
                 strokeWidth={2}
               />
-            </svg>
-            <p style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(11)}>{dataList.numerology_indices.subconscious_strength.number}</p>
+            </svg>}
+            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}>{dataList.numerology_indices.subconscious_strength.number}</p>}
             <span>SMTT</span>
           </div>
         </div>
@@ -327,43 +279,43 @@ export default function SvgExample(props: SvgExampleProp) {
             <div className="wrap-nuts">
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>0</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>0</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>1</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>1</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>2</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>2</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>3</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>3</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>4</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>4</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>5</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>5</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>6</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>6</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>7</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>7</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>8</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>8</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => setIsShowPopup(12)}>9</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)}>9</span>}
               </div>
             </div>
           </div>
@@ -374,38 +326,6 @@ export default function SvgExample(props: SvgExampleProp) {
           </div>
         </div>
       </div >
-      {isShowPopup !== 0 && <div className="wrap-popup">
-        <div className="content">
-          {isShowPopup === 1 && <h3>{maturityContent.title}</h3>}
-          {isShowPopup === 1 && <div dangerouslySetInnerHTML={{ __html: maturityContent.content }} />}
-          {isShowPopup === 2 && <h3>{lifepathContent.title}</h3>}
-          {isShowPopup === 2 && <div dangerouslySetInnerHTML={{ __html: lifepathContent.content }} />}
-          {isShowPopup === 3 && <h3>{linkConnectionContent.title}</h3>}
-          {isShowPopup === 3 && <div dangerouslySetInnerHTML={{ __html: linkConnectionContent.content }} />}
-          {isShowPopup === 4 && <h3>{lifePurposeContent.title}</h3>}
-          {isShowPopup === 4 && <div dangerouslySetInnerHTML={{ __html: lifePurposeContent.content }} />}
-          {isShowPopup === 5 && <h3>{birthdayContent.title}</h3>}
-          {isShowPopup === 5 && <div dangerouslySetInnerHTML={{ __html: birthdayContent.content }} />}
-          {isShowPopup === 6 && <h3>{soulContent.title}</h3>}
-          {isShowPopup === 6 && <div dangerouslySetInnerHTML={{ __html: soulContent.content }} />}
-          {isShowPopup === 7 && <h3>{personalityContent.title}</h3>}
-          {isShowPopup === 7 && <div dangerouslySetInnerHTML={{ __html: personalityContent.content }} />}
-          {isShowPopup === 9 && <h3>{passionContent.title}</h3>}
-          {isShowPopup === 9 && <div dangerouslySetInnerHTML={{ __html: passionContent.content }} />}
-          {isShowPopup === 10 && <h3>{soulPersonalityLinkContent.title}</h3>}
-          {isShowPopup === 10 && <div dangerouslySetInnerHTML={{ __html: soulPersonalityLinkContent.content }} />}
-          {isShowPopup === 11 && <h3>{subconsciousStrengthContent.title}</h3>}
-          {isShowPopup === 11 && <div dangerouslySetInnerHTML={{ __html: subconsciousStrengthContent.content }} />}
-          {isShowPopup === 12 && <h3>{alignmentSignalsContent.title}</h3>}
-          {isShowPopup === 12 && <div dangerouslySetInnerHTML={{ __html: alignmentSignalsContent.content }} />}
-
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6" onClick={() => setIsShowPopup(0)}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-          </svg>
-        </div>
-
-        <div className="bg-content" onClick={() => setIsShowPopup(0)} />
-      </div>}
     </>
   );
 }

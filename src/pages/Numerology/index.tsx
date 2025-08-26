@@ -1,12 +1,9 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import './style.scss'
-// import SvgExample from './SVGExample'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
-import dayjs from 'dayjs'
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker'
-import { Form, DatePicker, Tooltip } from 'antd';
-import { CalendarOutlined, InfoCircleOutlined, } from '@ant-design/icons';
+import { Link } from 'react-router-dom'
 
 const Numerology = () => {
 
@@ -31,8 +28,6 @@ const Numerology = () => {
     //   date_of_birth: getBirth,
     //   current_date: getToday
     // })
-
-    console.log(getBirth, today)
 
     const newDate = getBirth.replaceAll("-", "/");
 
@@ -89,38 +84,64 @@ const Numerology = () => {
             <div className="left-block">
               <h6>BEQ Family Numerology</h6>
               <h1>
-                Explore <br />
-                <span>Personal Number</span> <br />
-                Secrets of Name and Date of Birth
+                Discover <br />
+                <span>the Trader Behavioral Index</span> <br />
+                Decode your Trading DNA.
               </h1>
               <div className="form-getdata">
-                <div className="title-form">Online Numerology Lookup</div>
-                <div className="wrap-inputs">
+                <ul>
+                  <li>
+                    <label>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    </label>
+                    <span>Uncover whether your decisions are driven by logic, emotion, discipline, or intuition.</span>
+                  </li>
+                  <li>
+                    <label>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    </label>
+                    <span>Reveal the hidden patterns shaping your trades.</span>
+                  </li>
+                  <li>
+                    <label>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                      </svg>
+                    </label>
+                    <span>RIdentify the strengths to amplify & the weaknesses to adjust for sustainable success.</span>
+                  </li>
+                </ul>
+                {/* <div className="title-form">Online Numerology Lookup</div> */}
+                {/* <div className="wrap-inputs">
                   <div className="name-input">
-                    <label htmlFor="">Full Name</label>
+                    //<label htmlFor="">Full Name</label>
                     <input type="text" value={getName} onChange={(e) => setGetName(e.target.value)} />
                   </div>
                   <div className="birth-input">
-                    <label htmlFor="">Birthday</label>
-                    {/* <input type="text" value={getBirth} onChange={handleBirthChange} /> */}
-                    <DatePicker
+                    <label htmlFor="">Birthday</label> */}
+                {/* <input type="text" value={getBirth} onChange={handleBirthChange} /> */}
+                {/* <DatePicker
                       style={{ width: '100%' }}
                       format="DD-MM-YYYY"
                       value={getBirth ? dayjs(getBirth, "DD/MM/YYYY") : null}
                       onChange={(_, dateString) => {
                         setGetBirth(dateString as string);
                       }}
-                    />
-                  </div>
-                </div>
-                <div className="wrap-btn-search">
+                    /> */}
+                {/* </div>
+                </div> */}
+                {/* <div className="wrap-btn-search">
                   <button onClick={getData}>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
                       <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                     </svg>
                     Check Now
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
 
@@ -130,9 +151,17 @@ const Numerology = () => {
                   <SvgExample dataList={dataList} />
                 </Suspense>
               ) : (
-                <p className="text-please-enter">
-                  Please enter your birthday to show your star chart
-                </p>
+                <div className='wrap-btn-checknow'>
+                  <p>Please update tour birthday to see your star chart</p>
+                  <div className="wrap-btn-search">
+                    <Link to='/profile'>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                      </svg>
+                      Update Now
+                    </Link>
+                  </div>
+                </div>
               )}
             </div>
           </div>
