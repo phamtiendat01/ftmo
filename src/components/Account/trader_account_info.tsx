@@ -2,7 +2,7 @@ import { Alert, Button, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
-import { mixDelV2, mixGetV2 } from "services/mixin";
+import { mixDelV2, mixGetV2, mixPostV1 } from "services/mixin";
 import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
@@ -10,6 +10,7 @@ import { EditAccount } from "./credentialsModal";
 import { toast } from "react-toastify";
 import { API_URL, API_URL_v2 } from "env";
 import Marquee from 'react-fast-marquee';
+import axios from 'axios'
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -112,6 +113,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const [selectModalOption, setSelectModalOption] = useState<string>('MT5');
     const [editModal, setEditModal] = useState(false);
     const [file, setFile] = useState<File | null>(null);
+    const [isImport, setIsImport] = useState<boolean>(false)
 
     function formatDateTime(input: string): string {
         const date = new Date(input);
@@ -276,6 +278,62 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
     }
 
+    const tradeHistoryImport = async (): Promise<void> => {
+        setIsImport(true)
+        if (!file || accountId === null) {
+            message.error('Vui lòng chọn file và nhập mã tài khoản.');
+            return;
+        }
+
+        const authToken = localStorage.getItem('token');
+
+        if (!authToken) {
+            message.error('Không tìm thấy token xác thực. Vui lòng đăng nhập lại.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('excel_file', file);
+        formData.append('account_number', accountId);
+
+        try {
+            const response = await axios.post(
+                'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+                formData,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    },
+                }
+            );
+
+            setOpenModal(false);
+            message.success('File đã được upload thành công.');
+            setIsImport(false)
+        } catch (error: unknown) {
+            console.error('Lỗi khi upload file:', error);
+
+            if (axios.isAxiosError(error)) {
+                if (error.response) {
+                    if (error.response.status === 401 || error.response.status === 403) {
+                        message.error('Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.');
+                    } else {
+                        const errorMessage = (error.response.data as { message?: string })?.message || 'Có lỗi xảy ra từ server.';
+                        message.error(errorMessage);
+                    }
+                } else if (error.request) {
+                    message.error('Không thể kết nối đến server. Vui lòng kiểm tra lại kết nối mạng.');
+                } else {
+                    message.error('Lỗi khi gửi request.');
+                }
+            } else {
+                message.error('Đã xảy ra lỗi không xác định.');
+            }
+
+            setIsImport(false)
+        }
+    }
+
     return (
         <div className="flex flex-col">
             {
@@ -337,13 +395,11 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         key="submit"
                         size="large"
                         type="primary"
+                        style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}
                         icon={<CloudUploadOutlined />}
                         disabled={!file || !selectModalOption}
                         onClick={() => {
-                            // Handle file upload logic here
-                            console.log('File:', file);
-                            console.log('Selected Platform:', selectModalOption);
-                            setOpenModal(false);
+                            tradeHistoryImport()
                         }}
                     >
                         Import Data
