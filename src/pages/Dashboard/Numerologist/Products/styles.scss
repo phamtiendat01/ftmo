@@ -250,7 +250,6 @@
 					background-size: cover;
 					background-position: center right;
 					background-repeat: no-repeat;
-					padding: 10px;
 					// .product-content-header{
 					// 	background: rgba(0, 0, 0, 0.2);
 					// 	padding: 15px 0;
@@ -273,7 +272,7 @@
 						}
 					}
 					.content{
-						width: 50%;
+						width: 80%;
 						padding-left: 20px;
 						.titlev1{
 							font-size: 30px;
@@ -302,14 +301,14 @@
 					}
 
 					.wrap-img{
-						width: 50%;
+						width: 20%;
 						display: flex;
 						justify-content: flex-end;
 						align-items: center;
 						padding-right: 24px;
 
 						img{
-							width: 43%;
+							width: 100%;
 						}
 					}
 				}
@@ -317,6 +316,10 @@
 				@media only screen and (max-width: 600px) {
 					.bg-main {
 						flex-direction: column;
+
+						.wrap-img{
+							width: 45%;
+						}
 					}
 				}
 			}
