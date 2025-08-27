@@ -14,6 +14,8 @@ function ProductDetail() {
     const [userId, setUserId] = useState<number>()
     const [detailData, setDetailData] = useState<any>()
     const [desc, setDesc] = useState<any>()
+    const [orderId, setOrderId] = useState<string>('')
+    const [paymentId, setPaymentId] = useState<number>()
 
     const getData = async () => {
         const res = await mixGetV1(`/api/v1/be/products/${id}`)
@@ -35,6 +37,7 @@ function ProductDetail() {
         components: "buttons",
         "data-sdk-integration-source": "developer-studio",
     };
+
 
     const [message, setMessage] = useState("")
 
@@ -162,38 +165,18 @@ function ProductDetail() {
                                 }}
                                 createOrder={async () => {
                                     try {
-                                        // const response = await fetch("/api/v1/be/orders/paypal/create", {
-                                        //     method: "POST",
-                                        //     headers: {
-                                        //         "Content-Type": "application/json",
-                                        //     },
-                                        //     // use the "body" param to optionally pass additional order information
-                                        //     // like product ids and quantities
-                                        //     body: JSON.stringify({
-                                        //         cart: [
-                                        //             {
-                                        //                 user_id: userId,
-                                        //                 product_id: id,
-                                        //                 return_url: "https://example.com/success",
-                                        //                 cancel_url: "https://example.com/cancel",
-                                        //                 quantity: 1
-                                        //             },
-                                        //         ],
-                                        //     }),
-                                        // });
-
-                                        const res = await mixPostV1('/api/v1/be/orders/paypal/create', {
+                                        const orderData = await mixPostV1('/api/v1/be/orders/paypal/create', {
                                             user_id: userId,
                                             product_id: id,
-                                            return_url: "https://example.com/success",
-                                            cancel_url: "https://example.com/cancel",
+                                            return_url: `${window.location.origin}/numerologist-products/${id}`,
+                                            cancel_url: `${window.location.origin}/numerologist-products/${id}`,
                                             quantity: 1
-                                        })
+                                        });
 
-                                        const orderData = await res.json();
-
-                                        if (orderData.status) {
-                                            return orderData.id;
+                                        if (orderData?.status) {
+                                            setOrderId(orderData.data.order_id);
+                                            setPaymentId(orderData.data.payment_id);
+                                            return orderData.data.order_id;
                                         } else {
                                             const errorDetail = orderData?.details?.[0];
                                             const errorMessage = errorDetail
@@ -204,54 +187,35 @@ function ProductDetail() {
                                         }
                                     } catch (error) {
                                         console.error(error);
-                                        setMessage(
-                                            `Could not initiate PayPal Checkout...${error}`
-                                        );
+                                        setMessage(`Could not initiate PayPal Checkout...${error}`);
+                                        throw error;
                                     }
                                 }}
-                                onApprove={async (data: any, actions: any) => {
+                                onApprove={async (data, actions) => {
                                     try {
-                                        const response = await fetch(
-                                            `/api/orders/${data.orderID}/capture`,
-                                            {
-                                                method: "POST",
-                                                headers: {
-                                                    "Content-Type": "application/json",
-                                                },
-                                            }
-                                        );
+                                        // Sử dụng data.orderID trực tiếp, không dùng state
+                                        const orderData = await mixPostV1('/api/v1/be/orders/paypal/capture', {
+                                            paypal_order_id: orderId,
+                                            payment_id: paymentId,
+                                        });
 
-                                        const orderData = await response.json();
-                                        // Three cases to handle:
-                                        //   (1) Recoverable INSTRUMENT_DECLINED -> call actions.restart()
-                                        //   (2) Other non-recoverable errors -> Show a failure message
-                                        //   (3) Successful transaction -> Show confirmation or thank you message
+                                        const errorDetail = orderData?.data;
 
-                                        const errorDetail = orderData?.details?.[0];
+                                        console.log(errorDetail, orderData);
 
                                         if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
-                                            // (1) Recoverable INSTRUMENT_DECLINED -> call actions.restart()
-                                            // recoverable state, per https://developer.paypal.com/docs/checkout/standard/customize/handle-funding-failures/
                                             return actions.restart();
                                         } else if (errorDetail) {
-                                            // (2) Other non-recoverable errors -> Show a failure message
-                                            throw new Error(
-                                                `${errorDetail.description} (${orderData.debug_id})`
-                                            );
+                                            throw new Error(`${errorDetail.description} (${orderData.debug_id})`);
                                         } else {
-                                            // (3) Successful transaction -> Show confirmation or thank you message
-                                            // Or go to another URL:  actions.redirect('thank_you.html');
                                             const transaction =
-                                                orderData.purchase_units[0].payments
-                                                    .captures[0];
+                                                orderData.data;
+
                                             setMessage(
-                                                `Transaction ${transaction.status}: ${transaction.id}. See console for all available details`
+                                                `Transaction ${transaction.status}: ${transaction.capture_id}.`
                                             );
-                                            console.log(
-                                                "Capture result",
-                                                orderData,
-                                                JSON.stringify(orderData, null, 2)
-                                            );
+
+                                            console.log("Capture result", orderData);
                                         }
                                     } catch (error) {
                                         console.error(error);
@@ -262,6 +226,7 @@ function ProductDetail() {
                                 }}
                             />
                         </PayPalScriptProvider>
+
                         <div className='text'>
                             <img className='icon-block' src='/images/numerlogist/lock.png' alt='icon-block' />
                             <span>All orders are processed on a secure server</span>
