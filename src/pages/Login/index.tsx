@@ -60,36 +60,36 @@ const LoginPage = () => {
         >
           <Form.Item
             name="email"
-            label='Email'
+            // label='Email'
             rules={[{ required: true, message: 'Email is required!' }]}
           >
             <Input
-              prefix={<MailOutlined className="text-gray-500" />}
+              prefix={<MailOutlined className="!text-white/90" />}
               placeholder="Enter your email address"
-              className="rounded-lg"
+              className="custom-input !rounded-full !bg-transparent !text-white"
             />
           </Form.Item>
 
           <Form.Item
             name="password"
-            label='Password'
+            // label='Password'
             rules={[{ required: true, message: 'Password is required!' }]}
           >
             <Input.Password
-              prefix={<LockOutlined className="text-gray-500" />}
+              prefix={<LockOutlined className="!text-white/90" />}
               placeholder="Enter your password"
-              className="rounded-lg"
+              className="custom-input !text-white/90 !rounded-full !bg-transparent"
             />
           </Form.Item>
 
-           <div className='remember-forgot'>
-              <Checkbox>Remember me</Checkbox>
-              <Link to='/forget-password' className='text-blue-600'>Forgot password?</Link>
+          <div className='remember-forgot'>
+              <Checkbox className='text-white font-semibold'>Remember me</Checkbox>
+              <Link to='/forget-password' className='text-white font-semibold'>Forgot password?</Link>
           </div>
           
           <Form.Item>
-            <Button type="primary" htmlType="submit" block className="btn-submit">
-              Sign In
+            <Button type="primary" htmlType="submit" block className="btn-submit !bg-white hover:!bg-white/80 !text-black !text-[18px] !rounded-full !h-10">
+              Login
             </Button>
           </Form.Item>
 
@@ -100,14 +100,14 @@ const LoginPage = () => {
         </Form>
         <div className="flex items-center mb-4">
           <div className="flex-grow border-t border-gray-300"></div>
-            <span className="mx-2 text-gray-500 text-sm">or</span>
+            <span className="mx-2 text-black text-sm">or</span>
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
-        <div className='flex gap-2 mb-2'>
+        <div className='flex flex-col md:flex-row gap-2 mb-2'>
           <button
             type="button"
             onClick={handleLoginGoogle}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+            className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
           >
             <FcGoogle className="w-5 h-5" />
             Continue with Google
@@ -115,26 +115,26 @@ const LoginPage = () => {
           <button
             type="button"
             onClick={handleLoginTwitter}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+            className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
           >
             <BsTwitterX className="w-5 h-5" />
             Continue with X
           </button>
         </div>
 
-        <div className='flex gap-2 mb-4'>
+        <div className='flex flex-col md:flex-row gap-2 mb-4'>
           <button
             type="button"
             onClick={handleLoginFacebook}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+            className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
           >
             <FaFacebookF className="w-4 h-4 text-blue-600" />
-            Continue with Facebook
+            Continue with Meta
           </button>
           <button
             type="button"
             onClick={handleLoginApple}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+            className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
           >
             <FaApple className="w-5 h-5" />
             Continue with Apple
