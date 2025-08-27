@@ -6,7 +6,6 @@ import { CloseOutlined } from '@ant-design/icons';
 import { Link } from "react-router-dom";
 
 import './styles.scss'
-import TestSlider from "./TestSlider";
 
 // const Slider = SliderOrig as unknown as React.ComponentType<any>;
 

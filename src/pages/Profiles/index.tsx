@@ -87,66 +87,45 @@ const Dashboard: React.FC = () => {
 
     const dateHandle = convertDate(getBirth)
 
-    if (country && city && address && postalCode && dateHandle && gender) {
-      const res = await mixPutV1(`/api/v1/be/user/${idUser}`, {
-        first_name: firstName,
-        last_name: lastName,
-        phone: phone,
-        country: country,
-        city: city,
-        address: address,
-        postal_code: postalCode,
-        birthday: dateHandle,
-        is_active: true,
-        gender: gender,
-      })
+    function removeEmpty(obj: any) {
+      return Object.fromEntries(
+        Object.entries(obj).filter(([_, v]) => v !== undefined && v !== null && v !== "")
+      );
+    }
 
-      if (res.status) {
-        const res2 = await mixGetV1(`/api/v1/be/user/${idUser}`)
+    const payload = removeEmpty({
+      first_name: firstName,
+      last_name: lastName,
+      phone,
+      country,
+      city,
+      address,
+      postal_code: postalCode,
+      birthday: dateHandle ? String(dateHandle) : undefined, // ép sang string nếu có
+      is_active: true, // nếu luôn cần thì để nguyên
+      gender,
+    })
 
-        toast.success('Updated account information successfully', {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        });
+    const res = await mixPutV1(`/api/v1/be/user/${idUser}`, payload)
 
-        if (res2.status) {
-          localStorage.setItem('user', JSON.stringify(res.data))
-        }
-      } else {
-        toast.error('Updated account information failed', {
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        });
+    if (res.status) {
+      const res2 = await mixGetV1(`/api/v1/be/user/${idUser}`)
+
+      toast.success('Updated account information successfully', {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
+
+      if (res2.status) {
+        localStorage.setItem('user', JSON.stringify(res.data))
       }
     } else {
-      if (country === '') {
-        setCountryNotice(true)
-      } 
-      if (city === '') {
-        setCityNotice(true)
-      } 
-      if (address === '') {
-        setAddressNotice(true)
-      } 
-      if (postalCode === '') {
-        setPostalNotice(true)
-      } 
-      if (dateHandle === '') {
-        setBirthdayNotice(true)
-      }
-
       toast.error('Updated account information failed', {
         position: "top-right",
         autoClose: 3000,

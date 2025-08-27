@@ -7,6 +7,7 @@
 		max-width: 472px;
 		width: 100%;
 		border-radius: 15px;
+		background: none !important;
 		.ant-card-body {
 			padding: 40px;
 			.ant-typography {
@@ -38,23 +39,23 @@
 }
 .sign-up-page{
 	min-height: 100vh;
-	background: linear-gradient(to bottom right,#ffffff,#eff6ff,#faf5ff);
-	display: flex;
+	// background: linear-gradient(to bottom right,#ffffff,#eff6ff,#faf5ff);
+	// display: flex;
 	// justify-content: center;
-	align-items: center;
+	// align-items: center;
 }
 .signUp-container{
-	display: grid;
+	// display: grid;
 	// align-items: center;
 	// display: flex;
 	// justify-content: center;
 	// align-items: center;
-	gap: 48px;
-	max-width: 1152px;
-	width: 100%;
-	height: fit-content;
-	margin: 0 auto;
-	padding: 20px 16px;
+	// gap: 20px;
+	// max-width: 1152px;
+	// width: 100%;
+	// height: fit-content;
+	// margin: 0 auto;
+	// padding: 20px 16px;
 	.intro{
 		align-self: center;
 		height: fit-content;
@@ -96,12 +97,12 @@
 		}
 	}
 	.card-custom{
-		flex: 1;
-		width: 100%;
-		height: fit-content;
+		// flex: 1;
+		// width: 100%;
+		// height: fit-content;
 		box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),0 8px 10px -6px rgba(0, 0, 0, 0.1);
 		.btn-box{
-			padding: 4px;
+			padding: 2px;
 			--tw-bg-opacity: 1;
 			text-align: center;
 			background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
@@ -194,7 +195,7 @@
 				font-weight: 500;
 				padding-top: 1.5rem;
 				padding-bottom: 1.5rem;
-				background-color: #000;
+				// background-color: #000;
 				// background-image: linear-gradient(to right, #3b82f6, #9333ea);
 				border-radius: 0.5rem;
 				transform: translate(0, 0) rotate(0) skew(0, 0) scale(1, 1);
@@ -274,4 +275,10 @@
 .wrap-inputs-fullname{
 	display: flex;
 	gap: 16px;
+}
+
+.ant-select-selector {
+	border: 1px solid #4b5563;
+	background-color: transparent !important;
+	color: #ffffff !important;
 }
