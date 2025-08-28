@@ -58,7 +58,7 @@ const App: React.FC = () => {
         {checkLogin &&
           <Routes>
             <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
-           
+
             <Route path='/login' element={<Login />} />
             <Route path='/sign-up' element={<SignUp />} />
             <Route path='/forget-password' element={<ForgetPassword />} />

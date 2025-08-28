@@ -1,4 +1,4 @@
-import { Alert, Button, Modal, Popconfirm, Tooltip } from "antd";
+import { Alert, Button, Flex, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import { API_URL, API_URL_v2 } from "env";
 import Marquee from 'react-fast-marquee';
 import axios from 'axios'
+import TelegramButton from "./TelegramButton";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -674,7 +675,10 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             </div>
                             <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
                                 <div className="grid grid-cols-2 gap-3 xl:flex xl:gap-10 2xl:mr-7 2xl:flex-grow 2xl:justify-between 2xl:gap-4">
-                                    <div>
+                                    <div style={{
+                                        display: 'flex',
+                                        alignItems: 'center'
+                                    }}>
                                         <div
                                             className="tv-lightweight-charts"
                                             style={{
@@ -683,7 +687,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 width: '88px',
                                                 height: '48px',
                                                 userSelect: 'none',
-                                                WebkitTapHighlightColor: 'transparent'
+                                                WebkitTapHighlightColor: 'transparent',
+                                                display: 'flex',
+                                                alignItems: 'center'
                                             }}
                                         >
                                             <MiniLineChart />
@@ -760,9 +766,13 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <span className="ml-[15px] text-left text-body-medium text-content-primary">Import Data</span>
                                     </a>
-
+                                    <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-auto">
+                                        <TelegramButton userId={accountId} />
+                                    </div>
                                 </div>
-                                <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-auto">
+                            </div>
+                            <div className="flex flex-col">
+                                <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-full">
                                     <a href={platform + "/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
                                         Detail
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3">

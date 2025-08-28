@@ -233,13 +233,16 @@ const AccountLiveMetriX: React.FC = () => {
     const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
 
-    if (res3.success && res2.status) {
+    if (res3.success) {
       setListData(res3.data)
-      setListData2(res2.data)
       if (res3.data.daily_summary) {
         const dailyReverse = [...res3.data.daily_summary].reverse()
         setDailySummary(dailyReverse)
       }
+    }
+
+    if (res2.status) {
+      setListData2(res2.data)
     }
   }
 

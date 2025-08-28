@@ -507,7 +507,7 @@ const Dashboard: React.FC = () => {
             data-sentry-component="AccountList"
             data-sentry-source-file="AccountList.tsx"
           >
-            {loadings == false ? (
+            {loadings === false ? (
               (userLevelAccounts ?? [])
                 .filter(account => !checked || !notVisibleList.includes(account.accountId))
                 .map((account, index) => (
