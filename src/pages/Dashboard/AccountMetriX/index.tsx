@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { BaselineChartHandle } from '../AccountMetriXFree/HightChart';
 import { API_URL } from 'env';
 import { Helmet } from 'react-helmet-async';
+import DailyChecklistHistory from './DailyChecklistHistory';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProps {
@@ -2160,6 +2161,8 @@ const AccountMetriX: React.FC = () => {
         </div>
       </div>
       <div className={`modal-backdrop fade ${isShowModalLink ? 'show' : ''}`} onClick={() => setShowModalLink(false)}></div>
+
+      <DailyChecklistHistory />
     </Layout >
   )
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Card, Row, Col } from 'antd';
-import { mixGetV2 } from 'services/mixin';
+import { mixGetV1, mixGetV2 } from 'services/mixin';
 import { useParams } from 'react-router-dom';
 
 const chartStyle = { height: 300, width: '100%' };
@@ -18,8 +18,8 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
         return {
             value,
             itemStyle: {
-            color: isNegative ? '#ff3648' : 'rgba(3, 199, 180, 0.4)',
-            borderColor: isNegative ? 'rgba(217, 48, 37, 1)' : 'rgba(3, 199, 180, 1)',
+                color: isNegative ? '#ff3648' : 'rgba(3, 199, 180, 0.4)',
+                borderColor: isNegative ? 'rgba(217, 48, 37, 1)' : 'rgba(3, 199, 180, 1)',
             },
         };
     });
@@ -76,7 +76,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
         yAxis: {
             type: 'value',
         },
-        
+
         series: [
             {
                 type: 'bar',
@@ -103,29 +103,29 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
     return <ReactECharts option={option} style={chartStyle} />;
 };
 
-interface OpenTimeObject{
+interface OpenTimeObject {
     x: string
     y: number
 }
-interface VolumeProp{
+interface VolumeProp {
     x: number
     y: number
 }
-interface SymbolProp{
+interface SymbolProp {
     x: string
     y: number
 }
 interface listDataProps {
-  journal_buy_sell: Array<{
-    x: string;
-    y: number;
-  }>
-  timeseries_by_trades: Array<OpenTimeObject>
+    journal_buy_sell: Array<{
+        x: string;
+        y: number;
+    }>
+    timeseries_by_trades: Array<OpenTimeObject>
 }
 
 const DashboardCharts = () => {
 
-    const {tradePlatform, id } = useParams()
+    const { tradePlatform, id } = useParams()
 
     const [listData, setListData] = useState<listDataProps>()
     const [timeOpenX, setTimeOpenX] = useState<string[]>()
@@ -136,40 +136,46 @@ const DashboardCharts = () => {
     const [symbolY, setSymbolY] = useState<number[]>()
 
     const getData = async () => {
-        const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}`)
+        // const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}`)
+        const res = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
 
-        if (res.status) {
-            
+        if (res.success) {
+
             // Get first 10 timeseries_by_trades and sort by x in ascending order
-            const timeseriesByTrades = res.metrics.timeseries_by_trades
-            timeseriesByTrades.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(b.x).getTime() - new Date(a.x).getTime());
-            let temp = timeseriesByTrades.slice(0, 10);
-            temp.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(a.x).getTime() - new Date(b.x).getTime());
-            res.metrics.timeseries_by_trades = temp;
+            const timeseriesByTrades = res.data.timeseries_by_trades
+            if (timeseriesByTrades) {
+                timeseriesByTrades.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(b.x).getTime() - new Date(a.x).getTime());
+                let temp = timeseriesByTrades.slice(0, 10);
+                temp.sort((a: OpenTimeObject, b: OpenTimeObject) => new Date(a.x).getTime() - new Date(b.x).getTime());
+                res.data.timeseries_by_trades = temp;
+            }
 
-            setListData(res.metrics)
+            setListData(res.data)
 
-            const timeOpenXHan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.x)
-            const timeOpenYhan = res.metrics.journal_hourly.map((item: OpenTimeObject) => item.y)
-            const volumeXHan = res.metrics.journal_volume.map((item: VolumeProp) => item.x)
-            const volumeYHan = res.metrics.journal_volume.map((item: VolumeProp) => item.y)
-            const symbolXHan = res.metrics.journal_symbol.map((item: SymbolProp) => item.x)
-            const symbolYHan = res.metrics.journal_symbol.map((item: SymbolProp) => item.y)
+            if (res.data.journal_hourly) {
+                const timeOpenXHan = res.data.journal_hourly.map((item: OpenTimeObject) => item.x)
+                const timeOpenYhan = res.data.journal_hourly.map((item: OpenTimeObject) => item.y)
 
-            setTimeOpenX(timeOpenXHan)
-            setTimeOpenY(timeOpenYhan)
-            setVolumeX(volumeXHan)
-            setVolumeY(volumeYHan)
-            setSymbolX(symbolXHan)
-            setSymbolY(symbolYHan)
+                setTimeOpenX(timeOpenXHan)
+                setTimeOpenY(timeOpenYhan)
+            }
+
+            if (res.data.journal_volume) {
+                const volumeXHan = res.data.journal_volume.map((item: VolumeProp) => item.x)
+                const volumeYHan = res.data.journal_volume.map((item: VolumeProp) => item.y)
+
+                setVolumeX(volumeXHan)
+                setVolumeY(volumeYHan)
+            }
+
+            if (res.data.journal_symbol) {
+                const symbolXHan = res.data.journal_symbol.map((item: SymbolProp) => item.x)
+                const symbolYHan = res.data.journal_symbol.map((item: SymbolProp) => item.y)
+
+                setSymbolX(symbolXHan)
+                setSymbolY(symbolYHan)
+            }
         }
-    }
-
-    function formatToHourMinute(input: string): string {
-        const date = new Date(input);
-        const hours = date.getHours().toString().padStart(2, '0');
-        const minutes = date.getMinutes().toString().padStart(2, '0');
-        return `${hours}:${minutes}`;
     }
 
     useEffect(() => {
@@ -186,7 +192,7 @@ const DashboardCharts = () => {
                 />}
             </div>
             <div className="portlet">
-                {listData && <BarChart
+                {listData && listData.journal_buy_sell && <BarChart
                     title="Buy/Sell"
                     xAxis={[listData.journal_buy_sell[1]?.x || 'No Data', listData.journal_buy_sell[0]?.x || 'No Data']}
                     data={[listData.journal_buy_sell[1]?.y || 0, listData.journal_buy_sell[0]?.y || 0]}
