@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { PropsWithChildren, ButtonHTMLAttributes, HTMLAttributes } from "react";
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Download, SlidersHorizontal, RefreshCw } from "lucide-react";
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Download, SlidersHorizontal, RefreshCw, Plus, Trash2 } from "lucide-react";
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import domToPdf from 'dom-to-pdf';
@@ -32,6 +32,21 @@ type RuleCheck = {
   limit?: number | string | null;         // threshold (e.g. 2%)
   notes?: string;
 };
+export type APIRule = { id: number; account_number: number; name: string; description?: string; condition: any; created_at?: string; updated_at?: string };
+
+export type RuleSession = { start: string; end: string; tz: string; label?: string };
+export type RuleSettings = {
+  maxRiskPercent: number;        // e.g. 5
+  maxPositions: number;          // e.g. 5
+  maxLotsPerTrade: number;       // e.g. 1 (placeholder in demo)
+  maxSLPercent: number;          // e.g. 2
+  maxDailyDDPercent: number;     // e.g. 5
+  minRRAllowed: number;          // e.g. 1.5
+  allowedSessions: RuleSession[];
+  violateOutsideSession: boolean;
+  maxSLTPChangePercent: number;  // e.g. 10
+  requireFirstTradeGoal: boolean; // enforce pre-trade plan rule
+};
 
 /** A day's checklist */
 type ChecklistDay = {
@@ -43,6 +58,17 @@ type ChecklistDay = {
   journalUrl?: string | null; // link to daily journal
   rules: RuleCheck[];         // rule outcomes
   tradesCount: number;        // trades executed
+};
+
+export type PreTradePlan = {
+  mood: string;
+  plannedTrades: number;
+  plannedWindows: { start: string; end: string; label?: string }[];
+  expectedHighTime?: string; // HH:mm
+  expectedLowTime?: string;  // HH:mm
+  rrTarget: number;
+  notes?: string;
+  submittedAt: string; // ISO datetime
 };
 
 // ========================= Utilities =========================
@@ -184,16 +210,68 @@ function exportCsv(rows: any[], filename = "checklists.csv") {
 
 export default function DailyChecklistHistory() {
   // ---- State for enhanced interface ----
+  const [settings, setSettings] = useState<RuleSettings>({
+    maxRiskPercent: 5,
+    maxPositions: 5,
+    maxLotsPerTrade: 1,
+    maxSLPercent: 2,
+    maxDailyDDPercent: 5,
+    minRRAllowed: 1.5,
+    allowedSessions: [
+      { start: "07:00", end: "11:00", tz: "Asia/Ho_Chi_Minh", label: "VN" },
+      { start: "19:00", end: "23:00", tz: "Asia/Ho_Chi_Minh", label: "VN" },
+    ],
+    violateOutsideSession: true,
+    maxSLTPChangePercent: 10,
+    requireFirstTradeGoal: true,
+  });
   const [trader, setTrader] = useState("trader_01");
   const [focusDate, setFocusDate] = useState(ymd(new Date()));
   const [rangeDays, setRangeDays] = useState(7); // last 7 days by default
   const [list, setList] = useState<ChecklistDay[]>([]);
+  const [serverRules, setServerRules] = useState<APIRule[] | null>(null);
   // Compare panel removed
   const [loading, setLoading] = useState(false);
   const printRef = useRef<HTMLDivElement>(null)
 
+  const [plans, setPlans] = useState<Record<string, PreTradePlan | undefined>>({});
+
+  const planForFocus = plans[focusDate];
+  const accountNumber = 5440722; 
+
   const startISO = addDays(focusDate, -(rangeDays - 1));
   const endISO = focusDate;
+
+  async function handleLoadRules() {
+    try {
+      const rules = await fetchRulesFromBackend(accountNumber);
+      setServerRules(rules);
+      setSettings(prev => parseRulesToSettings(rules, prev));
+    } catch (e) { console.warn(e); }
+  }
+
+  async function handleSaveSettings() {
+    try { await saveSettingsToBackend(settings, serverRules); }
+    catch (e) { console.warn(e); }
+  }
+
+  const listWithExtras = useMemo(() => {
+    return list.map((d) => {
+      const plan = plans[d.date];
+      const rrOk = !!plan && plan.rrTarget >= settings.minRRAllowed && !!plan.mood && plan.plannedTrades > 0 && plan.plannedWindows.length > 0 && !!plan.expectedHighTime && !!plan.expectedLowTime;
+      const rrRule: RuleCheck = {
+        key: "rr_target_declared",
+        title: `RR Target Declared (≥ ${settings.minRRAllowed})`,
+        description: "Must declare RR target/plan for first trade of the day",
+        pass: settings.requireFirstTradeGoal ? rrOk : true,
+        value: plan ? `RR ${plan.rrTarget}` : null,
+        limit: settings.minRRAllowed,
+        level: rrOk ? "info" : "warning",
+        notes: plan ? `${plan.plannedTrades} trades • ${plan.mood}` : "RR target/plan not declared",
+      };
+      return { ...d, rules: [...d.rules, rrRule] };
+    });
+  }, [list, plans, settings.minRRAllowed, settings.requireFirstTradeGoal]);
 
   // ---- Mock data for legacy interface ----
   const user = { name: "Alex Nguyen", level: "Disciplined" };
@@ -349,7 +427,10 @@ export default function DailyChecklistHistory() {
   //   }
   // };
 
+  const [isDown, setIsDown] = useState<boolean>(false)
+
   const handleDownloadPdf = () => {
+    setIsDown(true)
     const element = printRef.current;
     const options = {
       filename: 'checklist-history.pdf',
@@ -358,11 +439,244 @@ export default function DailyChecklistHistory() {
     };
 
     domToPdf(element, options, () => {
-      alert('PDF đã được tải xuống!');
+      setIsDown(false)
     });
   };
 
   return (
+    // <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white">
+    //   {/* HEADER */}
+    //   <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+    //     <div className="flex flex-wrap items-center gap-3">
+    //       <div className="flex-1 min-w-[220px]">
+    //         <h1 className="text-xl md:text-2xl font-bold text-gray-900">Behavioral Performance Hub</h1>
+    //         <p className="text-gray-600 text-sm">Trader: <span className="font-medium">{user.name}</span> • Date: {today}</p>
+    //       </div>
+    //       <div className="flex items-center gap-3">
+    //         <Badge tone="success">Level: {user.level}</Badge>
+    //         <Badge tone="neutral">Compliance Today: {(daily.compliance * 100).toFixed(0)}%</Badge>
+    //         {/* <Button onClick={() => exportCsv(exportRows)}><Download className="w-4 h-4" />Export CSV</Button> */}
+    //         <Button id="print-button" onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>
+    //         {/* Compare toggle removed */}
+    //       </div>
+    //     </div>
+    //     <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+    //       <HeaderStat label="Pass rate (7d)">
+    //         <div className="flex items-end gap-3">
+    //           <span className="text-emerald-600 font-medium">{passRate7[passRate7.length - 1]}%</span>
+    //           <Sparkline data={passRate7} height={36} />
+    //         </div>
+    //       </HeaderStat>
+    //       <HeaderStat label="Max DD% (7d)">
+    //         <div className="flex items-end gap-3">
+    //           <span className="text-gray-800 font-medium">{dd7[dd7.length - 1]}%</span>
+    //           <Sparkline data={dd7} height={36} strokeClass="stroke-red-500" />
+    //         </div>
+    //       </HeaderStat>
+    //       <HeaderStat label="Trades today">
+    //         <span className="text-gray-800 font-medium">{daily.trades}</span>
+    //       </HeaderStat>
+    //     </div>
+    //   </header>
+
+    //   {/* BOTTOM – Future */}
+    //   <section className="grid grid-cols-2 gap-4">
+    //     <LegacyCard title="Rule Breakdown">
+    //       <table className="w-full text-sm">
+    //         <thead>
+    //           <tr className="text-left text-gray-500">
+    //             <th className="py-2">Rule</th>
+    //             <th className="py-2">Status</th>
+    //             <th className="py-2">Impact</th>
+    //             <th className="py-2">Next action</th>
+    //           </tr>
+    //         </thead>
+    //         <tbody>
+    //           {rules.map((r, i) => (
+    //             <tr key={i} className="border-t text-gray-800">
+    //               <td className="py-2 pr-2">{r.rule}</td>
+    //               <td className="py-2 pr-2">
+    //                 {r.status === "PASS" && <Badge tone="success">PASS</Badge>}
+    //                 {r.status === "WARNING" && <Badge tone="warning">WARNING</Badge>}
+    //                 {r.status === "ERROR" && <Badge tone="danger">ERROR</Badge>}
+    //               </td>
+    //               <td className="py-2 pr-2 text-gray-600">{r.impact}</td>
+    //               <td className="py-2 text-gray-700">{r.fix}</td>
+    //             </tr>
+    //           ))}
+    //         </tbody>
+    //       </table>
+    //     </LegacyCard>
+    //     <LegacyCard title="Realtime Alerts (Present – Awareness)">
+    //       <div className="space-y-2">
+    //         {alerts.map((a, idx) => (
+    //           <div key={idx} className="flex items-start gap-3 rounded-lg border p-3">
+    //             <StagePill stage={a.stage} />
+    //             <SeverityDot sev={a.sev} />
+    //             <div className="flex-1 text-sm text-gray-800">{a.msg}</div>
+    //             <span className="text-xs text-gray-500">{a.time}</span>
+    //             <button className="ml-2 text-xs text-indigo-600 hover:underline">Resolve</button>
+    //           </div>
+    //         ))}
+    //       </div>
+    //     </LegacyCard>
+
+    //     <LegacyCard title="Roadmap & Milestones">
+    //       <div className="space-y-3">
+    //         {roadmap.map((m) => (
+    //           <div key={m.key} className="flex items-center gap-3">
+    //             <div className="w-24 text-sm text-gray-700">{m.label}</div>
+    //             <Progress value={m.progress} />
+    //             <button className="ml-auto text-xs rounded-md border px-2 py-1 hover:bg-gray-50">Open</button>
+    //           </div>
+    //         ))}
+    //       </div>
+    //     </LegacyCard>
+
+    //     <LegacyCard title="Consistency Score (This week)">
+    //       <div className="flex items-center gap-4">
+    //         <Radial value={78} label="Score" />
+    //         <div className="text-sm text-gray-700">
+    //           <p>Weekly discipline badge: <Badge tone="success">Disciplined</Badge></p>
+    //           <p className="mt-1">Compared to personal baseline: <span className="text-emerald-600 font-medium">+6%</span></p>
+    //         </div>
+    //       </div>
+    //     </LegacyCard>
+
+    //     <LegacyCard title="Mindset Log">
+    //       <MindsetForm />
+    //     </LegacyCard>
+
+    //     <LegacyCard title="Action Tracker (Future – Guidance)">
+    //       <ul className="text-sm text-gray-800 list-disc pl-5 space-y-1">
+    //         <li>Enable SL template on order <Badge tone="neutral">To‑do</Badge></li>
+    //         <li>Reduce size 20% after win‑streak <Badge tone="neutral">To‑do</Badge></li>
+    //         <li>Lock daily loss at 3% <Badge tone="success">Done</Badge></li>
+    //       </ul>
+    //     </LegacyCard>
+    //     <LegacyCard title="Learning Module Suggestions">
+    //       <ul className="text-sm text-gray-800 list-disc pl-5 space-y-1">
+    //         <li>Overtrade: 5‑minute checklist before entry</li>
+    //         <li>R/R Tuning: set TP/SL for ≥1:1.5 on your setup</li>
+    //         <li>Emotional reset: 10‑minute cooldown routine</li>
+    //       </ul>
+    //     </LegacyCard>
+
+    //     <LegacyCard title="Community Benchmark">
+    //       <div className="text-sm text-gray-700">Your pass rate: <span className="font-semibold">71%</span> • Community median: <span className="font-semibold">65%</span> • Percentile: <span className="font-semibold">78th</span></div>
+    //     </LegacyCard>
+    //   </section>
+
+    //   {/* MAIN GRID */}
+    //   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    //     {/* LEFT – Enhanced Interface */}
+    //     <Card>
+    //       <CardContent>
+    //         <div className="grid md:grid-cols-3 gap-3">
+    //           <div className="col-span-1">
+    //             <label className="text-xs text-gray-500">Trader</label>
+    //             <div className="mt-1 flex gap-2">
+    //               <input value={trader} onChange={e => setTrader((e.target as HTMLInputElement).value)} placeholder="trader id" className="w-full px-3 py-2 rounded-xl border border-gray-200" />
+    //             </div>
+    //           </div>
+    //           <div className="col-span-1">
+    //             <label className="text-xs text-gray-500">Focus date</label>
+    //             <div className="mt-1 flex items-center gap-2">
+    //               <CalendarIcon className="w-4 h-4 text-gray-500" />
+    //               <input type="date" className="px-3 py-2 rounded-xl border border-gray-200" value={focusDate} onChange={e => setFocusDate((e.target as HTMLInputElement).value)} />
+    //             </div>
+    //           </div>
+    //           <div className="col-span-1">
+    //             <label className="text-xs text-gray-500">Range</label>
+    //             <select value={rangeDays} onChange={e => setRangeDays(parseInt((e.target as HTMLSelectElement).value))} className="mt-1 px-3 py-2 rounded-xl border border-gray-200">
+    //               <option value={7}>Last 7 days</option>
+    //               <option value={14}>Last 14 days</option>
+    //               <option value={30}>Last 30 days</option>
+    //               <option value={60}>Last 60 days</option>
+    //             </select>
+    //           </div>
+    //         </div>
+    //         <div className="mt-3 flex items-center justify-between">
+    //           <div className="text-sm text-gray-600 flex items-center gap-2">
+    //             <SlidersHorizontal className="w-4 h-4" />
+    //             {loading ? "Loading…" : `${summary.days} days, avg pass rate ${Math.round(summary.passRate * 100)}%`}
+    //           </div>
+    //           <div className="flex gap-2">
+    //             <Button onClick={() => setFocusDate(addDays(focusDate, -1))}><ChevronLeft className="w-4 h-4" />Prev</Button>
+    //             <Button onClick={() => setFocusDate(addDays(focusDate, +1))}><ChevronRight className="w-4 h-4" />Next</Button>
+    //             <Button onClick={() => setFocusDate(ymd(new Date()))}><RefreshCw className="w-4 h-4" />Today</Button>
+    //           </div>
+    //         </div>
+    //       </CardContent>
+    //     </Card>
+    //     <Card>
+    //       <CardHeader>
+    //         <div className="flex items-center justify-between">
+    //           <div className="font-medium">{fmt(new Date(startISO + "T00:00:00Z"))} → {fmt(new Date(endISO + "T00:00:00Z"))}</div>
+    //           <div className="text-sm text-gray-500">Pick a day to inspect</div>
+    //         </div>
+    //       </CardHeader>
+    //       <CardContent>
+    //         <CalendarStrip startISO={startISO} endISO={endISO} selectedISO={focusDate} onPick={iso => setFocusDate(iso)} />
+    //       </CardContent>
+    //     </Card>
+    //   </div>
+    //   <div className="space-y-3">
+
+    //     {currentDay ? (
+    //       <DayChecklistCard day={currentDay} />
+    //     ) : (
+    //       <Card><CardContent>No data for {fmt(new Date(focusDate + "T00:00:00Z"))}</CardContent></Card>
+    //     )}
+    //   </div>
+
+    //   <Card>
+    //     <CardHeader>
+    //       <div className="flex items-center justify-between">
+    //         <div className="font-medium">Overview (last {rangeDays} days)</div>
+    //         <div className="text-sm text-gray-500">Click a row to open</div>
+    //       </div>
+    //     </CardHeader>
+    //     <CardContent>
+    //       <div className="overflow-x-auto">
+    //         <table className="min-w-full text-sm">
+    //           <thead>
+    //             <tr className="text-left text-gray-500">
+    //               <th className="py-2 pr-4">Date</th>
+    //               <th className="py-2 pr-4">Trades</th>
+    //               <th className="py-2 pr-4">Pass rate</th>
+    //               <th className="py-2 pr-4">DD%</th>
+    //               <th className="py-2 pr-4">Max Risk 2%</th>
+    //               <th className="py-2 pr-4">No Overtrade</th>
+    //               <th className="py-2 pr-4">SL Required</th>
+    //               <th className="py-2 pr-4">Max SL 0.5%</th>
+    //             </tr>
+    //           </thead>
+    //           <tbody>
+    //             {list.map(d => {
+    //               const passRate = Math.round(100 * (d.rules.filter(r => r.pass).length / d.rules.length));
+    //               const get = (k: string) => d.rules.find(x => x.key === k);
+    //               return (
+    //                 <tr key={d.date} className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer" onClick={() => setFocusDate(d.date)}>
+    //                   <td className="py-2 pr-4">{fmt(new Date(d.date + "T00:00:00Z"))}</td>
+    //                   <td className="py-2 pr-4">{d.tradesCount}</td>
+    //                   <td className="py-2 pr-4 font-medium">{passRate}%</td>
+    //                   <td className={`py-2 pr-4 ${d.ddPercent && d.ddPercent >= 3 ? 'text-rose-600 font-medium' : 'text-gray-700'}`}>{d.ddPercent?.toFixed(1)}%</td>
+    //                   <td className="py-2 pr-4">{get("max_risk_2_percent")?.pass ? "✓" : "✗"}</td>
+    //                   <td className="py-2 pr-4">{get("no_overtrade")?.pass ? "✓" : "✗"}</td>
+    //                   <td className="py-2 pr-4">{get("stop_loss_required")?.pass ? "✓" : "✗"}</td>
+    //                   <td className="py-2 pr-4">{get("max_sl_0_5_percent")?.pass ? "✓" : "✗"}</td>
+    //                 </tr>
+    //               );
+    //             })}
+    //           </tbody>
+    //         </table>
+    //       </div>
+    //     </CardContent>
+    //   </Card>
+
+    //   <div className="text-xs text-gray-500">Tip: Replace mock loaders with your backend endpoints. See comments in code.</div>
+    // </div>
     <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white">
       {/* HEADER */}
       <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
@@ -374,9 +688,7 @@ export default function DailyChecklistHistory() {
           <div className="flex items-center gap-3">
             <Badge tone="success">Level: {user.level}</Badge>
             <Badge tone="neutral">Compliance Today: {(daily.compliance * 100).toFixed(0)}%</Badge>
-            {/* <Button onClick={() => exportCsv(exportRows)}><Download className="w-4 h-4" />Export CSV</Button> */}
-            <Button id="print-button" onClick={handleDownloadPdf}><Download className="w-4 h-4" />Export CSV</Button>
-            {/* Compare toggle removed */}
+            <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -398,97 +710,30 @@ export default function DailyChecklistHistory() {
         </div>
       </header>
 
-      {/* BOTTOM – Future */}
-      <section className="grid grid-cols-2 gap-4">
-        <LegacyCard title="Rule Breakdown">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-gray-500">
-                <th className="py-2">Rule</th>
-                <th className="py-2">Status</th>
-                <th className="py-2">Impact</th>
-                <th className="py-2">Next action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rules.map((r, i) => (
-                <tr key={i} className="border-t text-gray-800">
-                  <td className="py-2 pr-2">{r.rule}</td>
-                  <td className="py-2 pr-2">
-                    {r.status === "PASS" && <Badge tone="success">PASS</Badge>}
-                    {r.status === "WARNING" && <Badge tone="warning">WARNING</Badge>}
-                    {r.status === "ERROR" && <Badge tone="danger">ERROR</Badge>}
-                  </td>
-                  <td className="py-2 pr-2 text-gray-600">{r.impact}</td>
-                  <td className="py-2 text-gray-700">{r.fix}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* PRE‑TRADE PLAN + SETTINGS */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <LegacyCard title="Pre‑Trade Plan (First trade – required if enabled)">
+          <PreTradePlanForm
+            settings={settings}
+            value={planForFocus}
+            onSave={(p) => { setPlans(prev => ({ ...prev, [focusDate]: p })); savePlanToBackend(accountNumber, focusDate, p).catch(console.error); }}
+          />
         </LegacyCard>
-        <LegacyCard title="Realtime Alerts (Present – Awareness)">
-          <div className="space-y-2">
-            {alerts.map((a, idx) => (
-              <div key={idx} className="flex items-start gap-3 rounded-lg border p-3">
-                <StagePill stage={a.stage} />
-                <SeverityDot sev={a.sev} />
-                <div className="flex-1 text-sm text-gray-800">{a.msg}</div>
-                <span className="text-xs text-gray-500">{a.time}</span>
-                <button className="ml-2 text-xs text-indigo-600 hover:underline">Resolve</button>
-              </div>
-            ))}
+
+        <LegacyCard title="Rule Settings (editable)">
+          <RuleSettingsForm
+            value={settings}
+            onChange={setSettings}
+          />
+          <div className="mt-3 flex gap-2">
+            <Button onClick={handleLoadRules}>Load Data</Button>
+            <Button className="bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700" onClick={handleSaveSettings}>Save to Backend</Button>
           </div>
-        </LegacyCard>
-
-        <LegacyCard title="Roadmap & Milestones">
-          <div className="space-y-3">
-            {roadmap.map((m) => (
-              <div key={m.key} className="flex items-center gap-3">
-                <div className="w-24 text-sm text-gray-700">{m.label}</div>
-                <Progress value={m.progress} />
-                <button className="ml-auto text-xs rounded-md border px-2 py-1 hover:bg-gray-50">Open</button>
-              </div>
-            ))}
-          </div>
-        </LegacyCard>
-
-        <LegacyCard title="Consistency Score (This week)">
-          <div className="flex items-center gap-4">
-            <Radial value={78} label="Score" />
-            <div className="text-sm text-gray-700">
-              <p>Weekly discipline badge: <Badge tone="success">Disciplined</Badge></p>
-              <p className="mt-1">Compared to personal baseline: <span className="text-emerald-600 font-medium">+6%</span></p>
-            </div>
-          </div>
-        </LegacyCard>
-
-        <LegacyCard title="Mindset Log">
-          <MindsetForm />
-        </LegacyCard>
-
-        <LegacyCard title="Action Tracker (Future – Guidance)">
-          <ul className="text-sm text-gray-800 list-disc pl-5 space-y-1">
-            <li>Enable SL template on order <Badge tone="neutral">To‑do</Badge></li>
-            <li>Reduce size 20% after win‑streak <Badge tone="neutral">To‑do</Badge></li>
-            <li>Lock daily loss at 3% <Badge tone="success">Done</Badge></li>
-          </ul>
-        </LegacyCard>
-        <LegacyCard title="Learning Module Suggestions">
-          <ul className="text-sm text-gray-800 list-disc pl-5 space-y-1">
-            <li>Overtrade: 5‑minute checklist before entry</li>
-            <li>R/R Tuning: set TP/SL for ≥1:1.5 on your setup</li>
-            <li>Emotional reset: 10‑minute cooldown routine</li>
-          </ul>
-        </LegacyCard>
-
-        <LegacyCard title="Community Benchmark">
-          <div className="text-sm text-gray-700">Your pass rate: <span className="font-semibold">71%</span> • Community median: <span className="font-semibold">65%</span> • Percentile: <span className="font-semibold">78th</span></div>
         </LegacyCard>
       </section>
 
-      {/* MAIN GRID */}
+      {/* MAIN CONTROLS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* LEFT – Enhanced Interface */}
         <Card>
           <CardContent>
             <div className="grid md:grid-cols-3 gap-3">
@@ -540,7 +785,16 @@ export default function DailyChecklistHistory() {
           </CardContent>
         </Card>
       </div>
+
+      {/* CURRENT DAY */}
       <div className="space-y-3">
+        {settings.requireFirstTradeGoal && !planForFocus && (
+          <Card>
+            <CardContent>
+              <div className="text-sm text-amber-700">⚠️ You haven't declared RR target/plan for {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form above before your first trade.</div>
+            </CardContent>
+          </Card>
+        )}
 
         {currentDay ? (
           <DayChecklistCard day={currentDay} />
@@ -549,6 +803,7 @@ export default function DailyChecklistHistory() {
         )}
       </div>
 
+      {/* OVERVIEW TABLE */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -565,14 +820,15 @@ export default function DailyChecklistHistory() {
                   <th className="py-2 pr-4">Trades</th>
                   <th className="py-2 pr-4">Pass rate</th>
                   <th className="py-2 pr-4">DD%</th>
-                  <th className="py-2 pr-4">Max Risk 2%</th>
+                  <th className="py-2 pr-4">Max Risk</th>
                   <th className="py-2 pr-4">No Overtrade</th>
                   <th className="py-2 pr-4">SL Required</th>
-                  <th className="py-2 pr-4">Max SL 0.5%</th>
+                  <th className="py-2 pr-4">Max SL</th>
+                  <th className="py-2 pr-4">RR Declared</th>
                 </tr>
               </thead>
               <tbody>
-                {list.map(d => {
+                {listWithExtras.map(d => {
                   const passRate = Math.round(100 * (d.rules.filter(r => r.pass).length / d.rules.length));
                   const get = (k: string) => d.rules.find(x => x.key === k);
                   return (
@@ -581,10 +837,11 @@ export default function DailyChecklistHistory() {
                       <td className="py-2 pr-4">{d.tradesCount}</td>
                       <td className="py-2 pr-4 font-medium">{passRate}%</td>
                       <td className={`py-2 pr-4 ${d.ddPercent && d.ddPercent >= 3 ? 'text-rose-600 font-medium' : 'text-gray-700'}`}>{d.ddPercent?.toFixed(1)}%</td>
-                      <td className="py-2 pr-4">{get("max_risk_2_percent")?.pass ? "✓" : "✗"}</td>
+                      <td className="py-2 pr-4">{get("max_risk_percent")?.pass ? "✓" : "✗"}</td>
                       <td className="py-2 pr-4">{get("no_overtrade")?.pass ? "✓" : "✗"}</td>
                       <td className="py-2 pr-4">{get("stop_loss_required")?.pass ? "✓" : "✗"}</td>
-                      <td className="py-2 pr-4">{get("max_sl_0_5_percent")?.pass ? "✓" : "✗"}</td>
+                      <td className="py-2 pr-4">{get("max_sl_percent")?.pass ? "✓" : "✗"}</td>
+                      <td className="py-2 pr-4">{get("rr_target_declared")?.pass ? "✓" : "✗"}</td>
                     </tr>
                   );
                 })}
@@ -597,6 +854,12 @@ export default function DailyChecklistHistory() {
       <div className="text-xs text-gray-500">Tip: Replace mock loaders with your backend endpoints. See comments in code.</div>
     </div>
   );
+}
+
+async function savePlanToBackend(accountNumber: number, dateISO: string, plan: PreTradePlan) {
+  try {
+    await fetch(`/api/pretrade-plans`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ account_number: accountNumber, date: dateISO, plan }) });
+  } catch (e) { console.warn('Save plan failed', e); }
 }
 
 // ========================= New Components =========================
@@ -643,6 +906,133 @@ const DayChecklistCard: React.FC<{ day: ChecklistDay }> = ({ day }) => {
     </Card>
   );
 };
+
+function PreTradePlanForm({ settings, value, onSave }: { settings: RuleSettings; value?: PreTradePlan; onSave: (p: PreTradePlan) => void }) {
+  const [mood, setMood] = useState(value?.mood || "Calm");
+  const [plannedTrades, setPlannedTrades] = useState<number>(value?.plannedTrades ?? 1);
+  const [rrTarget, setRrTarget] = useState<number>(value?.rrTarget ?? settings.minRRAllowed);
+  const [expectedHighTime, setExpectedHighTime] = useState<string>(value?.expectedHighTime || "");
+  const [expectedLowTime, setExpectedLowTime] = useState<string>(value?.expectedLowTime || "");
+  const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>(value?.plannedWindows?.length ? value.plannedWindows : [{ start: "09:00", end: "10:00", label: "Setup A" }]);
+  const [notes, setNotes] = useState<string>(value?.notes || "");
+
+  const addWindow = () => setPlannedWindows(ws => [...ws, { start: "", end: "", label: "" }]);
+  const removeWindow = (idx: number) => setPlannedWindows(ws => ws.filter((_, i) => i !== idx));
+  const save = () => {
+    const plan: PreTradePlan = { mood, plannedTrades: Math.max(0, plannedTrades), plannedWindows: plannedWindows.filter(w => w.start && w.end), expectedHighTime, expectedLowTime, rrTarget: Math.max(0, rrTarget), notes, submittedAt: new Date().toISOString() };
+    onSave(plan);
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-3 text-sm">
+      <div className="grid md:grid-cols-3 gap-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-gray-700">Today's Mood</span>
+          <select className="rounded-md border border-gray-300 px-3 py-2" value={mood} onChange={e => setMood(e.target.value)}>
+            {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-gray-700">Expected Trades Today</span>
+          <input type="number" className="rounded-md border border-gray-300 px-3 py-2" min={0} value={plannedTrades} onChange={e => setPlannedTrades(parseInt(e.target.value || '0'))} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-gray-700">Minimum RR Target</span>
+          <input type="number" step="0.1" className="rounded-md border border-gray-300 px-3 py-2" value={rrTarget} onChange={e => setRrTarget(parseFloat(e.target.value || '0'))} />
+          <span className="text-xs text-gray-500">Requires ≥ {settings.minRRAllowed}</span>
+        </label>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-gray-700">Expected HIGH Time of Day</span>
+          <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={expectedHighTime} onChange={e => setExpectedHighTime(e.target.value)} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-gray-700">Expected LOW Time of Day</span>
+          <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={expectedLowTime} onChange={e => setExpectedLowTime(e.target.value)} />
+        </label>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-gray-700">Expected Market Entry Times</span>
+          <Button onClick={addWindow}><Plus className="w-4 h-4" />Add Window</Button>
+        </div>
+        <div className="space-y-2">
+          {plannedWindows.map((w, idx) => (
+            <div key={idx} className="grid md:grid-cols-4 gap-2">
+              <input placeholder="Label" className="rounded-md border border-gray-300 px-3 py-2" value={w.label || ''} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, label: e.target.value } : it))} />
+              <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={w.start} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, start: e.target.value } : it))} />
+              <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={w.end} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, end: e.target.value } : it))} />
+              <Button className="justify-center" onClick={() => removeWindow(idx)}><Trash2 className="w-4 h-4" />Remove</Button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <label className="flex flex-col gap-1">
+        <span className="text-gray-700">Notes</span>
+        <textarea className="rounded-md border border-gray-300 px-3 py-2" rows={3} value={notes} onChange={e => setNotes(e.target.value)} />
+      </label>
+
+      <div className="flex items-center gap-3">
+        <Button className="bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700" onClick={save}>Save Pre‑trade Plan</Button>
+        {value && <span className="text-xs text-gray-500">Saved at {new Date(value.submittedAt).toLocaleTimeString()}</span>}
+      </div>
+    </div>
+  );
+}
+
+function RuleSettingsForm({ value, onChange }: { value: RuleSettings; onChange: (v: RuleSettings) => void }) {
+  const v = value;
+  const set = (patch: Partial<RuleSettings>) => onChange({ ...v, ...patch });
+  const updateSession = (idx: number, patch: Partial<RuleSession>) => {
+    const arr = v.allowedSessions.slice();
+    arr[idx] = { ...arr[idx], ...patch };
+    set({ allowedSessions: arr });
+  };
+  const addSession = () => set({ allowedSessions: [...v.allowedSessions, { start: "", end: "", tz: "Asia/Ho_Chi_Minh", label: "" }] });
+  const removeSession = (idx: number) => set({ allowedSessions: v.allowedSessions.filter((_, i) => i !== idx) });
+
+  return (
+    <div className="grid grid-cols-1 gap-3 text-sm">
+      <div className="grid md:grid-cols-3 gap-3">
+        <NumberField label="Max risk %/trade" value={v.maxRiskPercent} step={0.1} onChange={(n) => set({ maxRiskPercent: n })} />
+        <NumberField label="Max positions" value={v.maxPositions} step={1} onChange={(n) => set({ maxPositions: Math.max(0, Math.round(n)) })} />
+        <NumberField label="Max lots/trade" value={v.maxLotsPerTrade} step={0.01} onChange={(n) => set({ maxLotsPerTrade: Math.max(0, n) })} />
+        <NumberField label="Max SL %" value={v.maxSLPercent} step={0.1} onChange={(n) => set({ maxSLPercent: n })} />
+        <NumberField label="Max daily DD %" value={v.maxDailyDDPercent} step={0.1} onChange={(n) => set({ maxDailyDDPercent: n })} />
+        <NumberField label="Min RR allowed" value={v.minRRAllowed} step={0.1} onChange={(n) => set({ minRRAllowed: n })} />
+        <NumberField label="Max SL/TP change %" value={v.maxSLTPChangePercent} step={1} onChange={(n) => set({ maxSLTPChangePercent: n })} />
+        <label className="flex items-center gap-2 mt-2">
+          <input type="checkbox" className="rounded border-gray-300" checked={v.requireFirstTradeGoal} onChange={e => set({ requireFirstTradeGoal: e.target.checked })} />
+          <span>Require RR target declaration for first trade</span>
+        </label>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-gray-700">Allowed sessions</span>
+          <Button onClick={addSession}><Plus className="w-4 h-4" />Add session</Button>
+        </div>
+        <div className="space-y-2">
+          {v.allowedSessions.map((s, idx) => (
+            <div key={idx} className="grid md:grid-cols-5 gap-2">
+              <input placeholder="Label" className="rounded-md border border-gray-300 px-3 py-2" value={s.label || ''} onChange={e => updateSession(idx, { label: e.target.value })} />
+              <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={s.start} onChange={e => updateSession(idx, { start: e.target.value })} />
+              <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={s.end} onChange={e => updateSession(idx, { end: e.target.value })} />
+              <input placeholder="Time zone" className="rounded-md border border-gray-300 px-3 py-2" value={s.tz} onChange={e => updateSession(idx, { tz: e.target.value })} />
+              <Button className="justify-center" onClick={() => removeSession(idx)}><Trash2 className="w-4 h-4" />Remove</Button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="text-xs text-gray-500">Changes are applied immediately to rule evaluation in the table below.</div>
+    </div>
+  );
+}
 
 const CalendarStrip: React.FC<{ startISO: string, endISO: string, selectedISO: string, onPick: (iso: string) => void }>
   = ({ startISO, endISO, selectedISO, onPick }) => {
@@ -779,4 +1169,62 @@ function Radial({ value, label }: { value: number; label?: string }) {
       {label && <div className="text-xs text-gray-500">{label}</div>}
     </div>
   );
+}
+
+function NumberField({ label, value, onChange, step = 1 }: { label: string; value: number; onChange: (n: number) => void; step?: number }) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-gray-700">{label}</span>
+      <input type="number" step={step} className="rounded-md border border-gray-300 px-3 py-2" value={value} onChange={(e) => onChange(parseFloat(e.target.value || '0'))} />
+    </label>
+  );
+}
+
+async function fetchRulesFromBackend(accountNumber: number): Promise<APIRule[]> {
+  const res = await fetch(`/api/trade-rules?account_number=${accountNumber}`);
+  if (!res.ok) throw new Error(`Fetch rules failed ${res.status}`);
+  return await res.json();
+}
+
+function parseRulesToSettings(rules: APIRule[], base: RuleSettings): RuleSettings {
+  const out: RuleSettings = { ...base };
+  const byName = (needle: string) => rules.find(r => r.name.toLowerCase().includes(needle.toLowerCase()));
+  const maxRisk = byName("Max Risk");
+  if (maxRisk?.condition?.max_risk_percent != null) out.maxRiskPercent = Number(maxRisk.condition.max_risk_percent);
+  const noOver = byName("No Overtrade");
+  if (noOver?.condition?.max_positions != null) out.maxPositions = Number(noOver.condition.max_positions);
+  if (noOver?.condition?.max_lots_per_trade != null) out.maxLotsPerTrade = Number(noOver.condition.max_lots_per_trade);
+  const maxSL = byName("Max SL");
+  if (maxSL?.condition?.max_sl_percent != null) out.maxSLPercent = Number(maxSL.condition.max_sl_percent);
+  const maxDD = byName("Max Daily DD");
+  if (maxDD?.condition?.max_dd_percent != null) out.maxDailyDDPercent = Number(maxDD.condition.max_dd_percent);
+  const rr = byName("RR Target Declared");
+  if (rr?.condition?.min_rr_allowed != null) out.minRRAllowed = Number(rr.condition.min_rr_allowed);
+  const sessions = byName("Allowed Trading Sessions");
+  if (sessions?.condition?.allowed_sessions) out.allowedSessions = sessions.condition.allowed_sessions as RuleSession[];
+  if (sessions?.condition?.violate_outside_session != null) out.violateOutsideSession = !!sessions.condition.violate_outside_session;
+  const first = byName("First Trade Must Have Goal");
+  if (first?.condition?.require_first_trade_goal != null) out.requireFirstTradeGoal = !!first.condition.require_first_trade_goal;
+  const change = byName("Max SL/TP Change");
+  if (change?.condition?.max_sl_tp_change_percent != null) out.maxSLTPChangePercent = Number(change.condition.max_sl_tp_change_percent);
+  return out;
+}
+
+async function saveSettingsToBackend( settings: RuleSettings, existing: APIRule[] | null) {
+  if (!existing) throw new Error("No server rules loaded yet");
+  const upd = (name: string, conditionPatch: any) => {
+    const r = existing.find(x => x.name.toLowerCase().includes(name.toLowerCase()));
+    if (!r) return Promise.resolve(undefined);
+    return fetch(`/api/trade-rules/${r.id}`,{ method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ condition: { ...r.condition, ...conditionPatch } }) });
+  };
+  await Promise.all([
+    upd("Max Risk", { max_risk_percent: settings.maxRiskPercent, apply_to: "all_trades" }),
+    upd("No Overtrade", { max_positions: settings.maxPositions, max_lots_per_trade: settings.maxLotsPerTrade }),
+    upd("Max SL", { max_sl_percent: settings.maxSLPercent, apply_to: "all_positions", enforce_strict: true }),
+    upd("Max Daily DD", { max_dd_percent: settings.maxDailyDDPercent, window: "daily", apply_to: "account" }),
+    upd("RR Target Declared", { min_rr_allowed: settings.minRRAllowed, require_rr_declared: true, apply_to: "all_trades" }),
+    upd("Allowed Trading Sessions", { allowed_sessions: settings.allowedSessions, violate_outside_session: settings.violateOutsideSession, apply_to: "all_trades" }),
+    upd("First Trade Must Have Goal", { require_first_trade_goal: settings.requireFirstTradeGoal, window: "daily", apply_to: "first_trade_of_day" }),
+    upd("Max SL/TP Change", { max_sl_tp_change_percent: settings.maxSLTPChangePercent, apply_to: "all_positions" }),
+  ]);
 }
