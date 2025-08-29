@@ -18,6 +18,9 @@ import { DownOutlined } from '@ant-design/icons';
 import { Helmet } from 'react-helmet-async';
 import TransactionItemMobile from './components/TransactionMobile';
 import { API_URL } from 'env';
+import PerformanceChart from './PerformanceChart';
+import DashboardCharts from './ChartBar';
+import EquityCurve from './TradeData';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProp {
@@ -82,6 +85,102 @@ interface listDataProps {
     y: number
   }
   journal_closed_trades: journalClosedTradesProps[]
+  performance_summary: {
+    total_trades: number
+    net_profit: number
+    gross_profit: number
+    total_fees: number
+    profitable_trades: number
+    losing_trades: number
+    best_trade: {
+      symbol: string
+      side: string
+      profit: number
+      date: string
+    }
+    worst_trade: {
+      symbol: string
+      side: string
+      loss: number
+      date: string
+    }
+  }
+  symbol_analysis: symbolAnalysis[]
+  behavioral_analysis: {
+    rapid_fire_trades: number
+    revenge_trades: number
+    max_consecutive_wins: number
+    max_consecutive_losses: number
+    behavioral_flags: {
+      high_frequency_trading: boolean
+      revenge_trading_detected: boolean
+      long_losing_streaks: boolean
+    }
+  }
+  risk_management: {
+    profit_factor: number
+    expectancy: number
+    max_drawdown: number
+    max_drawdown_percent: number
+    average_volume: number
+    max_volume: number
+    min_volume: number
+    rick_metrics: {
+      largest_loss: number
+      largest_win: number
+      win_loss_ratio: number
+      drawdown_periods: number
+      avg_drawdown_duration: number
+    }
+  }
+  intradays_strategy_performance: any
+  time_analysis: {
+    monthly_analysis: monthlyAnalysisProp[]
+    daily_analysis: dailyAnalysisProp[]
+    hourly_analysis: hourlyAnalysisProp[]
+  }
+  raw_trades: rawTradesProp[]
+}
+
+interface rawTradesProp{
+  balance_after: number
+  close_time: string
+}
+interface monthlyAnalysisProp{
+    month: string
+    month_name: string
+    trades: number
+    profit: number
+    win: number
+    losses: number
+    win_rate: number
+}
+interface dailyAnalysisProp {
+    day: string
+    trades: number
+    profit: number
+    win: number
+    losses: number
+    win_rate: number
+}
+interface hourlyAnalysisProp {
+    hour: string
+    trades: number
+    profit: number
+    win: number
+    losses: number
+    win_rate: number
+}
+
+
+interface symbolAnalysis {
+  symbol: string
+  total_trades: number
+  total_profit: number
+  total_volume: number
+  profitable_trades: number
+  losing_trades: number
+  win_rate: number
 }
 
 interface TransactionItemProps {
@@ -117,11 +216,12 @@ interface listDataProps2 {
   login_id: string
   extra_id: string
   equity: string
-  balance: string
+  today_balance: string
   profit: string
   time: string
   orders: any
   positions: any
+  balance: number
 }
 
 interface curveEquityProp {
@@ -234,6 +334,7 @@ const AccountLiveMetriX: React.FC = () => {
     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
 
     if (res3.success) {
+      console.log(res3.data)
       setListData(res3.data)
       if (res3.data.daily_summary) {
         const dailyReverse = [...res3.data.daily_summary].reverse()
@@ -1561,11 +1662,11 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="grid grid-cols-1 gap-3 px-3 pb-3 sm:grid-cols-2 md:px-4">
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Equity</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Balance</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
+                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
@@ -1604,6 +1705,36 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
                   <div className="mb-1 text-center text-labels-small text-content-tertiary">Profit factor</div>
                   <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.profit_factor).toFixed(2) : '-'}</div>
+                </div>
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Net profit</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.performance_summary.net_profit).toFixed(2) : '-'}</div>
+                </div>
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Gross profit</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.performance_summary.gross_profit).toFixed(2) : '-'}</div>
+                </div>
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Total fees</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.performance_summary.total_fees).toFixed(2) : '-'}</div>
+                </div>
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Profitable Trades</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? listData.performance_summary.profitable_trades : '-'}</div>
+                </div>
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Losing Trades</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? listData.performance_summary.losing_trades : '-'}</div>
+                </div>
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Best Trade Profit</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.performance_summary.best_trade.profit).toFixed(2) : '-'}</div>
+                </div>
+              </div>
+              <div className="grid gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
+                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
+                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Best Trade Profit</div>
+                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.performance_summary.worst_trade.loss).toFixed(2) : '-'}</div>
                 </div>
               </div>
             </div>
@@ -1683,6 +1814,57 @@ const AccountLiveMetriX: React.FC = () => {
                   </table>
                 </div>
               </div>
+
+              <div className="box-border flex max-h-[380px] w-full max-w-[573px] min-w-0 flex-col overflow-y-hidden rounded-b">
+                <div className="flex items-center justify-between mt-3 p-4 pb-1">
+                  <div className="flex items-center gap-1">
+                    <h6 className="m-0 p-0 text-headings-h6">Symbol Analysis</h6>
+                  </div>
+                </div>
+                <div className="sub-title-analysis">
+                  <p>Symbol Analysis</p>
+                </div>
+                <div className="overflow-y-auto bg-white-500">
+                  <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
+                    <thead>
+                      <tr>
+                        <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">symbol</div>
+                        </th>
+                        <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">total_trades</div>
+                        </th>
+                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">total_profit</div>
+                        </th>
+                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">total_volume</div></div>
+                        </th>
+                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">profitable_trades</div></div>
+                        </th>
+                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">losing_trades</div></div>
+                        </th>
+                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">win_rate</div></div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {listData && listData.symbol_analysis.map((item, index: number) => (<tr key={index} className="">
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.symbol}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.total_trades}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.total_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.total_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.profitable_trades}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.losing_trades}</div></td>
+                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.win_rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
+                      </tr>))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1696,6 +1878,103 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
         </div> */}
+
+        <div className="grid grid-cols-2 mt-4 gap-3">
+          <div className="left-block bg-background-secondary w-full h-full p-4">
+            <label className='text-xl'>Behavioral Analysis</label>
+            <div className="flex p-1">
+              <div className="basis-[65%]">rapid_fire_trades</div>
+              <div className="basis-[35%]">{listData ? listData.behavioral_analysis.rapid_fire_trades : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">revenge_trades</div>
+              <div className="basis-[35%]">{listData ? listData.behavioral_analysis.revenge_trades : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">max_consecutive_wins</div>
+              <div className="basis-[35%]">{listData ? listData.behavioral_analysis.max_consecutive_wins : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">max_consecutive_losses</div>
+              <div className="basis-[35%]">{listData ? listData.behavioral_analysis.max_consecutive_losses : '-'}</div>
+            </div>
+            <label>Behavioral Fiags</label>
+            <div className="flex p-1">
+              <div className="basis-[65%]">high_frequency_trading</div>
+              <div className="basis-[35%]">{listData && listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">revenge_trading_detected</div>
+              <div className="basis-[35%]">{listData && listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">long_losing_streaks</div>
+              <div className="basis-[35%]">{listData && listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}</div>
+            </div>
+          </div>
+          <div className="right-block bg-background-secondary w-full h-full p-4">
+            <label className='text-xl'>Risk Management</label>
+            <div className="flex p-1">
+              <div className="basis-[65%]">profit_factor</div>
+              <div className="basis-[35%]">{listData ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">expectancy</div>
+              <div className="basis-[35%]">{listData ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">max_drawdown</div>
+              <div className="basis-[35%]">{listData ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">max_drawdown_percent</div>
+              <div className="basis-[35%]">{listData ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}4</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">average_volume</div>
+              <div className="basis-[35%]">{listData ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">max_volume</div>
+              <div className="basis-[35%]">{listData ? listData.risk_management.max_volume : '-'}</div>
+            </div><div className="flex p-1">
+              <div className="basis-[65%]">min_volume</div>
+              <div className="basis-[35%]">{listData ? listData.risk_management.min_volume : '-'}</div>
+            </div>
+            <label>Rick Sub-metrics</label>
+            <div className="flex p-1">
+              <div className="basis-[65%]">largest_loss</div>
+              <div className="basis-[35%]">-7300.4</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">largest_win</div>
+              <div className="basis-[35%]">10586</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">win_lose_ratio</div>
+              <div className="basis-[35%]">1.17</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">drawdown_periods</div>
+              <div className="basis-[35%]">67</div>
+            </div>
+            <div className="flex p-1">
+              <div className="basis-[65%]">avg_drawdown_duration</div>
+              <div className="basis-[35%]">20.1</div>
+            </div>
+          </div>
+        </div>
+        
+        <div className="bg-background-secondary mt-4 p-4">
+          <label htmlFor="" className='text-xl mb-4'>Intraday Strategy Perfomance</label>
+          {listData && <PerformanceChart data={listData.intradays_strategy_performance} />}
+        </div>
+
+        <div className="">
+          {listData && <DashboardCharts monthlyAnalysis={listData.time_analysis.monthly_analysis} dailyAnalysis={listData.time_analysis.daily_analysis} hourlyAnalysis={listData.time_analysis.hourly_analysis} />}
+
+          {listData && <EquityCurve data={listData.raw_trades} />}
+        </div>
 
         {
           listDataChart && <div className="flex flex-col mt-5 bg-white py-6 px-4 gap-2 items-center">
@@ -2068,7 +2347,7 @@ const AccountLiveMetriX: React.FC = () => {
                               ).filter((item: any) =>
                                 item.symbol?.toLowerCase().includes(searchTradingJounal.toLowerCase()) ||
                                 (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()))
-                              )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item}/>))
+                              )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
                             }
                           </tbody>
                         </table>
