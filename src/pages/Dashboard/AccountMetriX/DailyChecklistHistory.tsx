@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { PropsWithChildren, ButtonHTMLAttributes, HTMLAttributes } from "react";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Download, SlidersHorizontal, RefreshCw } from "lucide-react";
 import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import { jsPDF } from "jspdf";
+import * as htmlToImage from "html-to-image";
 
 // --- Minimal shadcn-like primitives (fallbacks) ---
 type WithClassName = { className?: string };
@@ -304,49 +305,34 @@ export default function DailyChecklistHistory() {
   };
 
   const handleDownloadPdf = async () => {
-    const input = printRef.current;
-    if (!input) return;
+    if (!printRef.current) return;
 
     try {
-      // Xử lý CSS trước khi chụp
-      preprocessCSS(input);
+      // Chụp div thành PNG
+      const dataUrl = await htmlToImage.toPng(printRef.current, { quality: 1 });
 
-      // Chụp HTML thành canvas
-      const canvas = await html2canvas(input, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        allowTaint: true, // Cho phép xử lý các tài nguyên khác nguồn
-      });
-      const imgData = canvas.toDataURL('image/png');
+      // Tạo PDF A4
+      const pdf = new jsPDF("p", "mm", "a4");
 
-      // Khởi tạo PDF
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgWidth = 210; // Chiều rộng A4 (mm)
-      const pageHeight = 297; // Chiều cao A4 (mm)
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
+      // Lấy size PDF
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
 
-      // Thêm hình ảnh vào PDF
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+      // Tạo ảnh (Image) để lấy kích thước thật
+      const img = new Image();
+      img.src = dataUrl;  
+      img.onload = () => {
+        const imgWidth = pdfWidth;
+        const imgHeight = (img.height * pdfWidth) / img.width;
 
-      // Xử lý nhiều trang nếu nội dung dài
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
-
-      // Tải xuống PDF
-      pdf.save('checklist-history.pdf');
+        // Nếu ảnh cao hơn A4 thì sẽ tự co lại
+        pdf.addImage(dataUrl, "PNG", 0, 0, imgWidth, imgHeight);
+        pdf.save("download.pdf");
+      };
     } catch (error) {
-      console.error('Lỗi khi tạo PDF:', error);
+      console.error("Lỗi xuất PDF:", error);
     }
-  };
-
+  }
   return (
     <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white">
       {/* HEADER */}
