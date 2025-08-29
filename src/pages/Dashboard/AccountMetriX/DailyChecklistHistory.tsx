@@ -363,7 +363,7 @@ export default function DailyChecklistHistory() {
   };
 
   return (
-    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white" style={{ width: 1200 }}>
+    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white">
       {/* HEADER */}
       <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
