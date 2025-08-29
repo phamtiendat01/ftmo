@@ -14,7 +14,9 @@ const TelegramButton: React.FC<TelegramButtonProps> = ({ userId }) => {
     script.async = true;
     script.setAttribute('data-telegram-login', 'beq_lumir_bot');
     script.setAttribute('data-size', 'large');
-    script.setAttribute('data-auth-url', `https://ce9baa2bbcc7.ngrok-free.app/api/v1/telegram/callback?user_id=${userId}`);
+    script.setAttribute('data-auth-url', `${window.location.origin}/api/v1/telegram/callback?user_id=${userId}`);
+
+    console.log(`${window.location.origin}/api/v1/telegram/callback?user_id=${userId}`)
     
     // Find the element with class "telegram" and append the script to it
     const telegramDiv = document.querySelector('.telegram');
