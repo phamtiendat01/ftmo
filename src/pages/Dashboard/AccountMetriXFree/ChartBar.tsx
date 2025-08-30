@@ -102,38 +102,32 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
 
 
 interface DashboardChartsProp {
-    monthlyAnalysis: monthlyAnalysisProp[]
-    dailyAnalysis: dailyAnalysisProp[]
-    hourlyAnalysis: hourlyAnalysisProp[]
+    monthlyAnalysis: MonthlyAnalysis[]
+    dailyAnalysis: DailyAnalysis[]
+    hourlyAnalysis: HourlyAnalysis[]
 }
 
-interface monthlyAnalysisProp {
-    month: string
-    month_name: string
-    trades: number
-    profit: number
-    win: number
-    losses: number
-    win_rate: number
+interface BaseAnalysis {
+  trades: number
+  profit: number
+  win: number
+  losses: number
+  win_rate: number
 }
 
-interface dailyAnalysisProp {
-    day: string
-    trades: number
-    profit: number
-    win: number
-    losses: number
-    win_rate: number
+interface MonthlyAnalysis extends BaseAnalysis {
+  month: string
+  month_name: string
 }
 
-interface hourlyAnalysisProp {
-    hour: string
-    trades: number
-    profit: number
-    win: number
-    losses: number
-    win_rate: number
+interface DailyAnalysis extends BaseAnalysis {
+  day: string
 }
+
+interface HourlyAnalysis extends BaseAnalysis {
+  hour: string
+}
+
 
 const DashboardCharts = (props: DashboardChartsProp) => {
 

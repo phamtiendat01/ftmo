@@ -12,20 +12,6 @@ import {
   LabelList,
 } from 'recharts';
 
-interface ChartData {
-  month: string;
-  monthly: number;
-  cumulative: number;
-}
-
-const data1: ChartData[] = [
-  { month: '202504', monthly: 0, cumulative: 0 },
-  { month: '202505', monthly: 89.46, cumulative: 89.46 },
-  { month: '202506', monthly: 84.1, cumulative: 248.8 },
-  { month: '202507', monthly: 35.67, cumulative: 373.22 },
-  { month: '202508', monthly: 2.59, cumulative: 385.49 },
-];
-
 interface dataProp {
   symbol: string;
   side: string;
@@ -58,11 +44,9 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
   const [finalData, setFinalData] = useState<any>()
 
   function formatDate(dateTimeStr: string) {
-    // Tách phần ngày ra (YYYY-MM-DD)
     const [datePart] = dateTimeStr.split(" ");
     const [year, month, day] = datePart.split("-");
 
-    // Trả về định dạng DD/MM/YYYY
     return `${day}/${month}/${year}`;
   }
 

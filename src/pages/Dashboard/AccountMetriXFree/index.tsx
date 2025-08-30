@@ -6,10 +6,10 @@ import { DatePicker, Tooltip } from 'antd';
 import { mixGetV1, mixGetV2 } from 'services/mixin';
 import TransactionItem from './components/TransactionItem';
 import ClosedTradeItem from './components/ClosedTradeItem';
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import CalanderApi from 'components/CalanderApi';
 import TradingChartLive from './components/TradingChartLive';
-import { Button, Popover, notification } from 'antd';
+import { notification } from 'antd';
 import type { CollapseProps, TabsProps } from 'antd';
 import { Collapse, ConfigProvider, Tabs } from 'antd';
 
@@ -22,7 +22,6 @@ import PerformanceChart from './PerformanceChart';
 import DashboardCharts from './ChartBar';
 import EquityCurve from './TradeData';
 
-const { RangePicker } = DatePicker;
 interface dailySummaryProp {
   date: string
   trades: number
@@ -39,7 +38,68 @@ interface journalClosedTradesProps {
   duration: number
   history_id: string
 }
-interface listDataProps {
+
+interface XY<TX = string | number, TY = string | number> {
+  x: TX
+  y: TY
+}
+interface PerformanceSummary {
+  total_trades: number
+  net_profit: number
+  gross_profit: number
+  total_fees: number
+  profitable_trades: number
+  losing_trades: number
+  best_trade: {
+    symbol: string
+    side: string
+    profit: number
+    date: string
+  }
+  worst_trade: {
+    symbol: string
+    side: string
+    loss: number
+    date: string
+  }
+}
+interface BehavioralAnalysis {
+  rapid_fire_trades: number
+  revenge_trades: number
+  max_consecutive_wins: number
+  max_consecutive_losses: number
+  behavioral_flags: {
+    high_frequency_trading: boolean
+    revenge_trading_detected: boolean
+    long_losing_streaks: boolean
+  }
+}
+interface RiskMetrics {
+  largest_loss: number
+  largest_win: number
+  win_loss_ratio: number
+  drawdown_periods: number
+  avg_drawdown_duration: number
+}
+
+interface RiskManagement {
+  profit_factor: number
+  expectancy: number
+  max_drawdown: number
+  max_drawdown_percent: number
+  average_volume: number
+  max_volume: number
+  min_volume: number
+  rick_metrics: RiskMetrics
+}
+
+interface TimeAnalysis {
+  monthly_analysis: MonthlyAnalysis[]
+  daily_analysis: DailyAnalysis[]
+  hourly_analysis: HourlyAnalysis[]
+}
+
+interface ListDataProps {
   total_trades: number
   consistency_score: number
   abs_most_result_day: number
@@ -63,113 +123,49 @@ interface listDataProps {
   net_profit_today: number
   sharpe_ratio: number
   start_time: string
-  timeseries_by_trades: {
-    x: string
-    y: string
-  }
+
+  timeseries_by_trades: XY<string, string>
   daily_summary: dailySummaryProp[]
-  journal_hourly: {
-    x: string
-    y: number
-  }
-  journal_buy_sell: {
-    x: string
-    y: number
-  }
-  journal_volume: {
-    x: number
-    y: number
-  }
-  journal_symbol: {
-    x: string
-    y: number
-  }
+  journal_hourly: XY<string, number>
+  journal_buy_sell: XY<string, number>
+  journal_volume: XY<number, number>
+  journal_symbol: XY<string, number>
   journal_closed_trades: journalClosedTradesProps[]
-  performance_summary: {
-    total_trades: number
-    net_profit: number
-    gross_profit: number
-    total_fees: number
-    profitable_trades: number
-    losing_trades: number
-    best_trade: {
-      symbol: string
-      side: string
-      profit: number
-      date: string
-    }
-    worst_trade: {
-      symbol: string
-      side: string
-      loss: number
-      date: string
-    }
-  }
+
+  performance_summary: PerformanceSummary
   symbol_analysis: symbolAnalysis[]
-  behavioral_analysis: {
-    rapid_fire_trades: number
-    revenge_trades: number
-    max_consecutive_wins: number
-    max_consecutive_losses: number
-    behavioral_flags: {
-      high_frequency_trading: boolean
-      revenge_trading_detected: boolean
-      long_losing_streaks: boolean
-    }
-  }
-  risk_management: {
-    profit_factor: number
-    expectancy: number
-    max_drawdown: number
-    max_drawdown_percent: number
-    average_volume: number
-    max_volume: number
-    min_volume: number
-    rick_metrics: {
-      largest_loss: number
-      largest_win: number
-      win_loss_ratio: number
-      drawdown_periods: number
-      avg_drawdown_duration: number
-    }
-  }
+  behavioral_analysis: BehavioralAnalysis
+  risk_management: RiskManagement
+
   intradays_strategy_performance: any
-  time_analysis: {
-    monthly_analysis: monthlyAnalysisProp[]
-    daily_analysis: dailyAnalysisProp[]
-    hourly_analysis: hourlyAnalysisProp[]
-  }
+  time_analysis: TimeAnalysis
   raw_trades: rawTradesProp[]
 }
+
 
 interface rawTradesProp {
   balance_after: number
   close_time: string
 }
-interface monthlyAnalysisProp {
+interface BaseAnalysis {
+  trades: number
+  profit: number
+  win: number
+  losses: number
+  win_rate: number
+}
+
+interface MonthlyAnalysis extends BaseAnalysis {
   month: string
   month_name: string
-  trades: number
-  profit: number
-  win: number
-  losses: number
-  win_rate: number
 }
-interface dailyAnalysisProp {
+
+interface DailyAnalysis extends BaseAnalysis {
   day: string
-  trades: number
-  profit: number
-  win: number
-  losses: number
-  win_rate: number
 }
-interface hourlyAnalysisProp {
+
+interface HourlyAnalysis extends BaseAnalysis {
   hour: string
-  trades: number
-  profit: number
-  win: number
-  losses: number
-  win_rate: number
 }
 
 
@@ -257,7 +253,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
   const [sortBy, setSortBy] = useState<'close_time_desc' | 'close_time_asc'>('close_time_asc');
   const [isShowLine, setShowLine] = useState(true);
-  const [listData, setListData] = useState<listDataProps>()
+  const [listData, setListData] = useState<ListDataProps>()
   const [listData2, setListData2] = useState<listDataProps2>()
   const [countSecond, setCountSecond] = useState<number>(11)
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
@@ -273,7 +269,6 @@ const AccountLiveMetriX: React.FC = () => {
   const [showChart2, setShowChart2] = useState<boolean>(false)
   const [showChart3, setShowChart3] = useState<boolean>(false)
   const [showChart4, setShowChart4] = useState<boolean>(false)
-  const minumTradingDays = 2;
   const chartRef = useRef<BaselineChartHandle>(null);
 
   useEffect(() => {
@@ -351,6 +346,11 @@ const AccountLiveMetriX: React.FC = () => {
 
     // const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
     const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
+
+    if (res2.status) {
+      setListData2(res2.data)
+    }
+
     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
 
     if (res3.success) {
@@ -363,10 +363,6 @@ const AccountLiveMetriX: React.FC = () => {
       setTimeout(() => {
         setShowChart1(true)
       }, 1000)
-    }
-
-    if (res2.status) {
-      setListData2(res2.data)
     }
   }
 
@@ -437,7 +433,9 @@ const AccountLiveMetriX: React.FC = () => {
   }, [listData])
 
   useEffect(() => {
-    getDataChart()
+    setTimeout(() => {
+      getDataChart()
+    }, 2000)
   }, [id, numberMonth])
   const tabChart: TabsProps['items'] = [
     {
@@ -699,61 +697,61 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
 
                       <div id="modal_share_icons" className="d-flex gap-2">
-                        <a
-                          href="#"
+                        <Link
+                          to="#"
                           target="_blank"
                           id="modal_share_facebook"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-facebook.svg" alt="facebook" />
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           target="_blank"
-                          href="#"
+                          to="#"
                           id="modal_share_twitter"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-x.svg" alt="X" />
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           target="_blank"
-                          href="#"
+                          to="#"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-pinterest.svg" alt="pinterest" />
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           target="_blank"
-                          href="#"
+                          to="#"
                           id="modal_share_linkedin"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-linkedin.svg" alt="linkedin" />
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           target="_blank"
-                          href="#"
+                          to="#"
                           id="modal_share_whatsapp"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-whatsapp.svg" alt="whatsapp" />
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           target="_blank"
-                          href="#"
+                          to="#"
                           id="modal_share_telegram"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-telegram.svg" alt="telegram" />
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           target="_blank"
-                          href="#"
+                          to="#"
                           id="modal_share_line"
                           className="badge badge--circle"
                         >
                           <img src="/images/sharing-line.svg" alt="line" />
-                        </a>
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -1996,7 +1994,7 @@ const AccountLiveMetriX: React.FC = () => {
         <div className="">
           {listData && showChart3 && listData.time_analysis && <DashboardCharts monthlyAnalysis={listData.time_analysis.monthly_analysis} dailyAnalysis={listData.time_analysis.daily_analysis} hourlyAnalysis={listData.time_analysis.hourly_analysis} />}
 
-          {listData && showChart4`` && listData.raw_trades && <EquityCurve data={listData.raw_trades} />}
+          {listData && showChart4 && listData.raw_trades && <EquityCurve data={listData.raw_trades} />}
         </div>
 
         {

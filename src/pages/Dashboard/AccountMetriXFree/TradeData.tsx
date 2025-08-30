@@ -10,16 +10,6 @@ import {
   ResponsiveContainer
 } from "recharts";
 
-const data = [
-  { trade: 0, balance: 0 },
-  { trade: 250, balance: 100000 },
-  { trade: 500, balance: 150000 },
-  { trade: 1000, balance: 200000 },
-  { trade: 1250, balance: 350000 },
-  { trade: 1500, balance: 500000 },
-  { trade: 1750, balance: 550000 },
-];
-
 interface EquityCurveProp{
   data: DataProp[]
 }
