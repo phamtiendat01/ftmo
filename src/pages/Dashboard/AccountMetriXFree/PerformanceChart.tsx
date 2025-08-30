@@ -72,7 +72,7 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
   };
 
   useEffect(() => {
-    const res = data.map((item: any) => ({
+    const res = data?.map((item: any) => ({
       close_time: formatDate(item.close_time),
       index_m_rt: (Number(item.index_m_rt) * 100).toFixed(2),
       index_m_cumprod: toPct2(item.index_m_cumprod),
