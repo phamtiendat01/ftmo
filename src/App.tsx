@@ -25,6 +25,7 @@ import TestHelmet from 'pages/TestHelmet';
 import { AccountProvider } from 'components/Provider/account';
 import Numerology from 'pages/Numerology';
 import DetailStar from 'pages/Numerology/DetailStar';
+import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 
 declare global {
   interface Window {
@@ -40,7 +41,7 @@ const App: React.FC = () => {
   const [checkLogin, setCheckLogin] = useState(false)
 
   useEffect(() => {
-    const notLogin = ['/login','/sign-up','/forget-password','/reset-password']
+    const notLogin = ['/login','/sign-up','/forget-password','/reset-password', '/sign-up/step']
     if (notLogin.includes(location.pathname) === false && !token) {
       navigate('/sign-up')
     }
@@ -48,7 +49,7 @@ const App: React.FC = () => {
       navigate('/')
     }
     setCheckLogin(true)
-  }, [navigate])
+  }, [navigate, location.pathname, token])
 
 
 
@@ -58,9 +59,10 @@ const App: React.FC = () => {
         {checkLogin &&
           <Routes>
             <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
-
+           
             <Route path='/login' element={<Login />} />
             <Route path='/sign-up' element={<SignUp />} />
+            <Route path='/sign-up/step' element={<ProfileSetup />} />
             <Route path='/forget-password' element={<ForgetPassword />} />
             <Route path='/reset-password' element={<NewPassword />} />
 
