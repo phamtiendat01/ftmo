@@ -1,5 +1,5 @@
 import { Button, Card, Form, Input, Typography, message } from 'antd';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import FormSignUp from './FormSignUp';
 import './SignUp.scss'
 import LoginPage from 'pages/Login';
@@ -12,9 +12,11 @@ const { Text } = Typography;
 function SignUp() {
 	const [activeIndex, setActiveIndex]=useState(0)
 	const [regisSuccess, setRegisSuccess] = useState<number>(0)
+	const navigate = useNavigate();
+
 	useEffect(() => {
 		if (regisSuccess > 0) {
-			toast.success("Đăng ký thành công!", {
+			toast.success("Registration successful!", {
 				position: "top-right",
 				autoClose: 3000,
 				hideProgressBar: false,
@@ -23,8 +25,12 @@ function SignUp() {
 				draggable: true,
 				theme: "colored",
 			})
+			// simulate redirecting to setup profile
+			setTimeout(() => {
+				navigate('/sign-up/step/personal-information');
+			}, 3000);
 		}
-	}, [regisSuccess])
+	}, [regisSuccess, navigate])
 
 	return (
 		<div className="sign-up-page relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-8">
@@ -70,7 +76,7 @@ function SignUp() {
 
 					</Card>
 					) : (
-						<div className="flex justify-between lg:max-w-4xl mx-auto w-[460px]">
+						<div className="flex justify-between lg:max-w-4xl mx-auto">
 						<Card className="card-custom !p-4 !bg-transparent !bg-white/5 !backdrop-blur-lg !border !border-white/30 !shadow-2xl !flex-1">
 							<Typography.Title level={2} className="text-center !text-3xl text-white !mb-8">
 								Register
