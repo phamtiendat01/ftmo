@@ -94,7 +94,7 @@ const Dashboard: React.FC = () => {
                         <div className="row">
                             {/* Capital */}
                             <div className="col-12 col-md-4">
-                                <Tooltip title="Your starting capital.">
+                                <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
                                     <label htmlFor="capital" className="col-form-label">
                                         <span>Capital</span>
                                         <i className="bi bi-info-circle ms-1"></i>
