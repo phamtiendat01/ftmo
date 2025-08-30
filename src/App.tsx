@@ -41,7 +41,7 @@ const App: React.FC = () => {
   const [checkLogin, setCheckLogin] = useState(false)
 
   useEffect(() => {
-    const notLogin = ['/login','/sign-up','/forget-password','/reset-password', '/sign-up/step']
+    const notLogin = ['/login','/sign-up','/forget-password','/reset-password']
     if (notLogin.includes(location.pathname) === false && !token) {
       navigate('/sign-up')
     }

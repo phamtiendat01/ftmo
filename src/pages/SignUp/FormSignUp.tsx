@@ -1,23 +1,17 @@
-import { Button, Form, Input, DatePicker, Tooltip, message } from "antd";
+import { Button, Form, Input, message } from "antd";
 import {
-  UserOutlined,
   LockOutlined,
   MailOutlined,
-  PhoneOutlined,
-  CalendarOutlined,
-  InfoCircleOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { FcGoogle } from "react-icons/fc";
 import { BsTwitterX } from "react-icons/bs";
 import { FaFacebookF, FaApple } from "react-icons/fa";
-
 import "./SignUp.scss";
-import InfoPopup from "./DobPopup";
 import { mixPostV1 } from "services/mixin";
 import { useState } from "react";
-import PasswordStrength from "./PasswordStrength";
+import { useNavigate } from "react-router-dom";
 
 dayjs.extend(customParseFormat);
 interface FormSignUpProp {
@@ -27,7 +21,6 @@ interface FormSignUpProp {
 }
 
 function FormSignUp(props: FormSignUpProp) {
-  //   const [showPopup, setShowPopup] = useState(false);
 
   const [form] = Form.useForm();
   const { setActiveIndex, regisSuccess, setRegisSuccess } = props;
@@ -52,6 +45,8 @@ function FormSignUp(props: FormSignUpProp) {
     return;
   };
 
+  const navigate = useNavigate();
+  
   const onFinish = async (values: any) => {
     setLoading(true);
     function formatDate(dateString: string) {
@@ -61,6 +56,7 @@ function FormSignUp(props: FormSignUpProp) {
       const day = String(date.getDate()).padStart(2, "0");
       return `${year}-${month}-${day}`;
     }
+
 
     const params = {
       email: values.email,
@@ -77,21 +73,41 @@ function FormSignUp(props: FormSignUpProp) {
       const res = await mixPostV1("/api/v1/sign-up", params);
 
       if (res.status) {
-        // setActiveIndex(0);
-        setRegisSuccess(regisSuccess + 1);
-        // Store registration data for later use, simulate redirect for profile setup
-        localStorage.setItem(
-          "registrationData",
-          JSON.stringify({
+        // auto login
+        try {
+          const loginRes = await mixPostV1("/api/v1/be/login", {
             email: values.email,
-            registeredAt: new Date().toISOString(),
-          })
-        );
+            password: values.password,
+          });
+          if (loginRes.status) {
+            localStorage.setItem('token', loginRes.data.access_token);
+            localStorage.setItem('user', JSON.stringify(loginRes.data.info));
+
+            localStorage.setItem(
+              "registrationData",
+              JSON.stringify({
+                email: values.email,
+                registeredAt: new Date().toISOString(),
+              })
+            );
+
+            message.success("Registration successful! Please complete your profile.");
+            navigate('/sign-up/step');
+          } else {
+            message.error(loginRes.message || "Login failed!");
+            setActiveIndex(0);
+          }
+        } catch (error) {
+          message.error("Login failed!");
+          setActiveIndex(0);
+        }
+        setRegisSuccess(regisSuccess + 1);
       } else {
-        message.error(res.message || "Đăng ký thất bại!");
+        message.error(res.message || "Registration failed!");
       }
     } catch (error) {
-      message.error("Đăng ký thất bại!");
+      message.error("Registration failed!");
+
     } finally {
       setLoading(false);
     }
