@@ -46,8 +46,8 @@ function SignUp() {
                     playsInline
                     className="w-full h-full object-cover"
                 >
-                    <source src="/video/bg-video.mp4" type="video/mp4" />
-                    <source src="/video/bg-video.webm" type="video/webm" />
+                    <source src="/video/new-bg-video.mp4" type="video/mp4" />
+                    {/* <source src="/video/bg-video.webm" type="video/webm" /> */}
                     Your browser does not support the video tag.
                 </video>
             </div>
