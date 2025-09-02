@@ -766,9 +766,6 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </div>
                                         <span className="ml-[15px] text-left text-body-medium text-content-primary">Import Data</span>
                                     </a>
-                                    <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-auto">
-                                        <TelegramButton userId={accountId} />
-                                    </div>
                                 </div>
                             </div>
                             <div className="flex flex-col">
