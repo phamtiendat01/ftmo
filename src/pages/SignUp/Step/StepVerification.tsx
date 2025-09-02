@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import {
   Button,
   Upload,
@@ -17,6 +18,7 @@ import {
   CreditCardOutlined,
   ReloadOutlined,
 } from "@ant-design/icons";
+import { mixGetV1, mixPutV1 } from "services/mixin";
 
 const { Dragger } = Upload;
 const { Title, Text } = Typography;
@@ -27,6 +29,13 @@ interface StepVerificationProps {
   profileData: any;
   setCompletedSteps: (steps: number[]) => void;
   completedSteps: number[];
+  frontPreviewUrl: string
+  setFrontPreviewUrl: (data: string) => void
+  backPreviewUrl: string
+  setBackPreviewUrl: (data: string) => void
+  firstName: string
+  lastName: string
+  birthday: string | string[] | undefined
 }
 
 const documentTypes = [
@@ -55,6 +64,13 @@ const StepVerification: React.FC<StepVerificationProps> = ({
   profileData,
   setCompletedSteps,
   completedSteps,
+  frontPreviewUrl,
+  setFrontPreviewUrl,
+  backPreviewUrl,
+  setBackPreviewUrl,
+  firstName,
+  lastName,
+  birthday
 }) => {
   const [selectedCountry, setSelectedCountry] = useState("vietnam");
   const [selectedDocType, setSelectedDocType] =
@@ -64,8 +80,6 @@ const StepVerification: React.FC<StepVerificationProps> = ({
   const [frontCardUploaded, setFrontCardUploaded] = useState(false);
   const [backCardUploaded, setBackCardUploaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [frontPreviewUrl, setFrontPreviewUrl] = useState<string>("");
-  const [backPreviewUrl, setBackPreviewUrl] = useState<string>("");
 
   const createPreviewUrl = (file: File) => {
     return new Promise<string>((resolve) => {
@@ -155,6 +169,70 @@ const StepVerification: React.FC<StepVerificationProps> = ({
   const handleSkip = () => {
     setCurrentStep(3);
   };
+
+  const uploadData = async () => {
+    function convertDate(input: string): string {
+      const [day, month, year] = input.split("-");
+      return `${year}-${month}-${day}`;
+    }
+
+    const dateHandle = birthday ? convertDate(String(birthday)) : ''
+
+    function removeEmpty(obj: any) {
+      return Object.fromEntries(
+        Object.entries(obj).filter(([_, v]) => v !== undefined && v !== null && v !== "")
+      );
+    }
+
+    const getData = localStorage.getItem('user')
+
+    if (getData) {
+      const idUser = JSON.parse(getData).id
+      const payload = removeEmpty({
+        first_name: firstName,
+        last_name: lastName,
+        birthday: dateHandle ? String(dateHandle) : undefined,
+        is_active: true,
+        cccd_front_image: frontPreviewUrl,
+        cccd_back_image: backPreviewUrl
+      })
+
+      const res = await mixPutV1(`/api/v1/be/user/${idUser}`, payload)
+
+      console.log(res)
+
+      if (res.status) {
+        const res2 = await mixGetV1(`/api/v1/be/user/${idUser}`)
+
+        toast.success('Updated account information successfully', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+
+        if (res2.status) {
+          localStorage.setItem('user', JSON.stringify(res.data))
+          setCurrentStep(3);
+        }
+      } else {
+        toast.error('Updated account information failed', {
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+        });
+      }
+    }
+  }
 
   const canProceed =
     selectedDocType === "id_card"
@@ -378,7 +456,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
         <Button
           type="default"
           size="large"
-          onClick={handleSkip}
+          onClick={uploadData}
           className="flex-1 h-12 bg-transparent !border-orange-500/30 text-white hover:!bg-orange-400 hover:!border-orange-500/50"
         >
           Bỏ qua
@@ -387,7 +465,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
         <Button
           type="primary"
           size="large"
-          onClick={handleSubmitVerification}
+          onClick={uploadData}
           disabled={!canProceed}
           loading={isSubmitting}
           className="flex-1 h-12 bg-yellow-500 hover:bg-yellow-600 border-yellow-500 hover:border-yellow-600"

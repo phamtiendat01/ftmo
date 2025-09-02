@@ -11,6 +11,11 @@ function ProfileSetup() {
     const [currentStep, setCurrentStep] = useState(0);
     const [completedSteps, setCompletedSteps] = useState<number[]>([]);
     const [profileData, setProfileData] = useState<any>({});
+    const [firstName, setFirstName] = useState<string>('')
+    const [lastName, setLastName] = useState<string>('')
+    const [birthday, setBirthday] = useState<string | string[] | undefined>();
+    const [frontPreviewUrl, setFrontPreviewUrl] = useState<string>("");
+    const [backPreviewUrl, setBackPreviewUrl] = useState<string>("");
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -33,6 +38,12 @@ function ProfileSetup() {
                 profileData={profileData}
                 setCompletedSteps={setCompletedSteps}
                 completedSteps={completedSteps}
+                setFirstName={setFirstName}
+                firstName={firstName}
+                setLastName={setLastName}
+                lastName={lastName}
+                birthday={birthday}
+                setBirthday={setBirthday}
             />
         },
         {
@@ -49,6 +60,13 @@ function ProfileSetup() {
                 profileData={profileData}
                 setCompletedSteps={setCompletedSteps}
                 completedSteps={completedSteps}
+                frontPreviewUrl={frontPreviewUrl}
+                setFrontPreviewUrl={setFrontPreviewUrl}
+                backPreviewUrl={backPreviewUrl}
+                setBackPreviewUrl={setBackPreviewUrl}
+                firstName={firstName}
+                lastName={lastName}
+                birthday={birthday}
             />
         },
         {

@@ -23,6 +23,12 @@ interface StepPersonalInfoProps {
   profileData: any;
   setCompletedSteps: (steps: number[]) => void;
   completedSteps: number[];
+  setFirstName: (data: string) => void
+  firstName: string
+  setLastName: (data: string) => void
+  lastName: string
+  setBirthday: (DataTransfer: string | string[] | undefined) => void
+  birthday: string | string[] | undefined
 }
 
 const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
@@ -31,11 +37,15 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
   profileData,
   setCompletedSteps,
   completedSteps,
+  setFirstName,
+  setLastName,
+  setBirthday,
+  firstName,
+  lastName,
+  birthday
 }) => {
   const [form] = Form.useForm();
   const [showPopup, setShowPopup] = useState(false);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
 
   const onFinish = async (values: any) => {
@@ -71,7 +81,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
         "Your personal information has been submitted successfully!"
       );
       setLoading(false);
-      setCurrentStep(1);
+      setCurrentStep(2);
     }, 1500);
   };
 
@@ -104,7 +114,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
           <Form.Item
             name="firstName"
-            rules={[{ required: true, message: "First name is required!" }]}
+            rules={[{ required: false, message: "First name is required!" }]}
           >
             <Input
               prefix={<UserOutlined className="text-gray-400" />}
@@ -116,7 +126,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
 
           <Form.Item
             name="lastName"
-            rules={[{ required: true, message: "Last name is required!" }]}
+            rules={[{ required: false, message: "Last name is required!" }]}
           >
             <Input
               prefix={<UserOutlined className="text-gray-400" />}
@@ -146,13 +156,14 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
         <div className="flex items-center justify-between">
           <Form.Item
             name="birthday"
-            rules={[{ required: true, message: "Birthday is required!" }]}
+            rules={[{ required: false, message: "Birthday is required!" }]}
             className="!m-0 !-0"
           >
             <DatePicker
               style={{ width: "100%", height: "48px" }}
               format="DD-MM-YYYY"
               placeholder="Select your date of birth"
+              onChange={(date, dateString) => setBirthday(dateString)}
               disabledDate={(current) => {
                 return current && current > dayjs().endOf("day");
               }}

@@ -14,12 +14,12 @@ const StepTracking: React.FC<StepTrackingProps> = ({ currentStep, completedSteps
       description: 'Basic information',
       icon: <UserOutlined />
     },
-    {
-      key: 1,
-      title: 'Email verification',
-      description: 'Verify your email',
-      icon: <MailOutlined />
-    },
+    // {
+    //   key: 1,
+    //   title: 'Email verification',
+    //   description: 'Verify your email',
+    //   icon: <MailOutlined />
+    // },
     {
       key: 2,
       title: 'Employment and finance',
