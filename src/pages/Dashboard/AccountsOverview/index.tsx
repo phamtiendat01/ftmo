@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Layout from "Layout";
 import "./styles.scss";
 import AccountDetail from "components/Account/trader_account_info";
-import { Button, message, Modal, Pagination, Select, Space, Checkbox } from 'antd';
+import { Button, message, Modal, Pagination, Select, Space, Checkbox, Radio } from 'antd';
 import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
@@ -623,7 +623,7 @@ const Footer = (props: any) => {
     setOptions(handleData)
   }, [data])
 
-  const [checkedList, setCheckedList] = useState<string[]>([]);
+  const [checkedList, setCheckedList] = useState<any>('');
   const [file, setFile] = useState<File | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -633,8 +633,8 @@ const Footer = (props: any) => {
   const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
   const [isImport, setIsImport] = useState<boolean>(false)
 
-  const handleChange = (list: string[]) => {
-    setCheckedList(list);
+  const handleChange = (e: any) => {
+    setCheckedList(e.target.value);
   };
 
   const showUpload = () => {
@@ -653,24 +653,11 @@ const Footer = (props: any) => {
     setIsModalOpen(false);
   };
 
-  const uploadFileExcel = async () => {
-    let list = [...checkedList];
-    for (const accountId of list) {
-      await tradeHistoryImport(accountId);
-      setCheckedList(prev => prev.filter(id => id !== accountId));
-    }
-  };
-
-  useEffect(() => {
-    if (checkedList.length === 0) {
-      setShowUploadExcel(false)
-    }
-  }, [checkedList])
-
-  const tradeHistoryImport = async (accountId: string): Promise<void> => {
+  const tradeHistoryImport = async (): Promise<void> => {
     setIsImport(true)
-    if (!file || accountId === null) {
+    if (!file || checkedList === null) {
       message.error('Vui lòng chọn file và nhập mã tài khoản.');
+      setIsImport(false)
       return;
     }
 
@@ -678,14 +665,13 @@ const Footer = (props: any) => {
 
     if (!authToken) {
       message.error('Không tìm thấy token xác thực. Vui lòng đăng nhập lại.');
+      setIsImport(false)
       return;
     }
 
-    console.log(accountId)
-
     const formData = new FormData();
     formData.append('excel_file', file);
-    formData.append('account_number', accountId)
+    formData.append('account_number', checkedList)
 
     try {
       const response = await axios.post(
@@ -698,12 +684,14 @@ const Footer = (props: any) => {
         }
       );
 
-      // setCheckedList(prev => prev.slice(1));
+      setIsImport(false)
+      setShowUploadExcel(false)
 
-      console.log(response)
+      // setCheckedList(prev => prev.slice(1));
 
       message.success('File đã được upload thành công.');
     } catch (error: unknown) {
+      setIsImport(false)
       console.error('Lỗi khi upload file:', error);
 
       if (axios.isAxiosError(error)) {
@@ -1148,7 +1136,7 @@ const Footer = (props: any) => {
               open={showUploadExcel}
               onCancel={cancelShowUpload}
               footer={[
-                <Button className="checkbox-upload-btn" onClick={uploadFileExcel} style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}>Upload</Button>,
+                <Button className="checkbox-upload-btn" onClick={tradeHistoryImport} style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}>Upload</Button>,
                 <Button key="close" onClick={cancelShowUpload}>
                   Close
                 </Button>,
@@ -1182,12 +1170,12 @@ const Footer = (props: any) => {
               <p className="mb-3 text-gray-600 mt-3">
                 Let's select account to upload file
               </p>
-              {options && <div className="wrap-checkbox-upload">
-                <CheckboxGroup
+              {options && <div className="wrap-checkbox-upload flex flex-col gap-2">
+                <Radio.Group
                   options={options}
-                  value={checkedList}
                   onChange={handleChange}
-                  className="flex flex-col gap-2"
+                  value={checkedList}
+                  className="flex flex-col gap-2 [&_.ant-radio-wrapper]:!block"
                 />
               </div>}
             </Modal>
