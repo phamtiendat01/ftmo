@@ -768,7 +768,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </a>
                                 </div>
                             </div>
-                            <div className="flex flex-col">
+                            <div className="flex flex-col mt-3">
                                 <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-full">
                                     <a href={platform + "/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
                                         Detail

@@ -767,8 +767,9 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                             <Select
                                 size="large"
                                 style={{
-                                    zIndex: 2500
+                                    zIndex: 2500,
                                 }}
+                                className="custom-select"
                                 placeholder="Select a platform"
                                 onChange={(value) => setPlatform(value)}
                                 options={[
@@ -800,6 +801,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                         >
                             <Select
                                 size="large"
+                                className="custom-select"
                                 placeholder="Select a broker"
                                 onChange={(value) => setBroker(value)}
                                 options={brokerList}

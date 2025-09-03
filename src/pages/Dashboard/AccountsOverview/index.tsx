@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Layout from "Layout";
 import "./styles.scss";
 import AccountDetail from "components/Account/trader_account_info";
-import { Button, message, Modal, Pagination, Select, Space } from 'antd';
+import { Button, message, Modal, Pagination, Select, Space, Checkbox } from 'antd';
 import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
@@ -12,6 +12,10 @@ import { API_URL } from "env";
 import { Helmet } from "react-helmet-async";
 import { useAccount } from "components/Provider/account";
 import TelegramButton from "components/Account/TelegramButton";
+import Dragger from "antd/es/upload/Dragger";
+import { CloudUploadOutlined } from '@ant-design/icons';
+import axios from "axios";
+const CheckboxGroup = Checkbox.Group;
 const { Option } = Select;
 interface UserData {
   accountId: string;
@@ -523,7 +527,7 @@ const Dashboard: React.FC = () => {
               .filter(account => !checked || !notVisibleList.includes(account.accountId))
               .map((account, index) => (
                 <AccountDetail
-                  key={index}
+                  key={account.idAccount}
                   idAccount={account.idAccount}
                   accountId={account.accountId}
                   accountBalance={account.accountBalance}
@@ -574,7 +578,7 @@ const Dashboard: React.FC = () => {
           hideOnSinglePage={true}
         />
 
-        <Footer />
+        <Footer data={userLevelAccounts} />
         {isShowModalCredentials && (
           <CredentialsModal
             accountId={selectedAccount}
@@ -604,11 +608,42 @@ const Dashboard: React.FC = () => {
 };
 export default Dashboard;
 
-const Footer = () => {
+const Footer = (props: any) => {
+
+  const { data } = props
+
+  const [options, setOptions] = useState<any>()
+
+  useEffect(() => {
+    const handleData = data?.map((item: any) => ({
+      label: item.accountId,
+      value: item.accountId
+    }))
+
+    setOptions(handleData)
+  }, [data])
+
+  const [checkedList, setCheckedList] = useState<string[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [listBots, setListBots] = useState<any>()
   const [botSelected, setBotelected] = useState<number>()
   const [isDownload, setisDownload] = useState<boolean>(false)
+  const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
+  const [isImport, setIsImport] = useState<boolean>(false)
+
+  const handleChange = (list: string[]) => {
+    setCheckedList(list);
+  };
+
+  const showUpload = () => {
+    setShowUploadExcel(true)
+  }
+
+  const cancelShowUpload = () => {
+    setShowUploadExcel(false)
+  }
 
   const showModal = () => {
     setIsModalOpen(true);
@@ -618,7 +653,81 @@ const Footer = () => {
     setIsModalOpen(false);
   };
 
-  const downloadBot = async() => {
+  const uploadFileExcel = async () => {
+    let list = [...checkedList];
+    for (const accountId of list) {
+      await tradeHistoryImport(accountId);
+      setCheckedList(prev => prev.filter(id => id !== accountId));
+    }
+  };
+
+  useEffect(() => {
+    if (checkedList.length === 0) {
+      setShowUploadExcel(false)
+    }
+  }, [checkedList])
+
+  const tradeHistoryImport = async (accountId: string): Promise<void> => {
+    setIsImport(true)
+    if (!file || accountId === null) {
+      message.error('Vui lòng chọn file và nhập mã tài khoản.');
+      return;
+    }
+
+    const authToken = localStorage.getItem('token');
+
+    if (!authToken) {
+      message.error('Không tìm thấy token xác thực. Vui lòng đăng nhập lại.');
+      return;
+    }
+
+    console.log(accountId)
+
+    const formData = new FormData();
+    formData.append('excel_file', file);
+    formData.append('account_number', accountId)
+
+    try {
+      const response = await axios.post(
+        'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+        formData,
+        {
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+          },
+        }
+      );
+
+      // setCheckedList(prev => prev.slice(1));
+
+      console.log(response)
+
+      message.success('File đã được upload thành công.');
+    } catch (error: unknown) {
+      console.error('Lỗi khi upload file:', error);
+
+      if (axios.isAxiosError(error)) {
+        if (error.response) {
+          if (error.response.status === 401 || error.response.status === 403) {
+            message.error('Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.');
+          } else {
+            const errorMessage = (error.response.data as { message?: string })?.message || 'Có lỗi xảy ra từ server.';
+            message.error(errorMessage);
+          }
+        } else if (error.request) {
+          message.error('Không thể kết nối đến server. Vui lòng kiểm tra lại kết nối mạng.');
+        } else {
+          message.error('Lỗi khi gửi request.');
+        }
+      } else {
+        message.error('Đã xảy ra lỗi không xác định.');
+      }
+    } finally {
+      setIsImport(false)
+    }
+  }
+
+  const downloadBot = async () => {
     setisDownload(true)
     if (botSelected) {
       const res = await mixPostV1(`/api/v1/be/bots/${botSelected}/download`, {
@@ -691,28 +800,28 @@ const Footer = () => {
                     <path
                       d="M301.514 235.324L301.773 235.048L301.514 234.772L258.301 188.857V149.136L339.157 235.048L258.301 320.986V281.265L301.514 235.324ZM166.383 235.074L247.239 149.136V188.857L185.062 254.922L166.383 235.074ZM221.564 293.68L247.239 266.375V320.959L221.564 293.68ZM193.729 264.102L247.241 207.244V247.935L212.877 284.448L193.729 264.102Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.07">
                     <path
                       d="M135.684 198.293L135.943 198.017L135.684 197.741L92.471 151.826V112.105L173.327 198.017L92.471 283.955V244.233L135.684 198.293ZM0.55269 198.043L81.409 112.105V151.826L19.2324 217.891L0.55269 198.043ZM55.7343 256.649L81.4086 229.344V283.928L55.7343 256.649ZM27.8988 227.071L81.4107 170.213V210.904L47.047 247.416L27.8988 227.071Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.08">
                     <path
                       d="M402.139 129.062L402.398 128.786L402.139 128.51L358.926 82.5957V42.8743L439.782 128.786L358.926 214.724V175.003L402.139 129.062ZM267.008 128.812L347.864 42.8746V82.5957L285.687 148.66L267.008 128.812ZM322.189 187.418L347.864 160.113V214.698L322.189 187.418ZM294.354 157.84L347.866 100.983V141.674L313.502 178.186L294.354 157.84Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.1">
                     <path
                       d="M239.529 87.2027L239.788 86.9268L239.528 86.651L196.316 40.7364V1.01496L277.172 86.9269L196.316 172.865V133.144L239.529 87.2027ZM104.397 86.953L185.254 1.01518V40.7364L123.077 106.801L104.397 86.953ZM159.579 145.559L185.253 118.254V172.838L159.579 145.559ZM131.744 115.981L185.255 59.1234V99.8141L150.892 136.326L131.744 115.981Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                 </svg>
@@ -728,9 +837,9 @@ const Footer = () => {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     className="lucide lucide-bot-message-square-icon lucide-bot-message-square">
                     <path d="M12 6V2H8" />
                     <path d="M15 11v2" />
@@ -771,9 +880,9 @@ const Footer = () => {
                     <path
                       d="M5 12H19M12 5L19 12L12 19"
                       stroke="currentColor"
-                      stroke-width="4"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                   </svg>
                 </div>
@@ -797,8 +906,8 @@ const Footer = () => {
                     <path
                       d="M12 4V20M4 12H20"
                       stroke="currentColor"
-                      stroke-width="4"
-                      stroke-linecap="round"
+                      strokeWidth="4"
+                      strokeLinecap="round"
                     />
                   </svg>
                 </div>
@@ -896,28 +1005,28 @@ const Footer = () => {
                     <path
                       d="M301.514 235.324L301.773 235.048L301.514 234.772L258.301 188.857V149.136L339.157 235.048L258.301 320.986V281.265L301.514 235.324ZM166.383 235.074L247.239 149.136V188.857L185.062 254.922L166.383 235.074ZM221.564 293.68L247.239 266.375V320.959L221.564 293.68ZM193.729 264.102L247.241 207.244V247.935L212.877 284.448L193.729 264.102Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.07">
                     <path
                       d="M135.684 198.293L135.943 198.017L135.684 197.741L92.471 151.826V112.105L173.327 198.017L92.471 283.955V244.233L135.684 198.293ZM0.55269 198.043L81.409 112.105V151.826L19.2324 217.891L0.55269 198.043ZM55.7343 256.649L81.4086 229.344V283.928L55.7343 256.649ZM27.8988 227.071L81.4107 170.213V210.904L47.047 247.416L27.8988 227.071Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.08">
                     <path
                       d="M402.139 129.062L402.398 128.786L402.139 128.51L358.926 82.5957V42.8743L439.782 128.786L358.926 214.724V175.003L402.139 129.062ZM267.008 128.812L347.864 42.8746V82.5957L285.687 148.66L267.008 128.812ZM322.189 187.418L347.864 160.113V214.698L322.189 187.418ZM294.354 157.84L347.866 100.983V141.674L313.502 178.186L294.354 157.84Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.1">
                     <path
                       d="M239.529 87.2027L239.788 86.9268L239.528 86.651L196.316 40.7364V1.01496L277.172 86.9269L196.316 172.865V133.144L239.529 87.2027ZM104.397 86.953L185.254 1.01518V40.7364L123.077 106.801L104.397 86.953ZM159.579 145.559L185.253 118.254V172.838L159.579 145.559ZM131.744 115.981L185.255 59.1234V99.8141L150.892 136.326L131.744 115.981Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                 </svg>
@@ -1018,9 +1127,9 @@ const Footer = () => {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     className="lucide lucide-message-circle-warning-icon lucide-message-circle-warning text-red-400">
                     <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /><path d="M12 8v4" /><path d="M12 16h.01" />
                   </svg>
@@ -1030,13 +1139,58 @@ const Footer = () => {
               </li>
             </ul>
             <div className="flex gap-2">
-              <a
-                href="#"
-                className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-white text-black outline outline-2 outline-gray-400 outline-offset-0 _fullWidth_rcmwj_278"
-              >
+              <Button className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-white text-black outline outline-2 outline-gray-400 outline-offset-0 _fullWidth_rcmwj_278" onClick={showUpload}>
                 Upload file Excel
-              </a>
+              </Button>
             </div>
+            <Modal
+              title="Upload file Excel"
+              open={showUploadExcel}
+              onCancel={cancelShowUpload}
+              footer={[
+                <Button className="checkbox-upload-btn" onClick={uploadFileExcel} style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}>Upload</Button>,
+                <Button key="close" onClick={cancelShowUpload}>
+                  Close
+                </Button>,
+              ]}
+            >
+              <p className="text-sm  mb-1">
+                Select the Excel file
+              </p>
+              <Dragger {...props}
+                maxCount={1}
+                accept=".xlsx, .xls, .csv"
+                beforeUpload={(file) => {
+                  setFile(file);
+                  return false; // Prevent automatic upload
+                }}
+                customRequest={({ file, onSuccess }) => {
+                  // Handle the file upload here
+                  console.log('File ready for upload:', file);
+                  // Simulate a successful upload
+                  setTimeout(() => {
+
+                    message.success(`${file.toString()} file uploaded successfully.`);
+                  }, 1000);
+                }}
+                data-testid="upload-dragger">
+                <p className="ant-upload-drag-icon">
+                  <CloudUploadOutlined />
+                </p>
+                <p className="ant-upload-text font-normal">Click or drag file to this area to upload</p>
+              </Dragger>
+              <p className="mb-3 text-gray-600 mt-3">
+                Let's select account to upload file
+              </p>
+              {options && <div className="wrap-checkbox-upload">
+                <CheckboxGroup
+                  options={options}
+                  value={checkedList}
+                  onChange={handleChange}
+                  className="flex flex-col gap-2"
+                />
+              </div>}
+            </Modal>
           </div>
         </div>
       </div>
