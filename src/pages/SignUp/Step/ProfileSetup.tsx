@@ -82,13 +82,24 @@ function ProfileSetup() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-900 via-dark-900 to-yellow-900 relative overflow-hidden">
-            <div className="absolute inset-0 overflow-hidden">
-                <img 
+            <div className="fixed inset-0 w-full h-full">
+                {/* <img 
                     src="/images/bg-step.jpg" 
                     alt="Background" 
                     className="object-cover w-full h-full opacity-20"
-                />
-                <div className="absolute inset-0 bg-gradient-to-br from-black/50 via-transparent to-black/30"></div>
+                /> */
+                <video
+					autoPlay
+					loop
+					muted
+					playsInline
+					className="w-full h-full object-cover opacity-20"
+				>
+					<source src="/video/new-bg-video.mp4" type="video/mp4" />
+					{/* <source src="/video/bg-video.webm" type="video/webm" /> */}
+					Your browser does not support the video tag.
+				</video>}
+                <div className="absolute inset-0 bg-gradient-to-br from-black/50 via-transparent to-black/90"></div>
                 
                 <div className="absolute top-20 left-20 w-32 h-32 bg-blue-500/10 rounded-full blur-xl"></div>
                 <div className="absolute bottom-20 right-20 w-48 h-48 bg-purple-500/10 rounded-full blur-xl"></div>

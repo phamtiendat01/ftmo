@@ -156,7 +156,19 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
         <div className="flex items-center justify-between">
           <Form.Item
             name="birthday"
-            rules={[{ required: false, message: "Birthday is required!" }]}
+            rules={[{ required: false, message: "Birthday is required!" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value) return Promise.resolve();
+                  const today = dayjs();
+                  const age = today.diff(value, "year");
+                  if (age >= 16) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error("You must be at least 16 years old"));
+                },
+              }),
+            ]}
             className="!m-0 !-0"
           >
             <DatePicker
@@ -170,13 +182,13 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
               className="custom-input !bg-transparent border-white/30 !rounded-full text-white hover:border-blue-400 focus:border-blue-400"
             />
           </Form.Item>
-          <Tooltip title="Nhấp để biết thêm thông tin về ngày sinh">
-            <button onClick={() => setShowPopup(true)}>
+          <Tooltip title="Click to learn more about why we need your date of birth">
+            <div onClick={() => setShowPopup(true)}>
               <span className="text-white mr-2 hover:underline">
                 Why do we need your date of birth?
               </span>
               <InfoCircleOutlined className="!text-white" />
-            </button>
+            </div>
           </Tooltip>
         </div>
 
