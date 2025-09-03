@@ -25,6 +25,7 @@ import TestHelmet from 'pages/TestHelmet';
 import { AccountProvider } from 'components/Provider/account';
 import Numerology from 'pages/Numerology';
 import DetailStar from 'pages/Numerology/DetailStar';
+import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 
 declare global {
   interface Window {
@@ -48,7 +49,7 @@ const App: React.FC = () => {
       navigate('/')
     }
     setCheckLogin(true)
-  }, [navigate])
+  }, [navigate, location.pathname, token])
 
 
 
@@ -61,6 +62,7 @@ const App: React.FC = () => {
            
             <Route path='/login' element={<Login />} />
             <Route path='/sign-up' element={<SignUp />} />
+            <Route path='/sign-up/step' element={<ProfileSetup />} />
             <Route path='/forget-password' element={<ForgetPassword />} />
             <Route path='/reset-password' element={<NewPassword />} />
 

@@ -100,7 +100,7 @@ const LoginPage = () => {
         </Form>
         <div className="flex items-center mb-4">
           <div className="flex-grow border-t border-gray-300"></div>
-            <span className="mx-2 text-black text-sm">or</span>
+            <span className="mx-2 text-white text-sm">or</span>
           <div className="flex-grow border-t border-gray-300"></div>
         </div>
         <div className='flex flex-col md:flex-row gap-2 mb-2'>

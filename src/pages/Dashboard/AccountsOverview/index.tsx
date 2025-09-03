@@ -2,15 +2,21 @@ import React, { useEffect, useState } from "react";
 import Layout from "Layout";
 import "./styles.scss";
 import AccountDetail from "components/Account/trader_account_info";
-import { Pagination } from 'antd';
+import { Button, message, Modal, Pagination, Select, Space, Checkbox, Radio } from 'antd';
 import CredentialsModal, {
   NewAccountCredentials,
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
-import { mixPostV1, mixPostV2 } from "services/mixin";
+import { mixGetV1, mixPostV1, mixPostV2 } from "services/mixin";
 import { API_URL } from "env";
 import { Helmet } from "react-helmet-async";
-import { AccountProvider, useAccount } from "components/Provider/account";
+import { useAccount } from "components/Provider/account";
+import TelegramButton from "components/Account/TelegramButton";
+import Dragger from "antd/es/upload/Dragger";
+import { CloudUploadOutlined } from '@ant-design/icons';
+import axios from "axios";
+const CheckboxGroup = Checkbox.Group;
+const { Option } = Select;
 interface UserData {
   accountId: string;
   masterPassword: string;
@@ -22,8 +28,6 @@ export let userData: UserData[] = [];
 
 
 const Dashboard: React.FC = () => {
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [checked, setChecked] = useState(false);
   const [isShowModalCredentials, setIsShowModalCredentials] = useState(false);
   const [newAccountModal, setNewAccountModal] = useState(false);
@@ -33,7 +37,8 @@ const Dashboard: React.FC = () => {
   const [loadings, setLoadings] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPage, setTotalPage] = useState<number>(1);
-  const {notVisibleList , setNotVisibleList } = useAccount();
+  const [userId, setUserId] = useState<string>('')
+  const { notVisibleList, setNotVisibleList } = useAccount();
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -63,9 +68,18 @@ const Dashboard: React.FC = () => {
       };
     }>
   >();
+
   const handleToggle = () => {
     setChecked((prev) => !prev);
   };
+  useEffect(() => {
+    const data = localStorage.getItem('user')
+
+    if (data) {
+      const idData = JSON.parse(data).id
+      setUserId(idData)
+    }
+  }, [])
   const handleShowModalCredentials = (value: boolean, accountId: string) => {
     setIsShowModalCredentials(value);
     setSelectedAccount(accountId);
@@ -369,107 +383,108 @@ const Dashboard: React.FC = () => {
 
   return (
     <Layout>
-        <Helmet>
-          <title>Accounts Overview</title>
-          <meta name="description" content="Overview of all accounts" />
-          <link rel="canonical" href="/accounts-overview" />
-          <meta property="og:title" content="Accounts Overview" />
-          <meta property="og:description" content="Overview of all accounts" />
-        </Helmet>
-        <div className="accounts-overview _tw">
-          <nav className="breadcrumb__container">
-            <div
-              className="breadcrumb__gradient breadcrumb__gradient--left"
-              data-gradient="left"
-              style={{ display: "none" }}
-            ></div>
-            <ul className="breadcrumb" data-breadcrumb-scroll-container="">
-              <li className="breadcrumb-item">
-                <a href="/accounts-overview">Trader</a>
-              </li>
-              <li className="breadcrumb-item active">Accounts Overview</li>
-            </ul>
-            <div
-              className="breadcrumb__gradient breadcrumb__gradient--right"
-              data-gradient="right"
-              style={{ display: "none" }}
-            ></div>
-          </nav>
+      <Helmet>
+        <title>Accounts Overview</title>
+        <meta name="description" content="Overview of all accounts" />
+        <link rel="canonical" href="/accounts-overview" />
+        <meta property="og:title" content="Accounts Overview" />
+        <meta property="og:description" content="Overview of all accounts" />
+      </Helmet>
+      <div className="accounts-overview _tw">
+        <nav className="breadcrumb__container">
+          <div
+            className="breadcrumb__gradient breadcrumb__gradient--left"
+            data-gradient="left"
+            style={{ display: "none" }}
+          ></div>
+          <ul className="breadcrumb" data-breadcrumb-scroll-container="">
+            <li className="breadcrumb-item">
+              <a href="/accounts-overview">Trader</a>
+            </li>
+            <li className="breadcrumb-item active">Accounts Overview</li>
+          </ul>
+          <div
+            className="breadcrumb__gradient breadcrumb__gradient--right"
+            data-gradient="right"
+            style={{ display: "none" }}
+          ></div>
+        </nav>
 
-          <div className="_sectionHeaderItem_1aplf_3">
-            <div className="_mainSectionContainer_1aplf_56">
-              <div className="_itemTitleWrapper_1aplf_32">
-                <div
-                  className="relative flex size-4 items-center justify-center -mr-2"
-                  data-sentry-component="Pulse"
-                  data-sentry-source-file="Pulse.tsx"
-                >
-                  <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
-                  <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
-                </div>
-                <h6 className="_itemTitle_1aplf_17 text-headings-h6">
-                  Active accounts
-                </h6>
-                <div
-                  className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
-                  onClick={() => setNewAccountModal(!newAccountModal)}
-                >
-                  <p className="flex items-center gap-2 text-blue-500 m-0">
-                    + Add new account
-                  </p>
-                </div>
+        <div className="_sectionHeaderItem_1aplf_3">
+          <div className="_mainSectionContainer_1aplf_56">
+            <div className="_itemTitleWrapper_1aplf_32">
+              <div
+                className="relative flex size-4 items-center justify-center -mr-2"
+                data-sentry-component="Pulse"
+                data-sentry-source-file="Pulse.tsx"
+              >
+                <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
+                <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <label
-                    className="cursor-pointer select-none text-labels-small text-content-primary text-right"
-                    htmlFor="custom-checkbox"
-                    onClick={handleToggle} // Click vào label cũng toggle luôn
-                  >
-                    Show only visible
-                  </label>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={checked}
-                    data-state={checked ? "checked" : "unchecked"}
-                    value="on"
-                    id="custom-checkbox"
-                    className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
-                      }`}
-                    onClick={handleToggle}
-                  >
-                    {checked ? (
-                      <span
-                        className="_indicator_ve4hm_23"
-                        data-sentry-element="RadixCheckbox.Indicator"
+              <h6 className="_itemTitle_1aplf_17 text-headings-h6">
+                Active accounts
+              </h6>
+              <div
+                className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
+                onClick={() => setNewAccountModal(!newAccountModal)}
+              >
+                <p className="flex items-center gap-2 text-blue-500 m-0">
+                  + Add new account
+                </p>
+              </div>
+              {userId && <TelegramButton userId={userId} />}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <label
+                  className="cursor-pointer select-none text-labels-small text-content-primary text-right"
+                  htmlFor="custom-checkbox"
+                  onClick={handleToggle} // Click vào label cũng toggle luôn
+                >
+                  Show only visible
+                </label>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  data-state={checked ? "checked" : "unchecked"}
+                  value="on"
+                  id="custom-checkbox"
+                  className={`_checkbox_ve4hm_3 _medium_ve4hm_39 ${checked ? "checked-class" : ""
+                    }`}
+                  onClick={handleToggle}
+                >
+                  {checked ? (
+                    <span
+                      className="_indicator_ve4hm_23"
+                      data-sentry-element="RadixCheckbox.Indicator"
+                      data-sentry-source-file="Checkbox.tsx"
+                      style={{ pointerEvents: "none" }}
+                    >
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="_icon_ve4hm_34"
+                        data-sentry-element="CheckIcon"
                         data-sentry-source-file="Checkbox.tsx"
-                        style={{ pointerEvents: "none" }}
                       >
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="_icon_ve4hm_34"
-                          data-sentry-element="CheckIcon"
-                          data-sentry-source-file="Checkbox.tsx"
-                        >
-                          <path
-                            d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
-                            fill="currentColor"
-                          ></path>
-                        </svg>
-                      </span>
-                    ) : null}
-                  </button>
-                </div>
+                        <path
+                          d="M19.7209 3L8.60465 14.8446L4.30232 10.2604L1 13.7791L8.60465 21.8571L23 6.51868L19.7209 3Z"
+                          fill="currentColor"
+                        ></path>
+                      </svg>
+                    </span>
+                  ) : null}
+                </button>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* <AccountDetail
+        {/* <AccountDetail
           idAccount={0}
           accountId="1510971109"
           accountType="admin"
@@ -500,100 +515,238 @@ const Dashboard: React.FC = () => {
           deleteAccount={deleteAccount}
         /> */}
 
-          {/* Danh sách tài khoản con */}
+        {/* Danh sách tài khoản con */}
 
-          <div
-            className="flex flex-col gap-4 mt-6"
-            data-sentry-component="AccountList"
-            data-sentry-source-file="AccountList.tsx"
-          >
-            {loadings == false ? (
-              (userLevelAccounts ?? [])
-                .filter(account => !checked || !notVisibleList.includes(account.accountId))
-                .map((account, index) => (
-                  <AccountDetail
-                    key={index}
-                    idAccount={account.idAccount}
-                    accountId={account.accountId}
-                    accountBalance={account.accountBalance}
-                    index={index}
-                    status={account.status}
-                    accountType={account.accountType}
-                    accountLevel={account.accountLevel}
-                    endDate={account.endDate}
-                    loginCredentials={account.loginCredentials}
-                    perfomance={account.perfomance}
-                    platform={account.platform}
-                    currency={account.currency}
-                    user={account.user}
-                    setVisible={
-                      (value: boolean) => {
-                        if (value) {
-                          setNotVisibleList(notVisibleList.filter((item) => item !== account.accountId));
-                        } else {
-                          setNotVisibleList([...notVisibleList, account.accountId]);
-                        }
+        <div
+          className="flex flex-col gap-4 mt-6"
+          data-sentry-component="AccountList"
+          data-sentry-source-file="AccountList.tsx"
+        >
+          {loadings === false ? (
+            (userLevelAccounts ?? [])
+              .filter(account => !checked || !notVisibleList.includes(account.accountId))
+              .map((account, index) => (
+                <AccountDetail
+                  key={account.idAccount}
+                  idAccount={account.idAccount}
+                  accountId={account.accountId}
+                  accountBalance={account.accountBalance}
+                  index={index}
+                  status={account.status}
+                  accountType={account.accountType}
+                  accountLevel={account.accountLevel}
+                  endDate={account.endDate}
+                  loginCredentials={account.loginCredentials}
+                  perfomance={account.perfomance}
+                  platform={account.platform}
+                  currency={account.currency}
+                  user={account.user}
+                  setVisible={
+                    (value: boolean) => {
+                      if (value) {
+                        setNotVisibleList(notVisibleList.filter((item) => item !== account.accountId));
+                      } else {
+                        setNotVisibleList([...notVisibleList, account.accountId]);
                       }
                     }
-                    visible={!notVisibleList.includes(account.accountId)}
-                    setIsShowModalCredentials={(value, accountId) =>
-                      handleShowModalCredentials(value, accountId)
-                    }
-                    deleteAccount={deleteAccount}
-                  />
-                ))
-            ) : (
-              <div className="flex items-center justify-center h-64">
-                <p className="text-content-primary text-headings-h6">
-                  Loading accounts...
-                </p>
-              </div>
-            )}
-          </div>
-          <Pagination
-            className="mt-6"
-            current={currentPage}
-            total={30}
-            align="center"
-            pageSize={10}
-            onChange={(page) => setCurrentPage(page)}
-            showSizeChanger={false}
-            showLessItems={true}
-            showTitle={false}
-            hideOnSinglePage={true}
-          />
-
-          <Footer />
-          {isShowModalCredentials && (
-            <CredentialsModal
-              accountId={selectedAccount}
-              setIsShowModalCredentials={() =>
-                setIsShowModalCredentials(!isShowModalCredentials)
-              }
-            />
-          )}
-          {newAccountModal && (
-            <NewAccountCredentials
-              onClose={() => setNewAccountModal(!newAccountModal)}
-              onSave={async (value) => {
-                if (!value) return;
-                await onSaveNewAccount(
-                  value.accountId,
-                  value.nickName,
-                  value.balanceSize.toString(),
-                  value.platform,
-                  value.broker
-                );
-              }}
-            />
+                  }
+                  visible={!notVisibleList.includes(account.accountId)}
+                  setIsShowModalCredentials={(value, accountId) =>
+                    handleShowModalCredentials(value, accountId)
+                  }
+                  deleteAccount={deleteAccount}
+                />
+              ))
+          ) : (
+            <div className="flex items-center justify-center h-64">
+              <p className="text-content-primary text-headings-h6">
+                Loading accounts...
+              </p>
+            </div>
           )}
         </div>
+        <Pagination
+          className="mt-6"
+          current={currentPage}
+          total={30}
+          align="center"
+          pageSize={10}
+          onChange={(page) => setCurrentPage(page)}
+          showSizeChanger={false}
+          showLessItems={true}
+          showTitle={false}
+          hideOnSinglePage={true}
+        />
+
+        <Footer data={userLevelAccounts} />
+        {isShowModalCredentials && (
+          <CredentialsModal
+            accountId={selectedAccount}
+            setIsShowModalCredentials={() =>
+              setIsShowModalCredentials(!isShowModalCredentials)
+            }
+          />
+        )}
+        {newAccountModal && (
+          <NewAccountCredentials
+            onClose={() => setNewAccountModal(!newAccountModal)}
+            onSave={async (value) => {
+              if (!value) return;
+              await onSaveNewAccount(
+                value.accountId,
+                value.nickName,
+                value.balanceSize.toString(),
+                value.platform,
+                value.broker
+              );
+            }}
+          />
+        )}
+      </div>
     </Layout>
   );
 };
 export default Dashboard;
 
-const Footer = () => {
+const Footer = (props: any) => {
+
+  const { data } = props
+
+  const [options, setOptions] = useState<any>()
+
+  useEffect(() => {
+    const handleData = data?.map((item: any) => ({
+      label: item.accountId,
+      value: item.accountId
+    }))
+
+    setOptions(handleData)
+  }, [data])
+
+  const [checkedList, setCheckedList] = useState<any>('');
+  const [file, setFile] = useState<File | null>(null);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [listBots, setListBots] = useState<any>()
+  const [botSelected, setBotelected] = useState<number>()
+  const [isDownload, setisDownload] = useState<boolean>(false)
+  const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
+  const [isImport, setIsImport] = useState<boolean>(false)
+
+  const handleChange = (e: any) => {
+    setCheckedList(e.target.value);
+  };
+
+  const showUpload = () => {
+    setShowUploadExcel(true)
+  }
+
+  const cancelShowUpload = () => {
+    setShowUploadExcel(false)
+  }
+
+  const showModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
+
+  const tradeHistoryImport = async (): Promise<void> => {
+    setIsImport(true)
+    if (!file || checkedList === null) {
+      message.error('Vui lòng chọn file và nhập mã tài khoản.');
+      setIsImport(false)
+      return;
+    }
+
+    const authToken = localStorage.getItem('token');
+
+    if (!authToken) {
+      message.error('Không tìm thấy token xác thực. Vui lòng đăng nhập lại.');
+      setIsImport(false)
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('excel_file', file);
+    formData.append('account_number', checkedList)
+
+    try {
+      const response = await axios.post(
+        'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+        formData,
+        {
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+          },
+        }
+      );
+
+      setIsImport(false)
+      setShowUploadExcel(false)
+
+      // setCheckedList(prev => prev.slice(1));
+
+      message.success('File đã được upload thành công.');
+    } catch (error: unknown) {
+      setIsImport(false)
+      console.error('Lỗi khi upload file:', error);
+
+      if (axios.isAxiosError(error)) {
+        if (error.response) {
+          if (error.response.status === 401 || error.response.status === 403) {
+            message.error('Token không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.');
+          } else {
+            const errorMessage = (error.response.data as { message?: string })?.message || 'Có lỗi xảy ra từ server.';
+            message.error(errorMessage);
+          }
+        } else if (error.request) {
+          message.error('Không thể kết nối đến server. Vui lòng kiểm tra lại kết nối mạng.');
+        } else {
+          message.error('Lỗi khi gửi request.');
+        }
+      } else {
+        message.error('Đã xảy ra lỗi không xác định.');
+      }
+    } finally {
+      setIsImport(false)
+    }
+  }
+
+  const downloadBot = async () => {
+    setisDownload(true)
+    if (botSelected) {
+      const res = await mixPostV1(`/api/v1/be/bots/${botSelected}/download`, {
+        id: botSelected
+      })
+
+      if (res.status) {
+        window.open(res.data.download_url, "_blank");
+        setisDownload(false)
+      } else {
+        message.error('There is an error. please try again')
+        setisDownload(false)
+      }
+    } else {
+      message.error('Please select a bot')
+      setisDownload(false)
+    }
+  }
+
+  const getData = async () => {
+    const res = await mixGetV1('/api/v1/be/bots')
+
+    if (res.status) {
+      setListBots(res.data)
+    }
+  }
+
+  useEffect(() => {
+    getData()
+  }, [])
+
   return (
     <>
       <div className="mt-6">
@@ -601,7 +754,7 @@ const Footer = () => {
           Connect To Your Trader Account
         </h3>
         <p>
-          Complete 2 steps to unlock personalized reports 
+          Complete 2 steps to unlock personalized reports
           & earn extra bonus points!
         </p>
         <div
@@ -635,28 +788,28 @@ const Footer = () => {
                     <path
                       d="M301.514 235.324L301.773 235.048L301.514 234.772L258.301 188.857V149.136L339.157 235.048L258.301 320.986V281.265L301.514 235.324ZM166.383 235.074L247.239 149.136V188.857L185.062 254.922L166.383 235.074ZM221.564 293.68L247.239 266.375V320.959L221.564 293.68ZM193.729 264.102L247.241 207.244V247.935L212.877 284.448L193.729 264.102Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.07">
                     <path
                       d="M135.684 198.293L135.943 198.017L135.684 197.741L92.471 151.826V112.105L173.327 198.017L92.471 283.955V244.233L135.684 198.293ZM0.55269 198.043L81.409 112.105V151.826L19.2324 217.891L0.55269 198.043ZM55.7343 256.649L81.4086 229.344V283.928L55.7343 256.649ZM27.8988 227.071L81.4107 170.213V210.904L47.047 247.416L27.8988 227.071Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.08">
                     <path
                       d="M402.139 129.062L402.398 128.786L402.139 128.51L358.926 82.5957V42.8743L439.782 128.786L358.926 214.724V175.003L402.139 129.062ZM267.008 128.812L347.864 42.8746V82.5957L285.687 148.66L267.008 128.812ZM322.189 187.418L347.864 160.113V214.698L322.189 187.418ZM294.354 157.84L347.866 100.983V141.674L313.502 178.186L294.354 157.84Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.1">
                     <path
                       d="M239.529 87.2027L239.788 86.9268L239.528 86.651L196.316 40.7364V1.01496L277.172 86.9269L196.316 172.865V133.144L239.529 87.2027ZM104.397 86.953L185.254 1.01518V40.7364L123.077 106.801L104.397 86.953ZM159.579 145.559L185.253 118.254V172.838L159.579 145.559ZM131.744 115.981L185.255 59.1234V99.8141L150.892 136.326L131.744 115.981Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                 </svg>
@@ -665,23 +818,23 @@ const Footer = () => {
             <div>
               <div className="grid justify-center">
                 <span className="flex w-fit justify-center rounded-[5px] border-solid border-border-secondary p-3 text-content-active">
-                  <svg 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    width="80" 
-                    height="80" 
-                    viewBox="0 0 24 24" 
-                    fill="none" 
-                    stroke="currentColor" 
-                    stroke-width="2" 
-                    stroke-linecap="round" 
-                    stroke-linejoin="round" 
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="80"
+                    height="80"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     className="lucide lucide-bot-message-square-icon lucide-bot-message-square">
-                    <path d="M12 6V2H8"/>
-                    <path d="M15 11v2"/>
-                    <path d="M2 12h2"/>
-                    <path d="M20 12h2"/>
-                    <path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>
-                    <path d="M9 11v2"/>
+                    <path d="M12 6V2H8" />
+                    <path d="M15 11v2" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" />
+                    <path d="M9 11v2" />
                   </svg>
                 </span>
               </div>
@@ -715,13 +868,13 @@ const Footer = () => {
                     <path
                       d="M5 12H19M12 5L19 12L12 19"
                       stroke="currentColor"
-                      stroke-width="4"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                   </svg>
                 </div>
-                Install the official LUMIR BOT to 
+                Install the official LUMIR BOT to
                 automatically sync your MT5/cTrader account
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
@@ -741,8 +894,8 @@ const Footer = () => {
                     <path
                       d="M12 4V20M4 12H20"
                       stroke="currentColor"
-                      stroke-width="4"
-                      stroke-linecap="round"
+                      strokeWidth="4"
+                      strokeLinecap="round"
                     />
                   </svg>
                 </div>
@@ -771,13 +924,48 @@ const Footer = () => {
                 + 100 points for successful connection
               </li>
             </ul>
-            <a
+            {/* <a
               href="/"
               className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 relative z-0 mt-3 text-black _fullWidth_rcmwj_278"
             >
               Get Points Now
-            </a>
+            </a> */}
+            <button
+              className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-[#e9b460] text-black outline outline-2 outline-[#e9b460] outline-offset-0 _fullWidth_rcmwj_278"
+              onClick={showModal}
+            >
+              Install LUMIR BOT now
+            </button>
           </div>
+
+          <Modal
+            title="Download bot"
+            open={isModalOpen}
+            onCancel={handleCancel}
+            footer={[
+              <Button key="close" onClick={handleCancel}>
+                Close
+              </Button>,
+            ]}
+          >
+            <p className="mb-3 text-gray-600">
+              Let's select what bot you want to download
+            </p>
+            <Select
+              placeholder="Chọn nền tảng"
+              style={{ width: "100%" }}
+              onChange={(value) => setBotelected(value)}
+            >
+              {listBots && listBots.map((item: any) => (
+                <Option key={item.id} value={item.id}><span style={{ color: "black" }}>{item.name}</span></Option>
+              ))}
+            </Select>
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <Button style={{ marginTop: '16px', backgroundColor: '#E9B460', cursor: isDownload ? 'not-allowed' : 'pointer', pointerEvents: isDownload ? 'none' : 'all', opacity: isDownload ? '0.3' : '1' }} onClick={downloadBot}>
+                <span style={{ color: 'white' }}>Download</span>
+              </Button>
+            </div>
+          </Modal>
 
           {/* second card */}
           <div
@@ -805,28 +993,28 @@ const Footer = () => {
                     <path
                       d="M301.514 235.324L301.773 235.048L301.514 234.772L258.301 188.857V149.136L339.157 235.048L258.301 320.986V281.265L301.514 235.324ZM166.383 235.074L247.239 149.136V188.857L185.062 254.922L166.383 235.074ZM221.564 293.68L247.239 266.375V320.959L221.564 293.68ZM193.729 264.102L247.241 207.244V247.935L212.877 284.448L193.729 264.102Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.07">
                     <path
                       d="M135.684 198.293L135.943 198.017L135.684 197.741L92.471 151.826V112.105L173.327 198.017L92.471 283.955V244.233L135.684 198.293ZM0.55269 198.043L81.409 112.105V151.826L19.2324 217.891L0.55269 198.043ZM55.7343 256.649L81.4086 229.344V283.928L55.7343 256.649ZM27.8988 227.071L81.4107 170.213V210.904L47.047 247.416L27.8988 227.071Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.08">
                     <path
                       d="M402.139 129.062L402.398 128.786L402.139 128.51L358.926 82.5957V42.8743L439.782 128.786L358.926 214.724V175.003L402.139 129.062ZM267.008 128.812L347.864 42.8746V82.5957L285.687 148.66L267.008 128.812ZM322.189 187.418L347.864 160.113V214.698L322.189 187.418ZM294.354 157.84L347.866 100.983V141.674L313.502 178.186L294.354 157.84Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                   <g opacity="0.1">
                     <path
                       d="M239.529 87.2027L239.788 86.9268L239.528 86.651L196.316 40.7364V1.01496L277.172 86.9269L196.316 172.865V133.144L239.529 87.2027ZM104.397 86.953L185.254 1.01518V40.7364L123.077 106.801L104.397 86.953ZM159.579 145.559L185.253 118.254V172.838L159.579 145.559ZM131.744 115.981L185.255 59.1234V99.8141L150.892 136.326L131.744 115.981Z"
                       stroke="#E9B460"
-                      stroke-width="0.805"
+                      strokeWidth="0.805"
                     ></path>
                   </g>
                 </svg>
@@ -866,7 +1054,7 @@ const Footer = () => {
                     ></path>
                   </svg>
                 </div>
-                If you are not ready to install BOT, 
+                If you are not ready to install BOT,
                 you can download the transaction history file.
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
@@ -920,18 +1108,18 @@ const Footer = () => {
                   data-sentry-component="FunctionalIcon"
                   data-sentry-source-file="FunctionalIcon.tsx"
                 >
-                <svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  width="28" 
-                  height="28" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  stroke-width="4" 
-                  stroke-linecap="round" 
-                  stroke-linejoin="round" 
-                  className="lucide lucide-message-circle-warning-icon lucide-message-circle-warning text-red-400">
-                    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="lucide lucide-message-circle-warning-icon lucide-message-circle-warning text-red-400">
+                    <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /><path d="M12 8v4" /><path d="M12 16h.01" />
                   </svg>
 
                 </div>
@@ -939,19 +1127,58 @@ const Footer = () => {
               </li>
             </ul>
             <div className="flex gap-2">
-              <a
-                href="#"
-                className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-[#e9b460] text-black outline outline-2 outline-[#e9b460] outline-offset-0 _fullWidth_rcmwj_278"
-              >
-                Install LUMIR BOT now
-              </a>
-              <a
-                href="#"
-                className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-white text-black outline outline-2 outline-gray-400 outline-offset-0 _fullWidth_rcmwj_278"
-              >
+              <Button className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-white text-black outline outline-2 outline-gray-400 outline-offset-0 _fullWidth_rcmwj_278" onClick={showUpload}>
                 Upload file Excel
-              </a>
+              </Button>
             </div>
+            <Modal
+              title="Upload file Excel"
+              open={showUploadExcel}
+              onCancel={cancelShowUpload}
+              footer={[
+                <Button className="checkbox-upload-btn" onClick={tradeHistoryImport} style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}>Upload</Button>,
+                <Button key="close" onClick={cancelShowUpload}>
+                  Close
+                </Button>,
+              ]}
+            >
+              <p className="text-sm  mb-1">
+                Select the Excel file
+              </p>
+              <Dragger {...props}
+                maxCount={1}
+                accept=".xlsx, .xls, .csv"
+                beforeUpload={(file) => {
+                  setFile(file);
+                  return false; // Prevent automatic upload
+                }}
+                customRequest={({ file, onSuccess }) => {
+                  // Handle the file upload here
+                  console.log('File ready for upload:', file);
+                  // Simulate a successful upload
+                  setTimeout(() => {
+
+                    message.success(`${file.toString()} file uploaded successfully.`);
+                  }, 1000);
+                }}
+                data-testid="upload-dragger">
+                <p className="ant-upload-drag-icon">
+                  <CloudUploadOutlined />
+                </p>
+                <p className="ant-upload-text font-normal">Click or drag file to this area to upload</p>
+              </Dragger>
+              <p className="mb-3 text-gray-600 mt-3">
+                Let's select account to upload file
+              </p>
+              {options && <div className="wrap-checkbox-upload flex flex-col gap-2">
+                <Radio.Group
+                  options={options}
+                  onChange={handleChange}
+                  value={checkedList}
+                  className="flex flex-col gap-2 [&_.ant-radio-wrapper]:!block"
+                />
+              </div>}
+            </Modal>
           </div>
         </div>
       </div>

@@ -427,3 +427,12 @@
   width: 100% !important;
   max-width: 100% !important;
 }
+
+.custom-select .ant-select-selector {
+  color: black !important;
+  background-color: #EAEAEA !important; 
+}
+
+.custom-select.ant-select-focused .ant-select-selector {
+  border: #E9B460;
+}
