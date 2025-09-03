@@ -85,6 +85,7 @@ const Dashboard: React.FC = () => {
                     <div className="section-title__title-wrap">
                         <div className="section-title--main">Equity Simulator</div>
                     </div>
+                    <p className='!text-sm !font-medium !mb-0'>Equity Simulator is your trading flight simulator – test different scenarios of capital, risk, and reward before you step into the real market.</p>
                 </div>
             </div>
 
@@ -131,7 +132,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* Win rate */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="Your average win rate.">
+                                <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
                                     <label htmlFor="win" className="col-form-label">
                                         <span>Win rate</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -167,7 +168,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* RRR */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="Reward to Risk Ratio">
+                                <Tooltip title="The reward compared to the risk per trade. A higher RRR means more upside per risk taken. 👉 Try 1:2 to see the advantage clearly.">
                                     <label htmlFor="rrr" className="col-form-label">
                                         <span>RRR</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -207,7 +208,7 @@ const Dashboard: React.FC = () => {
                         <div className="row mt-2">
                             {/* Iterations */}
                             <div className="col-12 col-md-4">
-                                <Tooltip title="Number of trades within one simulation.">
+                                <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
                                     <label htmlFor="iterations" className="col-form-label">
                                         <span>Iterations</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -243,7 +244,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* Lines */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="Number of simulations.">
+                                <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
                                     <label htmlFor="lines" className="col-form-label">
                                         <span>Lines</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -277,11 +278,11 @@ const Dashboard: React.FC = () => {
                                 </div>
                                 <div className="invalid-feedback">0 - 100</div>
                             </div>
-                            {/* Rick percent */}
+                            {/* Risk percent */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="Number of simulations.">
+                                <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
                                     <label htmlFor="lines" className="col-form-label">
-                                        <span>Rick Percent</span>
+                                        <span>Risk Percent</span>
                                         <i className="bi bi-info-circle ms-1"></i>
                                     </label>
                                 </Tooltip>

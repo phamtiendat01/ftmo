@@ -106,11 +106,9 @@ function ProfileSetup() {
                 <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/5 rounded-full blur-2xl"></div>
             </div>
 
-            {/* Main Content */}
             <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-8">
                 <div className="w-full max-w-7xl mx-auto flex items-center justify-center">
                     <div className="flex items-stretch gap-6 max-lg:flex-col max-lg:items-center">
-                        {/* Step Tracking Sidebar */}
                         <div className="lg:w-80 max-lg:w-full max-lg:max-w-md max-lg:order-2 flex-shrink-0">
                             <StepTracking 
                                 currentStep={currentStep} 
@@ -118,7 +116,6 @@ function ProfileSetup() {
                             />
                         </div>
 
-                        {/* Main Content Panel */}
                         <div className="flex-1 max-lg:order-1 lg:max-w-[calc(100%-20rem)]">
                             <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl overflow-hidden">
                                 <div className="p-8">
