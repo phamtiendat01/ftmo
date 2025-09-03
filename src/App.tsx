@@ -26,6 +26,7 @@ import { AccountProvider } from 'components/Provider/account';
 import Numerology from 'pages/Numerology';
 import DetailStar from 'pages/Numerology/DetailStar';
 import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
+import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 
 declare global {
   interface Window {
@@ -59,7 +60,7 @@ const App: React.FC = () => {
         {checkLogin &&
           <Routes>
             <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
-           
+
             <Route path='/login' element={<Login />} />
             <Route path='/sign-up' element={<SignUp />} />
             <Route path='/sign-up/step' element={<ProfileSetup />} />
@@ -82,6 +83,7 @@ const App: React.FC = () => {
             <Route path="/numerologist" element={<Numerologist />} />
             <Route path="/numerologist-products" element={<NumberlogistProduct />} />
             <Route path="/numerologist-products/:id" element={<ProductDetail />} />
+            <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
           </Routes >
         }
       </AccountProvider>

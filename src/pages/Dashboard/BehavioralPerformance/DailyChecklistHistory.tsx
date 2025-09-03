@@ -4,6 +4,11 @@ import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Download, SlidersH
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import domToPdf from 'dom-to-pdf';
+import { TimePicker } from "antd";
+import dayjs from "dayjs";
+import { mixGetV1, mixPostV1 } from "services/mixin";
+import { useParams } from "react-router-dom";
+import './style.scss'
 
 // --- Minimal shadcn-like primitives (fallbacks) ---
 type WithClassName = { className?: string };
@@ -32,7 +37,16 @@ type RuleCheck = {
   limit?: number | string | null;         // threshold (e.g. 2%)
   notes?: string;
 };
-export type APIRule = { id: number; account_number: number; name: string; description?: string; condition: any; created_at?: string; updated_at?: string };
+export type APIRule = {
+  id: number;
+  account_number: number;
+  name: string;
+  description?: string;
+  condition: any;
+  created_at?: string;
+  updated_at?: string
+  data: RuleDataProps[]
+};
 
 export type RuleSession = { start: string; end: string; tz: string; label?: string };
 export type RuleSettings = {
@@ -46,6 +60,7 @@ export type RuleSettings = {
   violateOutsideSession: boolean;
   maxSLTPChangePercent: number;  // e.g. 10
   requireFirstTradeGoal: boolean; // enforce pre-trade plan rule
+  requireJournalBeforeNewTrade: boolean;
 };
 
 /** A day's checklist */
@@ -163,6 +178,44 @@ function buildFakeDay(dateISO: string, trader: string): ChecklistDay {
   };
 }
 
+async function saveJournalToBackend(accountNumber: number, journal: TradeJournalEntry) {
+  try {
+    const payload = {
+      account_number: accountNumber.toString(),
+      condition: {
+        mood: journal.mood,
+        conditions: journal.conditions,
+        entry: journal.entry,
+        lots: journal.lots,
+        sl: journal.sl,
+        rr: journal.rr,
+        valuePerPoint: journal.valuePerPoint,
+        equityAtEntry: journal.equityAtEntry,
+        riskCash: journal.riskCash,
+        riskPct: journal.riskPct,
+        profitAtTP: journal.profitAtTP,
+        lossAtSL: journal.lossAtSL
+      },
+      type: "pre_entry"
+    };
+
+    const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/daily_behavioral_checklist`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to save journal: ${response.status}`);
+    }
+
+    console.log('Pre-entry journal saved successfully');
+  } catch (e) {
+    console.error('Save journal failed', e);
+    throw e;
+  }
+}
+
 async function loadChecklistRange(trader: string, startISO: string, endISO: string): Promise<ChecklistDay[]> {
   // Replace with: GET /api/checklists/range?trader=...&start=YYYY-MM-DD&end=YYYY-MM-DD
   await delay(200);
@@ -224,7 +277,9 @@ export default function DailyChecklistHistory() {
     violateOutsideSession: true,
     maxSLTPChangePercent: 10,
     requireFirstTradeGoal: true,
+    requireJournalBeforeNewTrade: true,
   });
+  const [journals, setJournals] = useState<Record<string, TradeJournalEntry[]>>({});
   const [trader, setTrader] = useState("trader_01");
   const [focusDate, setFocusDate] = useState(ymd(new Date()));
   const [rangeDays, setRangeDays] = useState(7); // last 7 days by default
@@ -237,10 +292,33 @@ export default function DailyChecklistHistory() {
   const [plans, setPlans] = useState<Record<string, PreTradePlan | undefined>>({});
 
   const planForFocus = plans[focusDate];
-  const accountNumber = 5440722; 
+  const { id } = useParams()
+  const accountNumber = Number(id)
 
   const startISO = addDays(focusDate, -(rangeDays - 1));
   const endISO = focusDate;
+
+  function removeJournalEntry(id: string) {
+    setJournals(prev => ({ ...prev, [focusDate]: (prev[focusDate] || []).filter(x => x.id !== id) }));
+  }
+
+  function saveJournalEntry(e: TradeJournalEntry) {
+    // Update local state immediately
+    setJournals(prev => ({ ...prev, [focusDate]: [...(prev[focusDate] || []), e] }));
+    // Also save to backend
+    saveJournalToBackend(accountNumber, e).then(() => {
+      // Reload journals from backend to get the latest data with IDs
+      loadJournalsFromBackend(accountNumber).then(journalData => {
+        const journalsRecord: Record<string, TradeJournalEntry[]> = {};
+        journalData.forEach(journal => {
+          const date = journal.createdAt ? journal.createdAt.split('T')[0] : focusDate;
+          if (!journalsRecord[date]) journalsRecord[date] = [];
+          journalsRecord[date].push(journal);
+        });
+        setJournals(journalsRecord);
+      });
+    }).catch(console.error);
+  }
 
   async function handleLoadRules() {
     try {
@@ -251,6 +329,7 @@ export default function DailyChecklistHistory() {
   }
 
   async function handleSaveSettings() {
+    console.log(serverRules)
     try { await saveSettingsToBackend(settings, serverRules); }
     catch (e) { console.warn(e); }
   }
@@ -315,6 +394,8 @@ export default function DailyChecklistHistory() {
   // compare loaders removed
 
   const currentDay = useMemo(() => list.find(d => d.date === focusDate) || null, [list, focusDate]);
+
+  const equityForFocus = currentDay?.equityOpen ?? 10000;
 
   // Aggregate compliance in range
   const summary = useMemo(() => {
@@ -428,6 +509,7 @@ export default function DailyChecklistHistory() {
   // };
 
   const [isDown, setIsDown] = useState<boolean>(false)
+  const journalsForFocus = journals[focusDate] || [];
 
   const handleDownloadPdf = () => {
     setIsDown(true)
@@ -442,6 +524,11 @@ export default function DailyChecklistHistory() {
       setIsDown(false)
     });
   };
+
+
+  useEffect(() => {
+    handleLoadRules()
+  }, [])
 
   return (
     // <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white">
@@ -726,11 +813,41 @@ export default function DailyChecklistHistory() {
             onChange={setSettings}
           />
           <div className="mt-3 flex gap-2">
-            <Button onClick={handleLoadRules}>Load Data</Button>
-            <Button className="bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700" onClick={handleSaveSettings}>Save to Backend</Button>
+            <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700" onClick={handleSaveSettings}>Save</Button>
           </div>
         </LegacyCard>
       </section>
+
+      <LegacyCard title="Pre‑Entry Journal">
+        <PreEntryJournalForm
+          dateISO={focusDate}
+          equity={equityForFocus}
+          settings={settings}
+          onSave={saveJournalEntry}
+        />
+        {journalsForFocus.length > 0 && (
+          <div className="mt-3">
+            <h4 className="text-sm font-semibold text-gray-900 mb-2">Saved journals today</h4>
+            <div className="space-y-2">
+              {journalsForFocus.map(j => (
+                <Card key={j.id} className="border border-gray-200">
+                  <CardContent>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm text-gray-700"><span className="font-medium">{new Date(j.createdAt).toLocaleTimeString()} • Mood:</span> {j.mood}</div>
+                        <div className="text-xs text-gray-500 mt-1">{j.conditions}</div>
+                        <div className="text-xs text-gray-700 mt-2">Entry <span className="font-mono">{j.entry}</span> • SL <span className="font-mono">{j.sl}</span> • Lots <span className="font-mono">{j.lots}</span> • RR <span className="font-mono">{j.rr}</span></div>
+                        <div className="text-xs text-gray-700">Risk≈ <span className="font-mono">{(j.riskCash ?? 0).toFixed(2)}</span> ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈ <span className="font-mono">{(j.profitAtTP ?? 0).toFixed(2)}</span> • SL P/L≈ <span className="font-mono">{(j.lossAtSL ?? 0).toFixed(2)}</span></div>
+                      </div>
+                      <Button onClick={() => removeJournalEntry(j.id)} className="text-rose-600 hover:text-rose-700"><Trash2 className="w-4 h-4" />Delete</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+      </LegacyCard>
 
       {/* MAIN CONTROLS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -858,7 +975,12 @@ export default function DailyChecklistHistory() {
 
 async function savePlanToBackend(accountNumber: number, dateISO: string, plan: PreTradePlan) {
   try {
-    await fetch(`/api/pretrade-plans`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ account_number: accountNumber, date: dateISO, plan }) });
+    // await fetch(`/api/pretrade-plans`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account_number: accountNumber, date: dateISO, plan }) });
+
+    const res = await mixPostV1('/api/pretrade-plans', {
+      account_number: accountNumber,
+      date: dateISO, plan
+    })
   } catch (e) { console.warn('Save plan failed', e); }
 }
 
@@ -907,38 +1029,115 @@ const DayChecklistCard: React.FC<{ day: ChecklistDay }> = ({ day }) => {
   );
 };
 
+interface getPreEntryProp {
+  account_number: string
+  condition: {
+    expectedHighTime: string
+    expectedLowTime: string
+    mood: string
+    notes: string
+    plannedTrades: number
+    plannedWindows: timeGetPreEntryProp[]
+    rrTarget: number
+    submittedAt: string
+  }
+  created_at: string
+  id: number
+  trade_account: {
+    account_number: string
+    account_password: string
+    balance: number
+    broker: string
+    created_at: string
+    id: number
+    nickname: string
+    platform: string
+    updated_at: string
+    user_id: number
+  }
+  type: string
+  updated_at: string
+}
+
+interface timeGetPreEntryProp {
+  end: string
+  label: string
+  start: string
+}
+
 function PreTradePlanForm({ settings, value, onSave }: { settings: RuleSettings; value?: PreTradePlan; onSave: (p: PreTradePlan) => void }) {
+  const { id } = useParams()
   const [mood, setMood] = useState(value?.mood || "Calm");
   const [plannedTrades, setPlannedTrades] = useState<number>(value?.plannedTrades ?? 1);
   const [rrTarget, setRrTarget] = useState<number>(value?.rrTarget ?? settings.minRRAllowed);
-  const [expectedHighTime, setExpectedHighTime] = useState<string>(value?.expectedHighTime || "");
-  const [expectedLowTime, setExpectedLowTime] = useState<string>(value?.expectedLowTime || "");
-  const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>(value?.plannedWindows?.length ? value.plannedWindows : [{ start: "09:00", end: "10:00", label: "Setup A" }]);
+  const [expectedHighTime, setExpectedHighTime] = useState<any>(value?.expectedHighTime || "");
+  const [expectedLowTime, setExpectedLowTime] = useState<any>(value?.expectedLowTime || "");
+  const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>([{ start: "09:00", end: "10:00", label: "Setup A" }]);
   const [notes, setNotes] = useState<string>(value?.notes || "");
+  const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>()
 
   const addWindow = () => setPlannedWindows(ws => [...ws, { start: "", end: "", label: "" }]);
   const removeWindow = (idx: number) => setPlannedWindows(ws => ws.filter((_, i) => i !== idx));
-  const save = () => {
-    const plan: PreTradePlan = { mood, plannedTrades: Math.max(0, plannedTrades), plannedWindows: plannedWindows.filter(w => w.start && w.end), expectedHighTime, expectedLowTime, rrTarget: Math.max(0, rrTarget), notes, submittedAt: new Date().toISOString() };
-    onSave(plan);
-  };
+
+  const getPreEntryData = async () => {
+    const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`)
+
+    if (res.status) {
+      setGetPreEntry(res.data)
+    }
+  }
+
+  useEffect(() => {
+    getPreEntryData()
+  }, [])
+
+  function formatTo12Hour(timeString: string): string {
+    return dayjs(timeString).format("h:mm:ss A");
+  }
+
+  const handlePreEntry = async () => {
+    const now = new Date().toISOString()
+
+    const res = await mixPostV1('/api/v1/daily_behavioral_checklist', {
+      account_number: id,
+      condition: {
+        mood,
+        plannedTrades,
+        plannedWindows,
+        expectedHighTime,
+        expectedLowTime,
+        rrTarget,
+        notes,
+        submittedAt: now
+      },
+      type: "daily"
+    })
+
+    if (res.status) {
+
+      getPreEntryData()
+
+      const plan: PreTradePlan = { mood, plannedTrades: Math.max(0, plannedTrades), plannedWindows: plannedWindows.filter(w => w.start && w.end), expectedHighTime, expectedLowTime, rrTarget: Math.max(0, rrTarget), notes, submittedAt: new Date().toISOString() };
+      onSave(plan);
+    }
+  }
 
   return (
     <div className="grid grid-cols-1 gap-3 text-sm">
-      <div className="grid md:grid-cols-3 gap-3">
-        <label className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3">
+        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
           <span className="text-gray-700">Today's Mood</span>
-          <select className="rounded-md border border-gray-300 px-3 py-2" value={mood} onChange={e => setMood(e.target.value)}>
+          <select className="rounded-md border border-gray-300 px-3 py-2 w-24" value={mood} onChange={e => setMood(e.target.value)}>
             {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{m}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
           <span className="text-gray-700">Expected Trades Today</span>
-          <input type="number" className="rounded-md border border-gray-300 px-3 py-2" min={0} value={plannedTrades} onChange={e => setPlannedTrades(parseInt(e.target.value || '0'))} />
+          <input type="number" className="rounded-md border border-gray-300 px-3 py-2 w-24" min={0} value={plannedTrades} onChange={e => setPlannedTrades(parseInt(e.target.value || '0'))} />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
           <span className="text-gray-700">Minimum RR Target</span>
-          <input type="number" step="0.1" className="rounded-md border border-gray-300 px-3 py-2" value={rrTarget} onChange={e => setRrTarget(parseFloat(e.target.value || '0'))} />
+          <input type="number" step="0.1" className="rounded-md border border-gray-300 px-3 py-2 w-24" value={rrTarget} onChange={e => setRrTarget(parseFloat(e.target.value || '0'))} />
           <span className="text-xs text-gray-500">Requires ≥ {settings.minRRAllowed}</span>
         </label>
       </div>
@@ -946,11 +1145,21 @@ function PreTradePlanForm({ settings, value, onSave }: { settings: RuleSettings;
       <div className="grid md:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-gray-700">Expected HIGH Time of Day</span>
-          <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={expectedHighTime} onChange={e => setExpectedHighTime(e.target.value)} />
+          <TimePicker
+            format="HH:mm"
+            value={expectedHighTime ? dayjs(expectedHighTime, "HH:mm") : null}
+            onChange={(time, timeString) => setExpectedHighTime(timeString)}
+            className="rounded-md border border-gray-300 px-3 py-2 w-full"
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-gray-700">Expected LOW Time of Day</span>
-          <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={expectedLowTime} onChange={e => setExpectedLowTime(e.target.value)} />
+          <TimePicker
+            format="HH:mm"
+            value={expectedLowTime ? dayjs(expectedLowTime, "HH:mm") : null}
+            onChange={(time, timeString) => setExpectedLowTime(timeString)}
+            className="rounded-md border border-gray-300 px-3 py-2 w-full"
+          />
         </label>
       </div>
 
@@ -959,7 +1168,7 @@ function PreTradePlanForm({ settings, value, onSave }: { settings: RuleSettings;
           <span className="text-gray-700">Expected Market Entry Times</span>
           <Button onClick={addWindow}><Plus className="w-4 h-4" />Add Window</Button>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 mt-3">
           {plannedWindows.map((w, idx) => (
             <div key={idx} className="grid md:grid-cols-4 gap-2">
               <input placeholder="Label" className="rounded-md border border-gray-300 px-3 py-2" value={w.label || ''} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, label: e.target.value } : it))} />
@@ -971,15 +1180,41 @@ function PreTradePlanForm({ settings, value, onSave }: { settings: RuleSettings;
         </div>
       </div>
 
-      <label className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1" style={{ display: 'flex' }}>
         <span className="text-gray-700">Notes</span>
         <textarea className="rounded-md border border-gray-300 px-3 py-2" rows={3} value={notes} onChange={e => setNotes(e.target.value)} />
       </label>
 
       <div className="flex items-center gap-3">
-        <Button className="bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700" onClick={save}>Save Pre‑trade Plan</Button>
+        <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700" onClick={handlePreEntry}>Save Pre‑trade Plan</Button>
         {value && <span className="text-xs text-gray-500">Saved at {new Date(value.submittedAt).toLocaleTimeString()}</span>}
       </div>
+
+      {getPreEntry && <div>
+        <strong>Pre-Trade Plan Save History</strong>
+        {getPreEntry?.map((item: any) => (<div className="flex flex-col p-2 mt-2 cts-pre-entry">
+          <div className="flex items-center gap-1.5">
+            <p className="m-0 h-[20px]">{formatTo12Hour(item.condition.submittedAt)}</p>
+            <p className="m-0 h-[20px]">.</p>
+            <p className="m-0 h-[20px]">RR &ge; {item.condition.rrTarget}</p>
+          </div>
+          <div className="flex items-center gap-1.5 content">
+            <p className="m-0 text-[13px] h-[20px] text-gray">Trade: {item.condition.plannedTrades}</p>
+            <p className="m-0 text-[13px] h-[20px] text-gray">.</p>
+            <p className="m-0 text-[13px] h-[20px] text-gray">Mood: {item.condition.mood}</p>
+          </div>
+          <div className="flex items-center gap-1.5 content">
+            <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1">
+              <span>Windows:</span>
+              <p className="flex flex-col">
+                {item.condition.plannedWindows.map((item: any) => (
+                  <span> {item.label} {item.start}-{item.end}</span>
+                ))}
+              </p>
+            </p>
+          </div>
+        </div>))}
+      </div>}
     </div>
   );
 }
@@ -1009,6 +1244,10 @@ function RuleSettingsForm({ value, onChange }: { value: RuleSettings; onChange: 
           <input type="checkbox" className="rounded border-gray-300" checked={v.requireFirstTradeGoal} onChange={e => set({ requireFirstTradeGoal: e.target.checked })} />
           <span>Require RR target declaration for first trade</span>
         </label>
+        <label className="flex items-center gap-2 mt-2">
+          <input type="checkbox" className="rounded border-gray-300" checked={v.requireJournalBeforeNewTrade} onChange={e => set({ requireJournalBeforeNewTrade: e.target.checked })} />
+          <span>Require writing a journal before opening a new trade</span>
+        </label>
       </div>
 
       <div>
@@ -1018,12 +1257,18 @@ function RuleSettingsForm({ value, onChange }: { value: RuleSettings; onChange: 
         </div>
         <div className="space-y-2">
           {v.allowedSessions.map((s, idx) => (
-            <div key={idx} className="grid md:grid-cols-5 gap-2">
-              <input placeholder="Label" className="rounded-md border border-gray-300 px-3 py-2" value={s.label || ''} onChange={e => updateSession(idx, { label: e.target.value })} />
-              <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={s.start} onChange={e => updateSession(idx, { start: e.target.value })} />
-              <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={s.end} onChange={e => updateSession(idx, { end: e.target.value })} />
-              <input placeholder="Time zone" className="rounded-md border border-gray-300 px-3 py-2" value={s.tz} onChange={e => updateSession(idx, { tz: e.target.value })} />
-              <Button className="justify-center" onClick={() => removeSession(idx)}><Trash2 className="w-4 h-4" />Remove</Button>
+            <div key={idx}>
+              <div className="grid md:grid-cols-2 gap-2">
+                <input placeholder="Label" className="rounded-md border border-gray-300 px-3 py-2" value={s.label || ''} onChange={e => updateSession(idx, { label: e.target.value })} />
+                <input placeholder="Time zone" className="rounded-md border border-gray-300 px-3 py-2" value={s.tz} onChange={e => updateSession(idx, { tz: e.target.value })} />
+              </div>
+              <div className="grid md:grid-cols-2 gap-2 mt-2">
+                <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={s.start} onChange={e => updateSession(idx, { start: e.target.value })} />
+                <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={s.end} onChange={e => updateSession(idx, { end: e.target.value })} />
+              </div>
+              <div className="flex w-full justify-center mt-2">
+                <Button className="justify-center w-full" onClick={() => removeSession(idx)}><Trash2 className="w-4 h-4" />Remove</Button>
+              </div>
             </div>
           ))}
         </div>
@@ -1173,22 +1418,36 @@ function Radial({ value, label }: { value: number; label?: string }) {
 
 function NumberField({ label, value, onChange, step = 1 }: { label: string; value: number; onChange: (n: number) => void; step?: number }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex flex-col gap-1" style={{ display: 'flex' }}>
       <span className="text-gray-700">{label}</span>
-      <input type="number" step={step} className="rounded-md border border-gray-300 px-3 py-2" value={value} onChange={(e) => onChange(parseFloat(e.target.value || '0'))} />
+      <input type="number" step={step} className="rounded-md border border-gray-300 px-3 py-2 w-full" value={value} onChange={(e) => onChange(parseFloat(e.target.value || '0'))} />
     </label>
   );
 }
 
 async function fetchRulesFromBackend(accountNumber: number): Promise<APIRule[]> {
-  const res = await fetch(`/api/trade-rules?account_number=${accountNumber}`);
+  const res = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/trade-rules?account_number=${accountNumber}`);
   if (!res.ok) throw new Error(`Fetch rules failed ${res.status}`);
   return await res.json();
 }
 
+interface RuleDataProps {
+  account_number: number
+  condition: {
+    apply_to: string
+    max_risk_percent: number
+    status: string
+  }
+  created_at: string
+  description: string
+  id: number
+  name: string
+  updated_at: string
+}
+
 function parseRulesToSettings(rules: APIRule[], base: RuleSettings): RuleSettings {
   const out: RuleSettings = { ...base };
-  const byName = (needle: string) => rules.find(r => r.name.toLowerCase().includes(needle.toLowerCase()));
+  const byName = (needle: string) => rules.data.find((r: RuleDataProps) => r.name.toLowerCase().includes(needle.toLowerCase()));
   const maxRisk = byName("Max Risk");
   if (maxRisk?.condition?.max_risk_percent != null) out.maxRiskPercent = Number(maxRisk.condition.max_risk_percent);
   const noOver = byName("No Overtrade");
@@ -1210,12 +1469,13 @@ function parseRulesToSettings(rules: APIRule[], base: RuleSettings): RuleSetting
   return out;
 }
 
-async function saveSettingsToBackend( settings: RuleSettings, existing: APIRule[] | null) {
+async function saveSettingsToBackend(settings: RuleSettings, existing: APIRule[] | null) {
+  console.log(existing)
   if (!existing) throw new Error("No server rules loaded yet");
   const upd = (name: string, conditionPatch: any) => {
-    const r = existing.find(x => x.name.toLowerCase().includes(name.toLowerCase()));
+    const r = existing.data.find((x: RuleDataProps) => x.name.toLowerCase().includes(name.toLowerCase()));
     if (!r) return Promise.resolve(undefined);
-    return fetch(`/api/trade-rules/${r.id}`,{ method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ condition: { ...r.condition, ...conditionPatch } }) });
+    return fetch(`https://ftmo-api-dev.buso.asia/api/v1/trade-rules/${r.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ condition: { ...r.condition, ...conditionPatch } }) });
   };
   await Promise.all([
     upd("Max Risk", { max_risk_percent: settings.maxRiskPercent, apply_to: "all_trades" }),
@@ -1227,4 +1487,153 @@ async function saveSettingsToBackend( settings: RuleSettings, existing: APIRule[
     upd("First Trade Must Have Goal", { require_first_trade_goal: settings.requireFirstTradeGoal, window: "daily", apply_to: "first_trade_of_day" }),
     upd("Max SL/TP Change", { max_sl_tp_change_percent: settings.maxSLTPChangePercent, apply_to: "all_positions" }),
   ]);
+}
+
+export type TradeJournalEntry = {
+  id: string;
+  createdAt: string; // ISO datetime
+  mood: 'Calm' | 'Focused' | 'Anxious' | 'Euphoric' | 'Stressed';
+  conditions: string; // entry factors/conditions for taking the trade
+  entry: number; // entry price
+  lots: number;  // position size (lots)
+  sl: number;    // stop loss price
+  rr: number;    // expected risk-reward ratio
+  valuePerPoint: number; // cash value per 1 price unit per lot
+  equityAtEntry?: number; // reference equity (if available)
+  riskCash?: number;      // cash risk if SL is hit
+  riskPct?: number;       // % of equity that can be lost
+  profitAtTP?: number;    // potential profit at TP (RR * risk)
+  lossAtSL?: number;      // loss at SL (= risk)
+};
+
+function PreEntryJournalForm({ dateISO, equity, settings, onSave }: { dateISO: string; equity: number; settings: RuleSettings; onSave: (e: TradeJournalEntry) => void }) {
+  const [mood, setMood] = useState<TradeJournalEntry['mood']>('Calm');
+  const [conditions, setConditions] = useState<string>('');
+  const [entry, setEntry] = useState<number>(0);
+  const [sl, setSL] = useState<number>(0);
+  const [lots, setLots] = useState<number>(1);
+  const [rr, setRR] = useState<number>(settings.minRRAllowed);
+  const [valuePerPoint, setValuePerPoint] = useState<number>(1);
+
+  const riskPoints = Math.abs((entry || 0) - (sl || 0));
+  const cashRisk = riskPoints * (valuePerPoint || 0) * (lots || 0);
+  const profitAtTP = cashRisk * (rr || 0);
+  const riskPct = equity ? (cashRisk / equity) * 100 : 0;
+  const tpPrice = (entry && sl && rr) ? (entry > sl ? entry + rr * (entry - sl) : entry - rr * (sl - entry)) : NaN;
+
+  const rrTooLow = rr > 0 && rr < settings.minRRAllowed;
+  const riskTooHigh = riskPct > settings.maxRiskPercent;
+
+  function save() {
+    const id = `${dateISO}-${Date.now()}`;
+    const payload: TradeJournalEntry = {
+      id,
+      createdAt: new Date().toISOString(),
+      mood,
+      conditions: conditions.trim(),
+      entry: Number(entry) || 0,
+      lots: Number(lots) || 0,
+      sl: Number(sl) || 0,
+      rr: Number(rr) || 0,
+      valuePerPoint: Number(valuePerPoint) || 0,
+      equityAtEntry: equity,
+      riskCash: cashRisk,
+      riskPct,
+      profitAtTP,
+      lossAtSL: cashRisk,
+    };
+    onSave(payload);
+    // reset minimal
+    setConditions('');
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-3 text-sm">
+      <div className="grid md:grid-cols-5 gap-3">
+        <label className="flex flex-col gap-1" style={{ display: 'flex' }}>
+          <span className="text-gray-700">Mood</span>
+          <select className="rounded-md border border-gray-300 px-3 py-2" value={mood} onChange={e => setMood(e.target.value as any)}>
+            {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <NumberField label="Entry price" value={entry} onChange={setEntry} step={0.01} />
+        <NumberField label="Lots" value={lots} onChange={setLots} step={0.01} />
+        <NumberField label="Stop Loss price" value={sl} onChange={setSL} step={0.01} />
+        <NumberField label="RR ratio" value={rr} onChange={setRR} step={0.1} />
+      </div>
+
+      <label className="flex flex-col gap-1" style={{ display: 'flex' }}>
+        <span className="text-gray-700">Entry factors/conditions</span>
+        <textarea className="rounded-md border border-gray-300 px-3 py-2" rows={3} value={conditions} onChange={e => setConditions(e.target.value)} placeholder="e.g., H1 uptrend, pullback to H15 demand, London session confluence…" />
+      </label>
+
+      <div className="grid md:grid-cols-4 gap-3">
+        <NumberField label="Value per 1 point (per lot)" value={valuePerPoint} onChange={setValuePerPoint} step={0.01} />
+        <div className="rounded-xl border border-gray-200 p-3">
+          <div className="text-xs text-gray-500">Risk cash if SL hit</div>
+          <div className={`text-lg font-semibold ${riskTooHigh ? 'text-rose-600' : 'text-gray-900'}`}>{cashRisk.toFixed(2)}</div>
+          <div className="text-xs text-gray-500">≈ {riskPct.toFixed(2)}% of equity</div>
+        </div>
+        <div className="rounded-xl border border-gray-200 p-3">
+          <div className="text-xs text-gray-500">Profit at TP (RR × risk)</div>
+          <div className="text-lg font-semibold">{profitAtTP.toFixed(2)}</div>
+          <div className="text-xs text-gray-500">RR = {Number.isFinite(rr) ? rr.toFixed(2) : '—'}</div>
+          <div className="text-xs text-gray-500 mt-1">TP price: <span className="font-mono">{Number.isFinite(tpPrice) ? tpPrice.toFixed(5) : '—'}</span></div>
+        </div>
+        <div className="rounded-xl border border-gray-200 p-3">
+          <div className="text-xs text-gray-500">Equity (reference)</div>
+          <div className="text-lg font-semibold">{equity.toFixed(2)}</div>
+          <div className="text-xs text-gray-500">From day open</div>
+        </div>
+      </div>
+
+      {(rrTooLow || riskTooHigh) && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800 text-sm">
+          {rrTooLow && <div>⚠️ Current RR ({rr.toFixed(2)}) is <span className="font-semibold">below</span> the minimum required {settings.minRRAllowed}.</div>}
+          {riskTooHigh && <div>⚠️ Estimated risk ~{riskPct.toFixed(2)}% exceeds the maximum {settings.maxRiskPercent}%.</div>}
+        </div>
+      )}
+
+      <div className="flex items-center gap-3">
+        <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700 rounded-2xl" onClick={save}>Save pre‑entry journal</Button>
+        <span className="text-xs text-gray-500">Time: {new Date().toLocaleTimeString()}</span>
+      </div>
+    </div>
+  );
+}
+
+async function loadJournalsFromBackend(accountNumber: number): Promise<TradeJournalEntry[]> {
+  try {
+    const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/daily_behavioral_checklist?account_number=${accountNumber}&type=pre_entry&limit=3&page=1`);
+    
+    if (!response.ok) {
+      throw new Error(`Failed to load journals: ${response.status}`);
+    }
+
+    const result = await response.json();
+    
+    if (result.status && result.data) {
+      return result.data.map((item: any, index: number) => ({
+        id: item.id?.toString() || `journal_${index}`,
+        createdAt: item.created_at,
+        mood: item.condition.mood,
+        conditions: item.condition.conditions,
+        entry: item.condition.entry,
+        lots: item.condition.lots,
+        sl: item.condition.sl,
+        rr: item.condition.rr,
+        valuePerPoint: item.condition.valuePerPoint,
+        equityAtEntry: item.condition.equityAtEntry,
+        riskCash: item.condition.riskCash,
+        riskPct: item.condition.riskPct,
+        profitAtTP: item.condition.profitAtTP,
+        lossAtSL: item.condition.lossAtSL
+      }));
+    }
+    
+    return [];
+  } catch (e) {
+    console.error('Failed to load journals from backend:', e);
+    return [];
+  }
 }

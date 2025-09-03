@@ -12,6 +12,7 @@ import { API_URL, API_URL_v2 } from "env";
 import Marquee from 'react-fast-marquee';
 import axios from 'axios'
 import TelegramButton from "./TelegramButton";
+import { Link } from "react-router-dom";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -560,7 +561,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             </div>
                             <div className="mt-1 flex">
                                 <span className="text-body-large text-content-secondary">Login:</span>
-                                <h6 className="mb-0 ml-2.5 text-headings-h6 text-content-primary">{accountId}</h6>
+                                <h6 className="mb-0 ml-2.5 text-headings-h6 text-content-primary cursor-pointer" onClick={() => setIsShowModalCredentials(true, accountId)}>{accountId}</h6>
                             </div>
                         </div>
                         <div className=" flex flex-col pr-2 justify-start items-center">
@@ -695,9 +696,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             <MiniLineChart />
                                         </div>
                                     </div>
-                                    <button className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                    <Link to={`/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71" onClick={() => setIsShowModalCredentials(true, accountId)}>
+                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_334)">
                                                         <path
@@ -715,8 +716,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Credentials</span>
-                                    </button>
+                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Behavioral Performance</span>
+                                    </Link>
                                     <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                                             <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
