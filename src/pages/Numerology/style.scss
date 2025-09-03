@@ -1,3 +1,5 @@
+
+
 .wrap-page{
   .container{
     margin-top: 36px;
@@ -426,7 +428,7 @@
               svg{
                 width: 75px;
                 height: 75px;
-                background-color: #f4f4f4;
+                background-color: transparent;
               }
 
               @media only screen and (max-width: 768px) {
@@ -1892,4 +1894,21 @@
   span{
     font-size: 18px;
   }
+}
+
+.theme-dark .wrap-first-circle, .theme-dark .avg-item, .theme-dark .special-item, .theme-dark .curve-item, 
+.theme-dark .wave-item, .theme-dark .wrap-circle, .theme-dark .wrap-circle-img, .theme-dark .wrap-circle svg, 
+.theme-dark .wrap-wave svg, .theme-dark .text-info p, .theme-dark .third-connect-line, .theme-dark .nut span,
+.theme-dark .first-title, .theme-dark .block-item p, .theme-dark .wrap-numbers span, .theme-dark .wrap-half-circle p, .theme-dark .wrap-half-circle svg,
+.theme-dark .rectangle, .theme-dark .wrap-rectangle-img p, .theme-dark .name-birth-info p{
+  color: #e9b460 !important;
+}
+.theme-dark .first-connect-line p, .theme-dark .second-connect-line p, .theme-dark .third-connect-line p, .theme-dark .line, .theme-dark .last-part .first-col p, .theme-dark .nut p{
+  background-color: #e9b460 !important;
+}
+.theme-dark .special-item svg, .theme-dark .wrap-circle svg, .theme-dark .wrap-circle-img svg, .theme-dark .nut span{
+  background-color: #1e1e1e !important;
+}
+.theme-dark .nut span, .theme-dark .rectangle {
+  border: 1px solid #e9b460 !important;
 }

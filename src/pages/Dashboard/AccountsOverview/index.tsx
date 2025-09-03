@@ -15,6 +15,7 @@ import TelegramButton from "components/Account/TelegramButton";
 import Dragger from "antd/es/upload/Dragger";
 import { CloudUploadOutlined } from '@ant-design/icons';
 import axios from "axios";
+import { useLocation } from "react-router-dom";
 const CheckboxGroup = Checkbox.Group;
 const { Option } = Select;
 interface UserData {
@@ -747,9 +748,21 @@ const Footer = (props: any) => {
     getData()
   }, [])
 
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash === "#recommendation") {
+      const el = document.getElementById("recommendation");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }, [location]);
+
+
   return (
     <>
-      <div className="mt-6">
+      <div className="mt-6" id="recommendation">
         <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
           Connect To Your Trader Account
         </h3>
@@ -952,7 +965,7 @@ const Footer = (props: any) => {
               Let's select what bot you want to download
             </p>
             <Select
-              placeholder="Chọn nền tảng"
+              placeholder="Choose a platform"
               style={{ width: "100%" }}
               onChange={(value) => setBotelected(value)}
             >
