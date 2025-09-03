@@ -81,7 +81,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
         "Your personal information has been submitted successfully!"
       );
       setLoading(false);
-      setCurrentStep(2);
+      setCurrentStep(1);
     }, 1500);
   };
 
@@ -95,10 +95,10 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
 
   return (
     <div className="personal-info-step">
-      <Title level={3} className="text-white text-center mb-2">
+      <Title level={3} className="text-white text-start mb-2">
         Basic Information
       </Title>
-      <Text className="text-white block text-center mb-4 text-lg">
+      <Text className="text-white block text-start mb-4 text-lg">
         Please provide your personal information to complete your profile. <br />
         <span className="text-orange-400">Don't worry, you can update this information later if needed.</span>
       </Text>
@@ -111,7 +111,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
         size="large"
         className="personal-info-form"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-0 md:!gap-4">
           <Form.Item
             name="firstName"
             rules={[{ required: false, message: "First name is required!" }]}
@@ -153,7 +153,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between">
+        <div className="!flex !flex-col md:!flex-row items-start md:!items-center justify-between">
           <Form.Item
             name="birthday"
             rules={[{ required: false, message: "Birthday is required!" },
@@ -169,7 +169,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
                 },
               }),
             ]}
-            className="!m-0 !-0"
+            className="!m-0 !mb-4"
           >
             <DatePicker
               style={{ width: "100%", height: "48px" }}

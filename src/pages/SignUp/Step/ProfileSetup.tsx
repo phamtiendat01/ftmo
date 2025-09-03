@@ -46,14 +46,14 @@ function ProfileSetup() {
                 setBirthday={setBirthday}
             />
         },
-        {
-            component: <StepEmail 
-                setCurrentStep={setCurrentStep}
-                profileData={profileData}
-                setCompletedSteps={setCompletedSteps}
-                completedSteps={completedSteps}
-            />
-        },
+        // {
+        //     component: <StepEmail 
+        //         setCurrentStep={setCurrentStep}
+        //         profileData={profileData}
+        //         setCompletedSteps={setCompletedSteps}
+        //         completedSteps={completedSteps}
+        //     />
+        // },
         {
             component: <StepVerification 
                 setCurrentStep={setCurrentStep}
@@ -107,18 +107,19 @@ function ProfileSetup() {
             </div>
 
             <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-8">
-                <div className="w-full max-w-7xl mx-auto flex items-center justify-center">
-                    <div className="flex items-stretch gap-6 max-lg:flex-col max-lg:items-center">
-                        <div className="lg:w-80 max-lg:w-full max-lg:max-w-md max-lg:order-2 flex-shrink-0">
+                <div className="w-full max-w-7xl mx-auto flex items-center justify-center ">
+                    <div className="md:w-[60%] w-[80%] flex items-stretch gap-2 flex-col max-lg:items-center bg-white/5 backdrop-blur-lg border border-white/10 rounded-xl p-6 h-fit">
+                        <div className="flex-1 w-full max-lg:w-full max-lg:max-w-md max-lg:order-1 flex-shrink-0">
                             <StepTracking 
                                 currentStep={currentStep} 
                                 completedSteps={completedSteps}
                             />
                         </div>
 
-                        <div className="flex-1 max-lg:order-1 lg:max-w-[calc(100%-20rem)]">
-                            <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl overflow-hidden">
-                                <div className="p-8">
+                        <div className="max-lg:order-2 w-full">
+                            <p className='!text-white/50 px-8'>Step {currentStep + 1} of {profileSteps.length}</p>
+                            <div className="overflow-hidden">
+                                <div className="px-8">
                                     <div className="transition-all duration-300 ease-in-out">
                                         {profileSteps[currentStep]?.component}
                                     </div>

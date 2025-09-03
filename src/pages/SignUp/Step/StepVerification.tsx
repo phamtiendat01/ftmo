@@ -149,25 +149,8 @@ const StepVerification: React.FC<StepVerificationProps> = ({
     setBackPreviewUrl("");
   };
 
-  const handleSubmitVerification = async () => {
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      message.success("Document uploaded successfully!");
-
-      if (!completedSteps.includes(2)) {
-        setCompletedSteps([...completedSteps, 2]);
-      }
-
-      setIsSubmitting(false);
-      setTimeout(() => {
-        setCurrentStep(3);
-      }, 1000);
-    }, 2500);
-  };
-
   const handleSkip = () => {
-    setCurrentStep(3);
+    setCurrentStep(2);
   };
 
   const uploadData = async () => {
@@ -241,55 +224,59 @@ const StepVerification: React.FC<StepVerificationProps> = ({
 
   return (
     <div className="identity-verification-step min-w-[400px] max-w-[680px]">
-      <div className="text-center !mb-4">
+      <div className="text-start !mb-4">
         <Title level={3} className="!text-white">
           Identity Verification
         </Title>
       </div>
 
-      <div className="!mb-4">
-        <Text className="text-white block mb-2 !font-medium">
-          Issuing Country
-        </Text>
-        <Select
-          value={selectedCountry}
-          onChange={setSelectedCountry}
-          className="w-full"
-          size="large"
-        >
-          <Option className="hover:!bg-gray-300" value="vietnam">
-            Vietnam
-          </Option>
-          <Option className="hover:!bg-gray-300" value="thailand">
-            Thailand
-          </Option>
-          <Option className="hover:!bg-gray-300" value="singapore">
-            Singapore
-          </Option>
-        </Select>
+      <div className="flex justify-between space-x-4">
+        <div className="!mb-4 w-full">
+          <Text className="text-white block mb-2 !font-medium">
+            Issuing Country
+          </Text>
+          <Select
+            value={selectedCountry}
+            onChange={setSelectedCountry}
+            className="w-full"
+            size="large"
+          >
+            <Option className="hover:!bg-gray-300" value="vietnam">
+              Vietnam
+            </Option>
+            <Option className="hover:!bg-gray-300" value="thailand">
+              Thailand
+            </Option>
+            <Option className="hover:!bg-gray-300" value="singapore">
+              Singapore
+            </Option>
+          </Select>
+        </div>
+
+        {/* Document Types Dropdown */}
+        <div className="!mb-4 w-full">
+          <Text className="text-white block mb-2 !font-medium">Document Type</Text>
+          <Select
+            value={selectedDocType}
+            onChange={handleDocumentTypeSelect}
+            className="w-full"
+            size="large"
+          >
+            {documentTypes.map((doc) => (
+              <Option key={doc.key} value={doc.key}>
+                <div className="!flex !items-center space-x-2">
+                  <span className="flex-shrink-0">{doc.icon}</span>
+                  <div className="flex items-center space-x-1">
+                    <div className="font-medium">{doc.title}</div>
+                  </div>
+                </div>
+              </Option>
+            ))}
+          </Select>
+        </div>
       </div>
 
-      {/* Document Types Dropdown */}
-      <div className="!mb-4">
-        <Text className="text-white block mb-2 !font-medium">Document Type</Text>
-        <Select
-          value={selectedDocType}
-          onChange={handleDocumentTypeSelect}
-          className="w-full"
-          size="large"
-        >
-          {documentTypes.map((doc) => (
-            <Option key={doc.key} value={doc.key}>
-              <div className="!flex !items-center space-x-2">
-                <span className="flex-shrink-0">{doc.icon}</span>
-                <div className="flex items-center space-x-1">
-                  <div className="font-medium">{doc.title}</div>
-                </div>
-              </div>
-            </Option>
-          ))}
-        </Select>
-      </div>
+      
 
       {/* Requirements Alert */}
       <Alert
