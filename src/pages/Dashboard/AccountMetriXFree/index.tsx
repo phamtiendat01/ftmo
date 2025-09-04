@@ -561,9 +561,9 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="text-sm text-gray-600 font-medium">Avg Risk %</div>
               <div className="text-sm font-semibold text-blue-600">
                 {listDataChart ? `${(Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2)}%` : 'N/A'}
-              </div>
             </div>
           </div>
+        </div>
         </div>
       ),
     },
@@ -954,7 +954,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_shadowRight_1hzrj_59 top-[-8px] bottom-[8px] xl:bottom-[-8px] bg-gradient-to-r from-transparent via-[rgba(244,244,244,0.8)_60%] to-[rgba(244,244,244,0.95)_85%]"></div>
               </div>
             </div> */}
-          </div>
+            </div>
           <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
             <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
               <div className="_mainSectionContainer_1aplf_56">
@@ -1997,7 +1997,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="_chartContent_1na7g_30">
               <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
             </div>
-          </div>
+              </div>
         </div> */}
         {showChart1 && listData?.behavioral_analysis && (
           <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
@@ -2005,29 +2005,29 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Behavioral Analysis</h3>
-              </div>
+            </div>
 
               <div className="space-y-3">
                 <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
                   <span className="text-gray-700 font-medium whitespace-nowrap">Rapid Fire Trades</span>
                   <span className="text-blue-600 font-semibold">{listData.behavioral_analysis.rapid_fire_trades || 0}</span>
-                </div>
+              </div>
 
                 <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
                   <span className="text-gray-700 font-medium whitespace-nowrap">Revenge Trades</span>
                   <span className="text-red-600 font-semibold">{listData.behavioral_analysis.revenge_trades || 0}</span>
-                </div>
+            </div>
 
                 <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
                   <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Wins</span>
                   <span className="text-green-600 font-semibold">{listData.behavioral_analysis.max_consecutive_wins || 0}</span>
-                </div>
+          </div>
 
                 <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
                   <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Losses</span>
                   <span className="text-red-600 font-semibold">{listData.behavioral_analysis.max_consecutive_losses || 0}</span>
+        </div>
                 </div>
-              </div>
 
               {/* Behavioral Flags */}
               {listData.behavioral_analysis.behavioral_flags && (
@@ -2040,7 +2040,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
                         {listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
                       </span>
-                    </div>
+                </div>
 
                     <div className="flex items-center gap-2">
                       <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
@@ -2048,7 +2048,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
                         {listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
                       </span>
-                    </div>
+              </div>
 
                     <div className="flex items-center gap-2">
                       <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
@@ -2056,17 +2056,17 @@ const AccountLiveMetriX: React.FC = () => {
                       <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
                         {listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
                       </span>
-                    </div>
-                  </div>
+                </div>
+                </div>
                 </div>
               )}
-            </div>
+                </div>
 
             {/* Risk Management Section */}
             <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
-              </div>
+                </div>
 
               <div className="space-y-3">
                 <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
@@ -2117,7 +2117,7 @@ const AccountLiveMetriX: React.FC = () => {
                     {listData.risk_management?.min_volume ? Number(listData.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                   </span>
                 </div>
-              </div>
+                </div>
               {/* Risk Sub-metrics */}
               {listData.risk_management?.rick_metrics && (
                 <div className="mt-4">
@@ -2128,37 +2128,37 @@ const AccountLiveMetriX: React.FC = () => {
                       <span className="text-red-600 font-semibold text-sm">
                         ${Number(listData.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
-                    </div>
+                </div>
 
                     <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
                       <span className="text-sm text-gray-700 whitespace-nowrap">Largest Win</span>
                       <span className="text-green-600 font-semibold text-sm">
                         ${Number(listData.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
-                    </div>
+                </div>
 
                     <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
                       <span className="text-sm text-gray-700 whitespace-nowrap">Win/Loss Ratio</span>
                       <span className="text-blue-600 font-semibold text-sm">
                         {Number(listData.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
-                    </div>
+              </div>
 
                     <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
                       <span className="text-sm text-gray-700 whitespace-nowrap">Drawdown Periods</span>
                       <span className="text-orange-600 font-semibold text-sm">
                         {listData.risk_management.rick_metrics.drawdown_periods}
                       </span>
-                    </div>
+                </div>
 
                     <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
                       <span className="text-sm text-gray-700 whitespace-nowrap">Avg Drawdown Duration</span>
                       <span className="text-orange-600 font-semibold text-sm">
                         {Number(listData.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} days
                       </span>
-                    </div>
-                  </div>
-                </div>
+              </div>
+            </div>
+          </div>
               )}
             </div>
           </div>
@@ -2291,9 +2291,9 @@ const AccountLiveMetriX: React.FC = () => {
                   </table>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+                  </div>
+                </div>
+                </div>
 
         <div className="_closedTrades_1na7g_30 rounded-lg" style={{ paddingTop: '20px' }}>
           <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
