@@ -12,10 +12,10 @@ import LegacyCard from "./components/LegacyCard";
 import RuleSettingsForm from "./components/RuleSettingsForm";
 import PreTradePlanForm from "./components/PreTradePlanForm";
 import PreEntryJournalForm from "./components/PreEntryJournalForm";
-import fetchRulesFromBackend from "./components/fetchRulesFromBackend";
-import loadJournalsFromBackend from "./components/loadJournalsFromBackend";
-import parseRulesToSettings from "./components/parseRulesToSettings";
-import saveSettingsToBackend from "./components/saveSettingsToBackend";
+import fetchRulesFromBackend from "./components/FetchRulesFromBackend";
+import loadJournalsFromBackend from "./components/LoadJournalsFromBackend";
+import parseRulesToSettings from "./components/ParseRulesToSettings";
+import saveSettingsToBackend from "./components/SaveSettingsToBackend";
 import { TradeJournalEntry, APIRule } from "./types";
 
 // --- Minimal shadcn-like primitives (fallbacks) ---
