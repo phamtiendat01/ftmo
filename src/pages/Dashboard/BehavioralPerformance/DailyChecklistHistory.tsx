@@ -86,6 +86,16 @@ export type PreTradePlan = {
   submittedAt: string; // ISO datetime
 };
 
+interface GroupByDate {
+  id: number;
+  account_number: number;
+  name: string;
+  description: string;
+  condition: Record<string, any>;
+  created_at: string;
+  updated_at: string;
+}
+
 // ========================= Utilities =========================
 function fmt(date: Date) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
@@ -113,7 +123,7 @@ function rng(seed: number) {
 }
 
 /** Build a fake day based on date + trader for the demo */
-function buildFakeDay(dateISO: string, trader: string): ChecklistDay {
+function buildFakeDay(dateISO: string, trader: string, settings: RuleSettings): ChecklistDay {
   const base = parseInt(dateISO.replace(/-/g, ""), 10) + trader.length * 97;
   const r = rng(base);
   const trades = Math.floor(r() * 5); // 0..4
@@ -161,6 +171,33 @@ function buildFakeDay(dateISO: string, trader: string): ChecklistDay {
       level: riskPerTrade <= 0.5 ? "info" : "error",
       notes: riskPerTrade <= 0.5 ? "SL within limit" : "SL exceeded 0.5%",
     },
+    {
+      key: "max_daily_dd",
+      title: `Max Daily DD ${settings.maxDailyDDPercent}%`,
+      description: "Daily drawdown must not exceed % of opening equity",
+      pass: (dd ?? 0) <= settings.maxDailyDDPercent,
+      value: `${dd}%`,
+      limit: `${settings.maxDailyDDPercent}%`,
+      level: (dd ?? 0) <= settings.maxDailyDDPercent ? "info" : "error",
+      notes: (dd ?? 0) <= settings.maxDailyDDPercent ? "DD within limit" : "DD exceeded",
+    },
+    // Placeholders (can't be evaluated without live order telemetry)
+    {
+      key: "session_allowed",
+      title: "Allowed Trading Sessions",
+      description: "Only trade within the defined sessions",
+      pass: true,
+      level: "info",
+      notes: settings.allowedSessions.map(s => `${s.label || ""} ${s.start}-${s.end} (${s.tz})`).join("; ") || "No sessions set",
+    },
+    {
+      key: "max_sl_tp_change_percent",
+      title: `Max SL/TP Change ${settings.maxSLTPChangePercent}%`,
+      description: "SL/TP changes must not exceed % of initial distance",
+      pass: true,
+      level: "warning",
+      notes: "Realtime check required",
+    },
   ];
 
   const eqOpen = 10000 + Math.round(r() * 1000);
@@ -199,7 +236,7 @@ async function saveJournalToBackend(accountNumber: number, journal: TradeJournal
       type: "pre_entry"
     };
 
-    const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/daily_behavioral_checklist`, {
+    const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/daily_behavioral_checklist&limit=3&page=1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -216,7 +253,7 @@ async function saveJournalToBackend(accountNumber: number, journal: TradeJournal
   }
 }
 
-async function loadChecklistRange(trader: string, startISO: string, endISO: string): Promise<ChecklistDay[]> {
+async function loadChecklistRange(trader: string, startISO: string, endISO: string, settings: RuleSettings): Promise<ChecklistDay[]> {
   // Replace with: GET /api/checklists/range?trader=...&start=YYYY-MM-DD&end=YYYY-MM-DD
   await delay(200);
   const days: string[] = [];
@@ -226,7 +263,7 @@ async function loadChecklistRange(trader: string, startISO: string, endISO: stri
     const iso = d.toISOString().slice(0, 10);
     days.push(iso);
   }
-  return days.map(iso => buildFakeDay(iso, trader));
+  return days.map(iso => buildFakeDay(iso, trader, settings));
 }
 
 // Pure builder to help testing
@@ -329,7 +366,6 @@ export default function DailyChecklistHistory() {
   }
 
   async function handleSaveSettings() {
-    console.log(serverRules)
     try { await saveSettingsToBackend(settings, serverRules); }
     catch (e) { console.warn(e); }
   }
@@ -337,6 +373,7 @@ export default function DailyChecklistHistory() {
   const listWithExtras = useMemo(() => {
     return list.map((d) => {
       const plan = plans[d.date];
+      const dayJournals = journals[d.date] || [];
       const rrOk = !!plan && plan.rrTarget >= settings.minRRAllowed && !!plan.mood && plan.plannedTrades > 0 && plan.plannedWindows.length > 0 && !!plan.expectedHighTime && !!plan.expectedLowTime;
       const rrRule: RuleCheck = {
         key: "rr_target_declared",
@@ -348,9 +385,34 @@ export default function DailyChecklistHistory() {
         level: rrOk ? "info" : "warning",
         notes: plan ? `${plan.plannedTrades} trades • ${plan.mood}` : "RR target/plan not declared",
       };
-      return { ...d, rules: [...d.rules, rrRule] };
+      const journalRule: RuleCheck = {
+        key: "journal_before_new_trade",
+        title: "Journal before new trade",
+        description: "Must write journal before opening a new trade",
+        pass: settings.requireJournalBeforeNewTrade ? dayJournals.length > 0 : true,
+        value: dayJournals.length,
+        limit: settings.requireJournalBeforeNewTrade ? 1 : 0,
+        level: (settings.requireJournalBeforeNewTrade && dayJournals.length === 0) ? "warning" : "info",
+        notes: dayJournals.length ? `${dayJournals.length} entries` : "No pre-entry journal yet",
+      };
+      return { ...d, rules: [...d.rules, rrRule, journalRule] };
     });
-  }, [list, plans, settings.minRRAllowed, settings.requireFirstTradeGoal]);
+  }, [list, plans, journals, settings.minRRAllowed, settings.requireFirstTradeGoal, settings.requireJournalBeforeNewTrade]);
+
+  console.log(listWithExtras)
+  console.log(focusDate)
+
+  const getDataListWithExtras = async() => {
+    const res = await mixGetV1(`/api/v1/trade-rules?account_number=${id}&status=passed`)
+    const res2 = await mixGetV1(`/api/v1/trade-rules?account_number=${id}&status=failed`)
+    const res3 = await mixGetV1(`/api/v1/trade-rules?account_number=${id}&status=not_executed`)
+
+
+  }
+
+  useEffect(() => {
+    getDataListWithExtras()
+  }, [])
 
   // ---- Mock data for legacy interface ----
   const user = { name: "Alex Nguyen", level: "Disciplined" };
@@ -363,13 +425,6 @@ export default function DailyChecklistHistory() {
     trades: 8,
     maxDD: 0.025,
   };
-
-  const rules = [
-    { rule: "Max Risk ≤ 2%/trade", status: "PASS", impact: "High", fix: "—" },
-    { rule: "Stop Loss Required", status: "ERROR", impact: "High", fix: "Enable SL template on order" },
-    { rule: "No Overtrade (>10 trades/day)", status: "PASS", impact: "Med", fix: "—" },
-    { rule: "RRR ≥ 1.5", status: "WARNING", impact: "Med", fix: "Adjust TP/SL to reach 1:1.5" },
-  ];
 
   const alerts = [
     { stage: "pre", sev: "alert", msg: "Checklist chưa hoàn tất. Hoàn tất trước khi mở lệnh.", time: "09:12" },
@@ -386,7 +441,7 @@ export default function DailyChecklistHistory() {
   // ---- Enhanced interface logic ----
   useEffect(() => {
     setLoading(true);
-    loadChecklistRange(trader, startISO, endISO)
+    loadChecklistRange(trader, startISO, endISO, settings)
       .then(setList)
       .finally(() => setLoading(false));
   }, [trader, startISO, endISO]);
@@ -853,7 +908,7 @@ export default function DailyChecklistHistory() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardContent>
-            <div className="grid md:grid-cols-3 gap-3">
+            <div className="grid md:grid-cols-3 gap-3 items-center">
               <div className="col-span-1">
                 <label className="text-xs text-gray-500">Trader</label>
                 <div className="mt-1 flex gap-2">
@@ -864,12 +919,12 @@ export default function DailyChecklistHistory() {
                 <label className="text-xs text-gray-500">Focus date</label>
                 <div className="mt-1 flex items-center gap-2">
                   <CalendarIcon className="w-4 h-4 text-gray-500" />
-                  <input type="date" className="px-3 py-2 rounded-xl border border-gray-200" value={focusDate} onChange={e => setFocusDate((e.target as HTMLInputElement).value)} />
+                  <input type="date" className="px-3 py-2 rounded-xl border border-gray-200 w-28" value={focusDate} onChange={e => setFocusDate((e.target as HTMLInputElement).value)} />
                 </div>
               </div>
-              <div className="col-span-1">
+              <div className="col-span-1 flex flex-col" style={{ display: 'flex' }}>
                 <label className="text-xs text-gray-500">Range</label>
-                <select value={rangeDays} onChange={e => setRangeDays(parseInt((e.target as HTMLSelectElement).value))} className="mt-1 px-3 py-2 rounded-xl border border-gray-200">
+                <select value={rangeDays} onChange={e => setRangeDays(parseInt((e.target as HTMLSelectElement).value))} className="mt-1 px-3 py-2 rounded-xl border border-gray-200 mt-[10px] h-[42px]">
                   <option value={7}>Last 7 days</option>
                   <option value={14}>Last 14 days</option>
                   <option value={30}>Last 30 days</option>
@@ -942,6 +997,7 @@ export default function DailyChecklistHistory() {
                   <th className="py-2 pr-4">SL Required</th>
                   <th className="py-2 pr-4">Max SL</th>
                   <th className="py-2 pr-4">RR Declared</th>
+                  <th className="py-2 pr-4">Journal</th>
                 </tr>
               </thead>
               <tbody>
@@ -959,6 +1015,7 @@ export default function DailyChecklistHistory() {
                       <td className="py-2 pr-4">{get("stop_loss_required")?.pass ? "✓" : "✗"}</td>
                       <td className="py-2 pr-4">{get("max_sl_percent")?.pass ? "✓" : "✗"}</td>
                       <td className="py-2 pr-4">{get("rr_target_declared")?.pass ? "✓" : "✗"}</td>
+                      <td className="py-2 pr-4">{get("journal_before_new_trade")?.pass ? "✓" : "✗"}</td>
                     </tr>
                   );
                 })}
