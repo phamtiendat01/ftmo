@@ -115,67 +115,69 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
           No data available
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={400}>
-          <ComposedChart data={finalData} margin={{ top: 24, right: 24, bottom: 30, left: 12 }}>
-            <defs>
-              <linearGradient id="gradMonthly" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.9} />
-                <stop offset="100%" stopColor="#1d4ed8" stopOpacity={0.8} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-            <XAxis dataKey="close_time" tick={{ fontSize: 12, fill: '#6b7280', dy: 8 }} axisLine={{ stroke: '#e5e7eb' }} tickLine={{ stroke: '#e5e7eb' }} />
-            <YAxis
-              yAxisId="left"
-              tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
-              label={{ value: 'Monthly Return %', angle: -90, position: 'insideLeft', offset: 10, fill: '#6b7280' }}
-              tick={{ fontSize: 12, fill: '#6b7280' }}
-              axisLine={{ stroke: '#e5e7eb' }}
-              tickLine={{ stroke: '#e5e7eb' }}
-            />
-            <YAxis
-              yAxisId="right"
-              orientation="right"
-              tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
-              label={{ value: 'Cumulative Return %', angle: -90, position: 'insideRight', offset: 10, fill: '#6b7280' }}
-              tick={{ fontSize: 12, fill: '#6b7280' }}
-              axisLine={{ stroke: '#e5e7eb' }}
-              tickLine={{ stroke: '#e5e7eb' }}
-            />
-            <ReferenceLine yAxisId="left" y={0} stroke="#9ca3af" strokeDasharray="4 4" />
-            <RechartsTooltip content={<CustomTooltip />} />
-            <Legend
-              verticalAlign="top"
-              align="right"
-              wrapperStyle={{
-                paddingBottom: 8,
-                fontSize: 12,
-                transform: 'translateY(-10px)',
-              }}
-            />
-            <Bar name="Monthly %" yAxisId="left" dataKey="index_m_rt" fill="url(#gradMonthly)" radius={[6, 6, 0, 0]}>
-              <LabelList dataKey="index_m_rt" position="top" formatter={(val: number) => `${val}%`} style={{ fill: '#111827', fontWeight: 600, fontSize: 11 }} />
-            </Bar>
-            <Line
-              name="Cumulative %"
-              yAxisId="right"
-              type="monotone"
-              dataKey="index_m_cumprod"
-              stroke="#ef4444"
-              strokeWidth={2}
-              dot={{ r: 3, fill: '#ef4444', stroke: '#ef4444' }}
-              activeDot={{ r: 4 }}
-            >
-              <LabelList
-                dataKey="index_m_cumprod"
-                position="top"
-                dy={-10}
-                formatter={(val: number) => `${val}%`}
-                style={{ fill: '#ef4444', fontWeight: 600, fontSize: 11 }}
+        <div id="chart-pdf" className="chart-print w-full">
+          <ResponsiveContainer width="100%" height={400}>
+            <ComposedChart data={finalData} margin={{ top: 24, right: 24, bottom: 30, left: 12 }} className='w-full'>
+              <defs>
+                <linearGradient id="gradMonthly" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.9} />
+                  <stop offset="100%" stopColor="#1d4ed8" stopOpacity={0.8} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis dataKey="close_time" tick={{ fontSize: 12, fill: '#6b7280', dy: 8 }} axisLine={{ stroke: '#e5e7eb' }} tickLine={{ stroke: '#e5e7eb' }} className='w-full' />
+              <YAxis
+                yAxisId="left"
+                tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
+                label={{ value: 'Monthly Return %', angle: -90, position: 'insideLeft', offset: 10, fill: '#6b7280' }}
+                tick={{ fontSize: 12, fill: '#6b7280' }}
+                axisLine={{ stroke: '#e5e7eb' }}
+                tickLine={{ stroke: '#e5e7eb' }}
               />
-            </Line>
-          </ComposedChart>
-        </ResponsiveContainer>
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
+                label={{ value: 'Cumulative Return %', angle: -90, position: 'insideRight', offset: 10, fill: '#6b7280' }}
+                tick={{ fontSize: 12, fill: '#6b7280' }}
+                axisLine={{ stroke: '#e5e7eb' }}
+                tickLine={{ stroke: '#e5e7eb' }}
+              />
+              <ReferenceLine yAxisId="left" y={0} stroke="#9ca3af" strokeDasharray="4 4" />
+              <RechartsTooltip content={<CustomTooltip />} />
+              <Legend
+                verticalAlign="top"
+                align="right"
+                wrapperStyle={{
+                  paddingBottom: 8,
+                  fontSize: 12,
+                  transform: 'translateY(-10px)',
+                }}
+              />
+              <Bar name="Monthly %" yAxisId="left" dataKey="index_m_rt" fill="url(#gradMonthly)" radius={[6, 6, 0, 0]}>
+                <LabelList dataKey="index_m_rt" position="top" formatter={(val: number) => `${val}%`} style={{ fill: '#111827', fontWeight: 600, fontSize: 11 }} />
+              </Bar>
+              <Line
+                name="Cumulative %"
+                yAxisId="right"
+                type="monotone"
+                dataKey="index_m_cumprod"
+                stroke="#ef4444"
+                strokeWidth={2}
+                dot={{ r: 3, fill: '#ef4444', stroke: '#ef4444' }}
+                activeDot={{ r: 4 }}
+              >
+                <LabelList
+                  dataKey="index_m_cumprod"
+                  position="top"
+                  dy={-10}
+                  formatter={(val: number) => `${val}%`}
+                  style={{ fill: '#ef4444', fontWeight: 600, fontSize: 11 }}
+                />
+              </Line>
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
       )}
     </div>
   );
