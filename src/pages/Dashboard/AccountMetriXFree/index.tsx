@@ -21,7 +21,7 @@ import DashboardCharts from './ChartBar';
 import DashboardCharts2 from './ChartBar2';
 import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
-import domToPdf from 'dom-to-pdf';
+// import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
 import { toPng } from "html-to-image"
 import jsPDF from "jspdf";
@@ -592,46 +592,35 @@ const AccountLiveMetriX: React.FC = () => {
   // };
 
   const handleDownloadPdf = async () => {
-    setIsDown(true); // bật loading
-    const element = document.getElementById("chart-pdf");
-    if (!element) return;
+    setIsDown(true);
+    const pdf = new jsPDF("p", "px", "a4");
 
-    try {
-      const imgData = await toPng(element, { cacheBust: true, useCORS: true });
-      const pdf = new jsPDF("p", "px", "a4");
+    const pageWidth = pdf.internal.pageSize.getWidth();
 
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
+    const sections = document.querySelectorAll(".pdf-section");
+
+    for (let i = 0; i < sections.length; i++) {
+      const section = sections[i] as HTMLElement;
+      const imgData = await toPng(section, { cacheBust: true, useCORS: true });
 
       const img = new Image();
       img.src = imgData;
-      img.onload = () => {
-        const imgWidth = pageWidth;
-        const imgHeight = (img.height * imgWidth) / img.width;
 
-        let heightLeft = imgHeight;
-        let position = 0;
+      await new Promise((resolve) => {
+        img.onload = () => {
+          const imgWidth = pageWidth;
+          const imgHeight = (img.height * imgWidth) / img.width;
 
-        // Trang đầu
-        pdf.addImage(img, "PNG", 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-
-        // Nếu còn dư thì add thêm trang
-        while (heightLeft > 0) {
-          position = heightLeft - imgHeight;
-          pdf.addPage();
-          pdf.addImage(img, "PNG", 0, position, imgWidth, imgHeight);
-          heightLeft -= pageHeight;
-        }
-
-        pdf.save("report.pdf");
-        setIsDown(false); // tắt loading
-      };
-    } catch (err) {
-      console.error("Error generating PDF", err);
-      setIsDown(false);
+          if (i > 0) pdf.addPage(); // trang mới từ block thứ 2
+          pdf.addImage(img, "PNG", 0, 0, imgWidth, imgHeight);
+          resolve(true);
+        };
+      });
     }
-  }
+
+    pdf.save("report.pdf");
+    setIsDown(false);
+  };
 
   return (
     <>
@@ -659,7 +648,7 @@ const AccountLiveMetriX: React.FC = () => {
           <meta name="twitter:image" content={metaImg || ""} />
         </Helmet>
         <div id='chart-pdf' className='_tw' ref={printRef}>
-          <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center">
+          <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
             <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_homeIcon_x7nfb_95">
@@ -692,7 +681,7 @@ const AccountLiveMetriX: React.FC = () => {
             {listData && <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>}
           </div>
 
-          <div>
+          <div className='pdf-section'>
             <div className="rounded-1 bg-background-secondary border border-gray-200">
               <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
                 <div className="_mainSectionContainer_1aplf_56">
@@ -760,7 +749,7 @@ const AccountLiveMetriX: React.FC = () => {
           {contextHolder}
           {
             isShowModalShare && (
-              <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'}`} id="modal_share" role="dialog" aria-modal="true">
+              <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'} pdf-section`} id="modal_share" role="dialog" aria-modal="true">
                 <div className="modal-backdrop fade show" onClick={() => setShowModalShare(false)}></div>
                 <div className="modal-dialog z-1111" role="document">
                   <div className="modal-content">
@@ -873,7 +862,7 @@ const AccountLiveMetriX: React.FC = () => {
             )
           }
 
-          <div className="_liveMetrixGridWithNewComponent_1na7g_94">
+          <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
             <div className="_liveMetrixActions_1na7g_66 mb-3">
               <div className="mr-2 flex items-center justify-between md:mr-0">
                 <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
@@ -1271,7 +1260,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="_openTrades_1na7g_26 h-max">
+          <div className="_openTrades_1na7g_26 h-max pdf-section">
             <div className='h-max'>
               <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0 h-max">
                 <div className="_mainSectionContainer_1aplf_56">
@@ -1401,12 +1390,12 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+          <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
             <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
           </div>
           {/* Trading Statistics Section */}
           {listData && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
               <div className="flex items-center gap-3 mb-6">
                 <h3 className="text-headings-h6 text-content-primary">Trading Statistics Overview</h3>
               </div>
@@ -1748,7 +1737,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           )}
 
-          <div className="d-flex column-767 p-6 bg-background-secondary" style={{ marginTop: '20px' }}>
+          <div className="d-flex column-767 p-6 bg-background-secondary pdf-section" style={{ marginTop: '20px' }}>
             <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
               <div className="_consistencyScoreContent_1l4jq_12">
                 <div>
@@ -2044,7 +2033,7 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
         </div> */}
           {showChart1 && listData?.behavioral_analysis && (
-            <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6 pdf-section">
               {/* Behavioral Analysis Section */}
               <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
                 <div className="flex items-center gap-3 mb-4">
@@ -2209,7 +2198,7 @@ const AccountLiveMetriX: React.FC = () => {
           )}
 
           {listData?.intradays_strategy_performance && showChart2 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Intraday Strategy Performance</h3>
               </div>
@@ -2219,7 +2208,7 @@ const AccountLiveMetriX: React.FC = () => {
 
           {/* Time Analysis Charts */}
           {listData?.time_analysis && showChart3 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
               </div>
@@ -2229,7 +2218,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           )}
           {listData?.time_analysis && showChart3 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
               </div>
@@ -2239,7 +2228,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           )}
           {listData?.time_analysis && showChart3 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
               </div>
@@ -2251,7 +2240,7 @@ const AccountLiveMetriX: React.FC = () => {
 
           {/* Equity Curve Chart */}
           {listData?.raw_trades && showChart4 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Equity Curve</h3>
               </div>
@@ -2259,7 +2248,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-background-secondary">
+          <div className="bg-background-secondary pdf-section">
             <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 p-6">
               <div className="h-full w-full rounded bg-background-secondary" data-testid="daily-summary-container" data-sentry-component="DailySummary" data-sentry-source-file="DailySummary.tsx">
                 <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200">
@@ -2339,7 +2328,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="_closedTrades_1na7g_30 rounded-lg" style={{ paddingTop: '20px' }}>
+          <div className="_closedTrades_1na7g_30 rounded-lg pdf-section" style={{ paddingTop: '20px' }}>
             <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
               <div dir="ltr" data-orientation="horizontal" data-sentry-element="Tabs.Root" data-sentry-source-file="ComponentsRootProvider.tsx">
                 <div role="group" dir="ltr" data-sentry-element="ToggleGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
@@ -3248,16 +3237,18 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4">
+          <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section">
             <div className="_mainSectionContainer_1aplf_56">
               <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">Economic Calendar</h6></div>
               <div></div>
             </div>
           </div>
 
-          <CalanderApi />
+          <div className="pdf-section">
+            <CalanderApi />
+          </div>
 
-          <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary">
+          <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section">
             THE VALUES IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING VALUES CAN BE SEEN IN THE TRADING PLATFORM.
           </div>
 
