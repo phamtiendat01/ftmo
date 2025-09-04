@@ -103,8 +103,6 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
 
 interface DashboardChartsProp {
     monthlyAnalysis: MonthlyAnalysis[]
-    dailyAnalysis: DailyAnalysis[]
-    hourlyAnalysis: HourlyAnalysis[]
 }
 
 interface BaseAnalysis {
@@ -120,61 +118,21 @@ interface MonthlyAnalysis extends BaseAnalysis {
   month_name: string
 }
 
-interface DailyAnalysis extends BaseAnalysis {
-  day: string
-}
-
-interface HourlyAnalysis extends BaseAnalysis {
-  hour: string
-}
-
 
 const DashboardCharts = (props: DashboardChartsProp) => {
 
-    const { monthlyAnalysis, dailyAnalysis, hourlyAnalysis } = props
+    const { monthlyAnalysis } = props
 
     return (
-        <>
-            <div className="lits-bar-chart mt-4">
-                <div className="portlet">
-                    <BarChart
-                        title="Profit by Month"
-                        xAxis={monthlyAnalysis.map(item => item.month_name)}
-                        data={monthlyAnalysis.map(item => item.profit)}
-                    />
-                </div>
-                <div className="portlet">
-                    <BarChart
-                        title="Profit by daily"
-                        xAxis={dailyAnalysis.map(item => item.day)}
-                        data={dailyAnalysis.map(item => item.profit)}
-                    />
-                </div>
-                {/* <div className="portlet">
-                {volumeX && volumeY && <BarChart
-                    title="Volume"
-                    xAxis={volumeX}
-                    data={volumeY}
-                />}
-            </div>
+        <div className="space-y-6">
             <div className="portlet">
-                {symbolX && symbolY && <BarChart
-                    title="Symbol"
-                    xAxis={symbolX}
-                    data={symbolY}
-                />}
-            </div> */}
-            </div >
-            <div className="w-full mt-4">
-                <div className="portlet">
-                    <BarChart
-                        title="Volume"
-                        xAxis={hourlyAnalysis.map(item => item.hour)}
-                        data={hourlyAnalysis.map(item => item.profit)}
-                    />
-                </div>
+                <BarChart
+                    title="Profit by Month"
+                    xAxis={monthlyAnalysis.map(item => item.month_name)}
+                    data={monthlyAnalysis.map(item => item.profit)}
+                />
             </div>
-        </>
+        </div>
     );
 };
 

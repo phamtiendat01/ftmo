@@ -49,7 +49,7 @@ const EconomicCalendar = () => {
   return (
     <div>
       <div id="economicalCalendarEventsList" data-sentry-component="DayCardLite" data-sentry-source-file="DayCardLite.tsx">
-        <div id="2025-06-24" className="relative flex flex-col border border-solid !border-border-secondary bg-background-secondary md:rounded _dayCardLite_1hlel_3">
+        <div id="2025-06-24" className="relative flex flex-col border border-solid !border-border-secondary bg-background-secondary rounded-1 border border-gray-200 md:rounded _dayCardLite_1hlel_3">
           <div className="z-[1] flex max-h-[544px] flex-col overflow-y-auto _dayCardLiteScroll_1hlel_56">
             <table className="_table_11ccc_13 _eventsTableLite_1hlel_23">
               <thead>

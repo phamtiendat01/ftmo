@@ -15106,3 +15106,14 @@ h2.react-datepicker__current-month {
         padding: 0 16px 0 16px;
     }
 }
+
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  #export-area {
+    margin: 0;
+    padding: 0;
+  }
+}
