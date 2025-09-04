@@ -23,6 +23,8 @@ import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
 import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
+import { toPng } from "html-to-image"
+import jsPDF from "jspdf";
 
 interface dailySummaryProp {
   date: string
@@ -571,24 +573,67 @@ const AccountLiveMetriX: React.FC = () => {
 
   const [isDown, setIsDown] = useState<boolean>(false)
 
-  const handleDownloadPdf = () => {
-    setIsDown(true)
-    const element = printRef.current;
-    const options = {
-      filename: 'report.pdf',
-      overrideWidth: 1200,
-      jsPDF: {
-        unit: "px",
-        format: [element.offsetWidth, element.offsetHeight],
-        orientation: "portrait",
-      },
+  // const handleDownloadPdf = () => {
+  //   setIsDown(true)
+  //   const element = printRef.current;
+  //   const options = {
+  //     filename: 'report.pdf',
+  //     overrideWidth: 1200,
+  //     jsPDF: {
+  //       unit: "px",
+  //       format: [element.offsetWidth, element.offsetHeight],
+  //       orientation: "portrait",
+  //     },
+  //   };
+
+  //   domToPdf(element, options, () => {
+  //     setIsDown(false)
+  //   });
+  // };
+
+  const handleDownloadPdf = async () => {
+    const element = document.getElementById("chart-pdf");
+    if (!element) return;
+
+    const imgData = await toPng(element, { cacheBust: true, useCORS: true, });
+    const pdf = new jsPDF("p", "px", "a4");
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    // Tạo ảnh để lấy kích thước gốc
+    const img = new Image();
+    img.src = imgData;
+
+    img.onload = () => {
+      const imgWidth = img.width;
+      const imgHeight = img.height;
+
+      const ratio = pageWidth / imgWidth;
+      const newHeight = imgHeight * ratio;
+
+      let y = 0;
+      let remainingHeight = newHeight;
+
+      while (remainingHeight > 0) {
+        pdf.addImage(
+          imgData,
+          "PNG",
+          0,
+          y,
+          pageWidth,
+          newHeight
+        );
+        remainingHeight -= pageHeight;
+        if (remainingHeight > 0) {
+          pdf.addPage();
+          y -= pageHeight; // dịch lên để hiển thị phần tiếp theo
+        }
+      }
+
+      pdf.save("report.pdf");
     };
-
-    domToPdf(element, options, () => {
-      setIsDown(false)
-    });
   };
-
 
   return (
     <Layout>
@@ -614,7 +659,7 @@ const AccountLiveMetriX: React.FC = () => {
         <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
         <meta name="twitter:image" content={metaImg || ""} />
       </Helmet>
-      <div className='_tw' ref={printRef}>
+      <div id='chart-pdf' className='_tw' ref={printRef}>
         <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center">
           <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center' }}>
