@@ -15117,3 +15117,14 @@ h2.react-datepicker__current-month {
     padding: 0;
   }
 }
+
+.chart-print {
+  width: 100% !important;
+  min-width: 100% !important;
+}
+
+@media print {
+  .chart-print {
+    width: 100% !important;
+  }
+}

@@ -1377,7 +1377,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Equity</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Equity</p>
                     <p className="text-lg font-semibold text-gray-900">
                       ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                     </p>
@@ -1393,7 +1393,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Balance</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Balance</p>
                     <p className="text-lg font-semibold text-gray-900">
                       ${listData2?.balance ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                     </p>
@@ -1408,7 +1408,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Total Trades</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Total Trades</p>
                     <p className="text-lg font-semibold text-gray-900">{listData.total_trades || 0}</p>
                   </div>
                 </div>
@@ -1422,7 +1422,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Win Rate</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Win Rate</p>
                     <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100).toFixed(1)}%</p>
                   </div>
                 </div>
@@ -1439,7 +1439,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Profit Factor</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Profit Factor</p>
                     <p className="text-lg font-semibold text-blue-600">
                       {Number(listData.profit_factor).toFixed(2)}
                     </p>
@@ -1455,7 +1455,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Net Profit</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Net Profit</p>
                     <p className="text-lg font-semibold text-cyan-600">
                       ${Number(listData.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
@@ -1471,7 +1471,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Gross Profit</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Gross Profit</p>
                     <p className="text-lg font-semibold text-green-600">
                       ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
@@ -1487,7 +1487,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Total Fees</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Total Fees</p>
                     <p className="text-lg font-semibold text-red-600">
                       ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
@@ -1503,7 +1503,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Profitable Trades</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Profitable Trades</p>
                     <p className="text-lg font-semibold text-green-600">{listData.performance_summary?.profitable_trades || 0}</p>
                   </div>
                 </div>
@@ -1517,7 +1517,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Losing Trades</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Losing Trades</p>
                     <p className="text-lg font-semibold text-red-600">{listData.performance_summary?.losing_trades || 0}</p>
                   </div>
                 </div>
@@ -1531,7 +1531,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Lots</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Lots</p>
                     <p className="text-lg font-semibold text-yellow-600">
                       {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </p>
@@ -1547,7 +1547,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-600">Sharpe Ratio</p>
+                    <p className="text-sm text-gray-600 whitespace-nowrap">Sharpe Ratio</p>
                     <p className="text-lg font-semibold text-violet-600">
                       {Number(listData.sharpe_ratio || 0).toFixed(2)}
                     </p>
@@ -1582,19 +1582,19 @@ const AccountLiveMetriX: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Risk Metrics</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Max Loss:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Max Loss:</span>
                     <span className="font-medium text-red-600">
                       ${Math.abs(Number(listData.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Max Daily Loss:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Max Daily Loss:</span>
                     <span className="font-medium text-red-600">
                       ${Math.abs(Number(listData.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Expectancy:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Expectancy:</span>
                     <span className={`font-medium ${Number(listData.expectancy || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       ${Number(listData.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
@@ -1606,23 +1606,23 @@ const AccountLiveMetriX: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Trading Summary</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Trading Days:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Trading Days:</span>
                     <span className="font-medium text-gray-900">{listData.count_trading_days || 0}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Avg Profit Per Trade:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Avg Profit Per Trade:</span>
                     <span className="font-medium text-green-600">
                       ${Number(listData.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Avg Profit:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Avg Profit:</span>
                     <span className="font-medium text-green-600">
                       ${Number(listData.mean_profitable || listData.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Avg Loss:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Avg Loss:</span>
                     <span className="font-medium text-red-600">
                       ${Math.abs(Number(listData.mean_loss || listData.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
@@ -1634,19 +1634,19 @@ const AccountLiveMetriX: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Trade Performance</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Best Trade:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Best Trade:</span>
                     <span className="font-medium text-green-600">
                       ${Number(listData.performance_summary?.best_trade.profit || listData.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Worst Trade:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Worst Trade:</span>
                     <span className="font-medium text-red-600">
                       ${Math.abs(Number(listData.performance_summary?.worst_trade.loss || listData.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Avg RRR:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Avg RRR:</span>
                     <span className="font-medium text-blue-600">
                       {Number(listData.mean_RRR || 0).toFixed(2)}
                     </span>
@@ -1657,19 +1657,19 @@ const AccountLiveMetriX: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Advanced Metrics</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Sharpe Ratio:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Sharpe Ratio:</span>
                     <span className="font-medium text-violet-600">
                       {Number(listData.sharpe_ratio || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Profit Factor:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Profit Factor:</span>
                     <span className="font-medium text-blue-600">
                       {Number(listData.profit_factor || 0).toFixed(2)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Total Lots:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Total Lots:</span>
                     <span className="font-medium text-yellow-600">
                       {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
@@ -1681,19 +1681,19 @@ const AccountLiveMetriX: React.FC = () => {
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Financial Summary</h4>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Gross Profit:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Gross Profit:</span>
                     <span className="font-medium text-green-600">
                       ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Total Fees:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Total Fees:</span>
                     <span className="font-medium text-red-600">
                       ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Net Profit:</span>
+                    <span className="text-gray-600 whitespace-nowrap">Net Profit:</span>
                     <span className={`font-medium ${Number(listData.sum_net_profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                       ${Number(listData.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
@@ -2165,7 +2165,7 @@ const AccountLiveMetriX: React.FC = () => {
         )}
 
         {listData?.intradays_strategy_performance && showChart2 && (
-          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full">
             <div className="flex items-center gap-3 mb-4">
               <h3 className="text-headings-h6 text-content-primary">Intraday Strategy Performance</h3>
             </div>
@@ -2175,7 +2175,7 @@ const AccountLiveMetriX: React.FC = () => {
 
         {/* Time Analysis Charts */}
         {listData?.time_analysis && showChart3 && (
-          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full">
             <div className="flex items-center gap-3 mb-4">
               <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
             </div>
