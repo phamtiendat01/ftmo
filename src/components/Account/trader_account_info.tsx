@@ -457,21 +457,21 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <div className="flex flex-row flex-wrap gap-3 items-center">
                             <Button
                                 onClick={() => {
-                                    window.open('/file/MT4_Template.ex4', '_blank');
+                                    window.open('/file/template_excel.xlsx', '_blank');
                                 }}
                                 icon={<FileExcelOutlined />} color="blue" variant="outlined">
                                 MT4 Template
                             </Button>
                             <Button
                                 onClick={() => {
-                                    window.open('/file/MT5_Template.ex5', '_blank');
+                                    window.open('/file/template_excel.xlsx5', '_blank');
                                 }}
                                 icon={<FileExcelOutlined />} color="green" variant="outlined">
                                 MT5 Template
                             </Button>
                             <Button
                                 onClick={() => {
-                                    window.open('/file/cTrader_Template.ct', '_blank');
+                                    window.open('/file/template_excel.xlsx', '_blank');
                                 }}
                                 icon={<FileExcelOutlined />} color="purple" variant="outlined">
                                 cTrader Template
