@@ -11,8 +11,6 @@ import CalanderApi from 'components/CalanderApi';
 import TradingChartLive from './components/TradingChartLive';
 import { notification } from 'antd';
 import type { CollapseProps, TabsProps } from 'antd';
-import { Collapse, ConfigProvider, Tabs } from 'antd';
-
 import dayjs from 'dayjs';
 import { DownOutlined } from '@ant-design/icons';
 import { Helmet } from 'react-helmet-async';
@@ -29,14 +27,21 @@ interface dailySummaryProp {
   result: number
 }
 interface journalClosedTradesProps {
+  close_time: string
+  symbol: string
+  side: string
+  volume: number
+  net_profit: number
+  commission: number
+  swap: number
+  profit_gross: number
+  balance_after: number
+  history_id?: string
   type: string
   opentime: string
-  volume: number
-  symbol: string
   PnL: number
   pips: number
   duration: number
-  history_id: string
 }
 
 interface XY<TX = string | number, TY = string | number> {
@@ -50,6 +55,10 @@ interface PerformanceSummary {
   total_fees: number
   profitable_trades: number
   losing_trades: number
+  avg_profit_per_trade: number
+  avg_profit_per_win: number
+  avg_loss_per_loss: number
+  avg_rrr: number
   best_trade: {
     symbol: string
     side: string
@@ -100,6 +109,7 @@ interface TimeAnalysis {
 }
 
 interface ListDataProps {
+  today_balance: number
   total_trades: number
   consistency_score: number
   abs_most_result_day: number
@@ -178,7 +188,6 @@ interface symbolAnalysis {
   losing_trades: number
   win_rate: number
 }
-
 interface TransactionItemProps {
   SymbolName: string
   TradeType: number
@@ -373,7 +382,6 @@ const AccountLiveMetriX: React.FC = () => {
       setListDataChart(res.data)
     }
   }
-
   function formatDateToDayMonthShort(dateStr: string): string {
     const date = new Date(dateStr);
 
@@ -467,60 +475,73 @@ const AccountLiveMetriX: React.FC = () => {
   const statChartItems: CollapseProps['items'] = [
     {
       key: '1',
-
-      label:
+      label: (
         <div className="w-full">
           <p className="text-left text-[16px] m-0 font-semibold text-content-primary">
-            Stats
+            Trading Statistics
           </p>
-        </div>,
-
-      children:
-        <div className="grid grid-cols-2 gap-1 md:grid-cols-3 lg:grid-cols-4  w-full">
+        </div>
+      ),
+      children: (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 w-full">
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Balance</div>
-              <div className="!text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? Number(listDataChart.params.balance_size).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'} $</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Balance</div>
+              <div className="text-sm font-semibold text-green-600">
+                {listDataChart ? `$${Number(listDataChart.params.balance_size).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'N/A'}
+              </div>
             </div>
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Trades</div>
-              <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? Number(listDataChart.params.avg_trades) : '-'}</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Avg Trades</div>
+              <div className="text-sm font-semibold text-blue-600">
+                {listDataChart ? Number(listDataChart.params.avg_trades) : 'N/A'}
+              </div>
             </div>
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Win rate</div>
-              <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? (Number(listDataChart.params.winrate) * 100).toFixed(2) : '-'} %</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Win Rate</div>
+              <div className="text-sm font-semibold text-green-600">
+                {listDataChart ? `${(Number(listDataChart.params.winrate) * 100).toFixed(2)}%` : 'N/A'}
+              </div>
             </div>
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Profitable</div>
-              <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? Number(listDataChart.params.avg_profitable).toFixed(2) : '-'} $</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Avg Profitable</div>
+              <div className="text-sm font-semibold text-green-600">
+                {listDataChart ? `$${Number(listDataChart.params.avg_profitable).toFixed(2)}` : 'N/A'}
+              </div>
             </div>
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Loss</div>
-              <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-danger">{listDataChart ? (listDataChart.params.avg_loss).toFixed(2) : '-'} $</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Avg Loss</div>
+              <div className="text-sm font-semibold text-red-600">
+                {listDataChart ? `$${Number(listDataChart.params.avg_loss).toFixed(2)}` : 'N/A'}
+              </div>
             </div>
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg RRR</div>
-              <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? Number(listDataChart.params.avg_rr).toFixed(2) : '-'}</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Avg RRR</div>
+              <div className="text-sm font-semibold text-green-600">
+                {listDataChart ? Number(listDataChart.params.avg_rr).toFixed(2) : 'N/A'}
+              </div>
             </div>
           </div>
           <div className="px-2 pb-2 md:px-3 w-full">
-            <div className="flex justify-between items-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="flex items-center text-center text-labels-small text-content-tertiary">Avg Risk Percent</div>
-              <div className="text-center font-poppins text-[14px] font-semibold leading-6 text-functional-success">{listDataChart ? (Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2) : '-'} %</div>
+            <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
+              <div className="text-sm text-gray-600 font-medium">Avg Risk %</div>
+              <div className="text-sm font-semibold text-blue-600">
+                {listDataChart ? `${(Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2)}%` : 'N/A'}
             </div>
           </div>
         </div>
-      ,
+        </div>
+      ),
     },
   ]
   return (
@@ -579,8 +600,8 @@ const AccountLiveMetriX: React.FC = () => {
           </nav>
         </div>
 
-        <div className="mb-3">
-          <div className="rounded-1 bg-background-secondary">
+        <div>
+          <div className="rounded-1 bg-background-secondary border border-gray-200">
             <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
               <div className="_mainSectionContainer_1aplf_56">
                 <div className="_itemTitleWrapper_1aplf_32 justify-between md:flex-row flex-col w-full" >
@@ -695,7 +716,6 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="share-modal__label mb-3">
                         Or share via:
                       </div>
-
                       <div id="modal_share_icons" className="d-flex gap-2">
                         <Link
                           to="#"
@@ -774,7 +794,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
               </div>
             </div>
-            <div className="relative">
+            {/* <div className="relative">
               <div className="_noScrollbar_1hzrj_37 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth">
                 <div className="ml-3 mr-3 flex gap-3 sm:ml-0 sm:mr-0">
                   <div className="mb-4 lg:mb-0">
@@ -885,9 +905,8 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
                 <div className="_shadowRight_1hzrj_59 top-[-8px] bottom-[8px] xl:bottom-[-8px] bg-gradient-to-r from-transparent via-[rgba(244,244,244,0.8)_60%] to-[rgba(244,244,244,0.95)_85%]"></div>
               </div>
+            </div> */}
             </div>
-          </div>
-          <div className="_metaTraderBanner_1na7g_14"></div>
           <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
             <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
               <div className="_mainSectionContainer_1aplf_56">
@@ -895,14 +914,12 @@ const AccountLiveMetriX: React.FC = () => {
                 <div></div>
               </div>
             </div>
-            <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-              <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-            </div>
-            <div className="relative rounded-[4px] bg-background-secondary p-[12px] lg:p-[0px]">
-              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[4px]">
+          
+            <div className="relative rounded-1 bg-background-secondary p-[12px] lg:p-[0px] border border-gray-200">
+              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
                 <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-success absolute right-[-50px] top-[-100px]"></div>
               </div>
-              <div className="grid grid-cols-1 gap-[8px] rounded-[4px] lg:block">
+              <div className="grid grid-cols-1 gap-[8px] rounded-lg lg:block">
                 <div className="_infoItem_1fok4_3">
                   <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Status:</div>
                   <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Active</div>
@@ -982,7 +999,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
               <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
             </div>
-            <div className="_chartContainer_1fqjh_3 bg-background-secondary xl:flex-grow" data-testid="final-lightweight-chart" data-sentry-component="CurrentResultsChartViewBase" data-sentry-source-file="CurrentResultsChartViewBase.tsx">
+            <div className="_chartContainer_1fqjh_3 bg-background-secondary border border-gray-200 xl:flex-grow" data-testid="final-lightweight-chart" data-sentry-component="CurrentResultsChartViewBase" data-sentry-source-file="CurrentResultsChartViewBase.tsx">
               <div className="grid grid-cols-2 gap-2 md:grid-cols-3" data-testid="current-results-cards">
                 <div data-testid="balance-card" className="flex-grow">
                   <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
@@ -1006,7 +1023,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </svg>
                     </Tooltip>
                   </div>
-                  <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                  <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
                     <span className="text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
@@ -1032,7 +1049,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </svg>
                     </Tooltip>
                   </div>
-                  <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                  <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
                     <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
@@ -1059,7 +1076,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </Tooltip>
                   </div>
 
-                  <div className="rounded-[4px] bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                  <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
                     <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </div>
                 </div>
@@ -1067,7 +1084,7 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
                 <div>
                   <div className="mb-2 truncate text-labels-medium text-content-secondary">Trading Objective Lines</div>
-                  <div className="_switchContainer_1fqjh_76 h-[40px] rounded-[4px] bg-background-tertiary p-1" data-testid="switchContainer">
+                  <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
                     <div className={`_chip_1fqjh_85 ${!isShowLine ? '_moveRight_1fqjh_93' : ''}`}></div>
                     <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>On</div>
                     <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>Off</div>
@@ -1292,17 +1309,355 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="_sectionHeaderItem_1aplf_3 _statsTitle_1na7g_62 px-3 sm:px-0">
-          <div className="_mainSectionContainer_1aplf_56">
-            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Your stats</h6></div>
-            <div></div>
-          </div>
-        </div>
         <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
           <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
         </div>
-        <div className="d-flex column-767">
-          <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
+        {/* Trading Statistics Section */}
+                {listData && (
+          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="flex items-center gap-3 mb-6">
+              <h3 className="text-headings-h6 text-content-primary">Trading Statistics Overview</h3>
+            </div>
+
+            {/* Primary Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Equity</p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Balance</p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      ${listData2?.balance ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Total Trades</p>
+                    <p className="text-lg font-semibold text-gray-900">{listData.total_trades || 0}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Win Rate</p>
+                    <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100).toFixed(1)}%</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Extended Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+             <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Profit Factor</p>
+                    <p className="text-lg font-semibold text-blue-600">
+                      {Number(listData.profit_factor).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Net Profit</p>
+                    <p className="text-lg font-semibold text-cyan-600">
+                      ${Number(listData.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Gross Profit</p>
+                    <p className="text-lg font-semibold text-green-600">
+                      ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Total Fees</p>
+                    <p className="text-lg font-semibold text-red-600">
+                      ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Profitable Trades</p>
+                    <p className="text-lg font-semibold text-green-600">{listData.performance_summary?.profitable_trades || 0}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Losing Trades</p>
+                    <p className="text-lg font-semibold text-red-600">{listData.performance_summary?.losing_trades || 0}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Lots</p>
+                    <p className="text-lg font-semibold text-yellow-600">
+                      {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center mr-3">
+                    <svg className="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Sharpe Ratio</p>
+                    <p className="text-lg font-semibold text-violet-600">
+                      {Number(listData.sharpe_ratio || 0).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Performance Metrics */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">Consistency Score</h4>
+                <div className="flex items-center justify-between">
+                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+                    <span className="text-lg font-bold text-emerald-800">
+                      {((listData.consistency_score || 0) * 100).toFixed(0)}%
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-gray-500">Performance</p>
+                    <p className={`text-sm font-medium ${(listData.consistency_score || 0) >= 0.8 ? 'text-green-600' :
+                      (listData.consistency_score || 0) >= 0.5 ? 'text-yellow-600' : 'text-red-600'
+                      }`}>
+                      {(listData.consistency_score || 0) >= 0.8 ? 'Excellent' :
+                        (listData.consistency_score || 0) >= 0.5 ? 'Good' : 'Needs Improvement'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">Risk Metrics</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Max Loss:</span>
+                    <span className="font-medium text-red-600">
+                      ${Math.abs(Number(listData.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Max Daily Loss:</span>
+                    <span className="font-medium text-red-600">
+                      ${Math.abs(Number(listData.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Expectancy:</span>
+                    <span className={`font-medium ${Number(listData.expectancy || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      ${Number(listData.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">Trading Summary</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Trading Days:</span>
+                    <span className="font-medium text-gray-900">{listData.count_trading_days || 0}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Avg Profit Per Trade:</span>
+                    <span className="font-medium text-green-600">
+                      ${Number(listData.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Avg Profit:</span>
+                    <span className="font-medium text-green-600">
+                      ${Number(listData.mean_profitable || listData.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Avg Loss:</span>
+                    <span className="font-medium text-red-600">
+                      ${Math.abs(Number(listData.mean_loss || listData.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">Trade Performance</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Best Trade:</span>
+                    <span className="font-medium text-green-600">
+                      ${Number(listData.performance_summary?.best_trade.profit || listData.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Worst Trade:</span>
+                    <span className="font-medium text-red-600">
+                      ${Math.abs(Number(listData.performance_summary?.worst_trade.loss || listData.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Avg RRR:</span>
+                    <span className="font-medium text-blue-600">
+                      {Number(listData.mean_RRR || 0).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">Advanced Metrics</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Sharpe Ratio:</span>
+                    <span className="font-medium text-violet-600">
+                      {Number(listData.sharpe_ratio || 0).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Profit Factor:</span>
+                    <span className="font-medium text-blue-600">
+                      {Number(listData.profit_factor || 0).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Total Lots:</span>
+                    <span className="font-medium text-yellow-600">
+                      {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                <h4 className="text-sm font-semibold text-gray-700 mb-3">Financial Summary</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Gross Profit:</span>
+                    <span className="font-medium text-green-600">
+                      ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Total Fees:</span>
+                    <span className="font-medium text-red-600">
+                      ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Net Profit:</span>
+                    <span className={`font-medium ${Number(listData.sum_net_profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      ${Number(listData.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="d-flex column-767" style={{ marginTop: '20px' }}>
+          <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
             <div className="_consistencyScoreContent_1l4jq_12">
               <div>
                 <div className="_consistencyScoreHeader_1l4jq_19" data-sentry-component="ScoreHeader" data-sentry-source-file="ScoreHeader.tsx">
@@ -1350,7 +1705,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <g className="subArc"><path d="M-108.424,-26.937A111.72,111.72,0,0,1,-107.915,-28.907L-86.369,-22.987A89.376,89.376,0,0,0,-86.704,-21.689Z"></path></g>
                           <g className="subArc"><path d="M-107.536,-30.287A111.72,111.72,0,0,1,-106.967,-32.24L-85.615,-25.655A89.376,89.376,0,0,0,-85.99,-24.367Z"></path></g>
                           <g className="subArc"><path d="M-106.545,-33.607A111.72,111.72,0,0,1,-105.916,-35.541L-84.778,-28.297A89.376,89.376,0,0,0,-85.193,-27.022Z"></path></g>
-                          <g className="subArc"><path d="M-105.452,-36.895A111.72,111.72,0,0,1,-104.763,-38.809L-83.86,-30.913A89.376,89.376,0,0,0,-84.314,-29.651Z"></path></g>
+                          <g className="subArc"><path d="M-105.452,-36.895A111.72,111.72,0,0,1,-104.763,-38.809L-83.86,-30.913A89.376,89.376,0,0,0,-84.314,-32.251Z"></path></g>
                           <g className="subArc"><path d="M-104.257,-40.147A111.72,111.72,0,0,1,-103.509,-42.039L-82.861,-33.499A89.376,89.376,0,0,0,-83.354,-32.251Z"></path></g>
                           <g className="subArc"><path d="M-102.962,-43.361A111.72,111.72,0,0,1,-102.155,-45.229L-81.782,-36.052A89.376,89.376,0,0,0,-82.314,-34.821Z"></path></g>
                           <g className="subArc"><path d="M-101.568,-46.533A111.72,111.72,0,0,1,-100.704,-48.375L-80.625,-38.571A89.376,89.376,0,0,0,-81.195,-37.357Z"></path></g>
@@ -1537,8 +1892,8 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
             <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-danger _consistencyScoreGradient_1l4jq_110" data-sentry-component="Gradient" data-sentry-source-file="Gradient.tsx"></div>
           </div>
-          <div className="_objectives_1na7g_42 mt-3 rounded-[4px] flex-grow-1 bg-background-secondary md:mt-0 xl:mt-0" data-testid="objectives-container" data-sentry-component="TradingObjectivesWrapper" data-sentry-source-file="TradingObjectivesWrapper.tsx">
-            <h6 className="m-0 rounded-[4px] p-3 pb-1 text-headings-h6 md:p-4">Objectives</h6>
+          <div className="_objectives_1na7g_42 mt-3 rounded-1 border border-gray-200 flex-grow-1 bg-background-secondary md:mt-0 xl:mt-0" data-testid="objectives-container" data-sentry-component="TradingObjectivesWrapper" data-sentry-source-file="TradingObjectivesWrapper.tsx">
+            <h6 className="m-0 rounded-lg p-3 pb-1 text-headings-h6 md:p-4">Objectives</h6>
             <table className="_table_11ccc_13 _tradingObjectivesTable_13r60_4">
               <thead>
                 <tr>
@@ -1554,215 +1909,250 @@ const AccountLiveMetriX: React.FC = () => {
               </thead>
               <tbody>
                 <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
-                  <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Minimum Trading Days</div></td>
+                  <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Today's permitted loss</div></td>
                   <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                    {listData && listData.count_trading_days ? listData.count_trading_days : 0}
+                    {listData && <span>${Number(listData.today_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                   </div>
                   </td>
 
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                   <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum daily loss </div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Max permitted loss </div>
                   </td>
-                  <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                  <td tabIndex={1} style={{ width: '200px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData &&
                       <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
                         <span>
-                          ${Math.abs(Number(listData?.max_daily_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_daily_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                          ${Math.abs(Number(listData?.max_permitted_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_permitted_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
                   </td>
-
-                </tr>
-                <tr className="cursor-pointer" data-testid="trading-objectives-maxLoss">
-                  <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Maximum loss</div>
-                  </td>
-                  <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                      <span>
-                        ${Math.abs(Number(listData?.max_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span> ({((Number(listData.max_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
-                  </td>
-
                 </tr>
                 <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                   <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                    <div className="text-body-small text-content-active md:text-body-medium">Profit </div>
+                    <div className="text-body-small text-content-active md:text-body-medium">Today's profit </div>
                   </td>
                   <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                     {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                      <span>{(Number(listData.sum_net_profit)) < 0 ? "-" : ""}${Math.abs(Number(listData.sum_net_profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span>{(Number(listData.net_profit_today)) < 0 ? "-" : ""}${Math.abs(Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>}
                   </td>
-
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
-        <div className="_results_1na7g_46 mt-3 rounded-[4px] bg-background-secondary md:mt-4" data-testid="results-container" data-sentry-component="Results" data-sentry-source-file="Results.tsx">
-          <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-3">
-            <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
-                Today's permitted loss
-                <Tooltip className="ml-1 text-content-secondary" title="Today's permitted loss: This is the maximum amount you are allowed to lose today based on your account rules. Exceeding this limit may result in a violation of your trading objectives.">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clipPath="url(#clip0_17_307)">
-                      <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                      <path
-                        d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                        fill="currentColor"
-                      ></path>
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                    </defs>
-                  </svg>
-                </Tooltip>
+        {/* <div className="_chartContainer_1na7g_30">
+          <div className="_chartWrapper_1na7g_30">
+            <div className="_chartHeader_1na7g_30">
+              <h6 className="_chartTitle_1na7g_30">Biểu đồ giao dịch</h6>
               </div>
-              <div className="text-center text-buttons-large text-content-primary">{listData && <span>${Number(listData.today_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
-            </div>
-            <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
-                Max permitted loss
-                <Tooltip className="ml-1 text-content-secondary" title="Max permitted loss: This is the maximum amount you are allowed to lose in total based on your account rules. Exceeding this limit may result in a violation of your trading objectives.">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clipPath="url(#clip0_17_307)">
-                      <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                      <path
-                        d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                        fill="currentColor"
-                      ></path>
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                    </defs>
-                  </svg>
-                </Tooltip>
-              </div>
-              <div className="text-center text-buttons-large text-content-primary">{listData && <span>${Number(listData.max_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
-            </div>
-            <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-              <div className="mb-1 text-center text-labels-small text-content-tertiary d-flex">
-                Today's profit
-                <Tooltip className="ml-1 text-content-secondary" title="Today's profit: This is the total profit you have made today. It is calculated based on your trading activity and can help you track your performance.">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clipPath="url(#clip0_17_307)">
-                      <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                      <path
-                        d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                        fill="currentColor"
-                      ></path>
-                      <path
-                        d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                        fill="currentColor"
-                      ></path>
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                    </defs>
-                  </svg>
-                </Tooltip>
-              </div>
-              <div className="text-center text-buttons-large text-content-primary">{listData && <span>{listData.net_profit_today < 0 ? "-" : ''}${Math.abs(Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}</div>
+            <div className="_chartContent_1na7g_30">
+              <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
             </div>
           </div>
+        </div> */}
+        {showChart1 && listData?.behavioral_analysis && (
+          <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
+                        {/* Behavioral Analysis Section */}
+            <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+              <div className="flex items-center gap-3 mb-4">
+                <h3 className="text-headings-h6 text-content-primary">Behavioral Analysis</h3>
+            </div>
+
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Rapid Fire Trades</span>
+                  <span className="text-blue-600 font-semibold">{listData.behavioral_analysis.rapid_fire_trades || 0}</span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Revenge Trades</span>
+                  <span className="text-red-600 font-semibold">{listData.behavioral_analysis.revenge_trades || 0}</span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Max Consecutive Wins</span>
+                  <span className="text-green-600 font-semibold">{listData.behavioral_analysis.max_consecutive_wins || 0}</span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Max Consecutive Losses</span>
+                  <span className="text-red-600 font-semibold">{listData.behavioral_analysis.max_consecutive_losses || 0}</span>
+                </div>
+              </div>
+
+              {/* Behavioral Flags */}
+              {listData.behavioral_analysis.behavioral_flags && (
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Behavioral Flags</h4>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                      <span className="text-sm text-gray-700">High Frequency Trading</span>
+                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                        {listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                      <span className="text-sm text-gray-700">Revenge Trading Detected</span>
+                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                        {listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                      <span className="text-sm text-gray-700">Long Losing Streaks</span>
+                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                        {listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+                        {/* Risk Management Section */}
+            <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+              <div className="flex items-center gap-3 mb-4">
+                <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
+            </div>
+
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Profit Factor</span>
+                  <span className="text-green-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+          </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Expectancy</span>
+                  <span className={`font-semibold ${listData.risk_management && Number(listData.risk_management.expectancy) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {listData.risk_management ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
         </div>
-        <div className="d-flex column-767">
-          <div className="_statistics_1na7g_54 mr-0 mt-3 md:mt-4 lg:mr-3 xl:pt-0">
-            <div className="box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
-              <h6 className="m-0 p-3 text-headings-h6 md:p-4">Statistics</h6>
-              <div className="grid grid-cols-1 gap-3 px-3 pb-3 sm:grid-cols-2 md:px-4">
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Equity</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Max Drawdown</span>
+                  <span className="text-red-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Balance</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Max Drawdown %</span>
+                  <span className="text-red-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
+                  </span>
                 </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Average Volume</span>
+                  <span className="text-blue-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
               </div>
-              <div className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Win rate</div>
-                  <div className="text-center text-buttons-large text-functional-success">{listData ? (Number(listData.win_rate) * 100).toFixed(2) : '-'} %</div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Max Volume</span>
+                  <span className="text-blue-600 font-semibold">
+                    {listData.risk_management?.max_volume ? Number(listData.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Average profit</div>
-                  <div className="text-center text-buttons-large text-functional-success"><span>${listData ? Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium">Min Volume</span>
+                  <span className="text-blue-600 font-semibold">
+                    {listData.risk_management?.min_volume ? Number(listData.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Average loss</div>
-                  <div className="text-center text-buttons-large text-functional-danger"><span>-${listData ? Number((-Number(listData.mean_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '-'}</span></div>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Number of trades</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.total_trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+              {/* Risk Sub-metrics */}
+              {listData.risk_management?.rick_metrics && (
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Risk Sub-metrics</h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700">Largest Loss</span>
+                      <span className="text-red-600 font-semibold text-sm">
+                        ${Number(listData.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Lots</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.sum_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700">Largest Win</span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        ${Number(listData.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Sharpe Ratio</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.sharpe_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700">Win/Loss Ratio</span>
+                      <span className="text-blue-600 font-semibold text-sm">
+                        {Number(listData.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary"> Average RRR </div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.mean_RRR).toFixed(2) : '-'}</div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700">Drawdown Periods</span>
+                      <span className="text-orange-600 font-semibold text-sm">
+                        {listData.risk_management.rick_metrics.drawdown_periods}
+                      </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Expectancy</div>
-                  <div className="text-center text-buttons-large text-content-primary"><span>${listData ? Number(listData.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700">Avg Drawdown Duration</span>
+                      <span className="text-orange-600 font-semibold text-sm">
+                        {Number(listData.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} days
+                      </span>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Profit factor</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData ? Number(listData.profit_factor).toFixed(2) : '-'}</div>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Net profit</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? Number(listData.performance_summary.net_profit).toFixed(2) : '-'}</div>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Gross profit</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? Number(listData.performance_summary.gross_profit).toFixed(2) : '-'}</div>
+              )}
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Total fees</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? Number(listData.performance_summary.total_fees).toFixed(2) : '-'}</div>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Profitable Trades</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? listData.performance_summary.profitable_trades : '-'}</div>
+        )}
+
+        {listData?.intradays_strategy_performance && showChart2 && (
+          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="flex items-center gap-3 mb-4">
+              <h3 className="text-headings-h6 text-content-primary">Intraday Strategy Performance</h3>
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Losing Trades</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? listData.performance_summary.losing_trades : '-'}</div>
+            <PerformanceChart data={listData.intradays_strategy_performance} />
                 </div>
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Best Trade Profit</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? Number(listData.performance_summary.best_trade.profit).toFixed(2) : '-'}</div>
+        )}
+
+        {/* Time Analysis Charts */}
+        {listData?.time_analysis && showChart3 && (
+          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="flex items-center gap-3 mb-4">
+              <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
                 </div>
+            <DashboardCharts
+              monthlyAnalysis={listData.time_analysis.monthly_analysis}
+              dailyAnalysis={listData.time_analysis.daily_analysis}
+              hourlyAnalysis={listData.time_analysis.hourly_analysis}
+            />
               </div>
-              <div className="grid gap-3 px-3 pb-4 sm:grid-cols-3 md:px-4">
-                <div className="grid justify-center rounded bg-background-primary px-2.5 py-3" data-sentry-component="StatisticCell" data-sentry-source-file="StatisticCell.tsx">
-                  <div className="mb-1 text-center text-labels-small text-content-tertiary">Best Trade Profit</div>
-                  <div className="text-center text-buttons-large text-content-primary">{listData && listData.performance_summary ? Number(listData.performance_summary.worst_trade.loss).toFixed(2) : '-'}</div>
-                </div>
-              </div>
-            </div>
+        )}
+
+        {/* Equity Curve Chart */}
+        {listData?.raw_trades && showChart4 && (
+          <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+            <div className="flex items-center gap-3 mb-4">
+              <h3 className="text-headings-h6 text-content-primary">Equity Curve</h3>
           </div>
+            <EquityCurve data={listData.raw_trades} />
+          </div>
+        )}
+
+        <div className="">
           <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 xl:pt-0">
             <div className="h-full w-full rounded bg-background-secondary" data-testid="daily-summary-container" data-sentry-component="DailySummary" data-sentry-source-file="DailySummary.tsx">
-              <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-b">
+              <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200">
                 <div className="flex items-center justify-between p-4 pb-1">
                   <div className="flex items-center gap-1">
                     <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
@@ -1835,226 +2225,24 @@ const AccountLiveMetriX: React.FC = () => {
                   </table>
                 </div>
               </div>
-
-              <div className="box-border flex max-h-[380px] w-full max-w-[573px] min-w-0 flex-col overflow-y-hidden rounded-b">
-                <div className="flex items-center justify-between mt-3 p-4 pb-1">
-                  <div className="flex items-center gap-1">
-                    <h6 className="m-0 p-0 text-headings-h6">Symbol Analysis</h6>
                   </div>
                 </div>
-                <div className="sub-title-analysis">
-                  <p>Symbol Analysis</p>
                 </div>
-                <div className="overflow-y-auto bg-white-500">
-                  <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
-                    <thead>
-                      <tr>
-                        <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">symbol</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">total_trades</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">total_profit</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">total_volume</div></div>
-                        </th>
-                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">profitable_trades</div></div>
-                        </th>
-                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">losing_trades</div></div>
-                        </th>
-                        <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">win_rate</div></div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {listData && listData.symbol_analysis?.map((item, index: number) => (<tr key={index} className="">
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.symbol}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.total_trades}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.total_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.total_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.profitable_trades}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{item.losing_trades}</div></td>
-                        <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.win_rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                      </tr>))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* <div className="_chartContainer_1na7g_30">
-          <div className="_chartWrapper_1na7g_30">
-            <div className="_chartHeader_1na7g_30">
-              <h6 className="_chartTitle_1na7g_30">Biểu đồ giao dịch</h6>
-            </div>
-            <div className="_chartContent_1na7g_30">
-              <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
-            </div>
-          </div>
-        </div> */}
 
-        {showChart1 && <div className="grid grid-cols-2 mt-4 gap-3">
-          <div className="left-block bg-background-secondary w-full h-full p-4">
-            <label className='text-xl'>Behavioral Analysis</label>
-            <div className="flex p-1">
-              <div className="basis-[65%]">rapid_fire_trades</div>
-              <div className="basis-[35%]">{listData ? listData.behavioral_analysis?.rapid_fire_trades : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">revenge_trades</div>
-              <div className="basis-[35%]">{listData ? listData.behavioral_analysis?.revenge_trades : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">max_consecutive_wins</div>
-              <div className="basis-[35%]">{listData ? listData.behavioral_analysis?.max_consecutive_wins : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">max_consecutive_losses</div>
-              <div className="basis-[35%]">{listData ? listData.behavioral_analysis?.max_consecutive_losses : '-'}</div>
-            </div>
-            <label>Behavioral Fiags</label>
-            <div className="flex p-1">
-              <div className="basis-[65%]">high_frequency_trading</div>
-              <div className="basis-[35%]">{listData && listData.behavioral_analysis?.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">revenge_trading_detected</div>
-              <div className="basis-[35%]">{listData && listData.behavioral_analysis?.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">long_losing_streaks</div>
-              <div className="basis-[35%]">{listData && listData.behavioral_analysis?.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}</div>
-            </div>
-          </div>
-          <div className="right-block bg-background-secondary w-full h-full p-4">
-            <label className='text-xl'>Risk Management</label>
-            <div className="flex p-1">
-              <div className="basis-[65%]">profit_factor</div>
-              <div className="basis-[35%]">{listData && listData.risk_management ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">expectancy</div>
-              <div className="basis-[35%]">{listData && listData.risk_management ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">max_drawdown</div>
-              <div className="basis-[35%]">{listData && listData.risk_management ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">max_drawdown_percent</div>
-              <div className="basis-[35%]">{listData && listData.risk_management ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}4</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">average_volume</div>
-              <div className="basis-[35%]">{listData && listData.risk_management ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">max_volume</div>
-              <div className="basis-[35%]">{listData ? listData.risk_management?.max_volume : '-'}</div>
-            </div><div className="flex p-1">
-              <div className="basis-[65%]">min_volume</div>
-              <div className="basis-[35%]">{listData ? listData.risk_management?.min_volume : '-'}</div>
-            </div>
-            <label>Rick Sub-metrics</label>
-            <div className="flex p-1">
-              <div className="basis-[65%]">largest_loss</div>
-              <div className="basis-[35%]">-7300.4</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">largest_win</div>
-              <div className="basis-[35%]">10586</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">win_lose_ratio</div>
-              <div className="basis-[35%]">1.17</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">drawdown_periods</div>
-              <div className="basis-[35%]">67</div>
-            </div>
-            <div className="flex p-1">
-              <div className="basis-[65%]">avg_drawdown_duration</div>
-              <div className="basis-[35%]">20.1</div>
-            </div>
-          </div>
-        </div>}
-
-        <div className="bg-background-secondary mt-4 p-4">
-          <label htmlFor="" className='text-xl mb-4'>Intraday Strategy Perfomance</label>
-          {listData && showChart2 && <PerformanceChart data={listData.intradays_strategy_performance} />}
-        </div>
-
-        <div className="">
-          {listData && showChart3 && listData.time_analysis && <DashboardCharts monthlyAnalysis={listData.time_analysis.monthly_analysis} dailyAnalysis={listData.time_analysis.daily_analysis} hourlyAnalysis={listData.time_analysis.hourly_analysis} />}
-
-          {listData && showChart4 && listData.raw_trades && <EquityCurve data={listData.raw_trades} />}
-        </div>
-
-        {
-          listDataChart && <div className="flex flex-col mt-5 bg-white py-6 px-4 gap-2 items-center">
-            <div className="flex w-full items-center justify-between relative px-4">
-              <h6 className="m-0 text-left text-headings-h6 ">Trading Chart</h6>
-            </div>
-            <ConfigProvider
-              theme={{
-                components: {
-                  Tabs: {
-                    inkBarColor: '#E9B460',
-                    itemActiveColor: '#E9B460',
-                    itemHoverColor: '#E9B460',
-                    itemSelectedColor: '#E9B460',
-                  }
-                },
-              }}
-            >
-              <Tabs defaultActiveKey="1" items={tabChart} className='w-full' />
-            </ConfigProvider>
-            {/* <div className="basis-[40%] box-border flex min-h-[380px] w-full min-w-0 flex-col rounded bg-background-secondary" data-testid="statistics-container">
-              <h6 className="m-0 p-3 text-headings-h6 md:p-4">Stats</h6>
-              
-            </div> */}
-            <ConfigProvider
-              theme={{
-                components: {
-                  Collapse: {
-                    headerPadding: '0px 16px',
-                  },
-                },
-              }}
-            >
-              <Collapse defaultActiveKey={['1']} ghost items={statChartItems}
-                className="w-full"
-
-                expandIcon={({ isActive }) => <DownOutlined rotate={isActive ? 180 : 0} />}
-              />
-            </ConfigProvider>
-          </div>
-        }
-
-
-        <div className="_closedTrades_1na7g_30">
+        <div className="_closedTrades_1na7g_30 rounded-lg" style={{ paddingTop: '20px' }}>
           <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
             <div dir="ltr" data-orientation="horizontal" data-sentry-element="Tabs.Root" data-sentry-source-file="ComponentsRootProvider.tsx">
               <div role="group" dir="ltr" data-sentry-element="ToggleGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
-                <div className="flex flex-col" data-testid="closed-trades-container">
-                  <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
-                    <div className="_mainSectionContainer_1aplf_56">
-                      <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Trading journal</h6></div>
-                      <div></div>
-                    </div>
-                  </div>
+                <div className="flex flex-col border border-gray-200 rounded-1" data-testid="closed-trades-container">
                   <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
                     <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                   </div>
                   <div className="border-0 border-b border-solid border-separators-primary bg-background-secondary">
                     <div className="_tabContainer_1dcxo_29" data-sentry-component="PrimaryItemTabs" data-sentry-source-file="PrimaryItemTabs.tsx">
+                      <div className="_mainSectionContainer_1aplf_56">
+                        <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6" style={{ paddingTop: '20px' }}>Trading journal</h6></div>
+                        <div></div>
+                      </div>
                       <div className="_tabListWrapper_1dcxo_65">
                         <div role="tablist" aria-orientation="horizontal" className="_tabList_1dcxo_65" data-sentry-element="Tabs.List" data-sentry-source-file="PrimaryItemTabs.tsx" tabIndex={0} data-orientation="horizontal" style={{ outline: 'none' }}>
                           <div>
@@ -2257,100 +2445,35 @@ const AccountLiveMetriX: React.FC = () => {
                         <table className="_table_11ccc_13">
                           <thead>
                             <tr>
-                              <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
-                                <div
-                                  className="flex items-center gap-[4px] text-content-tertiary underline"
-                                  role="button"
-                                  aria-expanded="false"
-                                  aria-controls="radix-«r6s»"
-                                  data-sentry-element="Popover.Trigger"
-                                  data-sentry-source-file="FilterPopover.tsx"
-                                >
-                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Command</span></div>
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
-                                    <path
-                                      d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
-                                      fill="currentColor"
-                                    ></path>
-                                    <path
-                                      d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
-                                      fill="currentColor"
-                                    ></path>
-                                    <path
-                                      d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
-                                      fill="currentColor"
-                                    ></path>
-                                  </svg>
-                                </div>
+                              <th colSpan={1} style={{ width: '160px', minWidth: '160px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Close Time</div>
                               </th>
-                              <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Open</div>
+                              <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Symbol</div>
                               </th>
-                              <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
-                                <div
-                                  className="flex items-center gap-[4px] text-content-tertiary underline"
-                                  role="button"
-                                  aria-expanded="false"
-                                  aria-controls="radix-«r6t»"
-                                  data-state="closed"
-                                  data-sentry-element="Popover.Trigger"
-                                  data-sentry-source-file="FilterPopover.tsx"
-                                >
-                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Volume</span></div>
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
-                                    <path
-                                      d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
-                                      fill="currentColor"
-                                    ></path>
-                                    <path
-                                      d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
-                                      fill="currentColor"
-                                    ></path>
-                                    <path
-                                      d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
-                                      fill="currentColor"
-                                    ></path>
-                                  </svg>
-                                </div>
+                              <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Side</div>
                               </th>
-                              <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
-                                <div
-                                  className="flex items-center gap-[4px] text-content-tertiary underline"
-                                  role="button"
-                                  aria-expanded="false"
-                                  aria-controls="radix-«r6u»"
-                                  data-state="closed"
-                                  data-sentry-element="Popover.Trigger"
-                                  data-sentry-source-file="FilterPopover.tsx"
-                                >
-                                  <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><span className="">Code</span></div>
-                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="">
-                                    <path
-                                      d="M20.3333 3.66663H3.66667C3.22464 3.66663 2.80072 3.84222 2.48816 4.15478C2.17559 4.46734 2 4.89127 2 5.33329C2 5.77532 2.17559 6.19924 2.48816 6.5118C2.80072 6.82436 3.22464 6.99996 3.66667 6.99996H20.3333C20.7754 6.99996 21.1993 6.82436 21.5118 6.5118C21.8244 6.19924 22 5.77532 22 5.33329C22 4.89127 21.8244 4.46734 21.5118 4.15478C21.1993 3.84222 20.7754 3.66663 20.3333 3.66663Z"
-                                      fill="currentColor"
-                                    ></path>
-                                    <path
-                                      d="M17 10.3333H7C6.55797 10.3333 6.13405 10.5089 5.82149 10.8215C5.50893 11.134 5.33333 11.558 5.33333 12C5.33333 12.442 5.50893 12.8659 5.82149 13.1785C6.13405 13.4911 6.55797 13.6667 7 13.6667H17C17.442 13.6667 17.8659 13.4911 18.1785 13.1785C18.4911 12.8659 18.6667 12.442 18.6667 12C18.6667 11.558 18.4911 11.134 18.1785 10.8215C17.8659 10.5089 17.442 10.3333 17 10.3333Z"
-                                      fill="currentColor"
-                                    ></path>
-                                    <path
-                                      d="M13.6667 17H10.3333C9.89131 17 9.46738 17.1756 9.15482 17.4882C8.84226 17.8007 8.66667 18.2246 8.66667 18.6667C8.66667 19.1087 8.84226 19.5326 9.15482 19.8452C9.46738 20.1577 9.89131 20.3333 10.3333 20.3333H13.6667C14.1087 20.3333 14.5326 20.1577 14.8452 19.8452C15.1577 19.5326 15.3333 19.1087 15.3333 18.6667C15.3333 18.2246 15.1577 17.8007 14.8452 17.4882C14.5326 17.1756 14.1087 17 13.6667 17Z"
-                                      fill="currentColor"
-                                    ></path>
-                                  </svg>
-                                </div>
+                              <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
                               </th>
-                              <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">PnL</div>
+                              <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Net Profit</div>
                               </th>
-                              <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Pips</div>
+                              {/* <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Commission</div>
                               </th>
-                              <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Duration</div>
+                              <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Swap</div>
+                              </th> */}
+                              <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Gross Profit</div>
                               </th>
-                              <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"></div>
+                              <th colSpan={1} style={{ width: '160px', minWidth: '140px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Balance After</div>
+                              </th>
+                              <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
+                                <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
                               </th>
                             </tr>
                           </thead>
@@ -2415,7 +2538,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div>
                                     <div className="grip gap-1 border-0 border-b-[1px] border-solid border-separators-primary p-3">
                                       <span className="text-labels-medium text-content-secondary">PnL</span>
-                                      <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
+                                      <div className="flex items-center justify-center rounded-lg bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                         <span className="text-functional-success">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>$0.07</span></span>
                                         </span>
@@ -2426,22 +2549,21 @@ const AccountLiveMetriX: React.FC = () => {
                                     <div className="flex gap-2 p-3">
                                       <div className="w-full">
                                         <span className="text-labels-medium text-content-secondary">Pips</span>
-                                        <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
+                                        <div className="flex items-center justify-center rounded-lg bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span className="text-functional-success">1.1</span>
                                         </div>
                                       </div>
                                       <div className="w-full">
                                         <span className="text-labels-medium text-content-secondary">Time</span>
-                                        <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
+                                        <div className="flex items-center justify-center rounded-lg bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:06</span></span>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
-
                                   {isShowTrade && (
                                     <div className="m-3 mt-0">
-                                      <div className="mb-3 rounded-[4px] bg-background-primary px-4 py-3 xl:py-6">
+                                      <div className="mb-3 rounded-lg bg-background-primary px-4 py-3 xl:py-6">
                                         <div className="_tradeSections_1jkqp_16">
                                           <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
                                             <div className="flex items-center gap-1 pb-[10px]">
@@ -2730,7 +2852,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   <div>
                                     <div className="grip gap-1 border-0 border-b-[1px] border-solid border-separators-primary p-3">
                                       <span className="text-labels-medium text-content-secondary">PnL</span>
-                                      <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
+                                      <div className="flex items-center justify-center rounded-lg bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                         <span className="text-functional-danger">
                                           <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-$7.34</span></span>
                                         </span>
@@ -2741,13 +2863,13 @@ const AccountLiveMetriX: React.FC = () => {
                                     <div className="flex gap-2 p-3">
                                       <div className="w-full">
                                         <span className="text-labels-medium text-content-secondary">Pips</span>
-                                        <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
+                                        <div className="flex items-center justify-center rounded-lg bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span className="text-functional-danger">-73.4</span>
                                         </div>
                                       </div>
                                       <div className="w-full">
                                         <span className="text-labels-medium text-content-secondary">Time</span>
-                                        <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
+                                        <div className="flex items-center justify-center rounded-lg bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium" data-sentry-component="BoxValueCell" data-sentry-source-file="BoxValueCell.tsx">
                                           <span><span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">13:43:24</span></span>
                                         </div>
                                       </div>
@@ -2755,7 +2877,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   </div>
                                   {isShowTrade1 && (
                                     <div className="m-3 mt-0">
-                                      <div className="mb-3 rounded-[4px] bg-background-primary px-4 py-3 xl:py-6">
+                                      <div className="mb-3 rounded-lg bg-background-primary px-4 py-3 xl:py-6">
                                         <div className="_tradeSections_1jkqp_16">
                                           <div data-sentry-component="DetailSectionWrapper" data-sentry-source-file="DetailSectionWrapper.tsx">
                                             <div className="flex items-center gap-1 pb-[10px]">

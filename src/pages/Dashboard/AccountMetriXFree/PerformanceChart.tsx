@@ -6,10 +6,11 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   Legend,
   ResponsiveContainer,
   LabelList,
+  ReferenceLine,
 } from 'recharts';
 
 interface dataProp {
@@ -55,10 +56,43 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
     return Number.isFinite(n) ? +(n * 100).toFixed(2) : 0; // trả về number
   };
 
+  const numberWithPct = (v: number) => `${Number(v).toFixed(2)}%`;
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      const monthly = payload.find((p: any) => p.dataKey === 'index_m_rt');
+      const cumulative = payload.find((p: any) => p.dataKey === 'index_m_cumprod');
+      return (
+        <div style={{
+          background: 'rgba(255,255,255,0.98)',
+          border: '1px solid #e5e7eb',
+          boxShadow: '0 6px 20px rgba(0,0,0,0.08)',
+          borderRadius: 8,
+          padding: '10px 12px',
+          minWidth: 180,
+        }}>
+          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>Date</div>
+          <div style={{ fontWeight: 600, color: '#111827', marginBottom: 8 }}>{label}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: '#1677ff' }} />
+            <span style={{ fontSize: 12, color: '#374151', flex: 1 }}>Monthly Return</span>
+            <span style={{ fontWeight: 600, color: '#111827' }}>{monthly ? numberWithPct(monthly.value) : '-'}</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: '#ef4444' }} />
+            <span style={{ fontSize: 12, color: '#374151', flex: 1 }}>Cumulative Return</span>
+            <span style={{ fontWeight: 600, color: '#111827' }}>{cumulative ? numberWithPct(cumulative.value) : '-'}</span>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  };
+
   useEffect(() => {
     const res = data?.map((item: any) => ({
       close_time: formatDate(item.close_time),
-      index_m_rt: (Number(item.index_m_rt) * 100).toFixed(2),
+      index_m_rt: +(Number(item.index_m_rt) * 100).toFixed(2),
       index_m_cumprod: toPct2(item.index_m_cumprod),
     }))
 
@@ -66,53 +100,83 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
   }, [data])
 
   return (
-    <ResponsiveContainer width="100%" height={400}>
-      <ComposedChart data={finalData}>
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="close_time" />
-        <YAxis yAxisId="left" tickFormatter={(value) => `${value}%`} label={{ value: "Monthly Return %", angle: -90, position: "insideLeft" }} />
-        <YAxis yAxisId="right" tickFormatter={(value) => `${value}%`} orientation="right" label={{ value: "Cumulative Return %", angle: -90, position: "insideRight" }} />
-        <Tooltip />
-
-        {/* Legend trong chart */}
-        <Legend
-          layout="vertical"
-          align="left"
-          verticalAlign="top"
-          wrapperStyle={{
-            position: 'absolute',
-            top: 20,
-            left: 20,
-            backgroundColor: 'rgba(255,255,255,0.8)',
-            borderRadius: 6,
-            padding: '6px 10px',
-            fontSize: 12,
-          }}
-        />
-
-        {/* Bar: Monthly % */}
-        <Bar name="Monthly %" yAxisId="left" dataKey="index_m_rt" fill="#1677ff">
-          <LabelList dataKey="index_m_rt" position="top" formatter={(val: number) => `${val}%`} />
-        </Bar>
-
-        {/* Line: Cumulative % */}
-        <Line
-          name="Cumulative %"
-          yAxisId="right"
-          type="monotone"
-          dataKey="index_m_cumprod"
-          stroke="red"
-          dot={{ r: 4, fill: 'red' }}
-        >
-          <LabelList
-            dataKey="index_m_cumprod"
-            position="top"
-            dy={-10}
-            formatter={(val: number) => `${val}%`}
-            style={{ fill: "red" }}
-          />
-        </Line>
-      </ComposedChart>
-    </ResponsiveContainer>
+    <div style={{ width: '100%', height: 420 }}>
+      {(!finalData || finalData.length === 0) ? (
+        <div style={{
+          height: 400,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#6b7280',
+          background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+          border: '1px solid #e5e7eb',
+          borderRadius: 8,
+        }}>
+          No data available
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={400}>
+          <ComposedChart data={finalData} margin={{ top: 24, right: 24, bottom: 30, left: 12 }}>
+            <defs>
+              <linearGradient id="gradMonthly" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#60a5fa" stopOpacity={0.9} />
+                <stop offset="100%" stopColor="#1d4ed8" stopOpacity={0.8} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+            <XAxis dataKey="close_time" tick={{ fontSize: 12, fill: '#6b7280', dy: 8 }} axisLine={{ stroke: '#e5e7eb' }} tickLine={{ stroke: '#e5e7eb' }} />
+            <YAxis
+              yAxisId="left"
+              tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
+              label={{ value: 'Monthly Return %', angle: -90, position: 'insideLeft', offset: 10, fill: '#6b7280' }}
+              tick={{ fontSize: 12, fill: '#6b7280' }}
+              axisLine={{ stroke: '#e5e7eb' }}
+              tickLine={{ stroke: '#e5e7eb' }}
+            />
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
+              label={{ value: 'Cumulative Return %', angle: -90, position: 'insideRight', offset: 10, fill: '#6b7280' }}
+              tick={{ fontSize: 12, fill: '#6b7280' }}
+              axisLine={{ stroke: '#e5e7eb' }}
+              tickLine={{ stroke: '#e5e7eb' }}
+            />
+            <ReferenceLine yAxisId="left" y={0} stroke="#9ca3af" strokeDasharray="4 4" />
+            <RechartsTooltip content={<CustomTooltip />} />
+            <Legend
+              verticalAlign="top"
+              align="right"
+              wrapperStyle={{
+                paddingBottom: 8,
+                fontSize: 12,
+                transform: 'translateY(-10px)',
+              }}
+            />
+            <Bar name="Monthly %" yAxisId="left" dataKey="index_m_rt" fill="url(#gradMonthly)" radius={[6, 6, 0, 0]}>
+              <LabelList dataKey="index_m_rt" position="top" formatter={(val: number) => `${val}%`} style={{ fill: '#111827', fontWeight: 600, fontSize: 11 }} />
+            </Bar>
+            <Line
+              name="Cumulative %"
+              yAxisId="right"
+              type="monotone"
+              dataKey="index_m_cumprod"
+              stroke="#ef4444"
+              strokeWidth={2}
+              dot={{ r: 3, fill: '#ef4444', stroke: '#ef4444' }}
+              activeDot={{ r: 4 }}
+            >
+              <LabelList
+                dataKey="index_m_cumprod"
+                position="top"
+                dy={-10}
+                formatter={(val: number) => `${val}%`}
+                style={{ fill: '#ef4444', fontWeight: 600, fontSize: 11 }}
+              />
+            </Line>
+          </ComposedChart>
+        </ResponsiveContainer>
+      )}
+    </div>
   );
 }
