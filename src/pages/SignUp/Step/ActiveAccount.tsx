@@ -53,16 +53,16 @@ const ActiveAccount: React.FC<ActiveAccountProps> = ({
     <div className="wallet-setup-step flex flex-col items-center justify-center min-h-[400px] text-center">
       {/* Success Icon */}
       <div className="mb-8">
-        <CheckCircleOutlined className="text-8xl text-green-500 mb-4" />
+        <CheckCircleOutlined className="text-8xl !text-green-500" />
       </div>
 
       {/* Success Message */}
-      <div className="mb-8">
-        <Title level={2} className="!text-white !mb-4 !font-bold">
-          Bước cuối cùng: Kích hoạt tài khoản
+      <div className="mb-4">
+        <Title level={2} className="!text-white !mb-2 !font-bold">
+          Last step - Account Activated!
         </Title>
-        <Text className="text-gray-300 text-lg block leading-relaxed">
-          Tài khoản của bạn đã được khởi tạo
+        <Text className="!text-gray-300 text-lg block leading-relaxed">
+          Your account has been created successfully.
         </Text>
       </div>
 
@@ -74,12 +74,12 @@ const ActiveAccount: React.FC<ActiveAccountProps> = ({
           onClick={handleComplete}
           className="w-full h-14 bg-green-500 hover:bg-green-600 border-green-500 hover:border-green-600 text-white font-semibold text-lg rounded-lg"
         >
-          ĐI ĐẾN TÀI KHOẢN CỦA BẠN
+          GO TO YOUR ACCOUNT
         </Button>
         
         {countdown > 0 && (
-          <Text className="text-gray-400 text-sm mt-3 block">
-            Tự động chuyển hướng sau {countdown} giây...
+          <Text className="!text-gray-400 text-sm mt-3 block">
+            Redirecting in {countdown} seconds...
           </Text>
         )}
       </div>

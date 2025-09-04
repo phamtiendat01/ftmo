@@ -3,7 +3,9 @@ import './style.scss'
 import { mixPostV1 } from 'services/mixin'
 import Layout from 'Layout'
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRightOutlined, LinkOutlined } from "@ant-design/icons";
+
 
 const Numerology = () => {
 
@@ -11,6 +13,7 @@ const Numerology = () => {
   const [getBirth, setGetBirth] = useState<string>('')
   const [dataList, getDataList] = useState<any>()
   const [today, setToday] = useState<string>('')
+  const navigate = useNavigate();
 
   const SvgExample = React.lazy(() => import("./SVGExample"));
 
@@ -112,7 +115,7 @@ const Numerology = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                       </svg>
                     </label>
-                    <span>RIdentify the strengths to amplify & the weaknesses to adjust for sustainable success.</span>
+                    <span>Identify the strengths to amplify & the weaknesses to adjust for sustainable success.</span>
                   </li>
                 </ul>
                 {/* <div className="title-form">Online Numerology Lookup</div> */}
@@ -143,6 +146,25 @@ const Numerology = () => {
                   </button>
                 </div> */}
               </div>
+              <div className="mt-8 flex flex-col gap-4">
+                <div
+                  className="flex items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,rgba(131,58,180,1)_0%,rgba(253,29,29,1)_50%,rgba(252,176,69,1)_100%)] px-6 py-3 text-xs font-semibold text-white shadow-lg"
+                >
+                  Click on the numbers to discover your own Trading DNA Code
+                  <ArrowRightOutlined className="text-lg" />
+                </div>
+                
+                <button
+                  className="flex items-center justify-center gap-2 rounded-full border-2 border-blue-400 px-6 py-3 text-lg font-semibold text-blue-500 hover:bg-blue-500 hover:!text-white transition-all duration-300"
+                  onClick={() => {
+                    navigate('/accounts-overview/#recommendation');
+                  }}
+                >
+                  <LinkOutlined className="text-xl" />
+                  Go to Recommendation
+                </button>
+              </div>
+
             </div>
 
             <div className="right-block">

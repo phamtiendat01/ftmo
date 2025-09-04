@@ -28,7 +28,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 cx={75}
                 cy={75}
                 r={74}
-                stroke="black"
+                stroke="currentColor"
                 fill="none"
                 strokeWidth={2}
               />
@@ -59,7 +59,7 @@ export default function SvgExample(props: SvgExampleProp) {
                   cx={75}
                   cy={75}
                   r={74}
-                  stroke="black"
+                  stroke="currentColor"
                   fill="none"
                   strokeWidth={2}
                 />
@@ -73,7 +73,7 @@ export default function SvgExample(props: SvgExampleProp) {
                   cx={75}
                   cy={75}
                   r={74}
-                  stroke="black"
+                  stroke="currentColor"
                   fill="none"
                   strokeWidth={2}
                 />
@@ -87,7 +87,7 @@ export default function SvgExample(props: SvgExampleProp) {
                   cx={75}
                   cy={75}
                   r={74}
-                  stroke="black"
+                  stroke="currentColor"
                   fill="none"
                   strokeWidth={2}
                 />
@@ -99,7 +99,7 @@ export default function SvgExample(props: SvgExampleProp) {
           <div className="curve-item">
             <svg width="90%" height="200" viewBox="0 0 600 200">
               <path d="M 0 150 A 500 500 0 0 1 600 150"
-                stroke="black" strokeWidth="1" fill="none" />
+                stroke="currentColor" strokeWidth="1" fill="none" />
             </svg>
           </div>
           <div className="wave-item">
@@ -114,7 +114,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 Q265,25 290,50
                 Q315,75 340,50
                 Q365,25 390,50
-              " stroke="black" strokeWidth="1" fill="transparent" />
+              " stroke="currentColor" strokeWidth="1" fill="transparent" />
             </svg>
             <div className="infor-wave">
               <div className="text-info">
@@ -154,13 +154,13 @@ export default function SvgExample(props: SvgExampleProp) {
           <p className="last-line" />
         </div>
         <div className="third-circle">
-          <div className="wrap-circle">
+          <div className="wrap-circle !cursor-pointer">
             {dataList && <svg viewBox="0 0 150 150" onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}>
               <circle
                 cx={75}
                 cy={75}
                 r={74}
-                stroke="black"
+                stroke="currentColor"
                 fill="none"
                 strokeWidth={2}
               />
@@ -174,7 +174,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 cx={75}
                 cy={75}
                 r={74}
-                stroke="black"
+                stroke="currentColor"
                 fill="none"
                 strokeWidth={2}
               />
@@ -188,7 +188,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 cx={75}
                 cy={75}
                 r={74}
-                stroke="black"
+                stroke="currentColor"
                 fill="none"
                 strokeWidth={2}
               />
@@ -203,7 +203,7 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="wrap-half-circle">
           <svg width="200" height="180" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="black" strokeWidth="3" />
+            <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="currentColor" strokeWidth="3" />
           </svg>
           <p>Thiếu</p>
           <div className="wrap-numbers">
@@ -215,7 +215,7 @@ export default function SvgExample(props: SvgExampleProp) {
         <div className="third-connect-line">
           <p />
           <svg width="180" height="120" xmlns="http://www.w3.org/2000/svg">
-            <path d="M 10 120 Q 90 50, 180 120" stroke="black" fill="none" strokeWidth="1" />
+            <path d="M 10 120 Q 90 50, 180 120" stroke="currentColor" fill="none" strokeWidth="1" />
           </svg>
         </div>
         <div className="fourth-circle">
@@ -229,7 +229,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 cx={75}
                 cy={75}
                 r={74}
-                stroke="black"
+                stroke="currentColor"
                 fill="none"
                 strokeWidth={2}
               />
@@ -246,7 +246,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 cx={75}
                 cy={75}
                 r={74}
-                stroke="black"
+                stroke="currentColor"
                 fill="none"
                 strokeWidth={2}
               />
@@ -272,7 +272,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 S475,20 500,35
               "
                 fill="none"
-                stroke="black"
+                stroke="currentColor"
                 strokeWidth="1"
               />
             </svg>
