@@ -200,7 +200,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
 
         if (res2.status) {
           localStorage.setItem('user', JSON.stringify(res.data))
-          setCurrentStep(3);
+          setCurrentStep(2);
         }
       } else {
         toast.error('Updated account information failed', {

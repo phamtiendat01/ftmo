@@ -1,3 +1,4 @@
+import { Tooltip } from "antd";
 import { useNavigate } from "react-router-dom";
 
 interface SvgExampleProp {
@@ -35,14 +36,20 @@ export default function SvgExample(props: SvgExampleProp) {
             </svg>}
             {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('maturity', dataList.numerology_indices.maturity.number)}>{dataList.numerology_indices.maturity.number}</p>}
           </div>
-          <p className="first-title">Maturity</p>
+            <Tooltip title="The ability to stay strong and adapt throughout trading years.">
+              <p className="first-title">RI</p>
+            </Tooltip>
           <div className="slit-first-circlee">
             <div className="block-item">
-              <p>CB</p>
+              <Tooltip title="The ability to handle drawdowns and crises.">
+                <p className="first-title">CMI</p>
+              </Tooltip>
               <p>{dataList.numerology_indices.balance.number}</p>
             </div>
             <div className="block-item">
-              <p>TDLT</p>
+              <Tooltip title="Rational bandwidth in decision-making: the extent to which one relies on reasoning rather than emotions or the crowd.">
+                <p className="first-title">ARI</p>
+              </Tooltip>
               <p>{dataList.numerology_indices.rational_thinking.number}</p>
             </div>
           </div>
@@ -64,7 +71,8 @@ export default function SvgExample(props: SvgExampleProp) {
                   strokeWidth={2}
                 />
               </svg>}
-              <p>ĐĐ</p>
+              {/* check */}
+              <p>PPA</p>
               {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)}>{dataList.numerology_indices.life_path.number}</span>}
             </div>
             <div className="special-item">
@@ -78,7 +86,9 @@ export default function SvgExample(props: SvgExampleProp) {
                   strokeWidth={2}
                 />
               </svg>}
-              <p>LK</p>
+              <Tooltip title="How well the long-term path matches current core strengths → showing how sustainable the chosen trading style is.">
+                <p className="first-title">PPAI</p>
+              </Tooltip>
               {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)}>{dataList.numerology_indices.link_connection.number}</span>}
             </div>
             <div className="avg-item">
@@ -92,7 +102,9 @@ export default function SvgExample(props: SvgExampleProp) {
                   strokeWidth={2}
                 />
               </svg>}
-              <p>Mission</p>
+              <Tooltip title="Core trading abilities and style → showing where the trader has the strongest edge.">
+                <p className="first-title">SPI</p>
+              </Tooltip>
               {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)}>{dataList.numerology_indices.life_purpose.number}</span>}
             </div>
           </div>
@@ -118,8 +130,12 @@ export default function SvgExample(props: SvgExampleProp) {
             </svg>
             <div className="infor-wave">
               <div className="text-info">
-                <p>C:</p>
-                <p>TT:</p>
+                <Tooltip title="Cycles of growth and challenges in a trading career.">
+                  <p className="first-title">TCI:</p>
+                </Tooltip>
+                <Tooltip title="Measuring how hard it is to stay disciplined and behave correctly when markets change → spotting the bottlenecks to design proper challenges and coaching.">
+                  <p className="first-title">BCI:</p>
+                </Tooltip>
               </div>
               <div className="wrap-number-info">
                 <div className="text-info">
@@ -166,7 +182,9 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>}
             {dataList && <p onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}>{dataList.numerology_indices.birth_day.number}</p>}
-            <span>Birthday</span>
+            <Tooltip title="Natural trading edge (sharpness, intuition, reaction speed)">
+              <span className="first-title">NEI</span>
+            </Tooltip>
           </div>
           <div className="wrap-circle">
             {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}>
@@ -180,7 +198,9 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>}
             {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}>{dataList.numerology_indices.soul.number}</p>}
-            <span className="span-nth-second">Soul</span>
+            <Tooltip title="Sources of motivation and the level of emotional discipline in trading.">
+              <span className="span-nth-second">EDI</span>
+            </Tooltip>
           </div>
           <div className="wrap-circle">
             {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}>
@@ -194,7 +214,9 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>}
             {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}>{dataList.numerology_indices.personality.number}</p>}
-            <span>Nhân cách</span>
+             <Tooltip title="How a trader is recognized in the market → their style and unique mark.">
+              <span className="first-title">MPI</span>
+            </Tooltip> 
           </div>
         </div>
         <div className="name-birth-info">
@@ -205,7 +227,9 @@ export default function SvgExample(props: SvgExampleProp) {
           <svg width="200" height="180" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
             <path d="M10,160 A90,90 0 0,1 190,160 L140,160 A40,40 0 0,0 60,160 Z" fill="none" stroke="currentColor" strokeWidth="3" />
           </svg>
-          <p>Thiếu</p>
+          <Tooltip title="The burden of repeated bad habits → if not addressed, they eat away at profit expectations.">
+            <p>WMI</p>
+          </Tooltip>
           <div className="wrap-numbers">
             {dataList.numerology_indices.missing_aspects.map((item: any) => (
               <span onClick={() => detailPage('missing_aspects', item.number)} style={{ cursor: 'pointer' }} key={item.number}>{item.number}</span>
@@ -220,7 +244,9 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="fourth-circle">
           {dataList && <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }} onClick={() => detailPage('passion', dataList.numerology_indices.passion[0].number)}>
-            <div className="rectangle">Passion</div>
+            <Tooltip title="The special strength area that helps a trader break through.">
+              <div className="rectangle">SAI</div>
+            </Tooltip>
             <p>{dataList.numerology_indices.passion[0].number}</p>
           </div>}
           <div className="wrap-circle-img">
@@ -235,7 +261,9 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>}
             {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}>{dataList.numerology_indices.soul_personality_link.number}</p>}
-            <span>LK LH - NC</span>
+            <Tooltip title="The consistency between what one wants inside and what is shown outside in trading decisions → reducing inner conflict and increasing coherence.">
+              <span className="first-title">IOCI</span>
+            </Tooltip>
           </div>
         </div>
         <div className="fifth-circle">
@@ -252,7 +280,9 @@ export default function SvgExample(props: SvgExampleProp) {
               />
             </svg>}
             {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}>{dataList.numerology_indices.subconscious_strength.number}</p>}
-            <span>SMTT</span>
+            <Tooltip title="The stability of unconscious reactions under market reversals or high pressure (the ability not to break discipline in a sudden reflex).">
+              <span className="first-title">SSI</span>
+            </Tooltip>
           </div>
         </div>
         <div className="last-part">
