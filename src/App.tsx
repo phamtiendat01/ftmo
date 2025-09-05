@@ -28,6 +28,7 @@ import DetailStar from 'pages/Numerology/DetailStar';
 import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
+import CallbackLogin from 'pages/Login/CallbackLogin';
 
 declare global {
   interface Window {
@@ -86,6 +87,7 @@ const App: React.FC = () => {
             <Route path="/numerologist-products/:id" element={<ProductDetail />} />
             <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
+            <Route path='/callback-login' element={<CallbackLogin />} />
           </Routes >
         }
       </AccountProvider>
