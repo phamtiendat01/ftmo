@@ -29,42 +29,13 @@ const LoginPage = () => {
     }
   };
 
-  const handleLoginGoogle = async () => {
-    const res = await mixGetV1("/api/v1/google/auth-url");
-    if (!res.status) return;
+  const handleLoginGoogle = async() => {
+    const res = await mixGetV1(`/api/v1/google/auth-url?redirect_uri=${window.location.origin}/callback-login`)
 
-    const authUrl = res.data.auth_url;
-    const popup = window.open(authUrl, "googleLogin", "width=500,height=600");
-
-    const timer = setInterval(() => {
-      try {
-        if (!popup || popup.closed) {
-          clearInterval(timer);
-          return;
-        }
-
-        // khi popup redirect về domain FE của bạn
-        const url = popup.location.href;
-        if (url.includes("code=")) {
-          const params = new URLSearchParams(new URL(url).search);
-          const code = params.get("code");
-
-          if (code) {
-            popup.close();
-            clearInterval(timer);
-
-            // Gửi code về BE để lấy token
-            mixPostV1("/api/v1/google/callback", { code }).then((res) => {
-              localStorage.setItem("token", res.data.token);
-              window.location.href = "/";
-            });
-          }
-        }
-      } catch (err) {
-        // ignore lỗi cross-origin cho đến khi redirect về domain của FE
-      }
-    }, 500);
-  };
+    if (res.status) {
+      window.location.href = res.data.auth_url;
+    }
+  }
 
   const handleLoginFacebook = async () => {
     // logic login here
