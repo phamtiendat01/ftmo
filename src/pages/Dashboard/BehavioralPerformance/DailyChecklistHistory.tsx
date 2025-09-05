@@ -129,6 +129,18 @@ function countTradesOn(dateISO: string, journalMap: Record<string, TradeJournalE
   return journalMap?.[dateISO]?.length ?? 0;
 }
 
+function countExecutedTradesOnDate(dateISO: string, apiRuleByDate: Record<string, Record<string, RuleCheck>>): number {
+  const dayRules = apiRuleByDate[dateISO] || {};
+  // Đếm records có status KHÔNG PHẢI not_executed (tức là passed hoặc failed)
+  const executedCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
+  
+  // Debug log để kiểm tra dữ liệu
+  console.log(`Date: ${dateISO}, DayRules:`, dayRules);
+  console.log(`Executed count (status_not=not_executed) for ${dateISO}:`, executedCount);
+  
+  return executedCount;
+}
+
 function calcStatusPassRate(rules: RuleCheck[]): { pct: number; passed: number; total: number } {
   const relevant = rules.filter(r => r.status === "passed" || r.status === "failed");
   const passed = relevant.filter(r => r.status === "passed").length;
@@ -148,94 +160,58 @@ const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
 /* ---------------- Fake data builder (giữ nguyên tính năng cũ) ---------------- */
 function rng(seed: number) { let x = seed || 123456789; return () => { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 
-function buildFakeDay(dateISO: string, trader: string, settings: RuleSettings): ChecklistDay {
-  const base = parseInt(dateISO.replace(/-/g, ""), 10) + trader.length * 97;
-  const r = rng(base);
-  const trades = Math.floor(r() * 5); // 0..4
-  const riskPerTrade = Math.round((r() * 3 + 0.2) * 10) / 10; // 0.2..3.2%
-  const dd = Math.round((r() * 6) * 10) / 10; // 0..6%
-  const hasJournal = r() > 0.3;
-  const allHaveSL = r() > 0.15;
-
-  const rules: RuleCheck[] = [
-    {
-      key: "max_risk_2_percent",
-      title: "Max Risk 2%",
-      description: "Không được để rủi ro vượt quá 2% tổng tài khoản",
-      pass: riskPerTrade <= 2,
-      value: `${riskPerTrade}%`,
-      limit: "2%",
-      level: riskPerTrade <= 2 ? "info" : "error",
-      notes: riskPerTrade <= 2 ? "Within risk limit" : "Risk exceeded 2% threshold",
-    },
-    {
-      key: "no_overtrade",
-      title: "No Overtrade",
-      description: "Không được mở quá nhiều vị thế cùng lúc",
-      pass: trades <= 3,
-      value: trades,
-      limit: 3,
-      level: trades <= 3 ? "info" : "warning",
-      notes: trades <= 3 ? "Position count OK" : `Too many positions: ${trades}`,
-    },
-    {
-      key: "stop_loss_required",
-      title: "Stop Loss Required",
-      description: "Bắt buộc phải đặt stop loss cho mọi giao dịch",
-      pass: allHaveSL,
-      level: allHaveSL ? "info" : "error",
-      notes: allHaveSL ? "All trades have SL" : "Some trades missing SL",
-    },
-    {
-      key: "max_sl_0_5_percent",
-      title: "Max SL 0.5%",
-      description: "Stop loss không được vượt quá 0.5% tổng tài khoản",
-      pass: riskPerTrade <= 0.5,
-      value: `${riskyToStr(riskPerTrade)}`,
-      limit: "0.5%",
-      level: riskPerTrade <= 0.5 ? "info" : "error",
-      notes: riskPerTrade <= 0.5 ? "SL within limit" : "SL exceeded 0.5%",
-    },
-    {
-      key: "max_daily_dd",
-      title: `Max Daily DD ${settings.maxDailyDDPercent}%`,
-      description: "Daily drawdown must not exceed % of opening equity",
-      pass: (dd ?? 0) <= settings.maxDailyDDPercent,
-      value: `${dd}%`,
-      limit: `${settings.maxDailyDDPercent}%`,
-      level: (dd ?? 0) <= settings.maxDailyDDPercent ? "info" : "error",
-      notes: (dd ?? 0) <= settings.maxDailyDDPercent ? "DD within limit" : "DD exceeded",
-    },
-    {
-      key: "session_allowed",
-      title: "Allowed Trading Sessions",
-      description: "Only trade within the defined sessions",
-      pass: true,
-      level: "info",
-      notes: settings.allowedSessions.map(s => `${s.label || ""} ${s.start}-${s.end} (${s.tz})`).join("; ") || "No sessions set",
-    },
-    {
-      key: "max_sl_tp_change_percent",
-      title: `Max SL/TP Change ${settings.maxSLTPChangePercent}%`,
-      description: "SL/TP changes must not exceed % of initial distance",
-      pass: true,
-      level: "warning",
-      notes: "Realtime check required",
-    },
+function buildDayFromAPI(
+  dateISO: string, 
+  trader: string, 
+  settings: RuleSettings,
+  apiRuleByDate: Record<string, Record<string, RuleCheck>>,
+  apiRuleDefaults: Record<string, RuleCheck>
+): ChecklistDay {
+  // Lấy rules cho ngày cụ thể từ API
+  const dayRules = apiRuleByDate[dateISO] || {};
+  
+  // Tạo rules array chỉ với những rule có trong RULE_COLUMNS
+  const RULE_COLUMNS_KEYS = [
+    "max_risk_percent", "no_overtrade", "stop_loss_required", 
+    "max_sl_percent", "max_daily_dd", "rr_target_declared", 
+    "session_allowed", "first_trade_goal", "max_sl_tp_change_percent"
   ];
+  
+  const rules: RuleCheck[] = RULE_COLUMNS_KEYS.map(key => {
+    // Ưu tiên rule từ ngày cụ thể, fallback về default
+    const rule = dayRules[key] || apiRuleDefaults[key];
+    
+    if (rule) {
+      return {
+        ...rule,
+        key,
+        // Đảm bảo có status
+        status: rule.status || 'not_executed'
+      };
+    }
+    
+    // Fallback rule nếu không có trong API
+    return {
+      key,
+      title: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      pass: false,
+      status: 'not_executed' as ApiRuleStatus,
+      level: 'warning' as const
+    };
+  });
 
-  const eqOpen = 10000 + Math.round(r() * 1000);
-  const eqClose = eqOpen * (1 + (r() - 0.5) * 0.02);
+  // Tính trades count từ API data
+  const tradesCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
 
   return {
     date: dateISO,
     trader,
-    equityOpen: Math.round(eqOpen * 100) / 100,
-    equityClose: Math.round(eqClose * 100) / 100,
-    ddPercent: dd,
-    journalUrl: hasJournal ? `https://journals.example/${trader}/${dateISO}` : null,
+    equityOpen: 10000, // Default value
+    equityClose: 10000, // Default value
+    ddPercent: 0, // Default value
+    journalUrl: null,
     rules,
-    tradesCount: trades,
+    tradesCount,
   };
 }
 function riskyToStr(n: number) { return `${n}%`; }
@@ -278,7 +254,14 @@ async function saveJournalToBackend(accountNumber: number, journal: TradeJournal
   }
 }
 
-async function loadChecklistRange(trader: string, startISO: string, endISO: string, settings: RuleSettings): Promise<ChecklistDay[]> {
+async function loadChecklistRange(
+  trader: string, 
+  startISO: string, 
+  endISO: string, 
+  settings: RuleSettings,
+  apiRuleByDate: Record<string, Record<string, RuleCheck>> = {},
+  apiRuleDefaults: Record<string, RuleCheck> = {}
+): Promise<ChecklistDay[]> {
   await delay(150);
   const days: string[] = [];
   let d = new Date(startISO + "T00:00:00Z");
@@ -286,7 +269,7 @@ async function loadChecklistRange(trader: string, startISO: string, endISO: stri
   for (; d <= end; d = new Date(d.getTime() + 86400000)) {
     days.push(d.toISOString().slice(0, 10));
   }
-  return days.map(iso => buildFakeDay(iso, trader, settings));
+  return days.map(iso => buildDayFromAPI(iso, trader, settings, apiRuleByDate, apiRuleDefaults));
 }
 
 function normalizeApiRuleKey(name: string): string {
@@ -452,8 +435,8 @@ export default function DailyChecklistHistory() {
   /* ---------- Data loaders ---------- */
   useEffect(() => {
     setLoading(true);
-    loadChecklistRange(trader, startISO, endISO, settings).then(setList).finally(() => setLoading(false));
-  }, [trader, startISO, endISO]);
+    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults).then(setList).finally(() => setLoading(false));
+  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
 
   useEffect(() => { void fetchApiStatuses(); }, [id]);
 
@@ -492,6 +475,15 @@ export default function DailyChecklistHistory() {
         if (!day) return;
         if (!byDate[day]) byDate[day] = {};
         const rc = buildRuleCheckFromApi(r); // rc.status: 'passed' | 'failed'
+        byDate[day][rc.key] = rc;
+      });
+
+      // 3) Thêm not_executed records vào byDate theo ngày created_at
+      notExecArr.forEach((r) => {
+        const day = toDay(r.created_at);
+        if (!day) return;
+        if (!byDate[day]) byDate[day] = {};
+        const rc = buildRuleCheckFromApi(r); // rc.status: 'not_executed'
         byDate[day][rc.key] = rc;
       });
 
@@ -571,13 +563,14 @@ export default function DailyChecklistHistory() {
   // ---- Enhanced interface logic ----
   useEffect(() => {
     setLoading(true);
-    loadChecklistRange(trader, startISO, endISO, settings)
+    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
       .then(setList)
       .finally(() => setLoading(false));
-  }, [trader, startISO, endISO]);
+  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
   /* ---------- Merge API status → từng ngày ---------- */
   const listWithApiStatus: ChecklistDay[] = useMemo(() => {
     return list.map((d) => {
+      // Dữ liệu đã được build từ API, không cần override
       // chuẩn hoá 3 rule mock có limit cố định để hiển thị đúng tiêu đề/limit
       const normalizeLimit = (r: RuleCheck): RuleCheck => {
         const parseNum = (v: any) => (typeof v === "string" ? parseFloat(v.replace("%", "")) : Number(v));
@@ -709,15 +702,6 @@ export default function DailyChecklistHistory() {
     return { passRate: avg, days: list.length };
   }, [list]);
 
-  const exportRows = useMemo(() => {
-    return list.map(d => ({
-      date: d.date,
-      trader: d.trader,
-      trades: d.tradesCount,
-      ddPercent: d.ddPercent,
-      passRate: Math.round(100 * (d.rules.filter(r => r.pass).length / d.rules.length))
-    }));
-  }, [list]);
 
   // ========== Lightweight runtime tests (never block UI) ==========
   useEffect(() => {
@@ -840,49 +824,6 @@ export default function DailyChecklistHistory() {
           </div>
         )}
       </LegacyCard>
-
-      {/* MAIN CONTROLS */}
-      <div className="grid grid-cols-1 gap-4">
-        <Card>
-          <CardContent>
-            <div className="grid md:grid-cols-3 gap-3 items-center">
-              <div className="col-span-1">
-                <label className="text-xs text-gray-500">Trader</label>
-                <div className="mt-1 flex gap-2">
-                  <input value={trader} onChange={e => setTrader((e.target as HTMLInputElement).value)} placeholder="trader id" className="w-full px-3 py-2 rounded-xl border border-gray-200" />
-                </div>
-              </div>
-              <div className="col-span-1">
-                <label className="text-xs text-gray-500">Focus date</label>
-                <div className="mt-1 flex items-center gap-2">
-                  <input type="date" className="px-3 py-2 rounded-xl border border-gray-200 w-full" value={focusDate} onChange={e => setFocusDate((e.target as HTMLInputElement).value)} />
-                </div>
-              </div>
-              <div className="col-span-1 flex flex-col" style={{ display: 'flex' }}>
-                <label className="text-xs text-gray-500">Range</label>
-                <select value={rangeDays} onChange={e => setRangeDays(parseInt((e.target as HTMLSelectElement).value))} className="mt-1 px-3 py-2 rounded-xl border border-gray-200 mt-[10px] h-[42px]">
-                  <option value={7}>Last 7 days</option>
-                  <option value={14}>Last 14 days</option>
-                  <option value={30}>Last 30 days</option>
-                  <option value={60}>Last 60 days</option>
-                </select>
-              </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between">
-              <div className="text-sm text-gray-600 flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4" />
-                {loading ? "Loading…" : `${summary.days} days, avg pass rate ${Math.round(summary.passRate * 100)}%`}
-              </div>
-              <div className="flex gap-2">
-                <Button onClick={() => setFocusDate(addDays(focusDate, -1))}><ChevronLeft className="w-4 h-4" />Prev</Button>
-                <Button onClick={() => setFocusDate(addDays(focusDate, +1))}><ChevronRight className="w-4 h-4" />Next</Button>
-                <Button onClick={() => setFocusDate(ymd(new Date()))}><RefreshCw className="w-4 h-4" />Today</Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
       {/* CURRENT DAY */}
       <div className="space-y-3">
         {settings.requireFirstTradeGoal && !planForFocus && (
@@ -891,63 +832,6 @@ export default function DailyChecklistHistory() {
               <div className="text-sm text-amber-700">⚠️ You haven't declared RR target/plan for {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form above before your first trade.</div>
             </CardContent>
           </Card>
-        )}
-
-        {currentDay ? (
-          <Card>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <Card className="p-3">
-                  <div className="text-xs text-gray-500">Compliance</div>
-                  {(() => {
-                    const { pct, passed, total } = calcStatusPassRate(currentDay.rules);
-                    return (
-                      <>
-                        <div className="text-xl font-semibold">{pct}%</div>
-                        <div className="text-xs text-gray-500 mt-1">
-                          {passed}/{total} rules passed
-                        </div>
-                      </>
-                    );
-                  })()}
-                </Card>
-                <Card className="p-3">
-                  <div className="text-xs text-gray-500">Trades</div>
-                  <div className="text-xl font-semibold">
-                    {countTradesOn(currentDay.date, journals) || currentDay.tradesCount || 0}
-                  </div>
-                  <div className="text-xs text-gray-500 mt-1">Today</div>
-                </Card>
-                <Card className="p-3">
-                  <div className="text-xs text-gray-500">Max Drawdown (day)</div>
-                  <div className={`text-xl font-semibold ${currentDay.ddPercent && currentDay.ddPercent >= 3 ? "text-rose-600" : "text-gray-900"}`}>{currentDay.ddPercent?.toFixed(1)}%</div>
-                  <div className="text-xs text-gray-500 mt-1">Reset threshold 3%</div>
-                </Card>
-              </div>
-
-              <div className="divide-y">
-                {currentDay.rules.map((rc) => (
-                  <div key={rc.key} className="flex items-start justify-between gap-3 py-1.5">
-                    <div className="min-w-0">
-                      <div className="font-medium text-gray-900 truncate">{rc.title}</div>
-                      {rc.notes && <div className="text-xs text-gray-500 mt-0.5">{rc.notes}</div>}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {rc.value != null && (
-                        <span className="text-xs text-gray-600">
-                          {String(rc.value)}
-                          {rc.limit ? ` / ${rc.limit}` : ``}
-                        </span>
-                      )}
-                      <StatusIcon status={rc.status} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card><CardContent>No data for {fmt(new Date(focusDate + "T00:00:00Z"))}</CardContent></Card>
         )}
       </div>
 
@@ -1014,7 +898,7 @@ export default function DailyChecklistHistory() {
               <Card className="p-3">
                 <div className="text-xs text-gray-500">Trades</div>
                 <div className="text-xl font-semibold">
-                  {countTradesOn(currentDay.date, journals) || currentDay.tradesCount || 0}
+                  {currentDay.tradesCount || 0}
                 </div>
                 <div className="text-xs text-gray-500 mt-1">Today</div>
               </Card>
@@ -1072,7 +956,7 @@ export default function DailyChecklistHistory() {
               </thead>
               <tbody>
                 {listWithApiStatus.map((d) => {
-                  const trades = countTradesOn(d.date, journals) || d.tradesCount || 0;
+                  const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
                   const { pct } = calcStatusPassRate(d.rules);
 
                   const get = (k: string) => d.rules.find((x) => x.key === k);
