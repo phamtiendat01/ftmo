@@ -29,6 +29,8 @@ import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
+import NotificationMainPage from 'pages/Notifications';
+import NotificationDetailPage from 'pages/Notifications/detail';
 
 declare global {
   interface Window {
@@ -88,6 +90,8 @@ const App: React.FC = () => {
             <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
+            <Route path='/notifications' element={<NotificationMainPage />} />
+            <Route path='/notifications/:id' element={<NotificationDetailPage />} />
           </Routes >
         }
       </AccountProvider>

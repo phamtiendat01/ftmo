@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { mixGetV1, mixPostV1 } from "services/mixin";
 import { ToastContainer, toast } from "react-toastify";
+import { getNotifications, getUnreadCount, NotificationData, getNotificationPage } from "pages/Notifications/function";
+import NotificationBox from "pages/Notifications/notificationBox";
+import { Helmet } from "react-helmet-async";
 
 const NavbarHeader: React.FC = () => {
     const [showActions, setShowActions] = useState(false);
@@ -10,6 +13,9 @@ const NavbarHeader: React.FC = () => {
     const [emailUser, setEmailUser] = useState<string>('')
     const [avatarLetter, setAvatarLetter] = useState<string>('')
     const [idLast, setIdLast] = useState<number>()
+    const [notificationList, setNotificationList] = useState<NotificationData[]>([])
+    const [notificationCount, setNotificationCount] = useState<number>(0)
+    const [notificationPage, setNotificationPage] = useState<number>(1)
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
@@ -58,6 +64,24 @@ const NavbarHeader: React.FC = () => {
                     theme: "light",
                 });
             }
+        }
+    }
+
+    useEffect(() => {
+        getNotifications().then((unread) => {
+            setNotificationList(Array.isArray(unread) ? unread : []);
+        });
+        getUnreadCount().then((count) => {
+            setNotificationCount(count);
+        });
+    }, []);
+
+    async function loadMoreNotifications() {
+        if (notificationList.length === 0) return;
+        const nextPage = notificationPage + 1;
+        const newNotifications = await getNotificationPage(nextPage, 10);
+        if (Array.isArray(newNotifications) && newNotifications.length > 0) {
+            setNotificationList((prev) => [...prev, ...newNotifications]);
         }
     }
 
@@ -113,6 +137,7 @@ const NavbarHeader: React.FC = () => {
 
     return (
         <nav id="top-bar" className="navbar navbar--fixed navbar--main navbar--expand-lg" data-avatar-with-picture="false" style={{ top: 0 }}>
+
             <div className="container">
                 <div className="navbar__content">
                     <button
@@ -140,6 +165,9 @@ const NavbarHeader: React.FC = () => {
                                 ref={wrapperRefMessages}
                                 className={`_notificationWrapper_1i6uc_11 ${showMessages ? "_visible_1i6uc_7" : ""
                                     }`}
+                                style={{
+                                    height: '30rem',
+                                }}
                             >
                                 <div className="_notificationArea_1i6uc_41">
                                     <div className="_closeIcon_1i6uc_113" data-notifications-target="close" >
@@ -154,31 +182,50 @@ const NavbarHeader: React.FC = () => {
                                     </div>
                                     <div className="_notificationAreaItem_1i6uc_91">
                                         <span className="_heading_1i6uc_98">Notifications</span>
+                                        <a href="/notifications" className="_seeAll_1i6uc_102">See all</a>
                                     </div>
                                     <div data-notifications-target="errorArea"></div>
-                                    <div className="renderIfVisible ">
-                                        <a href="/metrix/1510971109/start" target="_self" data-id="72665760" className="_notificationItem_fdu3h_1" rel="noreferrer">
-                                            <div className="_iconWrapper_fdu3h_44">
-                                                <svg width="33" height="35" viewBox="0 0 33 35" fill="none" xmlns="http://www.w3.org/2000/svg" className="_icon_fdu3h_20">
-                                                    <path
-                                                        d="M11.9786 18.4995L9.74959 10.5582C9.56837 9.92213 9.74959 9.24975 10.2208 8.77727L18.4662 0.508834C19.1549 -0.181717 20.3509 -0.181717 21.0214 0.508834L32.4745 11.9938C32.8188 12.3391 33 12.7934 33 13.284C33 13.7565 32.8007 14.229 32.4745 14.5743L24.229 22.8427C23.8847 23.188 23.4135 23.3697 22.9423 23.3697C22.7792 23.3697 22.6161 23.3515 22.4531 23.297L14.5519 21.0618L8.73476 26.8951L10.6557 28.8214L8.10049 31.3837L6.16145 29.4574L5.1285 30.4933L7.04942 32.4195L4.49423 34.9818L0 30.5114L11.9786 18.4995ZM22.4168 19.5171L28.6326 13.284L19.7529 4.36138L13.5189 10.5945L15.4761 17.5364L22.4168 19.5171Z"
-                                                        fill="currentColor"
-                                                    ></path>
-                                                    <path
-                                                        d="M20.8765 7.28715L25.7151 12.1392C26.2406 12.6662 26.2406 13.5384 25.7151 14.0654C25.4433 14.338 25.0989 14.4652 24.7546 14.4652C24.4103 14.4652 24.066 14.338 23.7942 14.0654L18.9556 9.21342C18.4301 8.68642 18.4301 7.81415 18.9556 7.28715C19.4811 6.76015 20.351 6.74198 20.8765 7.28715Z"
-                                                        fill="currentColor"
-                                                    ></path>
-                                                </svg>
-                                            </div>
-                                            <div className="_preview_fdu3h_67">
-                                                <p className="_text_fdu3h_26">
-                                                    <span className="_heading_fdu3h_29">Free Trial</span> Thank you for taking the Free Trial. Your trading account login credentials can be found directly in your Client Area or Account MetriX. Trade safe!
-                                                </p>
-                                                <div className="_timestamp_fdu3h_32"><button data-state="closed" className="_button_xdxg0_33">last week</button></div>
-                                                <button className="_button_1n7ox_1 _primary_1n7ox_14 _button_fdu3h_38">Credentials</button>
-                                            </div>
-                                            <div className="_indicator_fdu3h_126"></div>
-                                        </a>
+                                    <div
+                                        className="renderIfVisible"
+                                        style={{ overflowY: 'auto', maxHeight: '22rem' }}
+                                        onScroll={async (e) => {
+                                            const target = e.currentTarget;
+                                            if (
+                                                target.scrollTop + target.clientHeight >= target.scrollHeight - 10 &&
+                                                notificationPage < 4
+                                            ) {
+                                                await loadMoreNotifications();
+                                                setNotificationPage((prev) => prev + 1);
+                                            }
+                                        }}
+                                    >
+                                        {
+                                            notificationList.length === 0 ? (
+                                                <div className="_notificationAreaItem_1i6uc_91">
+                                                    <span className="_noNotifications_1i6uc_107">No new notifications</span>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    {notificationList.map((notification) => (
+                                                        <NotificationBox
+                                                            id={notification.id.toString()}
+                                                            key={notification.id}
+                                                            title={notification.title}
+                                                            message={notification.message}
+                                                            isRead={notification.isRead}
+                                                            createdAt={notification.createdAt}
+                                                        />
+                                                    ))}
+                                                    {notificationPage >= 4 && (
+                                                        <div style={{ textAlign: 'center', margin: '1rem 0' }}>
+                                                            <a href="/notifications" className="_seeAll_1i6uc_102">
+                                                                View full
+                                                            </a>
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )
+                                        }
                                     </div>
                                     <div style={{ height: '1px' }}></div>
                                 </div>
@@ -210,7 +257,9 @@ const NavbarHeader: React.FC = () => {
                                     pointerEvents: "none",
                                     userSelect: "none"
                                 }}
-                            >1</span>
+                            >
+                                {notificationCount > 9 ? '9+' : notificationCount}
+                            </span>
                         </div>
                     </div>
 
