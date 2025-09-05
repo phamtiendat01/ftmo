@@ -23,7 +23,7 @@ import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
 // import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
-import { toPng } from "html-to-image"
+import { toCanvas } from "html-to-image"
 import jsPDF from "jspdf";
 
 interface dailySummaryProp {
@@ -594,36 +594,55 @@ const AccountLiveMetriX: React.FC = () => {
   const handleDownloadPdf = async () => {
     setIsDown(true);
 
-    const pdf = new jsPDF("p", "px", "a4");
-    const pageWidth = pdf.internal.pageSize.getWidth();
+    try {
+      const element = document.getElementById("chart-pdf");
+      if (!element) return;
 
-    // lấy tất cả section
-    const sections = document.querySelectorAll(".pdf-section");
-    console.log(sections)
+      // render ra canvas
+      const canvas = await toCanvas(element, { cacheBust: true, useCORS: true });
 
-    for (let i = 0; i < sections.length; i++) {
-      const section = sections[i] as HTMLElement;
-      const imgData = await toPng(section, { cacheBust: true, useCORS: true });
+      const imgWidth = 595.28; // chiều ngang A4 px (nếu unit = "pt")
+      const pageHeight = 841.89; // chiều cao A4 px
+      const pdf = new jsPDF("p", "pt", "a4");
 
-      const img = new Image();
-      img.src = imgData;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
 
-      console.log(img)
+      let position = 0;
 
-      await new Promise((resolve) => {
-        img.onload = () => {
-          const imgWidth = pageWidth;
-          const imgHeight = (img.height * imgWidth) / img.width;
+      // vẽ khúc đầu tiên
+      pdf.addImage(
+        canvas.toDataURL("image/png"),
+        "PNG",
+        0,
+        position,
+        imgWidth,
+        imgHeight
+      );
 
-          if (i > 0) pdf.addPage(); // từ block thứ 2 trở đi thì add trang mới
-          pdf.addImage(img, "PNG", 0, 0, imgWidth, imgHeight);
-          resolve(true);
-        };
-      });
+      heightLeft -= pageHeight;
+
+      // cắt tiếp cho tới khi hết canvas
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(
+          canvas.toDataURL("image/png"),
+          "PNG",
+          0,
+          position,
+          imgWidth,
+          imgHeight
+        );
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save("report.pdf");
+    } catch (err) {
+      console.error("❌ Error generating PDF:", err);
+    } finally {
+      setIsDown(false);
     }
-
-    pdf.save("report.pdf");
-    setIsDown(false);
   };
 
   return (
@@ -651,227 +670,98 @@ const AccountLiveMetriX: React.FC = () => {
           <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
           <meta name="twitter:image" content={metaImg || ""} />
         </Helmet>
-        <div id="chart-pdf" className='_tw' ref={printRef}>
-          <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
-            <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_homeIcon_x7nfb_95">
-                  <g clipPath="url(#clip0_17_303)">
-                    <path
-                      d="M23.4923 8.29219L12.4816 2.12579C12.1856 1.95807 11.8206 1.95807 11.5147 2.12579L0.503991 8.29219C0.109342 8.50924 -0.0781117 8.96309 0.0304168 9.40707C0.138945 9.84118 0.53358 10.147 0.987427 10.147H2.20098V20.3191C2.20098 20.8618 2.64496 21.3057 3.18761 21.3057C3.73025 21.3057 4.17423 20.8618 4.17423 20.3191V9.16041C4.17423 8.95322 4.11502 8.76576 3.99663 8.59804L11.9981 4.11877L19.9996 8.59804C19.8911 8.7559 19.8221 8.95322 19.8221 9.16041V20.3191C19.8221 20.8618 20.266 21.3057 20.8087 21.3057C21.3513 21.3057 21.7953 20.8618 21.7953 20.3191V10.147H23.0089C23.4627 10.147 23.8475 9.84118 23.9659 9.40707C24.0843 8.97295 23.8869 8.50924 23.4923 8.29219Z"
-                      fill="currentColor"
-                    ></path>
-                    <path
-                      d="M11.9981 11.2126C10.2025 11.2126 8.74225 12.6728 8.74225 14.4684V20.3191C8.74225 20.7236 9.07771 21.0591 9.48222 21.0591H14.514C14.9185 21.0591 15.254 20.7236 15.254 20.3191V14.4684C15.254 12.6728 13.7938 11.2126 11.9981 11.2126ZM13.774 19.5791H10.2222V14.4684C10.2222 13.4917 11.0214 12.6925 11.9981 12.6925C12.9749 12.6925 13.774 13.4917 13.774 14.4684V19.5791Z"
-                      fill="currentColor"
-                    ></path>
-                  </g>
-                  <defs>
-                    <clipPath id="clip0_17_303"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                  </defs>``
-                </svg>
-                <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Trader</a>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-                <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Overview of accounts</a>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
-                <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
-                <a className="text-labels-medium _link_x7nfb_12 _activeLink_x7nfb_79">Account Live MetriX {id ? id : ''}</a>
-              </div>
-            </nav>
-
-            {listData && <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>}
-          </div>
-
-          <div className='pdf-section'>
-            <div className="rounded-1 bg-background-secondary border border-gray-200">
-              <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
-                <div className="_mainSectionContainer_1aplf_56">
-                  <div className="_itemTitleWrapper_1aplf_32 justify-between md:flex-row flex-col w-full" >
-                    <div className="inline-flex align-items-center gap-4">
-                      <span className="_itemIcon_1aplf_24">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <g clipPath="url(#clip0_6_2798)">
-                            <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
-                            <path
-                              d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </span>
-                      <h5 className="_itemTitle_1aplf_17 text-headings-h5 justify-between w-full">
-                        <div className="inline-flex align-items-center gap-4">
-                          <h5 className="mb-0">Account MetriX {id}</h5>
-                        </div>
-
-                      </h5>
-                    </div>
-                    <div className="inline-flex items-center gap-2 w-[40%] float-end">
-                      <p className="text-labels-small text-content-secondary m-0">
-                        Time Fillter:
-                      </p>
-                      <DatePicker
-                        placeholder='Start date'
-                        onChange={
-                          (date, dateString) => {
-                            if (date) {
-                              setCloseTimeFrom(date.format('YYYY-MM-DD'));
-                            } else {
-                              setCloseTimeFrom('*');
-                            }
-                            setCountSecond(10);
-                          }
-                        } />
-                      <DatePicker
-                        placeholder='End date'
-                        onChange={
-                          (date, dateString) => {
-                            if (date) {
-                              setCloseTimeTo(date.format('YYYY-MM-DD'));
-                            } else {
-                              setCloseTimeTo('*');
-                            }
-                            setCountSecond(10);
-                          }
-                        } />
-                    </div>
-                  </div>
-                  <div></div>
+        <div className='_tw' ref={printRef}>
+          <div id="chart-pdf">
+            <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
+              <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_homeIcon_x7nfb_95">
+                    <g clipPath="url(#clip0_17_303)">
+                      <path
+                        d="M23.4923 8.29219L12.4816 2.12579C12.1856 1.95807 11.8206 1.95807 11.5147 2.12579L0.503991 8.29219C0.109342 8.50924 -0.0781117 8.96309 0.0304168 9.40707C0.138945 9.84118 0.53358 10.147 0.987427 10.147H2.20098V20.3191C2.20098 20.8618 2.64496 21.3057 3.18761 21.3057C3.73025 21.3057 4.17423 20.8618 4.17423 20.3191V9.16041C4.17423 8.95322 4.11502 8.76576 3.99663 8.59804L11.9981 4.11877L19.9996 8.59804C19.8911 8.7559 19.8221 8.95322 19.8221 9.16041V20.3191C19.8221 20.8618 20.266 21.3057 20.8087 21.3057C21.3513 21.3057 21.7953 20.8618 21.7953 20.3191V10.147H23.0089C23.4627 10.147 23.8475 9.84118 23.9659 9.40707C24.0843 8.97295 23.8869 8.50924 23.4923 8.29219Z"
+                        fill="currentColor"
+                      ></path>
+                      <path
+                        d="M11.9981 11.2126C10.2025 11.2126 8.74225 12.6728 8.74225 14.4684V20.3191C8.74225 20.7236 9.07771 21.0591 9.48222 21.0591H14.514C14.9185 21.0591 15.254 20.7236 15.254 20.3191V14.4684C15.254 12.6728 13.7938 11.2126 11.9981 11.2126ZM13.774 19.5791H10.2222V14.4684C10.2222 13.4917 11.0214 12.6925 11.9981 12.6925C12.9749 12.6925 13.774 13.4917 13.774 14.4684V19.5791Z"
+                        fill="currentColor"
+                      ></path>
+                    </g>
+                    <defs>
+                      <clipPath id="clip0_17_303"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                    </defs>``
+                  </svg>
+                  <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Trader</a>
                 </div>
-              </div>
-              <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-              </div>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
+                  <a href="/accounts-overview" className="text-labels-medium _link_x7nfb_12">Overview of accounts</a>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <svg width="7" height="17" viewBox="0 0 7 17" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="_divider_x7nfb_87"><path d="M6.348 0.783999L2.54 16.464H0.986L4.794 0.783999H6.348Z" fill="currentColor"></path></svg>
+                  <a className="text-labels-medium _link_x7nfb_12 _activeLink_x7nfb_79">Account Live MetriX {id ? id : ''}</a>
+                </div>
+              </nav>
+
+              {listData && <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>}
             </div>
-          </div>
-          {contextHolder}
-          {
-            isShowModalShare && (
-              <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'}`} id="modal_share" role="dialog" aria-modal="true">
-                <div className="modal-backdrop fade show" onClick={() => setShowModalShare(false)}></div>
-                <div className="modal-dialog z-1111" role="document">
-                  <div className="modal-content">
-                    <div className="modal-header">
-                      <h5 className="modal-title">Sharing</h5>
-                      <button type="button" className="btn-close" onClick={() => setShowModalShare(false)}></button>
-                    </div>
-                    <div className="modal-body">
-                      <div id="modal_share_loaded_body" className="pb-3">
-                        <div>
-                          <p>This page is private. You can publicly share it with other traders using link below.</p>
 
-                          <form id="toggle-share-form">
-                            <input type="hidden" name="type" value="1" />
-                            <input type="hidden" name="login" value="1510971109" />
-                            <input type="hidden" name="deactivated" value="0" />
+            <div className='pdf-section'>
+              <div className="rounded-1 bg-background-secondary border border-gray-200">
+                <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
+                  <div className="_mainSectionContainer_1aplf_56">
+                    <div className="_itemTitleWrapper_1aplf_32 justify-between md:flex-row flex-col w-full" >
+                      <div className="inline-flex align-items-center gap-4">
+                        <span className="_itemIcon_1aplf_24">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_6_2798)">
+                              <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
+                              <path
+                                d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </span>
+                        <h5 className="_itemTitle_1aplf_17 text-headings-h5 justify-between w-full">
+                          <div className="inline-flex align-items-center gap-4">
+                            <h5 className="mb-0">Account MetriX {id}</h5>
+                          </div>
 
-                            <label htmlFor="inp_modal_share_url">Link : </label>
-                            <input className="form-control" id="modal_share_input" value={
-                              `${window.location.href}?shareId=${shareIDImage ? shareIDImage : ''}`
-                            } readOnly
-                            />
-
-                            <div className="d-flex gap-2 mt-3">
-                              <button
-                                type="button"
-                                id="modal_share_clipboard"
-                                onClick={() => {
-                                  navigator.clipboard.writeText(`${window.location.href}?shareId=${shareIDImage ? shareIDImage : ''}`);
-                                  openNotification();
-                                }}
-                                className="btn btn-secondary"
-                              >
-                                Copy URL
-                              </button>
-                              <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
-                                Stop sharing
-                              </button>
-                            </div>
-                          </form>
-                        </div>
-
-                        <hr className="share-modal__separator" />
-
-                        <div className="share-modal__label mb-3">
-                          Or share via:
-                        </div>
-                        <div id="modal_share_icons" className="d-flex gap-2">
-                          <Link
-                            to="#"
-                            target="_blank"
-                            id="modal_share_facebook"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-facebook.svg" alt="facebook" />
-                          </Link>
-                          <Link
-                            target="_blank"
-                            to="#"
-                            id="modal_share_twitter"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-x.svg" alt="X" />
-                          </Link>
-                          <Link
-                            target="_blank"
-                            to="#"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-pinterest.svg" alt="pinterest" />
-                          </Link>
-                          <Link
-                            target="_blank"
-                            to="#"
-                            id="modal_share_linkedin"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-linkedin.svg" alt="linkedin" />
-                          </Link>
-                          <Link
-                            target="_blank"
-                            to="#"
-                            id="modal_share_whatsapp"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-whatsapp.svg" alt="whatsapp" />
-                          </Link>
-                          <Link
-                            target="_blank"
-                            to="#"
-                            id="modal_share_telegram"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-telegram.svg" alt="telegram" />
-                          </Link>
-                          <Link
-                            target="_blank"
-                            to="#"
-                            id="modal_share_line"
-                            className="badge badge--circle"
-                          >
-                            <img src="/images/sharing-line.svg" alt="line" />
-                          </Link>
-                        </div>
+                        </h5>
+                      </div>
+                      <div className="inline-flex items-center gap-2 w-[40%] float-end">
+                        <p className="text-labels-small text-content-secondary m-0">
+                          Time Fillter:
+                        </p>
+                        <DatePicker
+                          placeholder='Start date'
+                          onChange={
+                            (date, dateString) => {
+                              if (date) {
+                                setCloseTimeFrom(date.format('YYYY-MM-DD'));
+                              } else {
+                                setCloseTimeFrom('*');
+                              }
+                              setCountSecond(10);
+                            }
+                          } />
+                        <DatePicker
+                          placeholder='End date'
+                          onChange={
+                            (date, dateString) => {
+                              if (date) {
+                                setCloseTimeTo(date.format('YYYY-MM-DD'));
+                              } else {
+                                setCloseTimeTo('*');
+                              }
+                              setCountSecond(10);
+                            }
+                          } />
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-            )
-          }
-
-          <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
-            <div className="_liveMetrixActions_1na7g_66 mb-3">
-              <div className="mr-2 flex items-center justify-between md:mr-0">
-                <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
-                  <div className="_mainSectionContainer_1aplf_56">
-                    <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
                     <div></div>
                   </div>
                 </div>
@@ -879,7 +769,137 @@ const AccountLiveMetriX: React.FC = () => {
                   <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                 </div>
               </div>
-              {/* <div className="relative">
+            </div>
+            {contextHolder}
+            {
+              isShowModalShare && (
+                <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'}`} id="modal_share" role="dialog" aria-modal="true">
+                  <div className="modal-backdrop fade show" onClick={() => setShowModalShare(false)}></div>
+                  <div className="modal-dialog z-1111" role="document">
+                    <div className="modal-content">
+                      <div className="modal-header">
+                        <h5 className="modal-title">Sharing</h5>
+                        <button type="button" className="btn-close" onClick={() => setShowModalShare(false)}></button>
+                      </div>
+                      <div className="modal-body">
+                        <div id="modal_share_loaded_body" className="pb-3">
+                          <div>
+                            <p>This page is private. You can publicly share it with other traders using link below.</p>
+
+                            <form id="toggle-share-form">
+                              <input type="hidden" name="type" value="1" />
+                              <input type="hidden" name="login" value="1510971109" />
+                              <input type="hidden" name="deactivated" value="0" />
+
+                              <label htmlFor="inp_modal_share_url">Link : </label>
+                              <input className="form-control" id="modal_share_input" value={
+                                `${window.location.href}?shareId=${shareIDImage ? shareIDImage : ''}`
+                              } readOnly
+                              />
+
+                              <div className="d-flex gap-2 mt-3">
+                                <button
+                                  type="button"
+                                  id="modal_share_clipboard"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(`${window.location.href}?shareId=${shareIDImage ? shareIDImage : ''}`);
+                                    openNotification();
+                                  }}
+                                  className="btn btn-secondary"
+                                >
+                                  Copy URL
+                                </button>
+                                <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
+                                  Stop sharing
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+
+                          <hr className="share-modal__separator" />
+
+                          <div className="share-modal__label mb-3">
+                            Or share via:
+                          </div>
+                          <div id="modal_share_icons" className="d-flex gap-2">
+                            <Link
+                              to="#"
+                              target="_blank"
+                              id="modal_share_facebook"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-facebook.svg" alt="facebook" />
+                            </Link>
+                            <Link
+                              target="_blank"
+                              to="#"
+                              id="modal_share_twitter"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-x.svg" alt="X" />
+                            </Link>
+                            <Link
+                              target="_blank"
+                              to="#"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-pinterest.svg" alt="pinterest" />
+                            </Link>
+                            <Link
+                              target="_blank"
+                              to="#"
+                              id="modal_share_linkedin"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-linkedin.svg" alt="linkedin" />
+                            </Link>
+                            <Link
+                              target="_blank"
+                              to="#"
+                              id="modal_share_whatsapp"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-whatsapp.svg" alt="whatsapp" />
+                            </Link>
+                            <Link
+                              target="_blank"
+                              to="#"
+                              id="modal_share_telegram"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-telegram.svg" alt="telegram" />
+                            </Link>
+                            <Link
+                              target="_blank"
+                              to="#"
+                              id="modal_share_line"
+                              className="badge badge--circle"
+                            >
+                              <img src="/images/sharing-line.svg" alt="line" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            }
+
+            <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
+              <div className="_liveMetrixActions_1na7g_66 mb-3">
+                <div className="mr-2 flex items-center justify-between md:mr-0">
+                  <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
+                    <div className="_mainSectionContainer_1aplf_56">
+                      <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
+                      <div></div>
+                    </div>
+                  </div>
+                  <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                    <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                  </div>
+                </div>
+                {/* <div className="relative">
               <div className="_noScrollbar_1hzrj_37 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth">
                 <div className="ml-3 mr-3 flex gap-3 sm:ml-0 sm:mr-0">
                   <div className="mb-4 lg:mb-0">
@@ -991,49 +1011,106 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_shadowRight_1hzrj_59 top-[-8px] bottom-[8px] xl:bottom-[-8px] bg-gradient-to-r from-transparent via-[rgba(244,244,244,0.8)_60%] to-[rgba(244,244,244,0.95)_85%]"></div>
               </div>
             </div> */}
-            </div>
-            <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
-              <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
-                <div className="_mainSectionContainer_1aplf_56">
-                  <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Account</h6></div>
-                  <div></div>
+              </div>
+              <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
+                <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
+                  <div className="_mainSectionContainer_1aplf_56">
+                    <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Account</h6></div>
+                    <div></div>
+                  </div>
+                </div>
+
+                <div className="relative rounded-1 bg-background-secondary p-[12px] lg:p-[0px] border border-gray-200">
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+                    <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-success absolute right-[-50px] top-[-100px]"></div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-[8px] rounded-lg lg:block">
+                    <div className="_infoItem_1fok4_3">
+                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Status:</div>
+                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Active</div>
+                    </div>
+                    <div className="h-px bg-separators-primary"></div>
+                    <div className="_infoItem_1fok4_3">
+                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Free Trial:</div>
+                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{id}</div>
+                    </div>
+                    <div className="h-px bg-separators-primary"></div>
+                    <div className="_infoItem_1fok4_3">
+                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Start:</div>
+                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
+                        {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
+                        <Tooltip
+                          title={
+                            <span>
+                              In your timezone:<br />
+                              GMT {dayjs().format('Z')}<br />
+                              {listData?.start_time
+                                ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                                : 'N/A'}
+                            </span>
+                          }
+                          placement="top"
+                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                        >
+                          <span className="relative bottom-[2px] ml-1 text-content-tertiary">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <g clipPath="url(#clip0_17_307)">
+                                <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                                <path
+                                  d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                  fill="currentColor"
+                                ></path>
+                                <path
+                                  d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                  fill="currentColor"
+                                ></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                              </defs>
+                            </svg>
+                          </span>
+                        </Tooltip>
+                      </div>
+                    </div>
+
+                    <div className="h-px bg-separators-primary"></div>
+                    <div className="_infoItem_1fok4_3">
+                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account size:</div>
+                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                    </div>
+                    <div className="h-px bg-separators-primary"></div>
+                    <div className="_infoItem_1fok4_3">
+                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account Type:</div>
+                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">LUMIR</div>
+                    </div>
+                    <div className="h-px bg-separators-primary"></div>
+                    <div className="_infoItem_1fok4_3">
+                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform ({tradePlatform}):</div>
+                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
+                        <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">Download</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div className="relative rounded-1 bg-background-secondary p-[12px] lg:p-[0px] border border-gray-200">
-                <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
-                  <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-success absolute right-[-50px] top-[-100px]"></div>
+              <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
+                <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
+                  <div className="_mainSectionContainer_1aplf_56">
+                    <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Current Results</h6></div>
+                    <div></div>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 gap-[8px] rounded-lg lg:block">
-                  <div className="_infoItem_1fok4_3">
-                    <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Status:</div>
-                    <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Active</div>
-                  </div>
-                  <div className="h-px bg-separators-primary"></div>
-                  <div className="_infoItem_1fok4_3">
-                    <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Free Trial:</div>
-                    <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{id}</div>
-                  </div>
-                  <div className="h-px bg-separators-primary"></div>
-                  <div className="_infoItem_1fok4_3">
-                    <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Start:</div>
-                    <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                      {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
-                      <Tooltip
-                        title={
-                          <span>
-                            In your timezone:<br />
-                            GMT {dayjs().format('Z')}<br />
-                            {listData?.start_time
-                              ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
-                              : 'N/A'}
-                          </span>
-                        }
-                        placement="top"
-                        overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                      >
-                        <span className="relative bottom-[2px] ml-1 text-content-tertiary">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                  <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                </div>
+                <div className="_chartContainer_1fqjh_3 bg-background-secondary border border-gray-200 xl:flex-grow" data-testid="final-lightweight-chart" data-sentry-component="CurrentResultsChartViewBase" data-sentry-source-file="CurrentResultsChartViewBase.tsx">
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-3" data-testid="current-results-cards">
+                    <div data-testid="balance-card" className="flex-grow">
+                      <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
+                        <span className="truncate text-labels-medium text-content-secondary">Balance</span>
+                        <Tooltip className="text-content-secondary" title="Số dư tài khoản là số tiền bạn gửi ban đầu và mọi khoản lãi hoặc lỗ từ các giao dich đã đóng.">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
                               <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
                               <path
@@ -1049,203 +1126,146 @@ const AccountLiveMetriX: React.FC = () => {
                               <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                             </defs>
                           </svg>
-                        </span>
-                      </Tooltip>
+                        </Tooltip>
+                      </div>
+                      <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                        <span className="text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="h-px bg-separators-primary"></div>
-                  <div className="_infoItem_1fok4_3">
-                    <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account size:</div>
-                    <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                  </div>
-                  <div className="h-px bg-separators-primary"></div>
-                  <div className="_infoItem_1fok4_3">
-                    <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Account Type:</div>
-                    <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">LUMIR</div>
-                  </div>
-                  <div className="h-px bg-separators-primary"></div>
-                  <div className="_infoItem_1fok4_3">
-                    <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Platform ({tradePlatform}):</div>
-                    <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                      <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">Download</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
-              <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
-                <div className="_mainSectionContainer_1aplf_56">
-                  <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Current Results</h6></div>
-                  <div></div>
-                </div>
-              </div>
-              <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-              </div>
-              <div className="_chartContainer_1fqjh_3 bg-background-secondary border border-gray-200 xl:flex-grow" data-testid="final-lightweight-chart" data-sentry-component="CurrentResultsChartViewBase" data-sentry-source-file="CurrentResultsChartViewBase.tsx">
-                <div className="grid grid-cols-2 gap-2 md:grid-cols-3" data-testid="current-results-cards">
-                  <div data-testid="balance-card" className="flex-grow">
-                    <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                      <span className="truncate text-labels-medium text-content-secondary">Balance</span>
-                      <Tooltip className="text-content-secondary" title="Số dư tài khoản là số tiền bạn gửi ban đầu và mọi khoản lãi hoặc lỗ từ các giao dich đã đóng.">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <g clipPath="url(#clip0_17_307)">
-                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                            <path
-                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                              fill="currentColor"
-                            ></path>
-                            <path
-                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </Tooltip>
-                    </div>
-                    <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                      <span className="text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
-                    </div>
-                  </div>
-                  <div data-testid="equity-card" className="flex-grow">
-                    <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                      <span className="truncate text-labels-medium text-content-secondary">Equity</span>
-                      <Tooltip className="text-content-secondary" title="Vốn chủ sở hữu là giá trị tính theo thời gian thực của chủ sở hữu">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <g clipPath="url(#clip0_17_307)">
-                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                            <path
-                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                              fill="currentColor"
-                            ></path>
-                            <path
-                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </Tooltip>
-                    </div>
-                    <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                      <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
-                    </div>
-                  </div>
-                  <div data-testid="todays-profit-card" className="flex-grow">
-                    <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                      <span className="truncate text-labels-medium text-content-secondary">Unrealized PnL</span>
-                      <Tooltip className="text-content-secondary" title="Giá trị thực cho biết lãi hoặc lỗ">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <g clipPath="url(#clip0_17_307)">
-                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                            <path
-                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                              fill="currentColor"
-                            ></path>
-                            <path
-                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </Tooltip>
-                    </div>
-
-                    <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                      <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
-                    </div>
-                  </div>
-                </div>
-                <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
-                  <div>
-                    <div className="mb-2 truncate text-labels-medium text-content-secondary">Trading Objective Lines</div>
-                    <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
-                      <div className={`_chip_1fqjh_85 ${!isShowLine ? '_moveRight_1fqjh_93' : ''}`}></div>
-                      <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>On</div>
-                      <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>Off</div>
-                    </div>
-                  </div>
-                  <div id="chart-toggle" data-sentry-component="PNLSelectComponent" data-sentry-source-file="PNLSelect.tsx">
-                    <div className="mb-2 truncate text-labels-medium text-content-secondary">PnL Values</div>
-                    <div className="css-oe4zih-container">
-                      <div className="css-1evir0q-control" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>
-                        <div className="css-138nhis">
-                          <div className="css-nfimb8-singleValue">Absolute</div>
-                          <div className="css-1b33x7g" data-value="">
-                            <input
-                              autoCapitalize="none"
-                              autoComplete="off"
-                              autoCorrect="off"
-                              id="react-select-20-input"
-                              spellCheck={false}
-                              tabIndex={0}
-                              aria-autocomplete="list"
-                              aria-expanded="false"
-                              aria-haspopup="true"
-                              role="combobox"
-                              aria-activedescendant=""
-                              type="text"
-                              value=""
-                              style={{
-                                color: 'inherit',
-                                background: '0px center',
-                                opacity: 1,
-                                width: '100%',
-                                gridArea: '1 / 2',
-                                font: 'inherit',
-                                minWidth: '2px',
-                                border: 0,
-                                margin: 0,
-                                outline: 0,
-                                padding: 0,
-                              }}
-                            />
-                          </div>
-                        </div>
-                        <div className="css-1c0nlh9">
-                          <span className="css-1uei4ir-indicatorSeparator"></span>
-                          <div className="css-q44c6n-indicatorContainer" aria-hidden="true">
-                            <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
+                    <div data-testid="equity-card" className="flex-grow">
+                      <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
+                        <span className="truncate text-labels-medium text-content-secondary">Equity</span>
+                        <Tooltip className="text-content-secondary" title="Vốn chủ sở hữu là giá trị tính theo thời gian thực của chủ sở hữu">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
                               <path
-                                d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
                               ></path>
-                            </svg>
-                          </div>
-                        </div>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                       </div>
-                      <div className={`list-options-pnl ${isShowSelectPnl ? 'active' : ''}`}>
-                        <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Absolute</div>
-                        <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Percentage</div>
+                      <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                      </div>
+                    </div>
+                    <div data-testid="todays-profit-card" className="flex-grow">
+                      <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
+                        <span className="truncate text-labels-medium text-content-secondary">Unrealized PnL</span>
+                        <Tooltip className="text-content-secondary" title="Giá trị thực cho biết lãi hoặc lỗ">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
+                      </div>
+
+                      <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                       </div>
                     </div>
                   </div>
+                  <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
+                    <div>
+                      <div className="mb-2 truncate text-labels-medium text-content-secondary">Trading Objective Lines</div>
+                      <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
+                        <div className={`_chip_1fqjh_85 ${!isShowLine ? '_moveRight_1fqjh_93' : ''}`}></div>
+                        <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>On</div>
+                        <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>Off</div>
+                      </div>
+                    </div>
+                    <div id="chart-toggle" data-sentry-component="PNLSelectComponent" data-sentry-source-file="PNLSelect.tsx">
+                      <div className="mb-2 truncate text-labels-medium text-content-secondary">PnL Values</div>
+                      <div className="css-oe4zih-container">
+                        <div className="css-1evir0q-control" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>
+                          <div className="css-138nhis">
+                            <div className="css-nfimb8-singleValue">Absolute</div>
+                            <div className="css-1b33x7g" data-value="">
+                              <input
+                                autoCapitalize="none"
+                                autoComplete="off"
+                                autoCorrect="off"
+                                id="react-select-20-input"
+                                spellCheck={false}
+                                tabIndex={0}
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                                role="combobox"
+                                aria-activedescendant=""
+                                type="text"
+                                value=""
+                                style={{
+                                  color: 'inherit',
+                                  background: '0px center',
+                                  opacity: 1,
+                                  width: '100%',
+                                  gridArea: '1 / 2',
+                                  font: 'inherit',
+                                  minWidth: '2px',
+                                  border: 0,
+                                  margin: 0,
+                                  outline: 0,
+                                  padding: 0,
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div className="css-1c0nlh9">
+                            <span className="css-1uei4ir-indicatorSeparator"></span>
+                            <div className="css-q44c6n-indicatorContainer" aria-hidden="true">
+                              <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
+                                <path
+                                  d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
+                                ></path>
+                              </svg>
+                            </div>
+                          </div>
+                        </div>
+                        <div className={`list-options-pnl ${isShowSelectPnl ? 'active' : ''}`}>
+                          <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Absolute</div>
+                          <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>Percentage</div>
+                        </div>
+                      </div>
+                    </div>
 
-                  <button
-                    type="button"
-                    className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 col-span-2 inline truncate md:col-span-1 _fullWidth_rcmwj_278"
-                  >
-                    Zoom out
-                  </button>
-                </div>
-                <div className="h-px bg-separators-primary mb-6"></div>
-                <div className="relative xl:min-h-[300px] xl:flex-grow">
-                  {listData && listData2 &&
-                    <HightChart listData={listData} listData2={listData2}
-                      ref={chartRef}
-                    />
-                  }
+                    <button
+                      type="button"
+                      className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 col-span-2 inline truncate md:col-span-1 _fullWidth_rcmwj_278"
+                    >
+                      Zoom out
+                    </button>
+                  </div>
+                  <div className="h-px bg-separators-primary mb-6"></div>
+                  <div className="relative xl:min-h-[300px] xl:flex-grow">
+                    {listData && listData2 &&
+                      <HightChart listData={listData} listData2={listData2}
+                        ref={chartRef}
+                      />
+                    }
 
-                  {/* <div data-testid="lightweight-chart" className="absolute inset-0">
+                    {/* <div data-testid="lightweight-chart" className="absolute inset-0">
                   <div
                     className="tv-lightweight-charts"
                     style={{
@@ -1260,788 +1280,843 @@ const AccountLiveMetriX: React.FC = () => {
                     {listData && listData2 && liveMetrix && <ChartLine data={listData.timeseries_by_trades} balance={listData2.balance} equity={listData2.equity} balance_init={liveMetrix?.balance_init} />}
                   </div>
                 </div> */}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div className="_openTrades_1na7g_26 h-max pdf-section">
-            <div className='h-max'>
-              <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0 h-max">
-                <div className="_mainSectionContainer_1aplf_56">
-                  <div className="_itemTitleWrapper_1aplf_32">
-                    <div className="relative flex size-4 items-center justify-center -mr-2">
-                      <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
-                      <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+            <div className="_openTrades_1na7g_26 h-max pdf-section">
+              <div className='h-max'>
+                <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0 h-max">
+                  <div className="_mainSectionContainer_1aplf_56">
+                    <div className="_itemTitleWrapper_1aplf_32">
+                      <div className="relative flex size-4 items-center justify-center -mr-2">
+                        <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
+                        <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+                      </div>
+                      <h6 className="_itemTitle_1aplf_17 text-headings-h6">Open trades</h6>
                     </div>
-                    <h6 className="_itemTitle_1aplf_17 text-headings-h6">Open trades</h6>
+                    <div></div>
                   </div>
-                  <div></div>
                 </div>
-              </div>
-              <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-              </div>
-              <div>
-                <div className="rounded-b-none">
-                  <table className="_table_11ccc_13 dn-1400">
-                    <thead>
-                      <tr>
-                        <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">Command</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">Open</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">Code</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">PnL</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary">Duration</div>
-                        </th>
-                        <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                          <div className="select-none text-headings-headline text-content-tertiary"></div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                  <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                </div>
+                <div>
+                  <div className="rounded-b-none">
+                    <table className="_table_11ccc_13 dn-1400">
+                      <thead>
+                        <tr>
+                          <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">Command</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">Open</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">Code</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">PnL</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary">Duration</div>
+                          </th>
+                          <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
+                            <div className="select-none text-headings-headline text-content-tertiary"></div>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
 
-                      {listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
-                        <TransactionItem data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
-                      ))}
+                        {listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
+                          <TransactionItem data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
+                        ))}
 
-                    </tbody>
-                  </table>
+                      </tbody>
+                    </table>
 
-                  <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
-                    <div>
-                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        {
-                          listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
-                            <TransactionItemMobile data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
-                          ))
-                        }
+                    <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
+                      <div>
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                          {
+                            listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
+                              <TransactionItemMobile data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
+                            ))
+                          }
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="_paginationWrapper_f7gul_3">
-                  <div className="_totalTrades_f7gul_42">Total open trades: {listData2?.positions.length}</div>
-                  <div className="_pagination_f7gul_3">
-                    <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
-                      <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
-                        onClick={() => {
-                          if (mobileCurrentPage > 1) {
-                            setMobileCurrentPage(mobileCurrentPage - 1);
-                          }
-                        }} disabled={mobileCurrentPage <= 1} aria-disabled={mobileCurrentPage <= 1}
-                      >
-                        <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="text-content-primary">
-                          <g clipPath="url(#clip0_1915_519)"><path fillRule="evenodd" clipRule="evenodd" d="M3.46155 5.99995L7.50005 10.3902L6.01928 12L1.98077 7.6097L0.500053 6L6.01923 -0.000103238L7.5 1.6097L3.46155 5.99995Z" fill="currentColor"></path></g>
-                          <defs>
-                            <clipPath id="clip0_1915_519"><rect width="12" height="8" fill="currentColor" transform="translate(0 12) rotate(-90)"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </button>
-                      <span className="inline-flex items-center gap-2 _paginationInputContainer_1q9g2_56">
-                        Page
-                        <span className="inline-flex items-center gap-4 m-0">
-                          <input aria-label="current-page-number" min="1" max={
-                            listData2 ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5)) : 1
-                          } className="_paginationInput_1q9g2_56" onChange={(e) => {
-                            const value = Number(e.target.value);
-                            if (value >= 1 && value <= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))) {
-                              setMobileCurrentPage(value);
+                  <div className="_paginationWrapper_f7gul_3">
+                    <div className="_totalTrades_f7gul_42">Total open trades: {listData2?.positions.length}</div>
+                    <div className="_pagination_f7gul_3">
+                      <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
+                        <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
+                          onClick={() => {
+                            if (mobileCurrentPage > 1) {
+                              setMobileCurrentPage(mobileCurrentPage - 1);
                             }
-                          }} type="number" value={mobileCurrentPage} />
-                          <p className="!m-0"> / </p>
-                          <span>
-                            {listData2
-                              ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5))
-                              : 1}
+                          }} disabled={mobileCurrentPage <= 1} aria-disabled={mobileCurrentPage <= 1}
+                        >
+                          <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="text-content-primary">
+                            <g clipPath="url(#clip0_1915_519)"><path fillRule="evenodd" clipRule="evenodd" d="M3.46155 5.99995L7.50005 10.3902L6.01928 12L1.98077 7.6097L0.500053 6L6.01923 -0.000103238L7.5 1.6097L3.46155 5.99995Z" fill="currentColor"></path></g>
+                            <defs>
+                              <clipPath id="clip0_1915_519"><rect width="12" height="8" fill="currentColor" transform="translate(0 12) rotate(-90)"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </button>
+                        <span className="inline-flex items-center gap-2 _paginationInputContainer_1q9g2_56">
+                          Page
+                          <span className="inline-flex items-center gap-4 m-0">
+                            <input aria-label="current-page-number" min="1" max={
+                              listData2 ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5)) : 1
+                            } className="_paginationInput_1q9g2_56" onChange={(e) => {
+                              const value = Number(e.target.value);
+                              if (value >= 1 && value <= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))) {
+                                setMobileCurrentPage(value);
+                              }
+                            }} type="number" value={mobileCurrentPage} />
+                            <p className="!m-0"> / </p>
+                            <span>
+                              {listData2
+                                ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5))
+                                : 1}
+                            </span>
                           </span>
+
                         </span>
 
-                      </span>
-
-                      <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
-                        onClick={() => {
-                          if (mobileCurrentPage < Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))) {
-                            setMobileCurrentPage(mobileCurrentPage + 1);
-                          }
-                        }} disabled={mobileCurrentPage >= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))} aria-disabled={mobileCurrentPage >= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))}
-                      >
-                        <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                          <g clipPath="url(#clip0_1915_521)">
-                            <path fillRule="evenodd" clipRule="evenodd" d="M4.53845 6.00005L0.499946 1.60976L1.98072 -2.41256e-07L6.01923 4.3903L7.49995 6L1.98077 12.0001L0.499996 10.3903L4.53845 6.00005Z" fill="currentColor"></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_1915_521"><rect width="12" height="8" fill="currentColor" transform="translate(8) rotate(90)"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
-            <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-          </div>
-          {/* Trading Statistics Section */}
-          {listData && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
-              <div className="flex items-center gap-3 mb-6">
-                <h3 className="text-headings-h6 text-content-primary">Trading Statistics Overview</h3>
-              </div>
-
-              {/* Primary Metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Equity</p>
-                      <p className="text-lg font-semibold text-gray-900">
-                        ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Balance</p>
-                      <p className="text-lg font-semibold text-gray-900">
-                        ${listData2?.balance ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Total Trades</p>
-                      <p className="text-lg font-semibold text-gray-900">{listData.total_trades || 0}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Win Rate</p>
-                      <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100).toFixed(1)}%</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Extended Metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Profit Factor</p>
-                      <p className="text-lg font-semibold text-blue-600">
-                        {Number(listData.profit_factor).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Net Profit</p>
-                      <p className="text-lg font-semibold text-cyan-600">
-                        ${Number(listData.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Gross Profit</p>
-                      <p className="text-lg font-semibold text-green-600">
-                        ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Total Fees</p>
-                      <p className="text-lg font-semibold text-red-600">
-                        ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Profitable Trades</p>
-                      <p className="text-lg font-semibold text-green-600">{listData.performance_summary?.profitable_trades || 0}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Losing Trades</p>
-                      <p className="text-lg font-semibold text-red-600">{listData.performance_summary?.losing_trades || 0}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Lots</p>
-                      <p className="text-lg font-semibold text-yellow-600">
-                        {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center mr-3">
-                      <svg className="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 whitespace-nowrap">Sharpe Ratio</p>
-                      <p className="text-lg font-semibold text-violet-600">
-                        {Number(listData.sharpe_ratio || 0).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Performance Metrics */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Consistency Score</h4>
-                  <div className="flex items-center justify-between">
-                    <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
-                      <span className="text-lg font-bold text-emerald-800">
-                        {((listData.consistency_score || 0) * 100).toFixed(0)}%
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-gray-500">Performance</p>
-                      <p className={`text-sm font-medium ${(listData.consistency_score || 0) >= 0.8 ? 'text-green-600' :
-                        (listData.consistency_score || 0) >= 0.5 ? 'text-yellow-600' : 'text-red-600'
-                        }`}>
-                        {(listData.consistency_score || 0) >= 0.8 ? 'Excellent' :
-                          (listData.consistency_score || 0) >= 0.5 ? 'Good' : 'Needs Improvement'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Risk Metrics</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Max Loss:</span>
-                      <span className="font-medium text-red-600">
-                        ${Math.abs(Number(listData.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Max Daily Loss:</span>
-                      <span className="font-medium text-red-600">
-                        ${Math.abs(Number(listData.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Expectancy:</span>
-                      <span className={`font-medium ${Number(listData.expectancy || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        ${Number(listData.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Trading Summary</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Trading Days:</span>
-                      <span className="font-medium text-gray-900">{listData.count_trading_days || 0}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Avg Profit Per Trade:</span>
-                      <span className="font-medium text-green-600">
-                        ${Number(listData.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Avg Profit:</span>
-                      <span className="font-medium text-green-600">
-                        ${Number(listData.mean_profitable || listData.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Avg Loss:</span>
-                      <span className="font-medium text-red-600">
-                        ${Math.abs(Number(listData.mean_loss || listData.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Trade Performance</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Best Trade:</span>
-                      <span className="font-medium text-green-600">
-                        ${Number(listData.performance_summary?.best_trade.profit || listData.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Worst Trade:</span>
-                      <span className="font-medium text-red-600">
-                        ${Math.abs(Number(listData.performance_summary?.worst_trade.loss || listData.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Avg RRR:</span>
-                      <span className="font-medium text-blue-600">
-                        {Number(listData.mean_RRR || 0).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Advanced Metrics</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Sharpe Ratio:</span>
-                      <span className="font-medium text-violet-600">
-                        {Number(listData.sharpe_ratio || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Profit Factor:</span>
-                      <span className="font-medium text-blue-600">
-                        {Number(listData.profit_factor || 0).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Total Lots:</span>
-                      <span className="font-medium text-yellow-600">
-                        {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                  <h4 className="text-sm font-semibold text-gray-700 mb-3">Financial Summary</h4>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Gross Profit:</span>
-                      <span className="font-medium text-green-600">
-                        ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Total Fees:</span>
-                      <span className="font-medium text-red-600">
-                        ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 whitespace-nowrap">Net Profit:</span>
-                      <span className={`font-medium ${Number(listData.sum_net_profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        ${Number(listData.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="d-flex column-767 p-6 bg-background-secondary rounded-1 border border-gray-200" style={{ marginTop: '20px' }}>
-            <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
-              <div className="_consistencyScoreContent_1l4jq_12">
-                <div>
-                  <div className="_consistencyScoreHeader_1l4jq_19" data-sentry-component="ScoreHeader" data-sentry-source-file="ScoreHeader.tsx">
-                    <h6 className="mb-0 text-headings-h6">Consistency Score</h6>
-                    <div className="_consistencyScoreTooltip_1l4jq_100">
-                      <Tooltip title="Điểm bền vững là một chỉ số đo lường hiệu suất giao dịch của bạn. Nó phản ánh khả năng của bạn trong việc duy trì lợi nhuận ổn định qua thời gian.">
-                        <svg className="w-[12px] h-[12px]" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="ScoreHeader.tsx">
-                          <g clipPath="url(#clip0_17_307)">
-                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                            <path
-                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                              fill="currentColor"
-                            ></path>
-                            <path
-                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </Tooltip>
-                    </div>
-                  </div>
-                  <div className="_scoreLegendWrap_1l4jq_27" data-sentry-component="ScoreLegend" data-sentry-source-file="ScoreLegend.tsx">
-                    <div className="_scoreLegend_1l4jq_27"><span className="_scoreLegendDotDanger_1l4jq_36"></span><span className="_scoreLegendLabel_1l4jq_50">0 - 30%</span></div>
-                    <div className="_scoreLegend_1l4jq_27"><span className="_scoreLegendDotWarning_1l4jq_36"></span><span className="_scoreLegendLabel_1l4jq_50">30 - 80%</span></div>
-                    <div className="_scoreLegend_1l4jq_27"><span className="_scoreLegendDotSuccess_1l4jq_36"></span><span className="_scoreLegendLabel_1l4jq_50">80 - 100%</span></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="_gaugeContainer_1l4jq_121">
-                    <div id="gaugeChart" className="semicircle-gauge">
-                      <svg width="316" height="159.215087890625">
-                        <g transform="translate(46.28, 28)">
-                          <g className="doughnut" transform="translate(111.72000000000003, 111.72000000000003)">
-                            <g className="subArc"><path d="M-111.681,-2.949A111.72,111.72,0,0,1,-111.609,-4.982L-89.293,-3.843A89.376,89.376,0,0,0,-89.341,-2.503Z"></path></g>
-                            <g className="subArc"><path d="M-111.536,-6.411A111.72,111.72,0,0,1,-111.401,-8.441L-89.131,-6.61A89.376,89.376,0,0,0,-89.22,-5.272Z"></path></g>
-                            <g className="subArc"><path d="M-111.283,-9.867A111.72,111.72,0,0,1,-111.085,-11.892L-88.883,-9.371A89.376,89.376,0,0,0,-89.014,-8.036Z"></path></g>
-                            <g className="subArc"><path d="M-110.924,-13.313A111.72,111.72,0,0,1,-110.663,-15.331L-88.55,-12.123A89.376,89.376,0,0,0,-88.722,-10.793Z"></path></g>
-                            <g className="subArc"><path d="M-110.458,-16.747A111.72,111.72,0,0,1,-110.134,-18.755L-88.131,-14.863A89.376,89.376,0,0,0,-88.345,-13.539Z"></path></g>
-                            <g className="subArc"><path d="M-109.885,-20.164A111.72,111.72,0,0,1,-109.5,-22.162L-87.628,-17.589A89.376,89.376,0,0,0,-87.882,-16.272Z"></path></g>
-                            <g className="subArc"><path d="M-109.207,-23.562A111.72,111.72,0,0,1,-108.76,-25.547L-87.041,-20.298A89.376,89.376,0,0,0,-87.335,-18.99Z"></path></g>
-                            <g className="subArc"><path d="M-108.424,-26.937A111.72,111.72,0,0,1,-107.915,-28.907L-86.369,-22.987A89.376,89.376,0,0,0,-86.704,-21.689Z"></path></g>
-                            <g className="subArc"><path d="M-107.536,-30.287A111.72,111.72,0,0,1,-106.967,-32.24L-85.615,-25.655A89.376,89.376,0,0,0,-85.99,-24.367Z"></path></g>
-                            <g className="subArc"><path d="M-106.545,-33.607A111.72,111.72,0,0,1,-105.916,-35.541L-84.778,-28.297A89.376,89.376,0,0,0,-85.193,-27.022Z"></path></g>
-                            <g className="subArc"><path d="M-105.452,-36.895A111.72,111.72,0,0,1,-104.763,-38.809L-83.86,-30.913A89.376,89.376,0,0,0,-84.314,-32.251Z"></path></g>
-                            <g className="subArc"><path d="M-104.257,-40.147A111.72,111.72,0,0,1,-103.509,-42.039L-82.861,-33.499A89.376,89.376,0,0,0,-83.354,-32.251Z"></path></g>
-                            <g className="subArc"><path d="M-102.962,-43.361A111.72,111.72,0,0,1,-102.155,-45.229L-81.782,-36.052A89.376,89.376,0,0,0,-82.314,-34.821Z"></path></g>
-                            <g className="subArc"><path d="M-101.568,-46.533A111.72,111.72,0,0,1,-100.704,-48.375L-80.625,-38.571A89.376,89.376,0,0,0,-81.195,-37.357Z"></path></g>
-                            <g className="subArc"><path d="M-100.076,-49.661A111.72,111.72,0,0,1,-99.155,-51.475L-79.39,-41.053A89.376,89.376,0,0,0,-79.997,-39.857Z"></path></g>
-                            <g className="subArc"><path d="M-98.488,-52.74A111.72,111.72,0,0,1,-97.511,-54.525L-78.079,-43.495A89.376,89.376,0,0,0,-78.723,-42.318Z"></path></g>
-                            <g className="subArc"><path d="M-96.805,-55.769A111.72,111.72,0,0,1,-95.773,-57.522L-76.692,-45.895A89.376,89.376,0,0,0,-77.372,-44.739Z"></path></g>
-                            <g className="subArc"><path d="M-95.029,-58.744A111.72,111.72,0,0,1,-93.943,-60.465L-75.232,-48.251A89.376,89.376,0,0,0,-75.948,-47.117Z"></path></g>
-                            <g className="subArc"><path d="M-93.161,-61.663A111.72,111.72,0,0,1,-92.023,-63.349L-73.7,-50.561A89.376,89.376,0,0,0,-74.45,-49.45Z"></path></g>
-                            <g className="subArc"><path d="M-91.204,-64.522A111.72,111.72,0,0,1,-90.014,-66.172L-72.096,-52.822A89.376,89.376,0,0,0,-72.881,-51.734Z"></path></g>
-                            <g className="subArc"><path d="M-89.16,-67.319A111.72,111.72,0,0,1,-87.919,-68.932L-70.423,-55.033A89.376,89.376,0,0,0,-71.241,-53.97Z"></path></g>
-                            <g className="subArc"><path d="M-87.029,-70.052A111.72,111.72,0,0,1,-85.739,-71.625L-68.683,-57.19A89.376,89.376,0,0,0,-69.534,-56.153Z"></path></g>
-                            <g className="subArc"><path d="M-84.815,-72.717A111.72,111.72,0,0,1,-83.477,-74.25L-66.876,-59.293A89.376,89.376,0,0,0,-67.759,-58.282Z"></path></g>
-                            <g className="subArc"><path d="M-82.519,-75.312A111.72,111.72,0,0,1,-81.134,-76.802L-65.006,-61.338A89.376,89.376,0,0,0,-65.919,-60.356Z"></path></g>
-                            <g className="subArc"><path d="M-80.144,-77.835A111.72,111.72,0,0,1,-78.713,-79.282L-63.072,-63.324A89.376,89.376,0,0,0,-64.015,-62.371Z"></path></g>
-                            <g className="subArc"><path d="M-77.692,-80.283A111.72,111.72,0,0,1,-76.217,-81.684L-61.078,-65.25A89.376,89.376,0,0,0,-62.05,-64.326Z"></path></g>
-                            <g className="subArc"><path d="M-75.165,-82.654A111.72,111.72,0,0,1,-73.647,-84.009L-59.025,-67.113A89.376,89.376,0,0,0,-60.026,-66.219Z"></path></g>
-                            <g className="subArc"><path d="M-72.565,-84.945A111.72,111.72,0,0,1,-71.006,-86.252L-56.916,-68.911A89.376,89.376,0,0,0,-57.943,-68.049Z"></path></g>
-                            ```
-                            <g className="subArc"><path d="M-69.896,-87.154A111.72,111.72,0,0,1,-68.298,-88.413L-54.751,-70.643A89.376,89.376,0,0,0,-55.805,-69.813Z"></path></g>
-                            <g className="subArc"><path d="M-67.16,-89.28A111.72,111.72,0,0,1,-65.523,-90.488L-52.534,-72.306A89.376,89.376,0,0,0,-53.613,-71.51Z"></path></g>
-                            <g className="subArc"><path d="M-64.359,-91.32A111.72,111.72,0,0,1,-62.685,-92.477L-50.267,-73.901A89.376,89.376,0,0,0,-51.37,-73.138Z"></path></g>
-                            <g className="subArc"><path d="M-61.496,-93.272A111.72,111.72,0,0,1,-59.787,-94.376L-47.951,-75.424A89.376,89.376,0,0,0,-49.077,-74.696Z"></path></g>
-                            <g className="subArc"><path d="M-58.574,-95.134A111.72,111.72,0,0,1,-56.832,-96.185L-45.589,-76.875A89.376,89.376,0,0,0,-46.737,-76.182Z"></path></g>
-                            <g className="subArc"><path d="M-55.596,-96.905A111.72,111.72,0,0,1,-53.822,-97.901L-43.183,-78.252A89.376,89.376,0,0,0,-44.352,-77.595Z"></path></g>
-                            <g className="subArc"><path d="M-52.564,-98.582A111.72,111.72,0,0,1,-50.76,-99.523L-40.735,-79.553A89.376,89.376,0,0,0,-41.925,-78.933Z"></path></g>
-                            <g className="subArc"><path d="M-49.481,-100.165A111.72,111.72,0,0,1,-47.649,-101.049L-38.249,-80.778A89.376,89.376,0,0,0,-39.457,-80.195Z"></path></g>
-                            <g className="subArc"><path d="M-46.351,-101.651A111.72,111.72,0,0,1,-44.493,-102.478L-35.725,-81.925A89.376,89.376,0,0,0,-36.951,-81.38Z"></path></g>
-                            <g className="subArc"><path d="M-43.177,-103.039A111.72,111.72,0,0,1,-41.293,-103.809L-33.168,-82.994A89.376,89.376,0,0,0,-34.409,-82.487Z"></path></g>
-                            <g className="subArc"><path d="M-39.961,-104.329A111.72,111.72,0,0,1,-38.054,-105.039L-30.578,-83.983A89.376,89.376,0,0,0,-31.835,-83.514Z"></path></g>
-                            <g className="subArc"><path d="M-36.706,-105.518A111.72,111.72,0,0,1,-34.779,-106.169L-27.959,-84.89A89.376,89.376,0,0,0,-29.23,-84.461Z"></path></g>
-                            <g className="subArc"><path d="M-33.416,-106.605A111.72,111.72,0,0,1,-31.469,-107.196L-25.313,-85.717A89.376,89.376,0,0,0,-26.596,-85.327Z"></path></g>
-                            <g className="subArc"><path d="M-30.094,-107.59A111.72,111.72,0,0,1,-28.13,-108.121L-22.643,-86.46A89.376,89.376,0,0,0,-23.938,-86.111Z"></path></g>
-                            <g className="subArc"><path d="M-26.743,-108.472A111.72,111.72,0,0,1,-24.764,-108.941L-19.95,-87.121A89.376,89.376,0,0,0,-21.256,-86.812Z"></path></g>
-                            <g className="subArc"><path d="M-23.367,-109.249A111.72,111.72,0,0,1,-21.373,-109.656L-17.239,-87.698A89.376,89.376,0,0,0,-18.553,-87.429Z"></path></g>
-                            <g className="subArc"><path d="M-19.967,-109.921A111.72,111.72,0,0,1,-17.963,-110.267L-14.511,-88.19A89.376,89.376,0,0,0,-15.833,-87.962Z"></path></g>
-                            <g className="subArc"><path d="M-16.549,-110.488A111.72,111.72,0,0,1,-14.534,-110.771L-11.769,-88.598A89.376,89.376,0,0,0,-13.098,-88.411Z"></path></g>
-                            <g className="subArc"><path d="M-13.115,-110.948A111.72,111.72,0,0,1,-11.092,-111.168L-9.016,-88.92A89.376,89.376,0,0,0,-10.35,-88.775Z"></path></g>
-                            <g className="subArc"><path d="M-9.668,-111.301A111.72,111.72,0,0,1,-7.64,-111.458L-6.254,-89.157A89.376,89.376,0,0,0,-7.592,-89.053Z"></path></g>
-                            <g className="subArc"><path d="M-6.212,-111.547A111.72,111.72,0,0,1,-4.179,-111.642L-3.487,-89.308A89.376,89.376,0,0,0,-4.826,-89.246Z"></path></g>
-                            <g className="subArc"><path d="M-2.749,-111.686A111.72,111.72,0,0,1,-0.715,-111.718L-0.715,-89.373A89.376,89.376,0,0,0,-2.057,-89.352Z"></path></g>
-                            <g className="subArc"><path d="M0.715,-111.718A111.72,111.72,0,0,1,2.749,-111.686L2.057,-89.352A89.376,89.376,0,0,0,0.715,-89.373Z"></path></g>
-                            <g className="subArc"><path d="M4.179,-111.642A111.72,111.72,0,0,1,6.212,-111.547L4.826,-89.246A89.376,89.376,0,0,0,3.487,-89.308Z"></path></g>
-                            <g className="subArc"><path d="M7.64,-111.458A111.72,111.72,0,0,1,9.668,-111.301L7.592,-89.053A89.376,89.376,0,0,0,6.254,-89.157Z"></path></g>
-                            <g className="subArc"><path d="M11.092,-111.168A111.72,111.72,0,0,1,13.115,-110.948L10.35,-88.775A89.376,89.376,0,0,0,9.016,-88.92Z"></path></g>
-                            <g className="subArc"><path d="M14.534,-110.771A111.72,111.72,0,0,1,16.549,-110.488L13.098,-88.411A89.376,89.376,0,0,0,11.769,-88.598Z"></path></g>
-                            <g className="subArc"><path d="M17.963,-110.267A111.72,111.72,0,0,1,19.967,-109.921L15.833,-87.962A89.376,89.376,0,0,0,14.511,-88.19Z"></path></g>
-                            <g className="subArc"><path d="M21.373,-109.656A111.72,111.72,0,0,1,23.367,-109.249L18.553,-87.429A89.376,89.376,0,0,0,17.239,-87.698Z"></path></g>
-                            <g className="subArc"><path d="M24.764,-108.941A111.72,111.72,0,0,1,26.743,-108.472L21.256,-86.812A89.376,89.376,0,0,0,19.95,-87.121Z"></path></g>
-                            <g className="subArc"><path d="M28.13,-108.121A111.72,111.72,0,0,1,30.094,-107.59L23.938,-86.111A89.376,89.376,0,0,0,22.643,-86.46Z"></path></g>
-                            <g className="subArc"><path d="M31.469,-107.196A111.72,111.72,0,0,1,33.416,-106.605L26.596,-85.327A89.376,89.376,0,0,0,25.313,-85.717Z"></path></g>
-                            <g className="subArc"><path d="M34.779,-106.169A111.72,111.72,0,0,1,36.706,-105.518L29.23,-84.461A89.376,89.376,0,0,0,27.959,-84.89Z"></path></g>
-                            <g className="subArc"><path d="M38.054,-105.039A111.72,111.72,0,0,1,39.961,-104.329L31.835,-83.514A89.376,89.376,0,0,0,30.578,-83.983Z"></path></g>
-                            <g className="subArc"><path d="M41.293,-103.809A111.72,111.72,0,0,1,43.177,-103.039L34.409,-82.487A89.376,89.376,0,0,0,33.168,-82.994Z"></path></g>
-                            <g className="subArc">
-                              <path d="M44.490,-102.478A111.720,111.720,0,0,1,46.350,-101.650L36.938,-81.383A89.376,89.376,0,0,0,35.713,-81.926Z"></path>
+                        <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
+                          onClick={() => {
+                            if (mobileCurrentPage < Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))) {
+                              setMobileCurrentPage(mobileCurrentPage + 1);
+                            }
+                          }} disabled={mobileCurrentPage >= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))} aria-disabled={mobileCurrentPage >= Math.ceil(listData2?.positions.length / (window.innerWidth < 768 ? 2 : 5))}
+                        >
+                          <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <g clipPath="url(#clip0_1915_521)">
+                              <path fillRule="evenodd" clipRule="evenodd" d="M4.53845 6.00005L0.499946 1.60976L1.98072 -2.41256e-07L6.01923 4.3903L7.49995 6L1.98077 12.0001L0.499996 10.3903L4.53845 6.00005Z" fill="currentColor"></path>
                             </g>
-                            <g className="subArc">
-                              <path d="M47.642,-101.049A111.720,111.720,0,0,1,49.480,-100.160L39.437,-80.200A89.376,89.376,0,0,0,38.228,-80.779Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M50.747,-99.521A111.720,111.720,0,0,1,52.560,-98.573L41.892,-78.936A89.376,89.376,0,0,0,40.699,-79.551Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M53.802,-97.901A111.720,111.720,0,0,1,55.589,-96.892L44.300,-77.595A89.376,89.376,0,0,0,43.122,-78.245Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M56.803,-96.186A111.720,111.720,0,0,1,58.562,-95.118L46.661,-76.175A89.376,89.376,0,0,0,45.497,-76.860Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M59.747,-94.383A111.720,111.720,0,0,1,61.476,-93.255L48.973,-74.680A89.376,89.376,0,0,0,47.823,-75.399Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M62.630,-92.489A111.720,111.720,0,0,1,64.327,-91.305L51.236,-73.112A89.376,89.376,0,0,0,50.099,-73.864Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M65.451,-90.512A111.720,111.720,0,0,1,67.114,-89.270L53.449,-71.473A89.376,89.376,0,0,0,52.325,-72.257Z"></path>
-                            </g>
-                            <g className="subArc">
-                              <path d="M68.207,-88.449A111.720,111.720,0,0,1,69.944,-87.160L55.610,-69.765A89.376,89.376,0,0,0,54.498,-70.580Z"></path>
-                            </g>
-                            <g className="subArc"><path d="M71.006,-86.252A111.72,111.72,0,0,1,72.565,-84.945L57.943,-68.049A89.376,89.376,0,0,0,56.916,-68.911Z"></path></g>
-                            <g className="subArc"><path d="M73.647,-84.009A111.72,111.72,0,0,1,75.165,-82.654L60.026,-66.219A89.376,89.376,0,0,0,59.025,-67.113Z"></path></g>
-                            <g className="subArc"><path d="M76.217,-81.684A111.72,111.72,0,0,1,77.692,-80.283L62.05,-64.326A89.376,89.376,0,0,0,61.078,-65.25Z"></path></g>
-                            <g className="subArc"><path d="M78.713,-79.282A111.72,111.72,0,0,1,80.144,-77.835L64.015,-62.371A89.376,89.376,0,0,0,63.072,-63.324Z"></path></g>
-                            <g className="subArc"><path d="M81.134,-76.802A111.72,111.72,0,0,1,82.519,-75.312L65.919,-60.356A89.376,89.376,0,0,0,65.006,-61.338Z"></path></g>
-                            <g className="subArc"><path d="M83.477,-74.25A111.72,111.72,0,0,1,84.815,-72.717L67.759,-58.282A89.376,89.376,0,0,0,66.876,-59.293Z"></path></g>
-                            <g className="subArc"><path d="M85.739,-71.625A111.72,111.72,0,0,1,87.029,-70.052L69.534,-56.153A89.376,89.376,0,0,0,68.683,-57.19Z"></path></g>
-                            <g className="subArc"><path d="M87.919,-68.932A111.72,111.72,0,0,1,89.16,-67.319L71.241,-53.97A89.376,89.376,0,0,0,70.423,-55.033Z"></path></g>
-                            <g className="subArc"><path d="M90.014,-66.172A111.72,111.72,0,0,1,91.204,-64.522L72.881,-51.734A89.376,89.376,0,0,0,72.096,-52.822Z"></path></g>
-                            <g className="subArc"><path d="M92.023,-63.349A111.72,111.72,0,0,1,93.161,-61.663L74.45,-49.45A89.376,89.376,0,0,0,73.7,-50.561Z"></path></g>
-                            <g className="subArc"><path d="M93.943,-60.465A111.72,111.72,0,0,1,95.029,-58.744L75.948,-47.117A89.376,89.376,0,0,0,75.232,-48.251Z"></path></g>
-                            <g className="subArc"><path d="M95.773,-57.522A111.72,111.72,0,0,1,96.805,-55.769L77.372,-44.739A89.376,89.376,0,0,0,76.692,-45.895Z"></path></g>
-                            <g className="subArc"><path d="M97.511,-54.525A111.72,111.72,0,0,1,98.488,-52.74L78.723,-42.318A89.376,89.376,0,0,0,78.079,-43.495Z"></path></g>
-                            <g className="subArc"><path d="M99.155,-51.475A111.72,111.72,0,0,1,100.076,-49.661L79.997,-39.857A89.376,89.376,0,0,0,79.39,-41.053Z"></path></g>
-                            <g className="subArc"><path d="M100.704,-48.375A111.72,111.72,0,0,1,101.568,-46.533L81.195,-37.357A89.376,89.376,0,0,0,80.625,-38.571Z"></path></g>
-                            <g className="subArc"><path d="M102.155,-45.229A111.72,111.72,0,0,1,102.962,-43.361L82.314,-34.821A89.376,89.376,0,0,0,81.782,-36.052Z"></path></g>
-                            <g className="subArc"><path d="M103.509,-42.039A111.72,111.72,0,0,1,104.257,-40.147L83.354,-32.251A89.376,89.376,0,0,0,82.861,-33.499Z"></path></g>
-                            <g className="subArc"><path d="M104.763,-38.809A111.72,111.72,0,0,1,105.452,-36.895L84.314,-29.651A89.376,89.376,0,0,0,83.86,-30.913Z"></path></g>
-                            <g className="subArc"><path d="M105.916,-35.541A111.72,111.72,0,0,1,106.545,-33.607L85.193,-27.022A89.376,89.376,0,0,0,84.778,-28.297Z"></path></g>
-                            <g className="subArc"><path d="M106.967,-32.24A111.72,111.72,0,0,1,107.536,-30.287L85.99,-24.367A89.376,89.376,0,0,0,85.615,-25.655Z"></path></g>
-                            <g className="subArc"><path d="M107.915,-28.907A111.72,111.72,0,0,1,108.424,-26.937L86.704,-21.689A89.376,89.376,0,0,0,86.369,-22.987Z"></path></g>
-                            <g className="subArc"><path d="M108.76,-25.547A111.72,111.72,0,0,1,109.207,-23.562L87.335,-18.99A89.376,89.376,0,0,0,87.041,-20.298Z"></path></g>
-                            <g className="subArc"><path d="M109.5,-22.162A111.72,111.72,0,0,1,109.885,-20.164L87.882,-16.272A89.376,89.376,0,0,0,87.628,-17.589Z"></path></g>
-                            <g className="subArc"><path d="M110.134,-18.755A111.72,111.72,0,0,1,110.458,-16.747L88.345,-13.539A89.376,89.376,0,0,0,88.131,-14.863Z"></path></g>
-                            <g className="subArc"><path d="M110.663,-15.331A111.72,111.72,0,0,1,110.924,-13.313L88.722,-10.793A89.376,89.376,0,0,0,88.55,-12.123Z"></path></g>
-                            <g className="subArc"><path d="M111.085,-11.892A111.72,111.72,0,0,1,111.283,-9.867L89.014,-8.036A89.376,89.376,0,0,0,88.883,-9.371Z"></path></g>
-                            <g className="subArc"><path d="M111.401,-8.441A111.72,111.72,0,0,1,111.536,-6.411L89.22,-5.272A89.376,89.376,0,0,0,89.131,-6.61Z"></path></g>
-                            <g className="subArc"><path d="M111.609,-4.982A111.72,111.72,0,0,1,111.681,-2.949L89.341,-2.503A89.376,89.376,0,0,0,89.293,-3.843Z"></path></g>
-                          </g>
-                          <g className="pointer"></g>
-                          <g className="value-text" transform="translate(111.72000000000003, 94.48000000000002)">
-                            <text
-                              transform="rotate(0)"
-                              style={{
-                                fontSize: '15.9264px',
-                                fill: 'rgb(54, 55, 59)',
-                                textShadow: 'none',
-                                fontWeight: 600,
-                                textAnchor: 'middle',
-                              }}
-                            >{listData && (Number(listData.consistency_score) * 100).toFixed(2)}%</text>
-                          </g>
-                          <g className="tick-value" transform="translate(-7.985230440704399, 112.57407997142886)">
-                            <text
-                              transform="rotate(0)"
-                              style={{
-                                fontSize: 10,
-                                fill: 'rgb(162, 172, 189)',
-                                fontWeight: 600,
-                                textAnchor: 'end',
-                              }}
-                            >0%</text>
-                          </g>
-                          <g className="tick-value" transform="translate(41.96029577407809, 17.158814634069998)">
-                            <text
-                              transform="rotate(0)"
-                              style={{
-                                fontSize: 10,
-                                fill: 'rgb(162, 172, 189)',
-                                fontWeight: 600,
-                                textAnchor: 'end',
-                              }}
-                            >30%</text>
-                          </g>
-                          <g className="tick-value" transform="translate(111.72000000000001, -6.265439999999998)">
-                            <text
-                              transform="rotate(0)"
-                              style={{
-                                fontSize: 10,
-                                fill: 'rgb(162, 172, 189)',
-                                fontWeight: 600,
-                                textAnchor: 'middle',
-                              }}
-                            >50%</text>
-                          </g>
-                          <g className="tick-value" transform="translate(207.90800442142398, 43.17520671011577)">
-                            <text
-                              transform="rotate(0)"
-                              style={{
-                                fontSize: 10,
-                                fill: 'rgb(162, 172, 189)',
-                                fontWeight: 600,
-                                textAnchor: 'start',
-                              }}
-                            >80%</text>
-                          </g>
-                          <g className="tick-value" transform="translate(231.42523044070447, 112.57407997142886)">
-                            <text
-                              transform="rotate(0)"
-                              style={{
-                                fontSize: 10,
-                                fill: 'rgb(162, 172, 189)',
-                                fontWeight: 600,
-                                textAnchor: 'start',
-                              }}
-                            >100%</text>
-                          </g>
-                        </g>
-                      </svg>
-                    </div>
-                    <div className="_scoreLevelLabel_1l4jq_65 _scoreLevelLabelPoor_1l4jq_87" style={{ color: Number((Number(listData?.consistency_score) * 100).toFixed(2)) > 50 ? '#03C7B4' : '#FF3648' }}>{listData && Number((Number(listData.consistency_score) * 100).toFixed(2)) > 50 ? 'Good' : 'Poor'}</div>
-                  </div>
-                </div>
-              </div>
-              <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-danger _consistencyScoreGradient_1l4jq_110" data-sentry-component="Gradient" data-sentry-source-file="Gradient.tsx"></div>
-            </div>
-            <div className="_objectives_1na7g_42 mt-3 rounded-1 border border-gray-200 flex-grow-1 bg-background-secondary md:mt-0 xl:mt-0" data-testid="objectives-container" data-sentry-component="TradingObjectivesWrapper" data-sentry-source-file="TradingObjectivesWrapper.tsx">
-              <h6 className="m-0 rounded-lg p-3 pb-1 text-headings-h6 md:p-4">Objectives</h6>
-              <table className="_table_11ccc_13 _tradingObjectivesTable_13r60_4">
-                <thead>
-                  <tr>
-                    <th colSpan={1} style={{ width: 280, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                      <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                        <div className="text-headings-headline text-content-secondary">Trading Objectives</div>
+                            <defs>
+                              <clipPath id="clip0_1915_521"><rect width="12" height="8" fill="currentColor" transform="translate(8) rotate(90)"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </button>
                       </div>
-                    </th>
-                    <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                      <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-headings-headline text-content-secondary">Result</div></div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
-                    <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Today's permitted loss</div></td>
-                    <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                      {listData && <span>${Number(listData.today_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                     </div>
-                    </td>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
+              <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+            </div>
+            {/* Trading Statistics Section */}
+            {listData && (
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+                <div className="flex items-center gap-3 mb-6">
+                  <h3 className="text-headings-h6 text-content-primary">Trading Statistics Overview</h3>
+                </div>
 
-                  </tr>
-                  <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
-                    <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                      <div className="text-body-small text-content-active md:text-body-medium">Max permitted loss </div>
-                    </td>
-                    <td tabIndex={1} style={{ width: '200px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                      {listData &&
-                        <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                          <span>
-                            ${Math.abs(Number(listData?.max_permitted_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_permitted_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
-                    </td>
-                  </tr>
-                  <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
-                    <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                      <div className="text-body-small text-content-active md:text-body-medium">Today's profit </div>
-                    </td>
-                    <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                      {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
-                        <span>{(Number(listData.net_profit_today)) < 0 ? "-" : ""}${Math.abs(Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                      </div>}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          {/* <div className="_chartContainer_1na7g_30">
-          <div className="_chartWrapper_1na7g_30">
-            <div className="_chartHeader_1na7g_30">
-              <h6 className="_chartTitle_1na7g_30">Biểu đồ giao dịch</h6>
+                {/* Primary Metrics */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Equity</p>
+                        <p className="text-lg font-semibold text-gray-900">
+                          ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Balance</p>
+                        <p className="text-lg font-semibold text-gray-900">
+                          ${listData2?.balance ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Total Trades</p>
+                        <p className="text-lg font-semibold text-gray-900">{listData.total_trades || 0}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Win Rate</p>
+                        <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100).toFixed(1)}%</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Extended Metrics */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Profit Factor</p>
+                        <p className="text-lg font-semibold text-blue-600">
+                          {Number(listData.profit_factor).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Net Profit</p>
+                        <p className="text-lg font-semibold text-cyan-600">
+                          ${Number(listData.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Gross Profit</p>
+                        <p className="text-lg font-semibold text-green-600">
+                          ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Total Fees</p>
+                        <p className="text-lg font-semibold text-red-600">
+                          ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Profitable Trades</p>
+                        <p className="text-lg font-semibold text-green-600">{listData.performance_summary?.profitable_trades || 0}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Losing Trades</p>
+                        <p className="text-lg font-semibold text-red-600">{listData.performance_summary?.losing_trades || 0}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Lots</p>
+                        <p className="text-lg font-semibold text-yellow-600">
+                          {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <div className="flex items-center">
+                      <div className="w-8 h-8 bg-violet-100 rounded-lg flex items-center justify-center mr-3">
+                        <svg className="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-sm text-gray-600 whitespace-nowrap">Sharpe Ratio</p>
+                        <p className="text-lg font-semibold text-violet-600">
+                          {Number(listData.sharpe_ratio || 0).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Performance Metrics */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Consistency Score</h4>
+                    <div className="flex items-center justify-between">
+                      <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+                        <span className="text-lg font-bold text-emerald-800">
+                          {((listData.consistency_score || 0) * 100).toFixed(0)}%
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-gray-500">Performance</p>
+                        <p className={`text-sm font-medium ${(listData.consistency_score || 0) >= 0.8 ? 'text-green-600' :
+                          (listData.consistency_score || 0) >= 0.5 ? 'text-yellow-600' : 'text-red-600'
+                          }`}>
+                          {(listData.consistency_score || 0) >= 0.8 ? 'Excellent' :
+                            (listData.consistency_score || 0) >= 0.5 ? 'Good' : 'Needs Improvement'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Risk Metrics</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Max Loss:</span>
+                        <span className="font-medium text-red-600">
+                          ${Math.abs(Number(listData.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Max Daily Loss:</span>
+                        <span className="font-medium text-red-600">
+                          ${Math.abs(Number(listData.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Expectancy:</span>
+                        <span className={`font-medium ${Number(listData.expectancy || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          ${Number(listData.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Trading Summary</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Trading Days:</span>
+                        <span className="font-medium text-gray-900">{listData.count_trading_days || 0}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Avg Profit Per Trade:</span>
+                        <span className="font-medium text-green-600">
+                          ${Number(listData.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Avg Profit:</span>
+                        <span className="font-medium text-green-600">
+                          ${Number(listData.mean_profitable || listData.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Avg Loss:</span>
+                        <span className="font-medium text-red-600">
+                          ${Math.abs(Number(listData.mean_loss || listData.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Trade Performance</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Best Trade:</span>
+                        <span className="font-medium text-green-600">
+                          ${Number(listData.performance_summary?.best_trade.profit || listData.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Worst Trade:</span>
+                        <span className="font-medium text-red-600">
+                          ${Math.abs(Number(listData.performance_summary?.worst_trade.loss || listData.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Avg RRR:</span>
+                        <span className="font-medium text-blue-600">
+                          {Number(listData.mean_RRR || 0).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Advanced Metrics</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Sharpe Ratio:</span>
+                        <span className="font-medium text-violet-600">
+                          {Number(listData.sharpe_ratio || 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Profit Factor:</span>
+                        <span className="font-medium text-blue-600">
+                          {Number(listData.profit_factor || 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Total Lots:</span>
+                        <span className="font-medium text-yellow-600">
+                          {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Financial Summary</h4>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Gross Profit:</span>
+                        <span className="font-medium text-green-600">
+                          ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Total Fees:</span>
+                        <span className="font-medium text-red-600">
+                          ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 whitespace-nowrap">Net Profit:</span>
+                        <span className={`font-medium ${Number(listData.sum_net_profit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          ${Number(listData.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            <div className="_chartContent_1na7g_30">
-              <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
-            </div>
+            )}
+
+            <div className="d-flex column-767 p-6 bg-background-secondary rounded-1 border border-gray-200" style={{ marginTop: '20px' }}>
+              <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
+                <div className="_consistencyScoreContent_1l4jq_12">
+                  <div>
+                    <div className="_consistencyScoreHeader_1l4jq_19" data-sentry-component="ScoreHeader" data-sentry-source-file="ScoreHeader.tsx">
+                      <h6 className="mb-0 text-headings-h6">Consistency Score</h6>
+                      <div className="_consistencyScoreTooltip_1l4jq_100">
+                        <Tooltip title="Điểm bền vững là một chỉ số đo lường hiệu suất giao dịch của bạn. Nó phản ánh khả năng của bạn trong việc duy trì lợi nhuận ổn định qua thời gian.">
+                          <svg className="w-[12px] h-[12px]" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="ScoreHeader.tsx">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
+                      </div>
+                    </div>
+                    <div className="_scoreLegendWrap_1l4jq_27" data-sentry-component="ScoreLegend" data-sentry-source-file="ScoreLegend.tsx">
+                      <div className="_scoreLegend_1l4jq_27"><span className="_scoreLegendDotDanger_1l4jq_36"></span><span className="_scoreLegendLabel_1l4jq_50">0 - 30%</span></div>
+                      <div className="_scoreLegend_1l4jq_27"><span className="_scoreLegendDotWarning_1l4jq_36"></span><span className="_scoreLegendLabel_1l4jq_50">30 - 80%</span></div>
+                      <div className="_scoreLegend_1l4jq_27"><span className="_scoreLegendDotSuccess_1l4jq_36"></span><span className="_scoreLegendLabel_1l4jq_50">80 - 100%</span></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="_gaugeContainer_1l4jq_121">
+                      <div id="gaugeChart" className="semicircle-gauge">
+                        <svg width="316" height="159.215087890625">
+                          <g transform="translate(46.28, 28)">
+                            <g className="doughnut" transform="translate(111.72000000000003, 111.72000000000003)">
+                              <g className="subArc"><path d="M-111.681,-2.949A111.72,111.72,0,0,1,-111.609,-4.982L-89.293,-3.843A89.376,89.376,0,0,0,-89.341,-2.503Z"></path></g>
+                              <g className="subArc"><path d="M-111.536,-6.411A111.72,111.72,0,0,1,-111.401,-8.441L-89.131,-6.61A89.376,89.376,0,0,0,-89.22,-5.272Z"></path></g>
+                              <g className="subArc"><path d="M-111.283,-9.867A111.72,111.72,0,0,1,-111.085,-11.892L-88.883,-9.371A89.376,89.376,0,0,0,-89.014,-8.036Z"></path></g>
+                              <g className="subArc"><path d="M-110.924,-13.313A111.72,111.72,0,0,1,-110.663,-15.331L-88.55,-12.123A89.376,89.376,0,0,0,-88.722,-10.793Z"></path></g>
+                              <g className="subArc"><path d="M-110.458,-16.747A111.72,111.72,0,0,1,-110.134,-18.755L-88.131,-14.863A89.376,89.376,0,0,0,-88.345,-13.539Z"></path></g>
+                              <g className="subArc"><path d="M-109.885,-20.164A111.72,111.72,0,0,1,-109.5,-22.162L-87.628,-17.589A89.376,89.376,0,0,0,-87.882,-16.272Z"></path></g>
+                              <g className="subArc"><path d="M-109.207,-23.562A111.72,111.72,0,0,1,-108.76,-25.547L-87.041,-20.298A89.376,89.376,0,0,0,-87.335,-18.99Z"></path></g>
+                              <g className="subArc"><path d="M-108.424,-26.937A111.72,111.72,0,0,1,-107.915,-28.907L-86.369,-22.987A89.376,89.376,0,0,0,-86.704,-21.689Z"></path></g>
+                              <g className="subArc"><path d="M-107.536,-30.287A111.72,111.72,0,0,1,-106.967,-32.24L-85.615,-25.655A89.376,89.376,0,0,0,-85.99,-24.367Z"></path></g>
+                              <g className="subArc"><path d="M-106.545,-33.607A111.72,111.72,0,0,1,-105.916,-35.541L-84.778,-28.297A89.376,89.376,0,0,0,-85.193,-27.022Z"></path></g>
+                              <g className="subArc"><path d="M-105.452,-36.895A111.72,111.72,0,0,1,-104.763,-38.809L-83.86,-30.913A89.376,89.376,0,0,0,-84.314,-32.251Z"></path></g>
+                              <g className="subArc"><path d="M-104.257,-40.147A111.72,111.72,0,0,1,-103.509,-42.039L-82.861,-33.499A89.376,89.376,0,0,0,-83.354,-32.251Z"></path></g>
+                              <g className="subArc"><path d="M-102.962,-43.361A111.72,111.72,0,0,1,-102.155,-45.229L-81.782,-36.052A89.376,89.376,0,0,0,-82.314,-34.821Z"></path></g>
+                              <g className="subArc"><path d="M-101.568,-46.533A111.72,111.72,0,0,1,-100.704,-48.375L-80.625,-38.571A89.376,89.376,0,0,0,-81.195,-37.357Z"></path></g>
+                              <g className="subArc"><path d="M-100.076,-49.661A111.72,111.72,0,0,1,-99.155,-51.475L-79.39,-41.053A89.376,89.376,0,0,0,-79.997,-39.857Z"></path></g>
+                              <g className="subArc"><path d="M-98.488,-52.74A111.72,111.72,0,0,1,-97.511,-54.525L-78.079,-43.495A89.376,89.376,0,0,0,-78.723,-42.318Z"></path></g>
+                              <g className="subArc"><path d="M-96.805,-55.769A111.72,111.72,0,0,1,-95.773,-57.522L-76.692,-45.895A89.376,89.376,0,0,0,-77.372,-44.739Z"></path></g>
+                              <g className="subArc"><path d="M-95.029,-58.744A111.72,111.72,0,0,1,-93.943,-60.465L-75.232,-48.251A89.376,89.376,0,0,0,-75.948,-47.117Z"></path></g>
+                              <g className="subArc"><path d="M-93.161,-61.663A111.72,111.72,0,0,1,-92.023,-63.349L-73.7,-50.561A89.376,89.376,0,0,0,-74.45,-49.45Z"></path></g>
+                              <g className="subArc"><path d="M-91.204,-64.522A111.72,111.72,0,0,1,-90.014,-66.172L-72.096,-52.822A89.376,89.376,0,0,0,-72.881,-51.734Z"></path></g>
+                              <g className="subArc"><path d="M-89.16,-67.319A111.72,111.72,0,0,1,-87.919,-68.932L-70.423,-55.033A89.376,89.376,0,0,0,-71.241,-53.97Z"></path></g>
+                              <g className="subArc"><path d="M-87.029,-70.052A111.72,111.72,0,0,1,-85.739,-71.625L-68.683,-57.19A89.376,89.376,0,0,0,-69.534,-56.153Z"></path></g>
+                              <g className="subArc"><path d="M-84.815,-72.717A111.72,111.72,0,0,1,-83.477,-74.25L-66.876,-59.293A89.376,89.376,0,0,0,-67.759,-58.282Z"></path></g>
+                              <g className="subArc"><path d="M-82.519,-75.312A111.72,111.72,0,0,1,-81.134,-76.802L-65.006,-61.338A89.376,89.376,0,0,0,-65.919,-60.356Z"></path></g>
+                              <g className="subArc"><path d="M-80.144,-77.835A111.72,111.72,0,0,1,-78.713,-79.282L-63.072,-63.324A89.376,89.376,0,0,0,-64.015,-62.371Z"></path></g>
+                              <g className="subArc"><path d="M-77.692,-80.283A111.72,111.72,0,0,1,-76.217,-81.684L-61.078,-65.25A89.376,89.376,0,0,0,-62.05,-64.326Z"></path></g>
+                              <g className="subArc"><path d="M-75.165,-82.654A111.72,111.72,0,0,1,-73.647,-84.009L-59.025,-67.113A89.376,89.376,0,0,0,-60.026,-66.219Z"></path></g>
+                              <g className="subArc"><path d="M-72.565,-84.945A111.72,111.72,0,0,1,-71.006,-86.252L-56.916,-68.911A89.376,89.376,0,0,0,-57.943,-68.049Z"></path></g>
+                              ```
+                              <g className="subArc"><path d="M-69.896,-87.154A111.72,111.72,0,0,1,-68.298,-88.413L-54.751,-70.643A89.376,89.376,0,0,0,-55.805,-69.813Z"></path></g>
+                              <g className="subArc"><path d="M-67.16,-89.28A111.72,111.72,0,0,1,-65.523,-90.488L-52.534,-72.306A89.376,89.376,0,0,0,-53.613,-71.51Z"></path></g>
+                              <g className="subArc"><path d="M-64.359,-91.32A111.72,111.72,0,0,1,-62.685,-92.477L-50.267,-73.901A89.376,89.376,0,0,0,-51.37,-73.138Z"></path></g>
+                              <g className="subArc"><path d="M-61.496,-93.272A111.72,111.72,0,0,1,-59.787,-94.376L-47.951,-75.424A89.376,89.376,0,0,0,-49.077,-74.696Z"></path></g>
+                              <g className="subArc"><path d="M-58.574,-95.134A111.72,111.72,0,0,1,-56.832,-96.185L-45.589,-76.875A89.376,89.376,0,0,0,-46.737,-76.182Z"></path></g>
+                              <g className="subArc"><path d="M-55.596,-96.905A111.72,111.72,0,0,1,-53.822,-97.901L-43.183,-78.252A89.376,89.376,0,0,0,-44.352,-77.595Z"></path></g>
+                              <g className="subArc"><path d="M-52.564,-98.582A111.72,111.72,0,0,1,-50.76,-99.523L-40.735,-79.553A89.376,89.376,0,0,0,-41.925,-78.933Z"></path></g>
+                              <g className="subArc"><path d="M-49.481,-100.165A111.72,111.72,0,0,1,-47.649,-101.049L-38.249,-80.778A89.376,89.376,0,0,0,-39.457,-80.195Z"></path></g>
+                              <g className="subArc"><path d="M-46.351,-101.651A111.72,111.72,0,0,1,-44.493,-102.478L-35.725,-81.925A89.376,89.376,0,0,0,-36.951,-81.38Z"></path></g>
+                              <g className="subArc"><path d="M-43.177,-103.039A111.72,111.72,0,0,1,-41.293,-103.809L-33.168,-82.994A89.376,89.376,0,0,0,-34.409,-82.487Z"></path></g>
+                              <g className="subArc"><path d="M-39.961,-104.329A111.72,111.72,0,0,1,-38.054,-105.039L-30.578,-83.983A89.376,89.376,0,0,0,-31.835,-83.514Z"></path></g>
+                              <g className="subArc"><path d="M-36.706,-105.518A111.72,111.72,0,0,1,-34.779,-106.169L-27.959,-84.89A89.376,89.376,0,0,0,-29.23,-84.461Z"></path></g>
+                              <g className="subArc"><path d="M-33.416,-106.605A111.72,111.72,0,0,1,-31.469,-107.196L-25.313,-85.717A89.376,89.376,0,0,0,-26.596,-85.327Z"></path></g>
+                              <g className="subArc"><path d="M-30.094,-107.59A111.72,111.72,0,0,1,-28.13,-108.121L-22.643,-86.46A89.376,89.376,0,0,0,-23.938,-86.111Z"></path></g>
+                              <g className="subArc"><path d="M-26.743,-108.472A111.72,111.72,0,0,1,-24.764,-108.941L-19.95,-87.121A89.376,89.376,0,0,0,-21.256,-86.812Z"></path></g>
+                              <g className="subArc"><path d="M-23.367,-109.249A111.72,111.72,0,0,1,-21.373,-109.656L-17.239,-87.698A89.376,89.376,0,0,0,-18.553,-87.429Z"></path></g>
+                              <g className="subArc"><path d="M-19.967,-109.921A111.72,111.72,0,0,1,-17.963,-110.267L-14.511,-88.19A89.376,89.376,0,0,0,-15.833,-87.962Z"></path></g>
+                              <g className="subArc"><path d="M-16.549,-110.488A111.72,111.72,0,0,1,-14.534,-110.771L-11.769,-88.598A89.376,89.376,0,0,0,-13.098,-88.411Z"></path></g>
+                              <g className="subArc"><path d="M-13.115,-110.948A111.72,111.72,0,0,1,-11.092,-111.168L-9.016,-88.92A89.376,89.376,0,0,0,-10.35,-88.775Z"></path></g>
+                              <g className="subArc"><path d="M-9.668,-111.301A111.72,111.72,0,0,1,-7.64,-111.458L-6.254,-89.157A89.376,89.376,0,0,0,-7.592,-89.053Z"></path></g>
+                              <g className="subArc"><path d="M-6.212,-111.547A111.72,111.72,0,0,1,-4.179,-111.642L-3.487,-89.308A89.376,89.376,0,0,0,-4.826,-89.246Z"></path></g>
+                              <g className="subArc"><path d="M-2.749,-111.686A111.72,111.72,0,0,1,-0.715,-111.718L-0.715,-89.373A89.376,89.376,0,0,0,-2.057,-89.352Z"></path></g>
+                              <g className="subArc"><path d="M0.715,-111.718A111.72,111.72,0,0,1,2.749,-111.686L2.057,-89.352A89.376,89.376,0,0,0,0.715,-89.373Z"></path></g>
+                              <g className="subArc"><path d="M4.179,-111.642A111.72,111.72,0,0,1,6.212,-111.547L4.826,-89.246A89.376,89.376,0,0,0,3.487,-89.308Z"></path></g>
+                              <g className="subArc"><path d="M7.64,-111.458A111.72,111.72,0,0,1,9.668,-111.301L7.592,-89.053A89.376,89.376,0,0,0,6.254,-89.157Z"></path></g>
+                              <g className="subArc"><path d="M11.092,-111.168A111.72,111.72,0,0,1,13.115,-110.948L10.35,-88.775A89.376,89.376,0,0,0,9.016,-88.92Z"></path></g>
+                              <g className="subArc"><path d="M14.534,-110.771A111.72,111.72,0,0,1,16.549,-110.488L13.098,-88.411A89.376,89.376,0,0,0,11.769,-88.598Z"></path></g>
+                              <g className="subArc"><path d="M17.963,-110.267A111.72,111.72,0,0,1,19.967,-109.921L15.833,-87.962A89.376,89.376,0,0,0,14.511,-88.19Z"></path></g>
+                              <g className="subArc"><path d="M21.373,-109.656A111.72,111.72,0,0,1,23.367,-109.249L18.553,-87.429A89.376,89.376,0,0,0,17.239,-87.698Z"></path></g>
+                              <g className="subArc"><path d="M24.764,-108.941A111.72,111.72,0,0,1,26.743,-108.472L21.256,-86.812A89.376,89.376,0,0,0,19.95,-87.121Z"></path></g>
+                              <g className="subArc"><path d="M28.13,-108.121A111.72,111.72,0,0,1,30.094,-107.59L23.938,-86.111A89.376,89.376,0,0,0,22.643,-86.46Z"></path></g>
+                              <g className="subArc"><path d="M31.469,-107.196A111.72,111.72,0,0,1,33.416,-106.605L26.596,-85.327A89.376,89.376,0,0,0,25.313,-85.717Z"></path></g>
+                              <g className="subArc"><path d="M34.779,-106.169A111.72,111.72,0,0,1,36.706,-105.518L29.23,-84.461A89.376,89.376,0,0,0,27.959,-84.89Z"></path></g>
+                              <g className="subArc"><path d="M38.054,-105.039A111.72,111.72,0,0,1,39.961,-104.329L31.835,-83.514A89.376,89.376,0,0,0,30.578,-83.983Z"></path></g>
+                              <g className="subArc"><path d="M41.293,-103.809A111.72,111.72,0,0,1,43.177,-103.039L34.409,-82.487A89.376,89.376,0,0,0,33.168,-82.994Z"></path></g>
+                              <g className="subArc">
+                                <path d="M44.490,-102.478A111.720,111.720,0,0,1,46.350,-101.650L36.938,-81.383A89.376,89.376,0,0,0,35.713,-81.926Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M47.642,-101.049A111.720,111.720,0,0,1,49.480,-100.160L39.437,-80.200A89.376,89.376,0,0,0,38.228,-80.779Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M50.747,-99.521A111.720,111.720,0,0,1,52.560,-98.573L41.892,-78.936A89.376,89.376,0,0,0,40.699,-79.551Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M53.802,-97.901A111.720,111.720,0,0,1,55.589,-96.892L44.300,-77.595A89.376,89.376,0,0,0,43.122,-78.245Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M56.803,-96.186A111.720,111.720,0,0,1,58.562,-95.118L46.661,-76.175A89.376,89.376,0,0,0,45.497,-76.860Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M59.747,-94.383A111.720,111.720,0,0,1,61.476,-93.255L48.973,-74.680A89.376,89.376,0,0,0,47.823,-75.399Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M62.630,-92.489A111.720,111.720,0,0,1,64.327,-91.305L51.236,-73.112A89.376,89.376,0,0,0,50.099,-73.864Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M65.451,-90.512A111.720,111.720,0,0,1,67.114,-89.270L53.449,-71.473A89.376,89.376,0,0,0,52.325,-72.257Z"></path>
+                              </g>
+                              <g className="subArc">
+                                <path d="M68.207,-88.449A111.720,111.720,0,0,1,69.944,-87.160L55.610,-69.765A89.376,89.376,0,0,0,54.498,-70.580Z"></path>
+                              </g>
+                              <g className="subArc"><path d="M71.006,-86.252A111.72,111.72,0,0,1,72.565,-84.945L57.943,-68.049A89.376,89.376,0,0,0,56.916,-68.911Z"></path></g>
+                              <g className="subArc"><path d="M73.647,-84.009A111.72,111.72,0,0,1,75.165,-82.654L60.026,-66.219A89.376,89.376,0,0,0,59.025,-67.113Z"></path></g>
+                              <g className="subArc"><path d="M76.217,-81.684A111.72,111.72,0,0,1,77.692,-80.283L62.05,-64.326A89.376,89.376,0,0,0,61.078,-65.25Z"></path></g>
+                              <g className="subArc"><path d="M78.713,-79.282A111.72,111.72,0,0,1,80.144,-77.835L64.015,-62.371A89.376,89.376,0,0,0,63.072,-63.324Z"></path></g>
+                              <g className="subArc"><path d="M81.134,-76.802A111.72,111.72,0,0,1,82.519,-75.312L65.919,-60.356A89.376,89.376,0,0,0,65.006,-61.338Z"></path></g>
+                              <g className="subArc"><path d="M83.477,-74.25A111.72,111.72,0,0,1,84.815,-72.717L67.759,-58.282A89.376,89.376,0,0,0,66.876,-59.293Z"></path></g>
+                              <g className="subArc"><path d="M85.739,-71.625A111.72,111.72,0,0,1,87.029,-70.052L69.534,-56.153A89.376,89.376,0,0,0,68.683,-57.19Z"></path></g>
+                              <g className="subArc"><path d="M87.919,-68.932A111.72,111.72,0,0,1,89.16,-67.319L71.241,-53.97A89.376,89.376,0,0,0,70.423,-55.033Z"></path></g>
+                              <g className="subArc"><path d="M90.014,-66.172A111.72,111.72,0,0,1,91.204,-64.522L72.881,-51.734A89.376,89.376,0,0,0,72.096,-52.822Z"></path></g>
+                              <g className="subArc"><path d="M92.023,-63.349A111.72,111.72,0,0,1,93.161,-61.663L74.45,-49.45A89.376,89.376,0,0,0,73.7,-50.561Z"></path></g>
+                              <g className="subArc"><path d="M93.943,-60.465A111.72,111.72,0,0,1,95.029,-58.744L75.948,-47.117A89.376,89.376,0,0,0,75.232,-48.251Z"></path></g>
+                              <g className="subArc"><path d="M95.773,-57.522A111.72,111.72,0,0,1,96.805,-55.769L77.372,-44.739A89.376,89.376,0,0,0,76.692,-45.895Z"></path></g>
+                              <g className="subArc"><path d="M97.511,-54.525A111.72,111.72,0,0,1,98.488,-52.74L78.723,-42.318A89.376,89.376,0,0,0,78.079,-43.495Z"></path></g>
+                              <g className="subArc"><path d="M99.155,-51.475A111.72,111.72,0,0,1,100.076,-49.661L79.997,-39.857A89.376,89.376,0,0,0,79.39,-41.053Z"></path></g>
+                              <g className="subArc"><path d="M100.704,-48.375A111.72,111.72,0,0,1,101.568,-46.533L81.195,-37.357A89.376,89.376,0,0,0,80.625,-38.571Z"></path></g>
+                              <g className="subArc"><path d="M102.155,-45.229A111.72,111.72,0,0,1,102.962,-43.361L82.314,-34.821A89.376,89.376,0,0,0,81.782,-36.052Z"></path></g>
+                              <g className="subArc"><path d="M103.509,-42.039A111.72,111.72,0,0,1,104.257,-40.147L83.354,-32.251A89.376,89.376,0,0,0,82.861,-33.499Z"></path></g>
+                              <g className="subArc"><path d="M104.763,-38.809A111.72,111.72,0,0,1,105.452,-36.895L84.314,-29.651A89.376,89.376,0,0,0,83.86,-30.913Z"></path></g>
+                              <g className="subArc"><path d="M105.916,-35.541A111.72,111.72,0,0,1,106.545,-33.607L85.193,-27.022A89.376,89.376,0,0,0,84.778,-28.297Z"></path></g>
+                              <g className="subArc"><path d="M106.967,-32.24A111.72,111.72,0,0,1,107.536,-30.287L85.99,-24.367A89.376,89.376,0,0,0,85.615,-25.655Z"></path></g>
+                              <g className="subArc"><path d="M107.915,-28.907A111.72,111.72,0,0,1,108.424,-26.937L86.704,-21.689A89.376,89.376,0,0,0,86.369,-22.987Z"></path></g>
+                              <g className="subArc"><path d="M108.76,-25.547A111.72,111.72,0,0,1,109.207,-23.562L87.335,-18.99A89.376,89.376,0,0,0,87.041,-20.298Z"></path></g>
+                              <g className="subArc"><path d="M109.5,-22.162A111.72,111.72,0,0,1,109.885,-20.164L87.882,-16.272A89.376,89.376,0,0,0,87.628,-17.589Z"></path></g>
+                              <g className="subArc"><path d="M110.134,-18.755A111.72,111.72,0,0,1,110.458,-16.747L88.345,-13.539A89.376,89.376,0,0,0,88.131,-14.863Z"></path></g>
+                              <g className="subArc"><path d="M110.663,-15.331A111.72,111.72,0,0,1,110.924,-13.313L88.722,-10.793A89.376,89.376,0,0,0,88.55,-12.123Z"></path></g>
+                              <g className="subArc"><path d="M111.085,-11.892A111.72,111.72,0,0,1,111.283,-9.867L89.014,-8.036A89.376,89.376,0,0,0,88.883,-9.371Z"></path></g>
+                              <g className="subArc"><path d="M111.401,-8.441A111.72,111.72,0,0,1,111.536,-6.411L89.22,-5.272A89.376,89.376,0,0,0,89.131,-6.61Z"></path></g>
+                              <g className="subArc"><path d="M111.609,-4.982A111.72,111.72,0,0,1,111.681,-2.949L89.341,-2.503A89.376,89.376,0,0,0,89.293,-3.843Z"></path></g>
+                            </g>
+                            <g className="pointer"></g>
+                            <g className="value-text" transform="translate(111.72000000000003, 94.48000000000002)">
+                              <text
+                                transform="rotate(0)"
+                                style={{
+                                  fontSize: '15.9264px',
+                                  fill: 'rgb(54, 55, 59)',
+                                  textShadow: 'none',
+                                  fontWeight: 600,
+                                  textAnchor: 'middle',
+                                }}
+                              >{listData && (Number(listData.consistency_score) * 100).toFixed(2)}%</text>
+                            </g>
+                            <g className="tick-value" transform="translate(-7.985230440704399, 112.57407997142886)">
+                              <text
+                                transform="rotate(0)"
+                                style={{
+                                  fontSize: 10,
+                                  fill: 'rgb(162, 172, 189)',
+                                  fontWeight: 600,
+                                  textAnchor: 'end',
+                                }}
+                              >0%</text>
+                            </g>
+                            <g className="tick-value" transform="translate(41.96029577407809, 17.158814634069998)">
+                              <text
+                                transform="rotate(0)"
+                                style={{
+                                  fontSize: 10,
+                                  fill: 'rgb(162, 172, 189)',
+                                  fontWeight: 600,
+                                  textAnchor: 'end',
+                                }}
+                              >30%</text>
+                            </g>
+                            <g className="tick-value" transform="translate(111.72000000000001, -6.265439999999998)">
+                              <text
+                                transform="rotate(0)"
+                                style={{
+                                  fontSize: 10,
+                                  fill: 'rgb(162, 172, 189)',
+                                  fontWeight: 600,
+                                  textAnchor: 'middle',
+                                }}
+                              >50%</text>
+                            </g>
+                            <g className="tick-value" transform="translate(207.90800442142398, 43.17520671011577)">
+                              <text
+                                transform="rotate(0)"
+                                style={{
+                                  fontSize: 10,
+                                  fill: 'rgb(162, 172, 189)',
+                                  fontWeight: 600,
+                                  textAnchor: 'start',
+                                }}
+                              >80%</text>
+                            </g>
+                            <g className="tick-value" transform="translate(231.42523044070447, 112.57407997142886)">
+                              <text
+                                transform="rotate(0)"
+                                style={{
+                                  fontSize: 10,
+                                  fill: 'rgb(162, 172, 189)',
+                                  fontWeight: 600,
+                                  textAnchor: 'start',
+                                }}
+                              >100%</text>
+                            </g>
+                          </g>
+                        </svg>
+                      </div>
+                      <div className="_scoreLevelLabel_1l4jq_65 _scoreLevelLabelPoor_1l4jq_87" style={{ color: Number((Number(listData?.consistency_score) * 100).toFixed(2)) > 50 ? '#03C7B4' : '#FF3648' }}>{listData && Number((Number(listData.consistency_score) * 100).toFixed(2)) > 50 ? 'Good' : 'Poor'}</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-danger _consistencyScoreGradient_1l4jq_110" data-sentry-component="Gradient" data-sentry-source-file="Gradient.tsx"></div>
               </div>
-          </div> */}
-          {showChart1 && listData?.behavioral_analysis && (
-            <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
-              {/* Behavioral Analysis Section */}
-              <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
-                <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary">Behavioral Analysis</h3>
+              <div className="_objectives_1na7g_42 mt-3 rounded-1 border border-gray-200 flex-grow-1 bg-background-secondary md:mt-0 xl:mt-0" data-testid="objectives-container" data-sentry-component="TradingObjectivesWrapper" data-sentry-source-file="TradingObjectivesWrapper.tsx">
+                <h6 className="m-0 rounded-lg p-3 pb-1 text-headings-h6 md:p-4">Objectives</h6>
+                <table className="_table_11ccc_13 _tradingObjectivesTable_13r60_4">
+                  <thead>
+                    <tr>
+                      <th colSpan={1} style={{ width: 280, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
+                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
+                          <div className="text-headings-headline text-content-secondary">Trading Objectives</div>
+                        </div>
+                      </th>
+                      <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
+                        <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-headings-headline text-content-secondary">Result</div></div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
+                      <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium">Today's permitted loss</div></td>
+                      <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                        {listData && <span>${Number(listData.today_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
+                      </div>
+                      </td>
+
+                    </tr>
+                    <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
+                      <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                        <div className="text-body-small text-content-active md:text-body-medium">Max permitted loss </div>
+                      </td>
+                      <td tabIndex={1} style={{ width: '200px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                        {listData &&
+                          <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                            <span>
+                              ${Math.abs(Number(listData?.max_permitted_loss)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ({((Number(listData.max_permitted_loss) / Number(listData.balance_init)) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)</div>}
+                      </td>
+                    </tr>
+                    <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
+                      <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                        <div className="text-body-small text-content-active md:text-body-medium">Today's profit </div>
+                      </td>
+                      <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                        {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
+                          <span>{(Number(listData.net_profit_today)) < 0 ? "-" : ""}${Math.abs(Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            {/* <div className="_chartContainer_1na7g_30">
+            <div className="_chartWrapper_1na7g_30">
+              <div className="_chartHeader_1na7g_30">
+                <h6 className="_chartTitle_1na7g_30">Biểu đồ giao dịch</h6>
+                </div>
+              <div className="_chartContent_1na7g_30">
+                <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
+              </div>
+                </div>
+            </div> */}
+            {showChart1 && listData?.behavioral_analysis && (
+              <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
+                {/* Behavioral Analysis Section */}
+                <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+                  <div className="flex items-center gap-3 mb-4">
+                    <h3 className="text-headings-h6 text-content-primary">Behavioral Analysis</h3>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                      <span className="text-gray-700 font-medium whitespace-nowrap">Rapid Fire Trades</span>
+                      <span className="text-blue-600 font-semibold">{listData.behavioral_analysis.rapid_fire_trades || 0}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                      <span className="text-gray-700 font-medium whitespace-nowrap">Revenge Trades</span>
+                      <span className="text-red-600 font-semibold">{listData.behavioral_analysis.revenge_trades || 0}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                      <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Wins</span>
+                      <span className="text-green-600 font-semibold">{listData.behavioral_analysis.max_consecutive_wins || 0}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                      <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Losses</span>
+                      <span className="text-red-600 font-semibold">{listData.behavioral_analysis.max_consecutive_losses || 0}</span>
+                    </div>
+                  </div>
+
+                  {/* Behavioral Flags */}
+                  {listData && listData.behavioral_analysis.behavioral_flags && (
+                    <div className="mt-4">
+                      <h4 className="text-lg font-semibold text-gray-800 mb-3">Behavioral Flags</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                          <span className="text-sm text-gray-700 whitespace-nowrap">High Frequency Trading</span>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                            {listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                          <span className="text-sm text-gray-700 whitespace-nowrap">Revenge Trading Detected</span>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                            {listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                          <span className="text-sm text-gray-700 whitespace-nowrap">Long Losing Streaks</span>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                            {listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-3">
@@ -2066,562 +2141,507 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Behavioral Flags */}
-                {listData && listData.behavioral_analysis.behavioral_flags && (
-                  <div className="mt-4">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-3">Behavioral Flags</h4>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                        <span className="text-sm text-gray-700 whitespace-nowrap">High Frequency Trading</span>
-                        <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
-                          {listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
-                        </span>
-                      </div>
+              </div>)}
 
-                      <div className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Revenge Trading Detected</span>
-                        <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
-                          {listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
-                        </span>
-                      </div>
+            {/* Risk Management Section */}
+            <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+              <div className="flex items-center gap-3 mb-4">
+                <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
+              </div>
 
-                      <div className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Long Losing Streaks</span>
-                        <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
-                          {listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
-                        </span>
-                      </div>
+              {listData && <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Profit Factor</span>
+                  <span className="text-green-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Expectancy</span>
+                  <span className={`font-semibold ${listData.risk_management && Number(listData.risk_management.expectancy) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {listData.risk_management ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown</span>
+                  <span className="text-red-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown %</span>
+                  <span className="text-red-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Average Volume</span>
+                  <span className="text-blue-600 font-semibold">
+                    {listData.risk_management ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Volume</span>
+                  <span className="text-blue-600 font-semibold">
+                    {listData.risk_management?.max_volume ? Number(listData.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Min Volume</span>
+                  <span className="text-blue-600 font-semibold">
+                    {listData.risk_management?.min_volume ? Number(listData.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                  </span>
+                </div>
+              </div>}
+              {/* Risk Sub-metrics */}
+              {listData?.risk_management?.rick_metrics && (
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Risk Sub-metrics</h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Largest Loss</span>
+                      <span className="text-red-600 font-semibold text-sm">
+                        ${Number(listData.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Largest Win</span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        ${Number(listData.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Win/Loss Ratio</span>
+                      <span className="text-blue-600 font-semibold text-sm">
+                        {Number(listData.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Drawdown Periods</span>
+                      <span className="text-orange-600 font-semibold text-sm">
+                        {listData.risk_management.rick_metrics.drawdown_periods}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Avg Drawdown Duration</span>
+                      <span className="text-orange-600 font-semibold text-sm">
+                        {Number(listData.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} days
+                      </span>
                     </div>
                   </div>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                  <span className="text-gray-700 font-medium whitespace-nowrap">Rapid Fire Trades</span>
-                  <span className="text-blue-600 font-semibold">{listData.behavioral_analysis.rapid_fire_trades || 0}</span>
                 </div>
-
-                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                  <span className="text-gray-700 font-medium whitespace-nowrap">Revenge Trades</span>
-                  <span className="text-red-600 font-semibold">{listData.behavioral_analysis.revenge_trades || 0}</span>
-                </div>
-
-                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Wins</span>
-                  <span className="text-green-600 font-semibold">{listData.behavioral_analysis.max_consecutive_wins || 0}</span>
-                </div>
-
-                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Losses</span>
-                  <span className="text-red-600 font-semibold">{listData.behavioral_analysis.max_consecutive_losses || 0}</span>
-                </div>
-              </div>
-
-            </div>)}
-
-          {/* Risk Management Section */}
-          <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
-            <div className="flex items-center gap-3 mb-4">
-              <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
+              )}
             </div>
 
-            {listData && <div className="space-y-3">
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Profit Factor</span>
-                <span className="text-green-600 font-semibold">
-                  {listData.risk_management ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Expectancy</span>
-                <span className={`font-semibold ${listData.risk_management && Number(listData.risk_management.expectancy) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {listData.risk_management ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown</span>
-                <span className="text-red-600 font-semibold">
-                  {listData.risk_management ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown %</span>
-                <span className="text-red-600 font-semibold">
-                  {listData.risk_management ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Average Volume</span>
-                <span className="text-blue-600 font-semibold">
-                  {listData.risk_management ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Max Volume</span>
-                <span className="text-blue-600 font-semibold">
-                  {listData.risk_management?.max_volume ? Number(listData.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                <span className="text-gray-700 font-medium whitespace-nowrap">Min Volume</span>
-                <span className="text-blue-600 font-semibold">
-                  {listData.risk_management?.min_volume ? Number(listData.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                </span>
-              </div>
-            </div>}
-            {/* Risk Sub-metrics */}
-            {listData?.risk_management?.rick_metrics && (
-              <div className="mt-4">
-                <h4 className="text-lg font-semibold text-gray-800 mb-3">Risk Sub-metrics</h4>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                    <span className="text-sm text-gray-700 whitespace-nowrap">Largest Loss</span>
-                    <span className="text-red-600 font-semibold text-sm">
-                      ${Number(listData.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                    <span className="text-sm text-gray-700 whitespace-nowrap">Largest Win</span>
-                    <span className="text-green-600 font-semibold text-sm">
-                      ${Number(listData.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                    <span className="text-sm text-gray-700 whitespace-nowrap">Win/Loss Ratio</span>
-                    <span className="text-blue-600 font-semibold text-sm">
-                      {Number(listData.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                    <span className="text-sm text-gray-700 whitespace-nowrap">Drawdown Periods</span>
-                    <span className="text-orange-600 font-semibold text-sm">
-                      {listData.risk_management.rick_metrics.drawdown_periods}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                    <span className="text-sm text-gray-700 whitespace-nowrap">Avg Drawdown Duration</span>
-                    <span className="text-orange-600 font-semibold text-sm">
-                      {Number(listData.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} days
-                    </span>
-                  </div>
+            {listData?.intradays_strategy_performance && showChart2 && (
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
+                <div className="flex items-center gap-3 mb-4">
+                  <h3 className="text-headings-h6 text-content-primary">Intraday Strategy Performance</h3>
                 </div>
+                <PerformanceChart data={listData.intradays_strategy_performance} />
               </div>
             )}
-          </div>
 
-          {listData?.intradays_strategy_performance && showChart2 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
-              <div className="flex items-center gap-3 mb-4">
-                <h3 className="text-headings-h6 text-content-primary">Intraday Strategy Performance</h3>
+            {/* Time Analysis Charts */}
+            {listData?.time_analysis && showChart3 && (
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
+                <div className="flex items-center gap-3 mb-4">
+                  <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
+                </div>
+                <DashboardCharts
+                  monthlyAnalysis={listData.time_analysis.monthly_analysis}
+                />
               </div>
-              <PerformanceChart data={listData.intradays_strategy_performance} />
-            </div>
-          )}
+            )}
+            {listData?.time_analysis && showChart3 && (
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+                <div className="flex items-center gap-3 mb-4">
+                  <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
+                </div>
+                <DashboardCharts2
+                  dailyAnalysis={listData.time_analysis.daily_analysis}
+                />
+              </div>
+            )}
+            {listData?.time_analysis && showChart3 && (
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+                <div className="flex items-center gap-3 mb-4">
+                  <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
+                </div>
+                <DashboardCharts3
+                  hourlyAnalysis={listData.time_analysis.hourly_analysis}
+                />
+              </div>
+            )}
 
-          {/* Time Analysis Charts */}
-          {listData?.time_analysis && showChart3 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
-              <div className="flex items-center gap-3 mb-4">
-                <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
+            {/* Equity Curve Chart */}
+            {listData?.raw_trades && showChart4 && (
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+                <div className="flex items-center gap-3 mb-4">
+                  <h3 className="text-headings-h6 text-content-primary">Equity Curve</h3>
+                </div>
+                <EquityCurve data={listData.raw_trades} />
               </div>
-              <DashboardCharts
-                monthlyAnalysis={listData.time_analysis.monthly_analysis}
-              />
-            </div>
-          )}
-          {listData?.time_analysis && showChart3 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
-              <div className="flex items-center gap-3 mb-4">
-                <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
-              </div>
-              <DashboardCharts2
-                dailyAnalysis={listData.time_analysis.daily_analysis}
-              />
-            </div>
-          )}
-          {listData?.time_analysis && showChart3 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
-              <div className="flex items-center gap-3 mb-4">
-                <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
-              </div>
-              <DashboardCharts3
-                hourlyAnalysis={listData.time_analysis.hourly_analysis}
-              />
-            </div>
-          )}
+            )}
 
-          {/* Equity Curve Chart */}
-          {listData?.raw_trades && showChart4 && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
-              <div className="flex items-center gap-3 mb-4">
-                <h3 className="text-headings-h6 text-content-primary">Equity Curve</h3>
-              </div>
-              <EquityCurve data={listData.raw_trades} />
-            </div>
-          )}
-
-          <div className="bg-background-secondary pdf-section">
-            <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 p-6">
-              <div className="h-full w-full rounded bg-background-secondary" data-testid="daily-summary-container" data-sentry-component="DailySummary" data-sentry-source-file="DailySummary.tsx">
-                <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200">
-                  <div className="flex items-center justify-between p-4 pb-1">
-                    <div className="flex items-center gap-1">
-                      <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
-                      <Tooltip className="text-content-secondary" title="Daily Summary shows your trading activity for each day, including the number of trades, total lots, and net result. Use this to track your daily performance and identify trading patterns or consistency.">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
-                          <g clipPath="url(#clip0_17_307)">
-                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                            <path
-                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                              fill="currentColor"
-                            ></path>
-                            <path
-                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </Tooltip>
+            <div className="bg-background-secondary pdf-section">
+              <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 p-6">
+                <div className="h-full w-full rounded bg-background-secondary" data-testid="daily-summary-container" data-sentry-component="DailySummary" data-sentry-source-file="DailySummary.tsx">
+                  <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200">
+                    <div className="flex items-center justify-between p-4 pb-1">
+                      <div className="flex items-center gap-1">
+                        <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
+                        <Tooltip className="text-content-secondary" title="Daily Summary shows your trading activity for each day, including the number of trades, total lots, and net result. Use this to track your daily performance and identify trading patterns or consistency.">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
+                      </div>
+                      <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                        <button type="button" aria-label="show-daily-summary-chart" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71" data-testid="display-daily-summary-chart-button">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_6_2798)">
+                              <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
+                              <path
+                                d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </button>
+                      </div>
                     </div>
-                    <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                      <button type="button" aria-label="show-daily-summary-chart" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71" data-testid="display-daily-summary-chart-button">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <g clipPath="url(#clip0_6_2798)">
-                            <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
-                            <path
-                              d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
-                              fill="currentColor"
-                            ></path>
-                          </g>
-                          <defs>
-                            <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                          </defs>
-                        </svg>
-                      </button>
+                    <div className="overflow-y-auto bg-white-500">
+                      <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
+                        <thead>
+                          <tr>
+                            <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
+                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Date</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Trades</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Lots</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">Result</div></div>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dailySummary && dailySummary?.map((item, index: number) => (<tr key={index} className="">
+                            <td style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
+                              <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{formatDateToDayMonthShort(item.date)}</span></div>
+                            </td>
+                            <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
+                            <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
+                            <td style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
+                              <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? (Number(item.result) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                            </td>
+                          </tr>))}
+                        </tbody>
+                      </table>
                     </div>
-                  </div>
-                  <div className="overflow-y-auto bg-white-500">
-                    <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
-                      <thead>
-                        <tr>
-                          <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                            <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Date</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                            <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Trades</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Lots</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">Result</div></div>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dailySummary && dailySummary?.map((item, index: number) => (<tr key={index} className="">
-                          <td style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                            <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{formatDateToDayMonthShort(item.date)}</span></div>
-                          </td>
-                          <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                          <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                          <td style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                            <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? (Number(item.result) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                          </td>
-                        </tr>))}
-                      </tbody>
-                    </table>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="_closedTrades_1na7g_30 rounded-lg pdf-section" style={{ paddingTop: '20px' }}>
-            <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
-              <div dir="ltr" data-orientation="horizontal" data-sentry-element="Tabs.Root" data-sentry-source-file="ComponentsRootProvider.tsx">
-                <div role="group" dir="ltr" data-sentry-element="ToggleGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
-                  <div className="flex flex-col border border-gray-200 rounded-1" data-testid="closed-trades-container">
-                    <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                      <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-                    </div>
-                    <div className="border-0 border-b border-solid border-separators-primary bg-background-secondary">
-                      <div className="_tabContainer_1dcxo_29" data-sentry-component="PrimaryItemTabs" data-sentry-source-file="PrimaryItemTabs.tsx">
-                        <div className="_mainSectionContainer_1aplf_56">
-                          <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6" style={{ paddingTop: '20px' }}>Trading journal</h6></div>
-                          <div></div>
-                        </div>
-                        <div className="_tabListWrapper_1dcxo_65">
-                          <div role="tablist" aria-orientation="horizontal" className="_tabList_1dcxo_65" data-sentry-element="Tabs.List" data-sentry-source-file="PrimaryItemTabs.tsx" tabIndex={0} data-orientation="horizontal" style={{ outline: 'none' }}>
-                            <div>
-                              <button
-                                type="button"
-                                role="tab"
-                                aria-selected="true"
-                                aria-controls="radix-«r6k»-content-CLOSED_TRADES"
-                                data-state="active"
-                                id="radix-«r6k»-trigger-CLOSED_TRADES"
-                                className="text-labels-medium _tabItem_1dcxo_3 _activeTabItem_1dcxo_18"
-                                data-sentry-element="Tabs.Trigger"
-                                data-sentry-component="TabTrigger"
-                                data-sentry-source-file="PrimaryItemTab.tsx"
-                                tabIndex={-1}
-                                data-orientation="horizontal"
-                                data-radix-collection-item=""
-                              >
-                                Closed trades
-                              </button>
-                            </div>
-                            <div>
-                              <button
-                                type="button"
-                                role="tab"
-                                aria-selected="false"
-                                aria-controls="radix-«r6k»-content-CHARTS"
-                                data-state="inactive"
-                                id="radix-«r6k»-trigger-CHARTS"
-                                className="text-labels-medium _tabItem_1dcxo_3"
-                                data-sentry-element="Tabs.Trigger"
-                                data-sentry-component="TabTrigger"
-                                data-sentry-source-file="PrimaryItemTab.tsx"
-                                tabIndex={-1}
-                                data-orientation="horizontal"
-                                data-radix-collection-item=""
-                              >
-                                Charts
-                              </button>
+            <div className="_closedTrades_1na7g_30 rounded-lg pdf-section" style={{ paddingTop: '20px' }}>
+              <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
+                <div dir="ltr" data-orientation="horizontal" data-sentry-element="Tabs.Root" data-sentry-source-file="ComponentsRootProvider.tsx">
+                  <div role="group" dir="ltr" data-sentry-element="ToggleGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
+                    <div className="flex flex-col border border-gray-200 rounded-1" data-testid="closed-trades-container">
+                      <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                        <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                      </div>
+                      <div className="border-0 border-b border-solid border-separators-primary bg-background-secondary">
+                        <div className="_tabContainer_1dcxo_29" data-sentry-component="PrimaryItemTabs" data-sentry-source-file="PrimaryItemTabs.tsx">
+                          <div className="_mainSectionContainer_1aplf_56">
+                            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6" style={{ paddingTop: '20px' }}>Trading journal</h6></div>
+                            <div></div>
+                          </div>
+                          <div className="_tabListWrapper_1dcxo_65">
+                            <div role="tablist" aria-orientation="horizontal" className="_tabList_1dcxo_65" data-sentry-element="Tabs.List" data-sentry-source-file="PrimaryItemTabs.tsx" tabIndex={0} data-orientation="horizontal" style={{ outline: 'none' }}>
+                              <div>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected="true"
+                                  aria-controls="radix-«r6k»-content-CLOSED_TRADES"
+                                  data-state="active"
+                                  id="radix-«r6k»-trigger-CLOSED_TRADES"
+                                  className="text-labels-medium _tabItem_1dcxo_3 _activeTabItem_1dcxo_18"
+                                  data-sentry-element="Tabs.Trigger"
+                                  data-sentry-component="TabTrigger"
+                                  data-sentry-source-file="PrimaryItemTab.tsx"
+                                  tabIndex={-1}
+                                  data-orientation="horizontal"
+                                  data-radix-collection-item=""
+                                >
+                                  Closed trades
+                                </button>
+                              </div>
+                              <div>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected="false"
+                                  aria-controls="radix-«r6k»-content-CHARTS"
+                                  data-state="inactive"
+                                  id="radix-«r6k»-trigger-CHARTS"
+                                  className="text-labels-medium _tabItem_1dcxo_3"
+                                  data-sentry-element="Tabs.Trigger"
+                                  data-sentry-component="TabTrigger"
+                                  data-sentry-source-file="PrimaryItemTab.tsx"
+                                  tabIndex={-1}
+                                  data-orientation="horizontal"
+                                  data-radix-collection-item=""
+                                >
+                                  Charts
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="mb-3 xl:mb-0">
-                      <div className="gap-3 bg-background-secondary px-3 py-3 md:px-6 _grid_15g01_3">
-                        <div className="_area_sort_15g01_57 flex flex-col gap-1">
-                          <div className="text-labels-small font-semibold text-content-tertiary">Sort by</div>
-                          <div className="w-full css-dwi5zf-container" style={{ position: 'relative' }}>
-                            <span id="react-select-47-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
-                            <div className="css-vwm274-control py-4px" onClick={() => setShowSelectGDL(!isShowSelectGDL)}>
-                              <div className="css-138nhis">
-                                <div className="css-ca5q89-singleValue">
-                                  {
-                                    sortBy === 'close_time_desc' ? 'Close Time Oldest to Newest' : sortBy === 'close_time_asc' ? 'Close Time Newest to Oldest' : 'Select Sort By'
-                                  }
+                      <div className="mb-3 xl:mb-0">
+                        <div className="gap-3 bg-background-secondary px-3 py-3 md:px-6 _grid_15g01_3">
+                          <div className="_area_sort_15g01_57 flex flex-col gap-1">
+                            <div className="text-labels-small font-semibold text-content-tertiary">Sort by</div>
+                            <div className="w-full css-dwi5zf-container" style={{ position: 'relative' }}>
+                              <span id="react-select-47-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
+                              <div className="css-vwm274-control py-4px" onClick={() => setShowSelectGDL(!isShowSelectGDL)}>
+                                <div className="css-138nhis">
+                                  <div className="css-ca5q89-singleValue">
+                                    {
+                                      sortBy === 'close_time_desc' ? 'Close Time Oldest to Newest' : sortBy === 'close_time_asc' ? 'Close Time Newest to Oldest' : 'Select Sort By'
+                                    }
+                                  </div>
+                                  <div className="css-1b33x7g" data-value="">
+                                    <input
+                                      className=""
+                                      autoCapitalize="none"
+                                      autoComplete="off"
+                                      autoCorrect="off"
+                                      id="react-select-47-input"
+                                      spellCheck={false}
+                                      tabIndex={0}
+                                      aria-autocomplete="list"
+                                      aria-expanded="false"
+                                      aria-haspopup="true"
+                                      role="combobox"
+                                      aria-activedescendant=""
+                                      type="text"
+                                      value=""
+                                      style={{
+                                        color: 'inherit',
+                                        background: '0px center',
+                                        opacity: 1,
+                                        width: '100%',
+                                        gridArea: '1 / 2',
+                                        font: 'inherit',
+                                        minWidth: '2px',
+                                        border: 0,
+                                        margin: 0,
+                                        outline: 0,
+                                        padding: 0,
+                                      }}
+                                    />
+                                  </div>
                                 </div>
-                                <div className="css-1b33x7g" data-value="">
-                                  <input
-                                    className=""
-                                    autoCapitalize="none"
-                                    autoComplete="off"
-                                    autoCorrect="off"
-                                    id="react-select-47-input"
-                                    spellCheck={false}
-                                    tabIndex={0}
-                                    aria-autocomplete="list"
-                                    aria-expanded="false"
-                                    aria-haspopup="true"
-                                    role="combobox"
-                                    aria-activedescendant=""
-                                    type="text"
-                                    value=""
-                                    style={{
-                                      color: 'inherit',
-                                      background: '0px center',
-                                      opacity: 1,
-                                      width: '100%',
-                                      gridArea: '1 / 2',
-                                      font: 'inherit',
-                                      minWidth: '2px',
-                                      border: 0,
-                                      margin: 0,
-                                      outline: 0,
-                                      padding: 0,
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                              <div className="css-yef67a">
-                                <span className="css-1uei4ir-indicatorSeparator"></span>
-                                <div className="css-q44c6n-indicatorContainer" aria-hidden="true">
-                                  <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
-                                    <path
-                                      d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
-                                    ></path>
-                                  </svg>
-                                </div>
-                              </div>
-                            </div>
-                            <div className={`list-options-pnl ${isShowSelectGDL ? 'active' : ''}`}>
-                              <div className="one-option" onClick={() => {
-                                setShowSelectGDL(!isShowSelectGDL);
-                                setSortBy('close_time_desc');
-                              }} style={{ fontSize: '10px' }}>Close Time Oldest to Newest</div>
-                              <div className="one-option" onClick={() => {
-                                setShowSelectGDL(!isShowSelectGDL);
-                                setSortBy('close_time_asc');
-                              }} style={{ fontSize: '10px' }}>Close Time Newest to Oldest</div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="_area_search_15g01_27 flex flex-col gap-1">
-                          <div className="text-labels-small font-semibold text-content-tertiary">Search tickets or tags</div>
-                          <div className="w-full css-dwi5zf-container">
-                            <span id="react-select-15-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
-                            <div className="css-135gybz-control">
-                              <div className="css-138nhis">
-                                <div className="css-1b33x7g" data-value="">
-                                  <input
-                                    autoCapitalize="none"
-                                    autoComplete="off"
-                                    autoCorrect="off"
-                                    id="react-select-15-input"
-                                    spellCheck={false}
-                                    tabIndex={0}
-                                    aria-autocomplete="list"
-                                    aria-haspopup="true"
-                                    aria-activedescendant=""
-                                    aria-describedby="react-select-15-placeholder"
-                                    type="text"
-                                    value={searchTradingJounal}
-                                    onChange={(e) => setSearchTradingJournal(e.target.value)}
-                                    placeholder='Key...'
-                                    style={{
-                                      color: 'rgb(38, 39, 41)',
-                                      background: '0px center',
-                                      opacity: 1,
-                                      gridArea: '1 / 2',
-                                      font: 'inherit',
-                                      minWidth: '2px',
-                                      fontSize: '10px',
-                                      border: 0,
-                                      margin: 0,
-                                      outline: 0,
-                                      padding: 0,
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                              <div className="css-1rdphav">
-                                <span className="css-1uei4ir-indicatorSeparator"></span>
-                                <div className="relative h-[12px] w-[24px] d-flex align-items-center justify-content-center" data-sentry-component="CustomDropdownIndicator" data-sentry-source-file="SearchInput.tsx">
-                                  <svg width="12" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute" data-sentry-element="SearchIcon" data-sentry-source-file="SearchInput.tsx">
-                                    <g clipPath="url(#clip0_22_192)">
+                                <div className="css-yef67a">
+                                  <span className="css-1uei4ir-indicatorSeparator"></span>
+                                  <div className="css-q44c6n-indicatorContainer" aria-hidden="true">
+                                    <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
                                       <path
-                                        d="M23.6442 21.9141L19.0552 17.3252C20.5521 15.4479 21.3742 13.1288 21.3742 10.6871C21.3742 7.82822 20.2577 5.1411 18.2454 3.12883C16.2209 1.11656 13.546 0 10.6871 0C7.82822 0 5.1411 1.11656 3.12883 3.12883C-1.04295 7.30061 -1.04295 14.0736 3.12883 18.2454C5.15337 20.2699 7.82822 21.3742 10.6871 21.3742C13.1288 21.3742 15.4479 20.5521 17.3252 19.0552L21.9141 23.6442C22.1595 23.8896 22.4663 24 22.7853 24C23.1043 24 23.411 23.8773 23.6564 23.6442C24.1227 23.1656 24.1227 22.3926 23.6442 21.9141ZM4.8589 16.5153C1.64417 13.3006 1.64417 8.07362 4.8589 4.87117C6.41718 3.31288 8.4908 2.45399 10.6871 2.45399C12.8834 2.45399 14.9571 3.31288 16.5153 4.87117C18.0736 6.42945 18.9325 8.4908 18.9325 10.6994C18.9325 12.908 18.0736 14.9693 16.5153 16.5276C14.9571 18.0859 12.8957 18.9448 10.6871 18.9448C8.47853 18.9448 6.41718 18.0736 4.8589 16.5153Z"
-                                        fill="currentColor"
+                                        d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
                                       ></path>
-                                    </g>
-                                    <defs>
-                                      <clipPath id="clip0_22_192"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                    </defs>
-                                  </svg>
+                                    </svg>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className={`list-options-pnl ${isShowSelectGDL ? 'active' : ''}`}>
+                                <div className="one-option" onClick={() => {
+                                  setShowSelectGDL(!isShowSelectGDL);
+                                  setSortBy('close_time_desc');
+                                }} style={{ fontSize: '10px' }}>Close Time Oldest to Newest</div>
+                                <div className="one-option" onClick={() => {
+                                  setShowSelectGDL(!isShowSelectGDL);
+                                  setSortBy('close_time_asc');
+                                }} style={{ fontSize: '10px' }}>Close Time Newest to Oldest</div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="_area_search_15g01_27 flex flex-col gap-1">
+                            <div className="text-labels-small font-semibold text-content-tertiary">Search tickets or tags</div>
+                            <div className="w-full css-dwi5zf-container">
+                              <span id="react-select-15-live-region" className="css-7pg0cj-a11yText"></span><span aria-live="polite" aria-atomic="false" aria-relevant="additions text" role="log" className="css-7pg0cj-a11yText"></span>
+                              <div className="css-135gybz-control">
+                                <div className="css-138nhis">
+                                  <div className="css-1b33x7g" data-value="">
+                                    <input
+                                      autoCapitalize="none"
+                                      autoComplete="off"
+                                      autoCorrect="off"
+                                      id="react-select-15-input"
+                                      spellCheck={false}
+                                      tabIndex={0}
+                                      aria-autocomplete="list"
+                                      aria-haspopup="true"
+                                      aria-activedescendant=""
+                                      aria-describedby="react-select-15-placeholder"
+                                      type="text"
+                                      value={searchTradingJounal}
+                                      onChange={(e) => setSearchTradingJournal(e.target.value)}
+                                      placeholder='Key...'
+                                      style={{
+                                        color: 'rgb(38, 39, 41)',
+                                        background: '0px center',
+                                        opacity: 1,
+                                        gridArea: '1 / 2',
+                                        font: 'inherit',
+                                        minWidth: '2px',
+                                        fontSize: '10px',
+                                        border: 0,
+                                        margin: 0,
+                                        outline: 0,
+                                        padding: 0,
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="css-1rdphav">
+                                  <span className="css-1uei4ir-indicatorSeparator"></span>
+                                  <div className="relative h-[12px] w-[24px] d-flex align-items-center justify-content-center" data-sentry-component="CustomDropdownIndicator" data-sentry-source-file="SearchInput.tsx">
+                                    <svg width="12" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute" data-sentry-element="SearchIcon" data-sentry-source-file="SearchInput.tsx">
+                                      <g clipPath="url(#clip0_22_192)">
+                                        <path
+                                          d="M23.6442 21.9141L19.0552 17.3252C20.5521 15.4479 21.3742 13.1288 21.3742 10.6871C21.3742 7.82822 20.2577 5.1411 18.2454 3.12883C16.2209 1.11656 13.546 0 10.6871 0C7.82822 0 5.1411 1.11656 3.12883 3.12883C-1.04295 7.30061 -1.04295 14.0736 3.12883 18.2454C5.15337 20.2699 7.82822 21.3742 10.6871 21.3742C13.1288 21.3742 15.4479 20.5521 17.3252 19.0552L21.9141 23.6442C22.1595 23.8896 22.4663 24 22.7853 24C23.1043 24 23.411 23.8773 23.6564 23.6442C24.1227 23.1656 24.1227 22.3926 23.6442 21.9141ZM4.8589 16.5153C1.64417 13.3006 1.64417 8.07362 4.8589 4.87117C6.41718 3.31288 8.4908 2.45399 10.6871 2.45399C12.8834 2.45399 14.9571 3.31288 16.5153 4.87117C18.0736 6.42945 18.9325 8.4908 18.9325 10.6994C18.9325 12.908 18.0736 14.9693 16.5153 16.5276C14.9571 18.0859 12.8957 18.9448 10.6871 18.9448C8.47853 18.9448 6.41718 18.0736 4.8589 16.5153Z"
+                                          fill="currentColor"
+                                        ></path>
+                                      </g>
+                                      <defs>
+                                        <clipPath id="clip0_22_192"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                                      </defs>
+                                    </svg>
+                                  </div>
                                 </div>
                               </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div className="_area_export_15g01_42 hidden xl:visible xl:block xl:h-auto xl:opacity-100">
-                          <button
-                            type="button"
-                            className="_button_rcmwj_3 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 _size-small_rcmwj_266"
-                            aria-label="show-actions-dropdown-menu"
-                            aria-haspopup="menu"
-                            aria-expanded="false"
-                            data-state="closed"
-                            data-sentry-element="DropdownMenu.Trigger"
-                            data-sentry-source-file="MultiActionButton.tsx"
-                          >
-                            <div className="flex items-center gap-2">
-                              Export
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="" data-sentry-element="ArrowDownIcon" data-sentry-source-file="MultiActionButton.tsx">
-                                <path d="M12.0001 13.4039L3.95121 6L1 8.71473L12 18.8333L23 8.71483L20.0488 6.0001L12.0001 13.4039Z" fill="currentColor"></path>
-                              </svg>
-                            </div>
-                          </button>
+                          <div className="_area_export_15g01_42 hidden xl:visible xl:block xl:h-auto xl:opacity-100">
+                            <button
+                              type="button"
+                              className="_button_rcmwj_3 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 _size-small_rcmwj_266"
+                              aria-label="show-actions-dropdown-menu"
+                              aria-haspopup="menu"
+                              aria-expanded="false"
+                              data-state="closed"
+                              data-sentry-element="DropdownMenu.Trigger"
+                              data-sentry-source-file="MultiActionButton.tsx"
+                            >
+                              <div className="flex items-center gap-2">
+                                Export
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="" data-sentry-element="ArrowDownIcon" data-sentry-source-file="MultiActionButton.tsx">
+                                  <path d="M12.0001 13.4039L3.95121 6L1 8.71473L12 18.8333L23 8.71483L20.0488 6.0001L12.0001 13.4039Z" fill="currentColor"></path>
+                                </svg>
+                              </div>
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-«r6k»-trigger-CLOSED_TRADES" id="radix-«r6k»-content-CLOSED_TRADES" tabIndex={0}>
-                  <div>
+                  <div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-«r6k»-trigger-CLOSED_TRADES" id="radix-«r6k»-content-CLOSED_TRADES" tabIndex={0}>
                     <div>
-                      <div className="" data-sentry-component="TradesTable" data-sentry-source-file="TradesTable.tsx">
-                        <div style={{ maxHeight: '750px', overflowY: 'scroll' }}>
-                          <table className="_table_11ccc_13">
-                            <thead>
-                              <tr>
-                                <th colSpan={1} style={{ width: '160px', minWidth: '160px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Close Time</div>
-                                </th>
-                                <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Symbol</div>
-                                </th>
-                                <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Side</div>
-                                </th>
-                                <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
-                                </th>
-                                <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Net Profit</div>
-                                </th>
-                                {/* <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
+                      <div>
+                        <div className="" data-sentry-component="TradesTable" data-sentry-source-file="TradesTable.tsx">
+                          <div style={{ maxHeight: '750px', overflowY: 'scroll' }}>
+                            <table className="_table_11ccc_13">
+                              <thead>
+                                <tr>
+                                  <th colSpan={1} style={{ width: '160px', minWidth: '160px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Close Time</div>
+                                  </th>
+                                  <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Symbol</div>
+                                  </th>
+                                  <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Side</div>
+                                  </th>
+                                  <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
+                                  </th>
+                                  <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Net Profit</div>
+                                  </th>
+                                  {/* <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
                                 <div className="select-none text-headings-headline text-content-tertiary">Commission</div>
                               </th>
                               <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
                                 <div className="select-none text-headings-headline text-content-tertiary">Swap</div>
                               </th> */}
-                                <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Gross Profit</div>
-                                </th>
-                                <th colSpan={1} style={{ width: '160px', minWidth: '140px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Balance After</div>
-                                </th>
-                                <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-                                  <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
-                              {
-                                listData?.journal_closed_trades?.sort(
-                                  (a, b) => {
-                                    if (sortBy === 'close_time_desc') {
-                                      return new Date(b.opentime).getTime() - new Date(a.opentime).getTime();
-                                    } else if (sortBy === 'close_time_asc') {
-                                      return new Date(a.opentime).getTime() - new Date(b.opentime).getTime();
+                                  <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Gross Profit</div>
+                                  </th>
+                                  <th colSpan={1} style={{ width: '160px', minWidth: '140px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Balance After</div>
+                                  </th>
+                                  <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
+                                    <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
+                                {
+                                  listData?.journal_closed_trades?.sort(
+                                    (a, b) => {
+                                      if (sortBy === 'close_time_desc') {
+                                        return new Date(b.opentime).getTime() - new Date(a.opentime).getTime();
+                                      } else if (sortBy === 'close_time_asc') {
+                                        return new Date(a.opentime).getTime() - new Date(b.opentime).getTime();
+                                      }
+                                      return 0;
                                     }
-                                    return 0;
-                                  }
-                                ).filter((item: any) =>
-                                  item.symbol?.toLowerCase().includes(searchTradingJounal.toLowerCase()) ||
-                                  (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()))
-                                )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
-                              }
-                            </tbody>
-                          </table>
-                        </div>
-                        {/* <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
+                                  ).filter((item: any) =>
+                                    item.symbol?.toLowerCase().includes(searchTradingJounal.toLowerCase()) ||
+                                    (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()))
+                                  )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                          {/* <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
                         <div>
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             <div className="w-full">
@@ -3255,23 +3275,24 @@ const AccountLiveMetriX: React.FC = () => {
                           </div>
                         </div>
                       </div> */}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section">
-            <div className="_mainSectionContainer_1aplf_56">
-              <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">Economic Calendar</h6></div>
-              <div></div>
+            <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section">
+              <div className="_mainSectionContainer_1aplf_56">
+                <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">Economic Calendar</h6></div>
+                <div></div>
+              </div>
             </div>
-          </div>
 
-          <div className="pdf-section">
-            <CalanderApi />
+            <div className="pdf-section">
+              <CalanderApi />
+            </div>
           </div>
 
           <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section">
