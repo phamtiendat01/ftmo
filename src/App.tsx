@@ -30,6 +30,7 @@ import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
 import ActivationEmail from 'pages/Email/ActivationEmail';
+import { mixPostV1 } from 'services/mixin';
 
 declare global {
   interface Window {
@@ -43,9 +44,31 @@ const App: React.FC = () => {
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
   const [checkLogin, setCheckLogin] = useState(false)
+  const params = new URLSearchParams(new URL(window.location.href).search);
+  const code = params.get("code");
+
+  function decodeCustomString(input: string | null): string {
+    return input.replace("4%2F", "4/");
+  }
+
+  const handleCallback = async () => {
+    const handledCode = decodeCustomString(code)
+    const res = await mixPostV1('/api/v1/google/callback', {
+      code: handledCode
+    })
+
+    if (res.status) {
+      localStorage.setItem('token', res.data.access_token)
+      window.location.href = res.data.auth_url;
+    }
+  }
 
   useEffect(() => {
-    const notLogin = ['/login','/sign-up','/forget-password','/reset-password', '/email-activation']
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/email-activation']
+    if (notLogin.includes(location.pathname) === false && !token && code) {
+      handleCallback()
+      return
+    }
     if (notLogin.includes(location.pathname) === false && !token) {
       navigate('/sign-up')
     }

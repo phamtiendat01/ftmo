@@ -13,6 +13,7 @@ const CallbackLogin = () => {
 
     if (res.status) {
       localStorage.setItem('token', res.data.access_token)
+      window.location.href = res.data.auth_url;
     }
   }
 
@@ -21,7 +22,7 @@ const CallbackLogin = () => {
   }, [])
 
   return(
-    <h1>Test</h1>
+    <h1>Loading</h1>
   )
 }
 
