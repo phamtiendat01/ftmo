@@ -146,7 +146,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
                 Name Preview:
               </div>
               <span className="text-lg font-semibold text-blue-400 p-0">
-                {firstName} {lastName}
+                {lastName} {firstName}
               </span>
             </div>
             <small className="text-gray-200">
