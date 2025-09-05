@@ -1737,7 +1737,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           )}
 
-          <div className="d-flex column-767 p-6 bg-background-secondary pdf-section" style={{ marginTop: '20px' }}>
+          <div className="d-flex column-767 p-6 bg-background-secondary rounded-1 border border-gray-200" style={{ marginTop: '20px' }}>
             <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
               <div className="_consistencyScoreContent_1l4jq_12">
                 <div>
@@ -2030,7 +2030,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="_chartContent_1na7g_30">
               <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
             </div>
-          </div>
+              </div>
         </div> */}
           {showChart1 && listData?.behavioral_analysis && (
             <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6 pdf-section">
@@ -2063,7 +2063,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
 
                 {/* Behavioral Flags */}
-                {listData.behavioral_analysis.behavioral_flags && (
+                {listData && listData.behavioral_analysis.behavioral_flags && (
                   <div className="mt-4">
                     <h4 className="text-lg font-semibold text-gray-800 mb-3">Behavioral Flags</h4>
                     <div className="space-y-2">
@@ -2095,107 +2095,160 @@ const AccountLiveMetriX: React.FC = () => {
                 )}
               </div>
 
-              {/* Risk Management Section */}
-              <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
-                <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Rapid Fire Trades</span>
+                  <span className="text-blue-600 font-semibold">{listData.behavioral_analysis.rapid_fire_trades || 0}</span>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Profit Factor</span>
-                    <span className="text-green-600 font-semibold">
-                      {listData.risk_management ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Expectancy</span>
-                    <span className={`font-semibold ${listData.risk_management && Number(listData.risk_management.expectancy) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {listData.risk_management ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown</span>
-                    <span className="text-red-600 font-semibold">
-                      {listData.risk_management ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown %</span>
-                    <span className="text-red-600 font-semibold">
-                      {listData.risk_management ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Average Volume</span>
-                    <span className="text-blue-600 font-semibold">
-                      {listData.risk_management ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Max Volume</span>
-                    <span className="text-blue-600 font-semibold">
-                      {listData.risk_management?.max_volume ? Number(listData.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Min Volume</span>
-                    <span className="text-blue-600 font-semibold">
-                      {listData.risk_management?.min_volume ? Number(listData.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
-                    </span>
-                  </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Revenge Trades</span>
+                  <span className="text-red-600 font-semibold">{listData.behavioral_analysis.revenge_trades || 0}</span>
                 </div>
-                {/* Risk Sub-metrics */}
-                {listData.risk_management?.rick_metrics && (
-                  <div className="mt-4">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-3">Risk Sub-metrics</h4>
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Largest Loss</span>
-                        <span className="text-red-600 font-semibold text-sm">
-                          ${Number(listData.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </span>
-                      </div>
 
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Largest Win</span>
-                        <span className="text-green-600 font-semibold text-sm">
-                          ${Number(listData.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </span>
-                      </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Wins</span>
+                  <span className="text-green-600 font-semibold">{listData.behavioral_analysis.max_consecutive_wins || 0}</span>
+                </div>
 
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Win/Loss Ratio</span>
-                        <span className="text-blue-600 font-semibold text-sm">
-                          {Number(listData.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </span>
-                      </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                  <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Losses</span>
+                  <span className="text-red-600 font-semibold">{listData.behavioral_analysis.max_consecutive_losses || 0}</span>
+                </div>
+              </div>
 
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Drawdown Periods</span>
-                        <span className="text-orange-600 font-semibold text-sm">
-                          {listData.risk_management.rick_metrics.drawdown_periods}
-                        </span>
-                      </div>
+              {/* Behavioral Flags */}
+              {listData.behavioral_analysis.behavioral_flags && (
+                <div className="mt-4">
+                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Behavioral Flags</h4>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                      <span className="text-sm text-gray-700 whitespace-nowrap">High Frequency Trading</span>
+                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                        {listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
+                      </span>
+                    </div>
 
-                      <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
-                        <span className="text-sm text-gray-700 whitespace-nowrap">Avg Drawdown Duration</span>
-                        <span className="text-orange-600 font-semibold text-sm">
-                          {Number(listData.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} days
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Revenge Trading Detected</span>
+                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                        {listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                      <span className="text-sm text-gray-700 whitespace-nowrap">Long Losing Streaks</span>
+                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
+                        {listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
+                      </span>
                     </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
+            </div>)}
+
+            {/* Risk Management Section */}
+          <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+            <div className="flex items-center gap-3 mb-4">
+              <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
             </div>
-          )}
+
+            {listData && <div className="space-y-3">
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Profit Factor</span>
+                <span className="text-green-600 font-semibold">
+                  {listData.risk_management ? Number(listData.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Expectancy</span>
+                <span className={`font-semibold ${listData.risk_management && Number(listData.risk_management.expectancy) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {listData.risk_management ? Number(listData.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown</span>
+                <span className="text-red-600 font-semibold">
+                  {listData.risk_management ? Number(listData.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Max Drawdown %</span>
+                <span className="text-red-600 font-semibold">
+                  {listData.risk_management ? Number(listData.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Average Volume</span>
+                <span className="text-blue-600 font-semibold">
+                  {listData.risk_management ? Number(listData.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Max Volume</span>
+                <span className="text-blue-600 font-semibold">
+                  {listData.risk_management?.max_volume ? Number(listData.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
+                <span className="text-gray-700 font-medium whitespace-nowrap">Min Volume</span>
+                <span className="text-blue-600 font-semibold">
+                  {listData.risk_management?.min_volume ? Number(listData.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                </span>
+              </div>
+            </div>}
+            {/* Risk Sub-metrics */}
+            {listData?.risk_management?.rick_metrics && (
+              <div className="mt-4">
+                <h4 className="text-lg font-semibold text-gray-800 mb-3">Risk Sub-metrics</h4>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                    <span className="text-sm text-gray-700 whitespace-nowrap">Largest Loss</span>
+                    <span className="text-red-600 font-semibold text-sm">
+                      ${Number(listData.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                    <span className="text-sm text-gray-700 whitespace-nowrap">Largest Win</span>
+                    <span className="text-green-600 font-semibold text-sm">
+                      ${Number(listData.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                    <span className="text-sm text-gray-700 whitespace-nowrap">Win/Loss Ratio</span>
+                    <span className="text-blue-600 font-semibold text-sm">
+                      {Number(listData.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                    <span className="text-sm text-gray-700 whitespace-nowrap">Drawdown Periods</span>
+                    <span className="text-orange-600 font-semibold text-sm">
+                      {listData.risk_management.rick_metrics.drawdown_periods}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center p-2 bg-white rounded-lg shadow-sm">
+                    <span className="text-sm text-gray-700 whitespace-nowrap">Avg Drawdown Duration</span>
+                    <span className="text-orange-600 font-semibold text-sm">
+                      {Number(listData.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} days
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           {listData?.intradays_strategy_performance && showChart2 && (
             <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
