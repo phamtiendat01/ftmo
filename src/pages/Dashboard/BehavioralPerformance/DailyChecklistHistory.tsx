@@ -96,6 +96,19 @@ type ChecklistDay = {
   tradesCount: number;
 };
 
+type TradeRule = {
+  id: number;
+  account_number: number;
+  name: string;
+  description: string;
+  condition: {
+    status: string;
+    [key: string]: any;
+  };
+  created_at: string;
+  updated_at: string;
+}
+
 export type PreTradePlan = {
   mood: string;
   plannedTrades: number;
@@ -133,11 +146,11 @@ function countExecutedTradesOnDate(dateISO: string, apiRuleByDate: Record<string
   const dayRules = apiRuleByDate[dateISO] || {};
   // Đếm records có status KHÔNG PHẢI not_executed (tức là passed hoặc failed)
   const executedCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
-  
+
   // Debug log để kiểm tra dữ liệu
   console.log(`Date: ${dateISO}, DayRules:`, dayRules);
   console.log(`Executed count (status_not=not_executed) for ${dateISO}:`, executedCount);
-  
+
   return executedCount;
 }
 
@@ -161,26 +174,26 @@ const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
 function rng(seed: number) { let x = seed || 123456789; return () => { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 
 function buildDayFromAPI(
-  dateISO: string, 
-  trader: string, 
+  dateISO: string,
+  trader: string,
   settings: RuleSettings,
   apiRuleByDate: Record<string, Record<string, RuleCheck>>,
   apiRuleDefaults: Record<string, RuleCheck>
 ): ChecklistDay {
   // Lấy rules cho ngày cụ thể từ API
   const dayRules = apiRuleByDate[dateISO] || {};
-  
+
   // Tạo rules array chỉ với những rule có trong RULE_COLUMNS
   const RULE_COLUMNS_KEYS = [
-    "max_risk_percent", "no_overtrade", "stop_loss_required", 
-    "max_sl_percent", "max_daily_dd", "rr_target_declared", 
+    "max_risk_percent", "no_overtrade", "stop_loss_required",
+    "max_sl_percent", "max_daily_dd", "rr_target_declared",
     "session_allowed", "first_trade_goal", "max_sl_tp_change_percent"
   ];
-  
+
   const rules: RuleCheck[] = RULE_COLUMNS_KEYS.map(key => {
     // Ưu tiên rule từ ngày cụ thể, fallback về default
     const rule = dayRules[key] || apiRuleDefaults[key];
-    
+
     if (rule) {
       return {
         ...rule,
@@ -189,7 +202,7 @@ function buildDayFromAPI(
         status: rule.status || 'not_executed'
       };
     }
-    
+
     // Fallback rule nếu không có trong API
     return {
       key,
@@ -255,9 +268,9 @@ async function saveJournalToBackend(accountNumber: number, journal: TradeJournal
 }
 
 async function loadChecklistRange(
-  trader: string, 
-  startISO: string, 
-  endISO: string, 
+  trader: string,
+  startISO: string,
+  endISO: string,
   settings: RuleSettings,
   apiRuleByDate: Record<string, Record<string, RuleCheck>> = {},
   apiRuleDefaults: Record<string, RuleCheck> = {}
@@ -419,6 +432,10 @@ export default function DailyChecklistHistory() {
   const accountNumber = Number(id);
   const startISO = addDays(focusDate, -(rangeDays - 1));
   const endISO = focusDate;
+  const [fullname, setFullName] = useState<string>('');
+  const [passRate, setPassRate] = useState<number>(0);
+  const [passRate7, setPassRate7] = useState<number[]>([]);
+  const [todayTrade, setTodayTrade] = useState<number>(0);
 
   const RULE_COLUMNS: { key: string; label: string }[] = [
     { key: "max_risk_percent", label: "Max Risk" },
@@ -493,7 +510,7 @@ export default function DailyChecklistHistory() {
       console.warn("fetchApiStatuses error", err);
     }
   }
-  
+
   const getDataListWithExtras = async () => {
     const base = `/api/v1/trade-rules?account_number=${id}`;
     const [passed, failed, notExec] = await Promise.all([
@@ -501,16 +518,16 @@ export default function DailyChecklistHistory() {
       mixGetV1(`${base}&status=failed`),
       mixGetV1(`${base}&status=not_executed`),
     ]);
-  
+
     const all: APIRule[] = [
       ...(passed?.data ?? []),
       ...(failed?.data ?? []),
       ...(notExec?.data ?? []),
     ];
-  
+
     const checks: Record<string, RuleCheck> = {};
     const params: RuleParams = {};
-  
+
     all.forEach((r) => {
       const key = normalizeApiRuleKey(r.name);
       checks[key] = buildRuleCheckFromApi(r);
@@ -546,18 +563,97 @@ export default function DailyChecklistHistory() {
 
   useEffect(() => {
     getDataListWithExtras()
+    getTradeRules()
   }, [])
 
-  // ---- Mock data for legacy interface ----
-  const user = { name: "Alex Nguyen", level: "Disciplined" };
+  // ---- Set user data for legacy interface ----
+
+
+  const user = { name: fullname, level: "Disciplined" };
   const today = new Date().toISOString().slice(0, 10);
-  const passRate7 = [62, 71, 78, 74, 81, 68, 72];
-  const dd7 = [2.1, 1.3, 3.2, 2.6, 1.9, 2.4, 1.6];
+
+  const getTradeRules = async () => {
+    try {
+      const today = new Date()
+      const sevenDaysAgo = new Date(today);
+
+      sevenDaysAgo.setDate(today.getDate() - 7);
+      const userData = localStorage.getItem('user')
+      if (userData) {
+        const userObject = JSON.parse(userData);
+        setFullName(userObject.fullname);
+      } else {
+        console.log('Not found user from localStorage');
+      }
+
+      const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`)
+      const data = await response.json()
+
+      let tradeRulesData: TradeRule[] = [];
+      if (Array.isArray(data)) {
+        tradeRulesData = data;
+      } else if (data && typeof data === 'object' && Array.isArray(data.data)) {
+        // Trường hợp API trả về object với trường data là mảng
+        tradeRulesData = data.data;
+      }
+
+      // Lọc và đếm bản ghi có status là "passed" hoặc "failed" trong ngày hôm nay
+      const todayStr = today.toISOString().split('T')[0];
+      const todayTrades = tradeRulesData.filter((rule: TradeRule) => {
+        const updatedAtDate = new Date(rule.updated_at).toISOString().split('T')[0];
+        return updatedAtDate === todayStr && ['passed', 'failed'].includes(rule.condition.status);
+      });
+
+      // Tính pass rate trung bình trong 7 ngày
+      const dailyStats: { [date: string]: { passed: number; failed: number } } = {};
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() - i);
+        const dateStr = date.toISOString().split('T')[0];
+        dailyStats[dateStr] = { passed: 0, failed: 0 };
+      }
+
+      tradeRulesData.forEach((rule: TradeRule) => {
+        const updatedAtDate = new Date(rule.updated_at).toISOString().split('T')[0];
+        if (dailyStats[updatedAtDate]) {
+          if (rule.condition.status === 'passed') {
+            dailyStats[updatedAtDate].passed += 1;
+          } else if (rule.condition.status === 'failed') {
+            dailyStats[updatedAtDate].failed += 1;
+          }
+        }
+      });
+
+      let totalPassed = 0;
+      let totalTrades = 0;
+      Object.values(dailyStats).forEach(({ passed, failed }) => {
+        totalPassed += passed;
+        totalTrades += passed + failed;
+      });
+
+      const avgPassRate = totalTrades > 0 ? (totalPassed / totalTrades) * 100 : 0;
+      setPassRate(Number(avgPassRate.toFixed(2)));
+      setTodayTrade(Number(totalTrades));
+
+      // Tính pass rate cho mỗi ngày (cho Sparkline)
+      const passRate7Data = Object.keys(dailyStats)
+        .sort()
+        .map((date) => {
+          const { passed, failed } = dailyStats[date];
+          const total = passed + failed;
+          return total > 0 ? Number(((passed / total) * 100).toFixed(2)) : 0;
+        });
+      setPassRate7(passRate7Data);
+    } catch (error) {
+      console.error('Error fetching trade rules:', error);
+    }
+
+
+  }
 
   const daily = {
     compliance: 0.72,
-    trades: 8,
-    maxDD: 0.025,
+    trades: todayTrade,
   };
 
   // ---- Enhanced interface logic ----
@@ -744,14 +840,14 @@ export default function DailyChecklistHistory() {
   /* ---------- UI ---------- */
   return (
     <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white overflow-x-hidden max-w-full">
-     {/* HEADER */}
-     <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+      {/* HEADER */}
+      <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
             <p className="text-gray-600 text-sm">Trader: <span className="font-medium">{user.name}</span> • Date: {today}</p>
           </div>
           <div className="flex items-center gap-3">
-            <Badge tone="success">Level: {user.level}</Badge>
+            {/* <Badge tone="success">Level: {user.level}</Badge> */}
             <Badge tone="neutral">Compliance Today: {(daily.compliance * 100).toFixed(0)}%</Badge>
             <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>
           </div>
@@ -759,16 +855,16 @@ export default function DailyChecklistHistory() {
         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
           <HeaderStat label="Pass rate (7d)">
             <div className="flex items-end gap-3">
-              <span className="text-emerald-600 font-medium">{passRate7[passRate7.length - 1]}%</span>
+              <span className="text-emerald-600 font-medium">{passRate}%</span>
               <Sparkline data={passRate7} height={36} />
             </div>
           </HeaderStat>
-          <HeaderStat label="Max DD% (7d)">
+          {/* <HeaderStat label="Max DD% (7d)">
             <div className="flex items-end gap-3">
               <span className="text-gray-800 font-medium">{dd7[dd7.length - 1]}%</span>
               <Sparkline data={dd7} height={36} strokeClass="stroke-red-500" />
             </div>
-          </HeaderStat>
+          </HeaderStat> */}
           <HeaderStat label="Trades today">
             <span className="text-gray-800 font-medium">{daily.trades}</span>
           </HeaderStat>

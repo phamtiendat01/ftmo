@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Form, Input, Typography, message,Checkbox  } from 'antd';
-import { LockOutlined,MailOutlined } from '@ant-design/icons';
+import { Button, Card, Form, Input, Typography, message, Checkbox } from 'antd';
+import { LockOutlined, MailOutlined } from '@ant-design/icons';
 import { FcGoogle } from "react-icons/fc";
 import { BsTwitterX } from "react-icons/bs";
-import { FaFacebookF, FaApple} from "react-icons/fa";
+import { FaFacebookF, FaApple } from "react-icons/fa";
 import './styles.scss'
 import { mixPostV1 } from 'services/mixin'
 
@@ -13,13 +13,14 @@ const LoginPage = () => {
 
   const onFinish = async (values: any) => {
     const res = await mixPostV1('/api/v1/be/login', {
-      email: values.email,  
+      email: values.email,
       password: values.password,
     });
 
-    if(res.status) {
+    if (res.status) {
       localStorage.setItem('token', res.data.access_token);
       localStorage.setItem('user', JSON.stringify(res.data.info));
+      console.log(res.data.info)
       message.success('Login successful!');
       window.location.href = '/accounts-overview'; // Redirect to accounts overview page
       return;
@@ -36,7 +37,7 @@ const LoginPage = () => {
   const handleLoginFacebook = async () => {
     // logic login here
     return;
-  };  
+  };
   const handleLoginTwitter = async () => {
     // logic login here
     return;
@@ -46,102 +47,102 @@ const LoginPage = () => {
     return;
   };
   return (
-      <div className="form-signup">
-        {/* <Typography.Title level={2} className="text-center text-gray-800 mb-6">
+    <div className="form-signup">
+      {/* <Typography.Title level={2} className="text-center text-gray-800 mb-6">
           ĐĂNG NHẬP
         </Typography.Title> */}
-        <Form
-          form={form}
-          name="login_form"
-          onFinish={onFinish}
-          layout="vertical"
-          initialValues={{ remember: true }}
-          size='large'
+      <Form
+        form={form}
+        name="login_form"
+        onFinish={onFinish}
+        layout="vertical"
+        initialValues={{ remember: true }}
+        size='large'
+      >
+        <Form.Item
+          name="email"
+          label='Email'
+          rules={[{ required: true, message: 'Email is required!' }]}
         >
-          <Form.Item
-            name="email"
-            label='Email'
-            rules={[{ required: true, message: 'Email is required!' }]}
-          >
-            <Input
-              prefix={<MailOutlined className="text-gray-500" />}
-              placeholder="Enter your email address"
-              className="rounded-lg"
-            />
-          </Form.Item>
+          <Input
+            prefix={<MailOutlined className="text-gray-500" />}
+            placeholder="Enter your email address"
+            className="rounded-lg"
+          />
+        </Form.Item>
 
-          <Form.Item
-            name="password"
-            label='Password'
-            rules={[{ required: true, message: 'Password is required!' }]}
-          >
-            <Input.Password
-              prefix={<LockOutlined className="text-gray-500" />}
-              placeholder="Enter your password"
-              className="rounded-lg"
-            />
-          </Form.Item>
+        <Form.Item
+          name="password"
+          label='Password'
+          rules={[{ required: true, message: 'Password is required!' }]}
+        >
+          <Input.Password
+            prefix={<LockOutlined className="text-gray-500" />}
+            placeholder="Enter your password"
+            className="rounded-lg"
+          />
+        </Form.Item>
 
-           <div className='remember-forgot'>
-              <Checkbox>Remember me</Checkbox>
-              <Link to='/forget-password' className='text-blue-600'>Forgot password?</Link>
-          </div>
-          
-          <Form.Item>
-            <Button type="primary" htmlType="submit" block className="btn-submit">
-              Sign In
-            </Button>
-          </Form.Item>
+        <div className='remember-forgot'>
+          <Checkbox>Remember me</Checkbox>
+          <Link to='/forget-password' className='text-blue-600'>Forgot password?</Link>
+        </div>
 
-          {/* <div className='link-box'>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" block className="btn-submit">
+            Sign In
+          </Button>
+        </Form.Item>
+
+        {/* <div className='link-box'>
               <Link to='/sign-up'>Đăng ký</Link>
           </div> */}
-          
-        </Form>
-        <div className="flex items-center mb-4">
-          <div className="flex-grow border-t border-gray-300"></div>
-            <span className="mx-2 text-gray-500 text-sm">or</span>
-          <div className="flex-grow border-t border-gray-300"></div>
-        </div>
-        <div className='flex gap-2 mb-2'>
-          <button
-            type="button"
-            onClick={handleLoginGoogle}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
-          >
-            <FcGoogle className="w-5 h-5" />
-            Continue with Google
-          </button>
-          <button
-            type="button"
-            onClick={handleLoginTwitter}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
-          >
-            <BsTwitterX className="w-5 h-5" />
-            Continue with X
-          </button>
-        </div>
 
-        <div className='flex gap-2 mb-4'>
-          <button
-            type="button"
-            onClick={handleLoginFacebook}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
-          >
-            <FaFacebookF className="w-4 h-4 text-blue-600" />
-            Continue with Facebook
-          </button>
-          <button
-            type="button"
-            onClick={handleLoginApple}
-            className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
-          >
-            <FaApple className="w-5 h-5" />
-            Continue with Apple
-          </button>
-        </div>
+      </Form>
+      <div className="flex items-center mb-4">
+        <div className="flex-grow border-t border-gray-300"></div>
+        <span className="mx-2 text-gray-500 text-sm">or</span>
+        <div className="flex-grow border-t border-gray-300"></div>
       </div>
-      
+      <div className='flex gap-2 mb-2'>
+        <button
+          type="button"
+          onClick={handleLoginGoogle}
+          className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+        >
+          <FcGoogle className="w-5 h-5" />
+          Continue with Google
+        </button>
+        <button
+          type="button"
+          onClick={handleLoginTwitter}
+          className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+        >
+          <BsTwitterX className="w-5 h-5" />
+          Continue with X
+        </button>
+      </div>
+
+      <div className='flex gap-2 mb-4'>
+        <button
+          type="button"
+          onClick={handleLoginFacebook}
+          className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+        >
+          <FaFacebookF className="w-4 h-4 text-blue-600" />
+          Continue with Facebook
+        </button>
+        <button
+          type="button"
+          onClick={handleLoginApple}
+          className="w-full bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-black/20 transition duration-300 flex items-center justify-center gap-2"
+        >
+          <FaApple className="w-5 h-5" />
+          Continue with Apple
+        </button>
+      </div>
+    </div>
+
     // <div className="Login-page">
     // </div>
   );
