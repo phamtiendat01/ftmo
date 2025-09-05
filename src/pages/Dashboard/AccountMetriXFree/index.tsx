@@ -593,11 +593,13 @@ const AccountLiveMetriX: React.FC = () => {
 
   const handleDownloadPdf = async () => {
     setIsDown(true);
-    const pdf = new jsPDF("p", "px", "a4");
 
+    const pdf = new jsPDF("p", "px", "a4");
     const pageWidth = pdf.internal.pageSize.getWidth();
 
+    // lấy tất cả section
     const sections = document.querySelectorAll(".pdf-section");
+    console.log(sections)
 
     for (let i = 0; i < sections.length; i++) {
       const section = sections[i] as HTMLElement;
@@ -606,12 +608,14 @@ const AccountLiveMetriX: React.FC = () => {
       const img = new Image();
       img.src = imgData;
 
+      console.log(img)
+
       await new Promise((resolve) => {
         img.onload = () => {
           const imgWidth = pageWidth;
           const imgHeight = (img.height * imgWidth) / img.width;
 
-          if (i > 0) pdf.addPage(); // trang mới từ block thứ 2
+          if (i > 0) pdf.addPage(); // từ block thứ 2 trở đi thì add trang mới
           pdf.addImage(img, "PNG", 0, 0, imgWidth, imgHeight);
           resolve(true);
         };
@@ -647,7 +651,7 @@ const AccountLiveMetriX: React.FC = () => {
           <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
           <meta name="twitter:image" content={metaImg || ""} />
         </Helmet>
-        <div id='chart-pdf' className='_tw' ref={printRef}>
+        <div id="chart-pdf" className='_tw' ref={printRef}>
           <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
             <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -749,7 +753,7 @@ const AccountLiveMetriX: React.FC = () => {
           {contextHolder}
           {
             isShowModalShare && (
-              <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'} pdf-section`} id="modal_share" role="dialog" aria-modal="true">
+              <div className={`modal fade show ${isShowModalShare ? 'd-block' : 'd-none'}`} id="modal_share" role="dialog" aria-modal="true">
                 <div className="modal-backdrop fade show" onClick={() => setShowModalShare(false)}></div>
                 <div className="modal-dialog z-1111" role="document">
                   <div className="modal-content">
@@ -1395,7 +1399,7 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
           {/* Trading Statistics Section */}
           {listData && (
-            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+            <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
               <div className="flex items-center gap-3 mb-6">
                 <h3 className="text-headings-h6 text-content-primary">Trading Statistics Overview</h3>
               </div>
@@ -2031,9 +2035,9 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="_chartPlaceholder_1na7g_30">Chưa có dữ liệu</div>
             </div>
               </div>
-        </div> */}
+          </div> */}
           {showChart1 && listData?.behavioral_analysis && (
-            <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6 pdf-section">
+            <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
               {/* Behavioral Analysis Section */}
               <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
                 <div className="flex items-center gap-3 mb-4">
@@ -2117,40 +2121,9 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
 
-              {/* Behavioral Flags */}
-              {listData.behavioral_analysis.behavioral_flags && (
-                <div className="mt-4">
-                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Behavioral Flags</h4>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                      <span className="text-sm text-gray-700 whitespace-nowrap">High Frequency Trading</span>
-                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
-                        {listData.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                      <span className="text-sm text-gray-700 whitespace-nowrap">Revenge Trading Detected</span>
-                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
-                        {listData.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <div className={`w-3 h-3 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                      <span className="text-sm text-gray-700 whitespace-nowrap">Long Losing Streaks</span>
-                      <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
-                        {listData.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>)}
 
-            {/* Risk Management Section */}
+          {/* Risk Management Section */}
           <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
             <div className="flex items-center gap-3 mb-4">
               <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>

@@ -30,6 +30,7 @@ export let userData: UserData[] = [];
 
 const Dashboard: React.FC = () => {
   const [checked, setChecked] = useState(false);
+  const tradeAccountNumber = 6
   const [isShowModalCredentials, setIsShowModalCredentials] = useState(false);
   const [newAccountModal, setNewAccountModal] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState("");
@@ -307,7 +308,13 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&sort[]=created_at,desc`, {
+    const res = await mixGetV1('/api/v1/be/trade_accounts')
+
+    if (res.status) {
+      setTotalPage(res.data.items.length)
+    }
+
+    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&limit=${tradeAccountNumber}&sort[]=created_at,desc`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token || ''}`,
@@ -353,7 +360,6 @@ const Dashboard: React.FC = () => {
           platform: account.platform,
           broker: account.broker || "Unknown Broker",
         }));
-        setTotalPage(data.data.total_pages || 1);
       })
       .catch((error) => console.error("Error fetching accounts:", error));
 
@@ -569,9 +575,9 @@ const Dashboard: React.FC = () => {
         <Pagination
           className="mt-6"
           current={currentPage}
-          total={30}
+          total={totalPage}
           align="center"
-          pageSize={10}
+          pageSize={tradeAccountNumber}
           onChange={(page) => setCurrentPage(page)}
           showSizeChanger={false}
           showLessItems={true}

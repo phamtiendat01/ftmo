@@ -33,7 +33,8 @@ const LoginPage = () => {
     const res = await mixGetV1(`/api/v1/google/auth-url?redirect_uri=${window.location.origin}/callback-login`)
 
     if (res.status) {
-      window.location.href = res.data.auth_url;
+      console.log(res)
+      // window.location.href = res.data.auth_url;
     }
   }
 
