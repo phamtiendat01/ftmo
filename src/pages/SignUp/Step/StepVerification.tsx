@@ -444,7 +444,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
           type="default"
           size="large"
           onClick={handleSkip}
-          className="flex-1 h-12 bg-transparent !border-orange-500/30 text-white hover:!bg-orange-400 hover:!border-orange-500/50"
+          className="flex-1 h-12 bg-transparent !border-[#E9B460]/30 text-white hover:!bg-[#E9B460]/[.8] hover:!border-[#E9B460]/50"
         >
           Skip
         </Button>

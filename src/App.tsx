@@ -29,6 +29,7 @@ import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
+import ActivationEmail from 'pages/Email/ActivationEmail';
 
 declare global {
   interface Window {
@@ -44,7 +45,7 @@ const App: React.FC = () => {
   const [checkLogin, setCheckLogin] = useState(false)
 
   useEffect(() => {
-    const notLogin = ['/login','/sign-up','/forget-password','/reset-password']
+    const notLogin = ['/login','/sign-up','/forget-password','/reset-password', '/email-activation']
     if (notLogin.includes(location.pathname) === false && !token) {
       navigate('/sign-up')
     }
@@ -88,6 +89,7 @@ const App: React.FC = () => {
             <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
+            <Route path='/email-activation' element={<ActivationEmail />} />
           </Routes >
         }
       </AccountProvider>

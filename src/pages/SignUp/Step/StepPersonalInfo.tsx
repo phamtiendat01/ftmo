@@ -208,7 +208,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
             type="primary"
             htmlType="submit"
             loading={loading}
-            className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 border-blue-600 hover:border-blue-700"
+            className="flex-1 h-12 !bg-transparent !border-[#E9B460] hover:!bg-[#e9b460]/[.8] border-blue-600 hover:border-blue-700"
           >
             Continue
           </Button>
