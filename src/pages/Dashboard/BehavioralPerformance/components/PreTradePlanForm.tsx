@@ -22,16 +22,23 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
     const [expectedLowTime, setExpectedLowTime] = useState<any>(value?.expectedLowTime || "");
     const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>([{ start: "09:00", end: "10:00", label: "Setup A" }]);
     const [notes, setNotes] = useState<string>(value?.notes || "");
-    const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>()
+    const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([])
   
     const addWindow = () => setPlannedWindows(ws => [...ws, { start: "", end: "", label: "" }]);
     const removeWindow = (idx: number) => setPlannedWindows(ws => ws.filter((_, i) => i !== idx));
   
     const getPreEntryData = async () => {
-      const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`)
-  
-      if (res.status) {
-        setGetPreEntry(res.data)
+      try {
+        const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`)
+        
+        if (res.status && Array.isArray(res.data)) {
+          setGetPreEntry(res.data)
+        } else {
+          setGetPreEntry([])
+        }
+      } catch (error) {
+        console.error('Error fetching pre-entry data:', error)
+        setGetPreEntry([])
       }
     }
   
@@ -138,9 +145,9 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
           {value && <span className="text-xs text-gray-500">Saved at {new Date(value.submittedAt).toLocaleTimeString()}</span>}
         </div>
   
-        {getPreEntry && <div>
+        {getPreEntry && getPreEntry.length > 0 && <div>
           <strong>Pre-Trade Plan Save History</strong>
-          {getPreEntry?.map((item: any) => (<div className="flex flex-col p-2 mt-2 cts-pre-entry">
+          {getPreEntry.map((item: any) => (<div className="flex flex-col p-2 mt-2 cts-pre-entry">
             <div className="flex items-center gap-1.5">
               <p className="m-0 h-[20px]">{formatTo12Hour(item.condition.submittedAt)}</p>
               <p className="m-0 h-[20px]">.</p>
