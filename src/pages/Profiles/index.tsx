@@ -79,13 +79,23 @@ const Dashboard: React.FC = () => {
     // 👉 Nếu cần gửi lên server thì xử lý fetch tại đây
   };
 
+  function formatDate(input: string): string {
+    const date = new Date(input);
+
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+  }
+
   const editFuncs = async () => {
     function convertDate(input: string): string {
       const [day, month, year] = input.split("/");
       return `${year}-${month}-${day}`;
     }
 
-    const dateHandle = convertDate(getBirth)
+    const dateHandle = getBirth ? convertDate(getBirth) : ''
 
     function removeEmpty(obj: any) {
       return Object.fromEntries(
@@ -124,6 +134,29 @@ const Dashboard: React.FC = () => {
 
       if (res2.status) {
         localStorage.setItem('user', JSON.stringify(res.data))
+
+        const getUser = localStorage.getItem('user')
+
+        if (getUser) {
+          try {
+            const user = JSON.parse(getUser)
+            const getUsername = `${user.last_name} ${user.first_name}`
+            setUsername(getUsername)
+            setEmailUser(user.email)
+            const handleBirthday = user.birthday ? formatDate(user.birthday) : ''
+            setGetBirth(handleBirthday)
+            setFirstName(user.first_name)
+            setLastName(user.last_name)
+            setPhone(user.phone)
+            setCountry(user.country ? user.country : '')
+            setGender(user.gender ? user.gender : 1)
+            setCity(user.city ? user.city : '')
+            setAddress(user.address ? user.address : '')
+            setIduser(user.id)
+          } catch (error) {
+            console.error('Lỗi parse JSON:', error)
+          }
+        }
       }
     } else {
       toast.error('Updated account information failed', {
@@ -149,16 +182,6 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => {
     const getUser = localStorage.getItem('user')
-
-    function formatDate(input: string): string {
-      const date = new Date(input);
-
-      const day = String(date.getDate()).padStart(2, "0");
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const year = date.getFullYear();
-
-      return `${day}/${month}/${year}`;
-    }
 
     if (getUser) {
       try {

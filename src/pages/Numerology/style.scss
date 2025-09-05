@@ -428,7 +428,7 @@
               svg{
                 width: 75px;
                 height: 75px;
-                background-color: transparent;
+                background-color: #f4f4f4;
               }
 
               @media only screen and (max-width: 768px) {
@@ -460,6 +460,7 @@
 
                 svg{
                   clip-path: circle(50% at 50% 50%);
+                  background: #f4f4f4;
                 }
 
                 p{
@@ -492,7 +493,7 @@
                 position: absolute;
                 width: 60px;
                 height: 60px;
-                top: -80px;
+                top: -78px;
                 left: 49.5%;
                 transform: translateX(-50%);
                 background-color: #f4f4f4;
@@ -623,7 +624,7 @@
 
                 .wrap-number-info{
                   display: flex;
-                  gap: 85px;
+                  gap: 81px;
                   width: 100%;
                 }
 
@@ -1349,7 +1350,7 @@
             position: absolute;
             align-items: center;
             gap: 4px;
-            top: 530px;
+            top: 510px;
             width: 95%;
             left: 50%;
             transform: translateX(-50%);
@@ -1903,10 +1904,11 @@
 .theme-dark .rectangle, .theme-dark .wrap-rectangle-img p, .theme-dark .name-birth-info p{
   color: #e9b460 !important;
 }
-.theme-dark .first-connect-line p, .theme-dark .second-connect-line p, .theme-dark .third-connect-line p, .theme-dark .line, .theme-dark .last-part .first-col p, .theme-dark .nut p{
+.theme-dark .first-connect-line p, .theme-dark .second-connect-line p, .theme-dark .third-connect-line p, .theme-dark .line, .theme-dark .last-part .first-col p, .theme-dark .nut p
+{
   background-color: #e9b460 !important;
 }
-.theme-dark .special-item svg, .theme-dark .wrap-circle svg, .theme-dark .wrap-circle-img svg, .theme-dark .nut span{
+.theme-dark .special-item svg, .theme-dark .wrap-circle svg, .theme-dark .wrap-circle-img svg, .theme-dark .nut span, .theme-dark .avg-item svg{
   background-color: #1e1e1e !important;
 }
 .theme-dark .nut span, .theme-dark .rectangle {

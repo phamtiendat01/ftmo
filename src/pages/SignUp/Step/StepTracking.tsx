@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircleOutlined, UserOutlined, MailOutlined, SafetyCertificateOutlined, WalletOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, UserOutlined, MailOutlined, SafetyCertificateOutlined, WalletOutlined, RightOutlined } from '@ant-design/icons';
 
 interface StepTrackingProps {
   currentStep: number;
@@ -41,20 +41,20 @@ const StepTracking: React.FC<StepTrackingProps> = ({ currentStep, completedSteps
   };
 
   return (
-    <div className="w-full bg-white/5 backdrop-blur-lg border border-white/10 rounded-xl p-6 h-fit">
-      <div className="space-y-2">
+    <div className="w-full px-6 py-2 h-fit">
+      <div className="space-x-2 flex items-center justify-center">
         {steps.map((step, index) => {
           const status = getStepStatus(step.key);
           const isLast = index === steps.length - 1;
 
           return (
             <div key={step.key} className="relative">
-              <div className="flex items-start gap-2">
+              <div className="flex items-center gap-2">
                 {/* Step Marker */}
                 <div className={`
                   flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-all duration-300
                   ${status === 'completed' ? 'bg-green-500' : 
-                    status === 'active' ? 'bg-blue-500 shadow-lg shadow-blue-500/50' : 
+                    status === 'active' ? 'bg-[#e9b460] shadow-lg shadow-[#e9b460]/50' : 
                     'bg-white/10 border-2 border-white/30'}
                 `}>
                   {status === 'completed' ? (
@@ -69,32 +69,31 @@ const StepTracking: React.FC<StepTrackingProps> = ({ currentStep, completedSteps
                 {/* Step Content */}
                 <div className="flex-1">
                   <div className={`
-                    text-md font-semibold transition-colors duration-300
+                    text-md font-semibold transition-colors duration-300 
                     ${status === 'completed' ? 'text-green-400' : 
-                      status === 'active' ? 'text-blue-400' : 
+                      status === 'active' ? 'text-[#e9b460]' : 
                       'text-white'}
                   `}>
                     {step.title}
                   </div>
-                  <p className="text-xs text-white/80">
-                    {step.description}
-                  </p>
                 </div>
+                {/* Connector Line */}
+                {!isLast && (
+                  <div className="flex items-center px-1">
+                    <RightOutlined className={`
+                      text-lg transition-colors duration-300
+                      ${status === 'completed' ? '!text-green-500' : 
+                        status === 'active' ? '!text-[#e9b460]' : 
+                        '!text-white/30'}
+                    `} />
+                  </div>
+                )}
               </div>
-              
-              {/* Connector Line */}
-              {!isLast && (
-                <div className={`
-                  absolute left-4 top-8 w-0.5 h-10 transition-colors duration-300
-                  ${status === 'completed' ? 'bg-green-500' : 
-                    status === 'active' ? 'bg-gradient-to-b from-blue-500 to-white/20' : 
-                    'bg-white/20'}
-                `} />
-              )}
             </div>
           );
         })}
       </div>
+      <hr className='!border-t-2 !border-white/30'/>
     </div>
   );
 };
