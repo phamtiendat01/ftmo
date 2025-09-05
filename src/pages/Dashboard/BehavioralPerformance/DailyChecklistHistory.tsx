@@ -557,7 +557,14 @@ export default function DailyChecklistHistory() {
   }, [])
 
   // ---- Mock data for legacy interface ----
-  const user = { name: "Alex Nguyen", level: "Disciplined" };
+  const getLocalData = localStorage.getItem('user')
+  let fullname
+
+  if (getLocalData) {
+    const handledData = JSON.parse(getLocalData)
+    fullname = handledData.first_name && handledData.last_name ? handledData.first_name + ' ' + handledData.last_name : null
+  }
+  const user = { name: fullname ? fullname : '', level: "Disciplined" };
   const today = new Date().toISOString().slice(0, 10);
   const passRate7 = [62, 71, 78, 74, 81, 68, 72];
   const dd7 = [2.1, 1.3, 3.2, 2.6, 1.9, 2.4, 1.6];
