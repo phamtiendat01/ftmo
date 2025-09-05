@@ -8,3 +8,18 @@
     }
   }
 }
+
+html, body {
+  overflow-x: hidden; /* bỏ scroll ngang toàn trang */
+}
+
+/* vùng cuộn ngang dành riêng cho bảng */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* optional: đảm bảo luôn có bề rộng đủ để xuất hiện thanh cuộn khi nhiều cột */
+.table-scroll table {
+  min-width: 980px; /* hoặc giữ nguyên min-w-max như bạn đã dùng */
+}

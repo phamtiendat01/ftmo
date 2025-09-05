@@ -56,16 +56,23 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
     const [expectedLowTime, setExpectedLowTime] = useState<any>(value?.expectedLowTime || "");
     const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>([{ start: "09:00", end: "10:00", label: "Setup A" }]);
     const [notes, setNotes] = useState<string>(value?.notes || "");
-    const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>()
+    const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([])
   
     const addWindow = () => setPlannedWindows(ws => [...ws, { start: "", end: "", label: "" }]);
     const removeWindow = (idx: number) => setPlannedWindows(ws => ws.filter((_, i) => i !== idx));
   
     const getPreEntryData = async () => {
-      const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`)
-  
-      if (res.status) {
-        setGetPreEntry(res.data)
+      try {
+        const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`)
+        
+        if (res.status && Array.isArray(res.data)) {
+          setGetPreEntry(res.data)
+        } else {
+          setGetPreEntry([])
+        }
+      } catch (error) {
+        console.error('Error fetching pre-entry data:', error)
+        setGetPreEntry([])
       }
     }
   
