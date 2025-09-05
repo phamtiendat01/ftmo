@@ -137,6 +137,8 @@ export type TradeJournalEntry = {
   lossAtSL?: number;
 };
 
+type preEntry = any;
+
 /* ---------------- Utils ---------------- */
 function countTradesOn(dateISO: string, journalMap: Record<string, TradeJournalEntry[]>): number {
   return journalMap?.[dateISO]?.length ?? 0;
@@ -436,6 +438,45 @@ export default function DailyChecklistHistory() {
   const [passRate, setPassRate] = useState<number>(0);
   const [passRate7, setPassRate7] = useState<number[]>([]);
   const [todayTrade, setTodayTrade] = useState<number>(0);
+  const [preEntry, setPreEntry] = useState<preEntry[]>([]);
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+
+  const Dialog: React.FC<{
+    open: boolean;
+    onClose: () => void;
+    children: React.ReactNode;
+  }> = ({ open, onClose, children }) => {
+    if (!open) return null;
+    return (
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: 'rgba(0, 0, 0, 0.5)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: 1000,
+      }}>
+        <div style={{
+          background: 'white',
+          padding: '20px',
+          borderRadius: '8px',
+          maxWidth: '600px',
+          width: '100%',
+          maxHeight: '80vh',
+          overflowY: 'auto',
+        }}>
+          <button onClick={onClose} style={{ float: 'right', cursor: 'pointer' }}>
+            Close
+          </button>
+          {children}
+        </div>
+      </div>
+    );
+  };
 
   const RULE_COLUMNS: { key: string; label: string }[] = [
     { key: "max_risk_percent", label: "Max Risk" },
@@ -561,14 +602,27 @@ export default function DailyChecklistHistory() {
     });
   };
 
+  const getPreEntryData = async () => {
+    try {
+      const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=10&page=1`)
+      if (responseData && typeof responseData === 'object' && Array.isArray(responseData.data?.data)) {
+        setPreEntry(responseData.data.data);
+      } else {
+        setPreEntry([])
+      }
+    } catch (error) {
+      console.error('Error fetching pre-entry data:', error)
+      setPreEntry([])
+    }
+  }
+
   useEffect(() => {
     getDataListWithExtras()
     getTradeRules()
+    getPreEntryData()
   }, [])
 
   // ---- Set user data for legacy interface ----
-
-
   const user = { name: fullname, level: "Disciplined" };
   const today = new Date().toISOString().slice(0, 10);
 
@@ -897,11 +951,11 @@ export default function DailyChecklistHistory() {
           settings={settings}
           onSave={saveJournalEntry}
         />
-        {journalsForFocus.length > 0 && (
+        {preEntry.length > 0 && (
           <div className="mt-3">
             <h4 className="text-sm font-semibold text-gray-900 mb-2">History</h4>
             <div className="space-y-2">
-              {journalsForFocus.map(j => (
+              {preEntry.slice(0, 4).map(j => (
                 <Card key={j.id} className="border border-gray-200">
                   <CardContent>
                     <div className="flex items-start justify-between gap-3">
@@ -917,6 +971,34 @@ export default function DailyChecklistHistory() {
                 </Card>
               ))}
             </div>
+            {preEntry.length > 4 && (
+              <button
+                onClick={() => setIsDialogOpen(true)}
+                style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
+              >
+                See All
+              </button>
+            )}
+            <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+              <h2>All Journal Entries</h2>
+              <div className="space-y-2">
+                {preEntry.map(j => (
+                  <Card key={j.id} className="border border-gray-200">
+                    <CardContent>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-sm text-gray-700"><span className="font-medium">{new Date(j.createdAt).toLocaleTimeString()} • Mood:</span> {j.mood}</div>
+                          <div className="text-xs text-gray-500 mt-1">{j.conditions}</div>
+                          <div className="text-xs text-gray-700 mt-2">Entry <span className="font-mono">{j.entry}</span> • SL <span className="font-mono">{j.sl}</span> • Lots <span className="font-mono">{j.lots}</span> • RR <span className="font-mono">{j.rr}</span></div>
+                          <div className="text-xs text-gray-700">Risk≈ <span className="font-mono">{(j.riskCash ?? 0).toFixed(2)}</span> ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈ <span className="font-mono">{(j.profitAtTP ?? 0).toFixed(2)}</span> • SL P/L≈ <span className="font-mono">{(j.lossAtSL ?? 0).toFixed(2)}</span></div>
+                        </div>
+                        <Button onClick={() => removeJournalEntry(j.id)} className="text-rose-600 hover:text-rose-700"><Trash2 className="w-4 h-4" />Delete</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </Dialog>
           </div>
         )}
       </LegacyCard>

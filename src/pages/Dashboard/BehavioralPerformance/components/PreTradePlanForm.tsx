@@ -8,6 +8,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { API_URL } from "env";
 
 type getPreEntryProp = any;
+type PreTradePlan = any;
 
 function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { className = "", ...rest } = props;
@@ -83,13 +84,12 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
   const getPreTradePlan = async () => {
     try {
       const response = await fetch(
-        `${API_URL}/api/v1/daily_behavioral_checklist?account_number={id}&type=daily&limit=10&page=1`
+        `${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=10&page=1`
       );
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const responseData = await response.json();
-      console.log(responseData)
 
       let preTradePlanData: PreTradePlan[] = [];
       if (responseData && typeof responseData === 'object' && Array.isArray(responseData.data?.data)) {
