@@ -171,7 +171,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
                 },
               }),
             ]}
-            className="!m-0 !mb-4"
+            className="!m-0 !mb-4 md:!mb-0 !mr-5 md:flex-1 w-full"
           >
             <DatePicker
               style={{ width: "100%", height: "48px" }}
@@ -186,7 +186,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
               className="custom-input !bg-transparent border-white/30 !rounded-full text-white hover:border-blue-400 focus:border-blue-400"
             />
           </Form.Item>
-          <Tooltip title="Click to learn more about why we need your date of birth">
+          <Tooltip title="Click to learn more about why we need your date of birth" className="flex-1">
             <div onClick={() => setShowPopup(true)}>
               <span className="text-white mr-2 hover:underline">
                 Why do we need your date of birth?
