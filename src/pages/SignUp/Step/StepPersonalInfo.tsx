@@ -13,10 +13,12 @@ import {
   InfoCircleOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import DobPopup from "../DobPopup";
 
-const { Title, Text } = Typography;
+dayjs.extend(customParseFormat);
 
+const { Title, Text } = Typography;
 interface StepPersonalInfoProps {
   setCurrentStep: (step: number) => void;
   setProfileData: (data: any) => void;
@@ -173,12 +175,14 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
           >
             <DatePicker
               style={{ width: "100%", height: "48px" }}
-              format="DD-MM-YYYY"
-              placeholder="Select your date of birth"
+              format={["DD/MM/YYYY", "YYYY-MM-DD", "DD-MM-YYYY", "DD MM YYYY"]}
+              placeholder="DD/MM/YYYY"
               onChange={(date, dateString) => setBirthday(dateString)}
               disabledDate={(current) => {
                 return current && current > dayjs().endOf("day");
               }}
+              inputReadOnly={false}
+              allowClear={true}
               className="custom-input !bg-transparent border-white/30 !rounded-full text-white hover:border-blue-400 focus:border-blue-400"
             />
           </Form.Item>
