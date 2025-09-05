@@ -6,7 +6,41 @@ import { PreTradePlan, RuleSettings } from '../types';
 import { mixGetV1, mixPostV1 } from 'services/mixin';
 import { Plus, Trash2 } from 'lucide-react';
 
-type getPreEntryProp = any;
+interface getPreEntryProp {
+  account_number: string
+  condition: {
+    expectedHighTime: number | null
+    expectedLowTime: number | null
+    mood: string
+    notes: string | null
+    plannedTrades: number
+    plannedWindows: timeGetPreEntryProp[]
+    rrTarget: number
+    submittedAt: string
+  }
+  created_at: string
+  id: number
+  trade_account: {
+    account_number: string
+    account_password: string | null
+    balance: number
+    broker: string
+    created_at: string
+    id: number
+    nickname: string
+    platform: string
+    updated_at: string
+    user_id: number
+  }
+  type: string
+  updated_at: string
+}
+
+interface timeGetPreEntryProp{
+  end: string
+  label: string
+  start: string
+}
 
 function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { className = "", ...rest } = props;
@@ -138,9 +172,9 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
           {value && <span className="text-xs text-gray-500">Saved at {new Date(value.submittedAt).toLocaleTimeString()}</span>}
         </div>
   
-        {getPreEntry && <div>
+        <div>
           <strong>Pre-Trade Plan Save History</strong>
-          {getPreEntry?.map((item: any) => (<div className="flex flex-col p-2 mt-2 cts-pre-entry">
+          {Array.isArray(getPreEntry) && getPreEntry?.map((item: any) => (<div className="flex flex-col p-2 mt-2 cts-pre-entry">
             <div className="flex items-center gap-1.5">
               <p className="m-0 h-[20px]">{formatTo12Hour(item.condition.submittedAt)}</p>
               <p className="m-0 h-[20px]">.</p>
@@ -162,7 +196,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
               </p>
             </div>
           </div>))}
-        </div>}
+        </div>
       </div>
     );
   }
