@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { mixGetV1, mixPostV1 } from "services/mixin";
 import { ToastContainer, toast } from "react-toastify";
-import { getNotifications, getUnreadCount, NotificationData, getNotificationPage } from "pages/Notifications/function";
+import { getNotifications, getUnreadCount, NotificationData, getNotificationPage, getNotificationPageUnread } from "pages/Notifications/function";
 import NotificationBox from "pages/Notifications/notificationBox";
 import { Helmet } from "react-helmet-async";
 
@@ -68,8 +68,14 @@ const NavbarHeader: React.FC = () => {
     }
 
     useEffect(() => {
-        getNotifications().then((unread) => {
-            setNotificationList(Array.isArray(unread) ? unread : []);
+        getNotificationPageUnread(1,10).then((unread) => {
+            if (unread && typeof unread === 'object' && 'data' in unread && Array.isArray(unread.data)) {
+                setNotificationList(unread.data);
+            } else if (Array.isArray(unread)) {
+                setNotificationList(unread);
+            } else {
+                setNotificationList([]);
+            }
         });
         getUnreadCount().then((count) => {
             setNotificationCount(count);
@@ -79,9 +85,9 @@ const NavbarHeader: React.FC = () => {
     async function loadMoreNotifications() {
         if (notificationList.length === 0) return;
         const nextPage = notificationPage + 1;
-        const newNotifications = await getNotificationPage(nextPage, 10);
-        if (Array.isArray(newNotifications) && newNotifications.length > 0) {
-            setNotificationList((prev) => [...prev, ...newNotifications]);
+        const newNotifications = await getNotificationPageUnread(nextPage, 10);
+        if (newNotifications && Array.isArray(newNotifications.data)) {
+            setNotificationList((prev) => [...prev, ...newNotifications.data]);
         }
     }
 

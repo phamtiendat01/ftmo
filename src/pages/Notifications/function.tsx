@@ -66,7 +66,7 @@ async function getNotificationPage(page: number, limit: number) {
     const userID = getUserID();
     if (!userID) return 0;
     try {
-        const response = await fetch(`${API_URL}/api/v1/notifications?userId=${userID}&page=${[page]}&limit=${limit}`, {
+        const response = await fetch(`${API_URL}/api/v1/notifications?user_id=${userID}&page=${[page]}&limit=${limit}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -84,7 +84,48 @@ async function getNotificationPage(page: number, limit: number) {
                 isRead: item.is_read,
                 createdAt: item.created_at,
             }));
-            return notifications;
+            return {
+                data: notifications,
+                count: data.data.total
+            };
+        } else {
+            console.error('Failed to fetch unread notifications:', response.statusText);
+            return 0;
+        }
+    }
+    catch (error) {
+        console.error('Error fetching unread notifications:', error);
+        return 0;
+    }
+}
+
+async function getNotificationPageUnread(page: number, limit: number, read?: boolean) {
+    const userID = getUserID();
+    if (!userID) return 0;
+    try {
+        const response = await fetch(`${API_URL}/api/v1/notifications?user_id=${userID}&is_read=${read !== undefined ? read === true ? 1 : 0 : 0}&page=${[page]}&limit=${limit}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        if (response.ok) {
+            const data = await response.json();
+            // Map API response to NotificationData[] and count unread notifications
+            const notifications: NotificationData[] = data.data.data.map((item: any) => ({
+                id: item.id,
+                title: item.title,
+                subtitle: item.subtitle,
+                message: item.description,
+                isRead: item.is_read,
+                createdAt: item.created_at,
+            }));
+            console.log('count',data.data.total);
+            return {
+                data: notifications,
+                count: data.data.total
+            };
         } else {
             console.error('Failed to fetch unread notifications:', response.statusText);
             return 0;
@@ -100,7 +141,7 @@ async function getNotifications() {
     const userID = getUserID();
     if (!userID) return 0;
     try {
-        const response = await fetch(`${API_URL}/api/v1/notifications?userId=${userID}`, {
+        const response = await fetch(`${API_URL}/api/v1/notifications?user_id=${userID}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -118,7 +159,10 @@ async function getNotifications() {
                 isRead: item.is_read,
                 createdAt: item.created_at,
             }));
-            return notifications;
+            return {
+                data: notifications,
+                count: data.data.total
+            };
         } else {
             console.error('Failed to fetch unread notifications:', response.statusText);
             return 0;
@@ -165,5 +209,5 @@ async function getNotificationByID(notificationID: number) {
     }
 }
 
-export { getNotifications, getNotificationPage, markAsRead, getUnreadCount, getNotificationByID };
+export { getNotifications, getNotificationPage, getNotificationPageUnread, markAsRead, getUnreadCount, getNotificationByID };
 export type { NotificationData };

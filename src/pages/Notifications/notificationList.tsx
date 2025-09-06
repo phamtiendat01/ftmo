@@ -9,7 +9,7 @@ interface NotificationItemProps {
     isRead: boolean;
     createdAt: string;
 }
-
+// NotificationItem component to display individual notifications in the notification list page
 const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message, subtitle, isRead, createdAt }) => {
     return (
         <div

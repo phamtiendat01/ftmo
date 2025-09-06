@@ -9,6 +9,7 @@ interface NotificationBoxProps {
     createdAt: string;
 }
 
+// NotificationBox component to display individual notifications in popup navbar
 const NotificationBox: React.FC<NotificationBoxProps> = ({ id, title, message, isRead, createdAt }) => {
     return (
         <div
@@ -18,9 +19,22 @@ const NotificationBox: React.FC<NotificationBoxProps> = ({ id, title, message, i
 
             }}
             className={`notification-box ${isRead ? 'isread' : ''}`} style={{ width: '100%', wordBreak: 'break-word' }}>
-            <p>
-                <strong>{title}</strong>
-            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p>
+                    <strong>{title}</strong>
+                </p>
+                <span>
+                    {!isRead && <span className="unread-indicator" style={{
+                        display: 'inline-block',
+                        width: '10px',
+                        height: '10px',
+                        backgroundColor: '#007bff',
+                        borderRadius: '50%',
+                        marginLeft: '8px'
+                    }}>
+                    </span>}
+                </span>
+            </div>
             <p style={{ margin: 0, wordBreak: 'break-word' }}>
                 {message.length > 200 ? message.slice(0, 200) + "..." : message}
             </p>
