@@ -166,19 +166,23 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       <div className="grid md:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-gray-700">Expected HIGH Time of Day</span>
-          <TimePicker
-            format="HH:mm"
-            value={expectedHighTime ? dayjs(expectedHighTime, "HH:mm") : null}
-            onChange={(time, timeString) => setExpectedHighTime(timeString)}
+          <input
+            type="number"
+            min="0"
+            value={expectedHighTime || ''}
+            onChange={(e) => setExpectedHighTime(e.target.value ? parseInt(e.target.value) : null)}
+            placeholder="Enter hours"
             className="rounded-md border border-gray-300 px-3 py-2 w-full"
           />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-gray-700">Expected LOW Time of Day</span>
-          <TimePicker
-            format="HH:mm"
-            value={expectedLowTime ? dayjs(expectedLowTime, "HH:mm") : null}
-            onChange={(time, timeString) => setExpectedLowTime(timeString)}
+          <input
+            type="number"
+            min="0"
+            value={expectedLowTime || ''}
+            onChange={(e) => setExpectedLowTime(e.target.value ? parseInt(e.target.value) : null)}
+            placeholder="Enter hours"
             className="rounded-md border border-gray-300 px-3 py-2 w-full"
           />
         </label>

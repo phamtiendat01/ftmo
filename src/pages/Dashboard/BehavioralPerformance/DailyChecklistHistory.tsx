@@ -457,6 +457,9 @@ export default function DailyChecklistHistory() {
     personalMonthNumber: null,
     personalDayNumber: null
   });
+  const [showToast, setShowToast] = useState(false);
+  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState<boolean>(false);
+  const [selectedEntry, setSelectedEntry] = useState<TradeJournalEntry | null>(null);
 
   const Dialog: React.FC<{
     open: boolean;
@@ -571,9 +574,14 @@ export default function DailyChecklistHistory() {
     } catch (e) { console.warn(e); }
   }
 
-  async function handleSaveSettings() {
-    try { await saveSettingsToBackend(settings, serverRules); }
-    catch (e) { console.warn(e); }
+  async function handleSaveSettings(setShowToast: any) {
+    try {
+      await saveSettingsToBackend(settings, serverRules);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000); // Hide toast after 3 seconds
+    } catch (e) {
+      console.warn(e);
+    }
   }
 
   async function fetchApiStatuses() {
@@ -1002,7 +1010,12 @@ export default function DailyChecklistHistory() {
       <LegacyCard title="Rule Settings">
         <RuleSettingsForm value={settings} onChange={setSettings} />
         <div className="mt-3 flex gap-2">
-          <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700" onClick={handleSaveSettings}>Save</Button>
+          <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700" onClick={() => handleSaveSettings(setShowToast)}>Save</Button>
+          {showToast && (
+            <div className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg animate-fade-in">
+              Settings saved successfully!
+            </div>
+          )}
         </div>
       </LegacyCard>
 
@@ -1026,7 +1039,14 @@ export default function DailyChecklistHistory() {
             <h4 className="text-sm font-semibold text-gray-900 mb-2">History</h4>
             <div className="space-y-2">
               {preEntry.slice(0, 4).map(j => (
-                <Card key={j.id} className="border border-gray-200">
+                <Card
+                  key={j.id}
+                  className="border border-gray-200 cursor-pointer"
+                  onClick={() => {
+                    setSelectedEntry(j);
+                    setIsDetailDialogOpen(true);
+                  }}
+                >
                   <CardContent>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -1035,7 +1055,15 @@ export default function DailyChecklistHistory() {
                         <div className="text-xs text-gray-700 mt-2">Entry <span className="font-mono">{j.entry}</span> • SL <span className="font-mono">{j.sl}</span> • Lots <span className="font-mono">{j.lots}</span> • RR <span className="font-mono">{j.rr}</span></div>
                         <div className="text-xs text-gray-700">Risk≈ <span className="font-mono">{(j.riskCash ?? 0).toFixed(2)}</span> ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈ <span className="font-mono">{(j.profitAtTP ?? 0).toFixed(2)}</span> • SL P/L≈ <span className="font-mono">{(j.lossAtSL ?? 0).toFixed(2)}</span></div>
                       </div>
-                      <Button onClick={() => removeJournalEntry(j.id)} className="text-rose-600 hover:text-rose-700"><Trash2 className="w-4 h-4" />Delete</Button>
+                      <Button
+                        onClick={(e) => {
+                          e.stopPropagation(); // Prevent card click from opening detail dialog
+                          removeJournalEntry(j.id);
+                        }}
+                        className="text-rose-600 hover:text-rose-700"
+                      >
+                        <Trash2 className="w-4 h-4" />Delete
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -1053,7 +1081,14 @@ export default function DailyChecklistHistory() {
               <h2>All Journal Entries</h2>
               <div className="space-y-2">
                 {preEntry.map(j => (
-                  <Card key={j.id} className="border border-gray-200">
+                  <Card
+                    key={j.id}
+                    className="border border-gray-200 cursor-pointer"
+                    onClick={() => {
+                      setSelectedEntry(j);
+                      setIsDetailDialogOpen(true);
+                    }}
+                  >
                     <CardContent>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -1062,12 +1097,85 @@ export default function DailyChecklistHistory() {
                           <div className="text-xs text-gray-700 mt-2">Entry <span className="font-mono">{j.entry}</span> • SL <span className="font-mono">{j.sl}</span> • Lots <span className="font-mono">{j.lots}</span> • RR <span className="font-mono">{j.rr}</span></div>
                           <div className="text-xs text-gray-700">Risk≈ <span className="font-mono">{(j.riskCash ?? 0).toFixed(2)}</span> ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈ <span className="font-mono">{(j.profitAtTP ?? 0).toFixed(2)}</span> • SL P/L≈ <span className="font-mono">{(j.lossAtSL ?? 0).toFixed(2)}</span></div>
                         </div>
-                        <Button onClick={() => removeJournalEntry(j.id)} className="text-rose-600 hover:text-rose-700"><Trash2 className="w-4 h-4" />Delete</Button>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation(); // Prevent card click from opening detail dialog
+                            removeJournalEntry(j.id);
+                          }}
+                          className="text-rose-600 hover:text-rose-700"
+                        >
+                          <Trash2 className="w-4 h-4" />Delete
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
                 ))}
               </div>
+            </Dialog>
+            <Dialog open={isDetailDialogOpen} onClose={() => setIsDetailDialogOpen(false)}>
+              <h2>Journal Entry Details</h2>
+              {selectedEntry && (
+                <div className="space-y-2">
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Created At: </span>
+                    {new Date(selectedEntry.createdAt).toLocaleString()}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Mood: </span>
+                    {selectedEntry.mood}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Conditions: </span>
+                    {selectedEntry.conditions}
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Entry: </span>
+                    <span className="font-mono">{selectedEntry.entry}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Stop Loss (SL): </span>
+                    <span className="font-mono">{selectedEntry.sl}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Lots: </span>
+                    <span className="font-mono">{selectedEntry.lots}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Risk/Reward Ratio (RR): </span>
+                    <span className="font-mono">{selectedEntry.rr}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Value Per Point: </span>
+                    <span className="font-mono">{selectedEntry.valuePerPoint}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Equity at Entry: </span>
+                    <span className="font-mono">{selectedEntry.equityAtEntry ?? 'N/A'}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Risk (Cash): </span>
+                    <span className="font-mono">{(selectedEntry.riskCash ?? 0).toFixed(2)}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Risk (%): </span>
+                    <span className="font-mono">{(selectedEntry.riskPct ?? 0).toFixed(2)}%</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Profit at Take Profit (TP): </span>
+                    <span className="font-mono">{(selectedEntry.profitAtTP ?? 0).toFixed(2)}</span>
+                  </div>
+                  <div className="text-sm text-gray-700">
+                    <span className="font-medium">Loss at Stop Loss (SL): </span>
+                    <span className="font-mono">{(selectedEntry.lossAtSL ?? 0).toFixed(2)}</span>
+                  </div>
+                  <Button
+                    onClick={() => setIsDetailDialogOpen(false)}
+                    className="mt-4"
+                  >
+                    Back
+                  </Button>
+                </div>
+              )}
             </Dialog>
           </div>
         )}
