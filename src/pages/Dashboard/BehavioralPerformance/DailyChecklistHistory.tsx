@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { PropsWithChildren, ButtonHTMLAttributes, HTMLAttributes } from "react";
 import { Minus, XCircle, ChevronLeft, ChevronRight, Download, SlidersHorizontal, RefreshCw, Trash2, CheckCircle } from "lucide-react";
+import { Modal } from 'antd'
 import domToPdf from "dom-to-pdf";
 import { mixGetV1 } from "services/mixin";
 import { useParams } from "react-router-dom";
@@ -457,6 +458,17 @@ export default function DailyChecklistHistory() {
     personalMonthNumber: null,
     personalDayNumber: null
   });
+  const [personalNumberMessage, setPersonalNumberMessage] = useState({
+    year: '',
+    month: '',
+    day: ''
+  });
+
+  const [showRuleSetting, setShowRuleSetting] = useState<boolean>(true);
+  const [showPreTradePlan, setShowPreTradePlan] = useState<boolean>(true);
+  const [showPreEntryJournal, setShowPreEntryJournal] = useState<boolean>(true);
+
+
   const [showToast, setShowToast] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState<boolean>(false);
   const [selectedEntry, setSelectedEntry] = useState<TradeJournalEntry | null>(null);
@@ -560,6 +572,11 @@ export default function DailyChecklistHistory() {
         personalYearNumber: data.data.personal_year.number,
         personalMonthNumber: data.data.personal_month.number,
         personalDayNumber: data.data.personal_day.number
+      });
+      setPersonalNumberMessage({
+        year: data.data.personal_year.items[0].description,
+        month: data.data.personal_month.items[0].description,
+        day: data.data.personal_day.items[0].description
       });
     } catch (error) {
       console.error('Error fetching personal numbers:', error);
@@ -959,16 +976,37 @@ export default function DailyChecklistHistory() {
 
   /* ---------- UI ---------- */
   return (
-    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white overflow-x-hidden max-w-full">
+    <div
+      id="printArea"
+      ref={printRef}
+      className="mx-auto max-w-6xl px-1 space-y-4 overflow-x-hidden max-w-full"
+    >
       {/* HEADER */}
       <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
-            <p className="text-gray-600 text-sm">Trader: <span className="font-medium">{user.name}</span> • Date: {today}</p>
+            <p className="text-gray-600 text-sm">
+              Trader: <span className="font-medium">{user.name}</span> | Date:{" "}
+              {today}
+            </p>
           </div>
           <div className="flex items-center gap-3">
-            <Badge tone="neutral">Compliance Today: {(daily.compliance * 100).toFixed(0)}%</Badge>
-            <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>
+            <Badge tone="neutral">
+              Compliance Today: {(daily.compliance * 100).toFixed(0)}%
+            </Badge>
+            <button
+              onClick={handleDownloadPdf}
+              style={{
+                opacity: isDown ? "0.3" : "1",
+                pointerEvents: isDown ? "none" : "all",
+                cursor: isDown ? "not-allowed" : "pointer",
+              }}
+              className="flex items-center gap-1 gap-2 px-4 py-2 bg-gray-900 text-white !rounded-lg hover:bg-gray-800 transition-colors duration-200"
+            >
+              <Download className="w-4 h-4" />
+              <span className="inline">Export PDF</span>
+              <span className="hidden">PDF</span>
+            </button>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -981,212 +1019,513 @@ export default function DailyChecklistHistory() {
           <HeaderStat label="Trades today">
             <span className="text-gray-800 font-medium">{daily.trades}</span>
           </HeaderStat>
-          {showPersonalInfo ? (
-            <div className="w-full flex flex-col gap-2 items-center" onClick={() => setShowPersonalInfo((prev) => !prev)}>
-              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
-                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">Personal Year: </span>
-                <span className="text-xs font-medium text-gray-800 ml-1">{personalNumbers.personalYearNumber}</span>
+          <div
+              className="rounded-xl border border-gray-200 bg-white p-3 cursor-pointer hover:shadow-sm transition-shadow"
+              onClick={() => setShowPersonalInfo((prev) => !prev)}
+            >
+              <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
+                Date of Birth:
               </div>
-              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
-                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">Personal Month: </span>
-                <span className="text-xs font-medium text-gray-800 ml-1">{personalNumbers.personalMonthNumber}</span>
-              </div>
-              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
-                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">Personal Day: </span>
-                <span className="text-xs font-medium text-gray-800 ml-1">{personalNumbers.personalDayNumber}</span>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col justify-start gap-2 w-full border border-gray-300 rounded-lg px-3 py-3 bg-white max-w-sm cursor-pointer"
-              onClick={() => setShowPersonalInfo((prev) => !prev)}>
-              <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">Date of Birth:</div>
               <>{getUserDob()}</>
+          </div>
+          <Modal 
+            open={showPersonalInfo}
+            title="Your Personal Numbers"
+            onCancel={() => setShowPersonalInfo(false)}
+            footer={null}
+          >
+            <div className="space-y-4 overflow-y-auto max-h-[70vh]"
+              style={{ scrollbarWidth: 'none' }}
+            >
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">Personal Year Number</h3>
+                  <span className="text-2xl font-bold text-blue-600">{personalNumbers.personalYearNumber ?? '-'}</span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.year}</p>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">Personal Month Number</h3>
+                  <span className="text-2xl font-bold text-blue-600">{personalNumbers.personalMonthNumber ?? '-'}</span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.month}</p>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">Personal Day Number</h3>
+                  <span className="text-2xl font-bold text-blue-600">{personalNumbers.personalDayNumber ?? '-'}</span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.day}</p>
+              </div>
             </div>
-          )}
+          </Modal>
         </div>
       </header>
 
       {/* PRE‑TRADE PLAN + SETTINGS */}
-      <LegacyCard title="Rule Settings">
-        <RuleSettingsForm value={settings} onChange={setSettings} />
-        <div className="mt-3 flex gap-2">
-          <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700" onClick={() => handleSaveSettings(setShowToast)}>Save</Button>
-          {showToast && (
-            <div className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg animate-fade-in">
-              Settings saved successfully!
-            </div>
-          )}
-        </div>
-      </LegacyCard>
-
-      <LegacyCard title="Pre‑Trade Plan">
-        <PreTradePlanForm
-          settings={settings}
-          value={planForFocus}
-          onSave={(p) => { setPlans(prev => ({ ...prev, [focusDate]: p })); }}
-        />
-      </LegacyCard>
-
-      <LegacyCard title="Pre‑Entry Journal">
-        <PreEntryJournalForm
-          dateISO={focusDate}
-          equity={currentDay?.equityOpen || 10000}
-          settings={settings}
-          onSave={saveJournalEntry}
-        />
-        {preEntry.length > 0 && (
-          <div className="mt-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-2">History</h4>
-            <div className="space-y-2">
-              {preEntry.slice(0, 4).map(j => (
-                <Card
-                  key={j.id}
-                  className="border border-gray-200 cursor-pointer"
-                  onClick={() => {
-                    setSelectedEntry(j);
-                    setIsDetailDialogOpen(true);
-                  }}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-settings w-5 h-5 text-white"
                 >
-                  <CardContent>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="text-sm text-gray-700"><span className="font-medium">{new Date(j.createdAt).toLocaleTimeString()} • Mood:</span> {j.mood}</div>
-                        <div className="text-xs text-gray-500 mt-1">{j.conditions}</div>
-                        <div className="text-xs text-gray-700 mt-2">Entry <span className="font-mono">{j.entry}</span> • SL <span className="font-mono">{j.sl}</span> • Lots <span className="font-mono">{j.lots}</span> • RR <span className="font-mono">{j.rr}</span></div>
-                        <div className="text-xs text-gray-700">Risk≈ <span className="font-mono">{(j.riskCash ?? 0).toFixed(2)}</span> ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈ <span className="font-mono">{(j.profitAtTP ?? 0).toFixed(2)}</span> • SL P/L≈ <span className="font-mono">{(j.lossAtSL ?? 0).toFixed(2)}</span></div>
-                      </div>
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation(); // Prevent card click from opening detail dialog
-                          removeJournalEntry(j.id);
-                        }}
-                        className="text-rose-600 hover:text-rose-700"
-                      >
-                        <Trash2 className="w-4 h-4" />Delete
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            {preEntry.length > 4 && (
-              <button
-                onClick={() => setIsDialogOpen(true)}
-                style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
-              >
-                See All
-              </button>
-            )}
-            <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
-              <h2>All Journal Entries</h2>
-              <div className="space-y-2">
-                {preEntry.map(j => (
-                  <Card
-                    key={j.id}
-                    className="border border-gray-200 cursor-pointer"
-                    onClick={() => {
-                      setSelectedEntry(j);
-                      setIsDetailDialogOpen(true);
-                    }}
-                  >
-                    <CardContent>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="text-sm text-gray-700"><span className="font-medium">{new Date(j.createdAt).toLocaleTimeString()} • Mood:</span> {j.mood}</div>
-                          <div className="text-xs text-gray-500 mt-1">{j.conditions}</div>
-                          <div className="text-xs text-gray-700 mt-2">Entry <span className="font-mono">{j.entry}</span> • SL <span className="font-mono">{j.sl}</span> • Lots <span className="font-mono">{j.lots}</span> • RR <span className="font-mono">{j.rr}</span></div>
-                          <div className="text-xs text-gray-700">Risk≈ <span className="font-mono">{(j.riskCash ?? 0).toFixed(2)}</span> ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈ <span className="font-mono">{(j.profitAtTP ?? 0).toFixed(2)}</span> • SL P/L≈ <span className="font-mono">{(j.lossAtSL ?? 0).toFixed(2)}</span></div>
-                        </div>
-                        <Button
-                          onClick={(e) => {
-                            e.stopPropagation(); // Prevent card click from opening detail dialog
-                            removeJournalEntry(j.id);
-                          }}
-                          className="text-rose-600 hover:text-rose-700"
-                        >
-                          <Trash2 className="w-4 h-4" />Delete
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
               </div>
-            </Dialog>
-            <Dialog open={isDetailDialogOpen} onClose={() => setIsDetailDialogOpen(false)}>
-              <h2>Journal Entry Details</h2>
-              {selectedEntry && (
-                <div className="space-y-2">
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Created At: </span>
-                    {new Date(selectedEntry.createdAt).toLocaleString()}
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Mood: </span>
-                    {selectedEntry.mood}
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Conditions: </span>
-                    {selectedEntry.conditions}
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Entry: </span>
-                    <span className="font-mono">{selectedEntry.entry}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Stop Loss (SL): </span>
-                    <span className="font-mono">{selectedEntry.sl}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Lots: </span>
-                    <span className="font-mono">{selectedEntry.lots}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Risk/Reward Ratio (RR): </span>
-                    <span className="font-mono">{selectedEntry.rr}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Value Per Point: </span>
-                    <span className="font-mono">{selectedEntry.valuePerPoint}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Equity at Entry: </span>
-                    <span className="font-mono">{selectedEntry.equityAtEntry ?? 'N/A'}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Risk (Cash): </span>
-                    <span className="font-mono">{(selectedEntry.riskCash ?? 0).toFixed(2)}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Risk (%): </span>
-                    <span className="font-mono">{(selectedEntry.riskPct ?? 0).toFixed(2)}%</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Profit at Take Profit (TP): </span>
-                    <span className="font-mono">{(selectedEntry.profitAtTP ?? 0).toFixed(2)}</span>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <span className="font-medium">Loss at Stop Loss (SL): </span>
-                    <span className="font-mono">{(selectedEntry.lossAtSL ?? 0).toFixed(2)}</span>
-                  </div>
-                  <Button
-                    onClick={() => setIsDetailDialogOpen(false)}
-                    className="mt-4"
-                  >
-                    Back
-                  </Button>
+              <div>
+                <h2 className="!text-lg font-semibold text-gray-900 mb-0">
+                  Rule Settings
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
+                  Configure your trading rules and risk parameters
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowRuleSetting((prev) => !prev)}
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-eye-off w-4 h-4"
+              >
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" x2="22" y1="2" y2="22"></line>
+              </svg>
+              <span className="hidden sm:inline">Hide</span>
+            </button>
+          </div>
+        </div>
+        {showRuleSetting ? (
+          <div className="p-4 sm:p-6">
+            <RuleSettingsForm value={settings} onChange={setSettings} />
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={() => handleSaveSettings(setShowToast)}
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-900 text-white !rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm sm:text-base"
+              >
+                Save
+              </button>
+
+              {showToast && (
+                <div className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg animate-fade-in">
+                  Settings saved successfully!
                 </div>
               )}
-            </Dialog>
+            </div>
+          </div>
+        ) : null}
+      </div>
+      {/* Pre-Trade Plan */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-book-open w-5 h-5 text-white"
+                >
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
+                    Pre-Trade Plan
+                  </h2>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="lucide lucide-help-circle w-4 h-4 text-gray-400"
+                  >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <path d="M12 17h.01"></path>
+                  </svg>
+                </div>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
+                  Plan your trading session before market open
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowPreTradePlan((prev) => !prev)}
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-eye-off w-4 h-4"
+              >
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" x2="22" y1="2" y2="22"></line>
+              </svg>
+              <span className="hidden sm:inline">Hide</span>
+            </button>
+          </div>
+        </div>
+        {showPreTradePlan ? (
+          <div className="p-4 sm:p-6">
+            <PreTradePlanForm
+              settings={settings}
+              value={planForFocus}
+              onSave={(p) => {
+                setPlans((prev) => ({ ...prev, [focusDate]: p }));
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+      {/* Pre-Entry Journal */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-pen-line w-5 h-5 text-white"
+              >
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
+                  Pre-Entry Journal
+                </h2>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-help-circle w-4 h-4 text-gray-400"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+              </div>
+              <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
+                Document your trade setup before entry
+              </p>
+            </div>
+          </div>
+        </div>
+        {showPreEntryJournal && (
+          <div className="p-4 sm:p-6">
+            <PreEntryJournalForm
+              dateISO={focusDate}
+              equity={currentDay?.equityOpen || 10000}
+              settings={settings}
+              onSave={saveJournalEntry}
+            />
+            {preEntry.length > 0 && (
+              <div className="mt-3">
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">
+                  History
+                </h4>
+                <div className="space-y-2">
+                  {preEntry.slice(0, 4).map((j) => (
+                    <Card
+                      key={j.id}
+                      className="border border-gray-200 cursor-pointer"
+                      onClick={() => {
+                        setSelectedEntry(j);
+                        setIsDetailDialogOpen(true);
+                      }}
+                    >
+                      <CardContent>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="text-sm text-gray-700">
+                              <span className="font-medium">
+                                {new Date(j.createdAt).toLocaleTimeString()} •
+                                Mood:
+                              </span>{" "}
+                              {j.mood}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {j.conditions}
+                            </div>
+                            <div className="text-xs text-gray-700 mt-2">
+                              Entry <span className="font-mono">{j.entry}</span>{" "}
+                              • SL <span className="font-mono">{j.sl}</span> •
+                              Lots <span className="font-mono">{j.lots}</span> •
+                              RR <span className="font-mono">{j.rr}</span>
+                            </div>
+                            <div className="text-xs text-gray-700">
+                              Risk≈{" "}
+                              <span className="font-mono">
+                                {(j.riskCash ?? 0).toFixed(2)}
+                              </span>{" "}
+                              ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
+                              <span className="font-mono">
+                                {(j.profitAtTP ?? 0).toFixed(2)}
+                              </span>{" "}
+                              • SL P/L≈{" "}
+                              <span className="font-mono">
+                                {(j.lossAtSL ?? 0).toFixed(2)}
+                              </span>
+                            </div>
+                          </div>
+                          <Button
+                            onClick={(e) => {
+                              e.stopPropagation(); // Prevent card click from opening detail dialog
+                              removeJournalEntry(j.id);
+                            }}
+                            className="text-rose-600 hover:text-rose-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            Delete
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+                {preEntry.length > 4 && (
+                  <button
+                    onClick={() => setIsDialogOpen(true)}
+                    style={{
+                      marginTop: "10px",
+                      padding: "8px 16px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    See All
+                  </button>
+                )}
+                <Dialog
+                  open={isDialogOpen}
+                  onClose={() => setIsDialogOpen(false)}
+                >
+                  <h2>All Journal Entries</h2>
+                  <div className="space-y-2">
+                    {preEntry.map((j) => (
+                      <Card
+                        key={j.id}
+                        className="border border-gray-200 cursor-pointer"
+                        onClick={() => {
+                          setSelectedEntry(j);
+                          setIsDetailDialogOpen(true);
+                        }}
+                      >
+                        <CardContent>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="text-sm text-gray-700">
+                                <span className="font-medium">
+                                  {new Date(j.createdAt).toLocaleTimeString()} •
+                                  Mood:
+                                </span>{" "}
+                                {j.mood}
+                              </div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                {j.conditions}
+                              </div>
+                              <div className="text-xs text-gray-700 mt-2">
+                                Entry{" "}
+                                <span className="font-mono">{j.entry}</span> •
+                                SL <span className="font-mono">{j.sl}</span> •
+                                Lots <span className="font-mono">{j.lots}</span>{" "}
+                                • RR <span className="font-mono">{j.rr}</span>
+                              </div>
+                              <div className="text-xs text-gray-700">
+                                Risk≈{" "}
+                                <span className="font-mono">
+                                  {(j.riskCash ?? 0).toFixed(2)}
+                                </span>{" "}
+                                ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
+                                <span className="font-mono">
+                                  {(j.profitAtTP ?? 0).toFixed(2)}
+                                </span>{" "}
+                                • SL P/L≈{" "}
+                                <span className="font-mono">
+                                  {(j.lossAtSL ?? 0).toFixed(2)}
+                                </span>
+                              </div>
+                            </div>
+                            <Button
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevent card click from opening detail dialog
+                                removeJournalEntry(j.id);
+                              }}
+                              className="text-rose-600 hover:text-rose-700"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              Delete
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </Dialog>
+                <Dialog
+                  open={isDetailDialogOpen}
+                  onClose={() => setIsDetailDialogOpen(false)}
+                >
+                  <h2>Journal Entry Details</h2>
+                  {selectedEntry && (
+                    <div className="space-y-2">
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Created At: </span>
+                        {new Date(selectedEntry.createdAt).toLocaleString()}
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Mood: </span>
+                        {selectedEntry.mood}
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Conditions: </span>
+                        {selectedEntry.conditions}
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Entry: </span>
+                        <span className="font-mono">{selectedEntry.entry}</span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Stop Loss (SL): </span>
+                        <span className="font-mono">{selectedEntry.sl}</span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Lots: </span>
+                        <span className="font-mono">{selectedEntry.lots}</span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">
+                          Risk/Reward Ratio (RR):{" "}
+                        </span>
+                        <span className="font-mono">{selectedEntry.rr}</span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Value Per Point: </span>
+                        <span className="font-mono">
+                          {selectedEntry.valuePerPoint}
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Equity at Entry: </span>
+                        <span className="font-mono">
+                          {selectedEntry.equityAtEntry ?? "N/A"}
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Risk (Cash): </span>
+                        <span className="font-mono">
+                          {(selectedEntry.riskCash ?? 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">Risk (%): </span>
+                        <span className="font-mono">
+                          {(selectedEntry.riskPct ?? 0).toFixed(2)}%
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">
+                          Profit at Take Profit (TP):{" "}
+                        </span>
+                        <span className="font-mono">
+                          {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <span className="font-medium">
+                          Loss at Stop Loss (SL):{" "}
+                        </span>
+                        <span className="font-mono">
+                          {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <Button
+                        onClick={() => setIsDetailDialogOpen(false)}
+                        className="mt-4"
+                      >
+                        Back
+                      </Button>
+                    </div>
+                  )}
+                </Dialog>
+              </div>
+            )}
           </div>
         )}
-      </LegacyCard>
+      </div>
 
       {/* CURRENT DAY */}
       <div className="space-y-3">
         {settings.requireFirstTradeGoal && !planForFocus && (
           <Card>
             <CardContent>
-              <div className="text-sm text-amber-700">⚠️ You haven't declared RR target/plan for {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form above before your first trade.</div>
+              <div className="text-sm text-amber-700">
+                ⚠️ You haven't declared RR target/plan for{" "}
+                {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form
+                above before your first trade.
+              </div>
             </CardContent>
           </Card>
         )}
@@ -1194,20 +1533,253 @@ export default function DailyChecklistHistory() {
 
       {/* OVERVIEW TABLE */}
       {/* Controls */}
-      <Card>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gray-600 rounded-lg flex items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-user w-5 h-5 text-white"
+                >
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div>
+                <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
+                  Trader
+                </h2>
+                <p className="text-sm  text-gray-600 !mb-0">{trader}</p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4">
+              <div className="flex items-center gap-2 text-xs sm:text-sm">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-calendar w-4 h-4 text-gray-500"
+                >
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                  <path d="M3 10h18"></path>
+                </svg>
+                <span className="text-gray-600">Focus date: {focusDate}</span>
+              </div>
+              <select
+                value={rangeDays}
+                onChange={(e) =>
+                  setRangeDays(parseInt((e.target as HTMLSelectElement).value))
+                }
+                className="px-2 py-1 h-10 border border-gray-300 rounded-lg !text-sm"
+              >
+                <option value={7}>Last 7 days</option>
+                <option value={14}>Last 14 days</option>
+                <option value={30}> 30 days</option>
+                <option value={60}>Last 60 days</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200">
+          <div className="flex items-center justify-between mb-6">
+            <div className="text-xs sm:text-sm text-gray-600">
+              {loading
+                ? "Loading…"
+                : `${summary.days} days, avg pass rate ${Math.round(
+                    summary.passRate * 100
+                  )}%`}
+            </div>
+            <div className="flex items-center gap-1 sm:gap-2">
+              <button
+                onClick={() => setFocusDate(addDays(focusDate, -1))}
+                className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-chevron-left w-4 h-4"
+                >
+                  <path d="m15 18-6-6 6-6"></path>
+                </svg>
+                <span className="text-sm font-medium  inline">Prev</span>
+              </button>
+
+              <button
+                onClick={() => setFocusDate(addDays(focusDate, +1))}
+                className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+              >
+                <span className="text-sm font-medium  inline">Next</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  className="lucide lucide-chevron-right w-4 h-4"
+                >
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </button>
+              <button
+                onClick={() => setFocusDate(ymd(new Date()))}
+                className="!px-3 !py-2 !h-10 bg-blue-600 text-white !font-normal !rounded-lg text-sm hover:bg-blue-700 shadow-sm"
+              >
+                Today
+              </button>
+              <button
+                onClick={handleDownloadPdf}
+                style={{
+                  opacity: isDown ? 0.5 : 1,
+                  pointerEvents: isDown ? "none" : "auto",
+                }}
+                className="p-2 border border-gray-300 !h-10 !rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+              >
+                <Download className="w-4 h-4" /> Export PDF
+              </button>
+            </div>
+          </div>
+        </div>
+        {currentDay ? (
+          <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+              <Card className="p-3">
+                <div className="text-xs text-gray-500">Compliance</div>
+                {(() => {
+                  const { pct, passed, total } = calcStatusPassRate(
+                    currentDay.rules
+                  );
+                  return (
+                    <>
+                      <div className="text-xl font-semibold">{pct}%</div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {passed}/{total} rules passed
+                      </div>
+                    </>
+                  );
+                })()}
+              </Card>
+              <Card className="p-3">
+                <div className="text-xs text-gray-500">Trades</div>
+                <div className="text-xl font-semibold">
+                  {currentDay.tradesCount || 0}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">Today</div>
+              </Card>
+              <Card className="p-3">
+                <div className="text-xs text-gray-500">Max Drawdown (day)</div>
+                <div
+                  className={`text-xl font-semibold ${
+                    currentDay.ddPercent && currentDay.ddPercent >= 3
+                      ? "text-rose-600"
+                      : "text-gray-900"
+                  }`}
+                >
+                  {currentDay.ddPercent?.toFixed(1)}%
+                </div>
+                <div className="text-xs text-gray-500 mt-1">
+                  Reset threshold 3%
+                </div>
+              </Card>
+            </div>
+
+            <div className="divide-y">
+              {currentDay.rules.map((rc) => (
+                <div
+                  key={rc.key}
+                  className="flex items-start justify-between gap-3 py-1.5"
+                >
+                  <div className="min-w-0">
+                    <div className="font-medium text-gray-900 truncate">
+                      {rc.title}
+                    </div>
+                    {rc.notes && (
+                      <div className="text-xs text-gray-500 mt-0.5">
+                        {rc.notes}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {rc.value != null && (
+                      <span className="text-xs text-gray-600">
+                        {String(rc.value)}
+                        {rc.limit ? ` / ${rc.limit}` : ``}
+                      </span>
+                    )}
+                    <StatusIcon status={rc.status} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="px-4 sm:px-6 text-center text-gray-500">
+            No data for {fmt(new Date(focusDate + "T00:00:00Z"))}
+          </div>
+        )}
+      </div>
+      {/* <Card>
         <CardContent>
           <div className="grid md:grid-cols-3 gap-3 items-center">
             <div>
               <label className="text-xs text-gray-500">Trader</label>
-              <input value={trader} onChange={(e) => setTrader((e.target as HTMLInputElement).value)} placeholder="trader id" className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200" />
+              <input
+                disabled
+                value={trader}
+                onChange={(e) =>
+                  setTrader((e.target as HTMLInputElement).value)
+                }
+                placeholder="trader id"
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200"
+              />
             </div>
             <div>
               <label className="text-xs text-gray-500">Focus date</label>
-              <input type="date" className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200" value={focusDate} onChange={(e) => setFocusDate((e.target as HTMLInputElement).value)} />
+              <input
+                type="date"
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200"
+                value={focusDate}
+                onChange={(e) =>
+                  setFocusDate((e.target as HTMLInputElement).value)
+                }
+              />
             </div>
             <div>
               <label className="text-xs text-gray-500">Range</label>
-              <select value={rangeDays} onChange={(e) => setRangeDays(parseInt((e.target as HTMLSelectElement).value))} className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200">
+              <select
+                value={rangeDays}
+                onChange={(e) =>
+                  setRangeDays(parseInt((e.target as HTMLSelectElement).value))
+                }
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200"
+              >
                 <option value={7}>Last 7 days</option>
                 <option value={14}>Last 14 days</option>
                 <option value={30}> 30 days</option>
@@ -1219,73 +1791,128 @@ export default function DailyChecklistHistory() {
           <div className="mt-3 flex items-center justify-between">
             <div className="text-sm text-gray-600 flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4" />
-              {loading ? "Loading…" : `${summary.days} days, avg pass rate ${Math.round(summary.passRate * 100)}%`}
+              {loading
+                ? "Loading…"
+                : `${summary.days} days, avg pass rate ${Math.round(
+                    summary.passRate * 100
+                  )}%`}
             </div>
-            <div className="flex gap-2">
-              <Button onClick={() => setFocusDate(addDays(focusDate, -1))}><ChevronLeft className="w-4 h-4" />Prev</Button>
-              <Button onClick={() => setFocusDate(addDays(focusDate, +1))}><ChevronRight className="w-4 h-4" />Next</Button>
-              <Button onClick={() => setFocusDate(ymd(new Date()))}><RefreshCw className="w-4 h-4" />Today</Button>
-              <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? 0.5 : 1, pointerEvents: isDown ? "none" : "auto" }}>
+            <div className="flex gap-2 h-12">
+              <Button
+                className="!rounded-lg"
+                onClick={() => setFocusDate(addDays(focusDate, -1))}
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Prev
+              </Button>
+              <Button
+                className="!rounded-lg"
+                onClick={() => setFocusDate(addDays(focusDate, +1))}
+              >
+                Next
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+              <Button
+                className="!rounded-lg !bg-blue-500 !text-white"
+                onClick={() => setFocusDate(ymd(new Date()))}
+              >
+                Today
+              </Button>
+              <Button
+                className="!rounded-lg"
+                onClick={handleDownloadPdf}
+                style={{
+                  opacity: isDown ? 0.5 : 1,
+                  pointerEvents: isDown ? "none" : "auto",
+                }}
+              >
                 <Download className="w-4 h-4" /> Export PDF
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
-      {
-        currentDay ? (
-          <Card>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <Card className="p-3">
-                  <div className="text-xs text-gray-500">Compliance</div>
-                  {(() => {
-                    const { pct, passed, total } = calcStatusPassRate(currentDay.rules);
-                    return (
-                      <>
-                        <div className="text-xl font-semibold">{pct}%</div>
-                        <div className="text-xs text-gray-500 mt-1">{passed}/{total} rules passed</div>
-                      </>
-                    );
-                  })()}
-                </Card>
-                <Card className="p-3">
-                  <div className="text-xs text-gray-500">Trades</div>
-                  <div className="text-xl font-semibold">{currentDay.tradesCount || 0}</div>
-                  <div className="text-xs text-gray-500 mt-1">Today</div>
-                </Card>
-                <Card className="p-3">
-                  <div className="text-xs text-gray-500">Max Drawdown (day)</div>
-                  <div className={`text-xl font-semibold ${currentDay.ddPercent && currentDay.ddPercent >= 3 ? "text-rose-600" : "text-gray-900"}`}>{currentDay.ddPercent?.toFixed(1)}%</div>
-                  <div className="text-xs text-gray-500 mt-1">Reset threshold 3%</div>
-                </Card>
-              </div>
+      {currentDay ? (
+        <Card>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+              <Card className="p-3">
+                <div className="text-xs text-gray-500">Compliance</div>
+                {(() => {
+                  const { pct, passed, total } = calcStatusPassRate(
+                    currentDay.rules
+                  );
+                  return (
+                    <>
+                      <div className="text-xl font-semibold">{pct}%</div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {passed}/{total} rules passed
+                      </div>
+                    </>
+                  );
+                })()}
+              </Card>
+              <Card className="p-3">
+                <div className="text-xs text-gray-500">Trades</div>
+                <div className="text-xl font-semibold">
+                  {currentDay.tradesCount || 0}
+                </div>
+                <div className="text-xs text-gray-500 mt-1">Today</div>
+              </Card>
+              <Card className="p-3">
+                <div className="text-xs text-gray-500">Max Drawdown (day)</div>
+                <div
+                  className={`text-xl font-semibold ${
+                    currentDay.ddPercent && currentDay.ddPercent >= 3
+                      ? "text-rose-600"
+                      : "text-gray-900"
+                  }`}
+                >
+                  {currentDay.ddPercent?.toFixed(1)}%
+                </div>
+                <div className="text-xs text-gray-500 mt-1">
+                  Reset threshold 3%
+                </div>
+              </Card>
+            </div>
 
-              <div className="divide-y">
-                {currentDay.rules.map((rc) => (
-                  <div key={rc.key} className="flex items-start justify-between gap-3 py-1.5">
-                    <div className="min-w-0">
-                      <div className="font-medium text-gray-900 truncate">{rc.title}</div>
-                      {rc.notes && <div className="text-xs text-gray-500 mt-0.5">{rc.notes}</div>}
+            <div className="divide-y">
+              {currentDay.rules.map((rc) => (
+                <div
+                  key={rc.key}
+                  className="flex items-start justify-between gap-3 py-1.5"
+                >
+                  <div className="min-w-0">
+                    <div className="font-medium text-gray-900 truncate">
+                      {rc.title}
                     </div>
-                    <div className="flex items-center gap-2">
-                      {rc.value != null && (
-                        <span className="text-xs text-gray-600">
-                          {String(rc.value)}
-                          {rc.limit ? ` / ${rc.limit}` : ``}
-                        </span>
-                      )}
-                      <StatusIcon status={rc.status} />
-                    </div>
+                    {rc.notes && (
+                      <div className="text-xs text-gray-500 mt-0.5">
+                        {rc.notes}
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card><CardContent>No data for {fmt(new Date(focusDate + "T00:00:00Z"))}</CardContent></Card>
-        )
-      }
+                  <div className="flex items-center gap-2">
+                    {rc.value != null && (
+                      <span className="text-xs text-gray-600">
+                        {String(rc.value)}
+                        {rc.limit ? ` / ${rc.limit}` : ``}
+                      </span>
+                    )}
+                    <StatusIcon status={rc.status} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent>
+            No data for {fmt(new Date(focusDate + "T00:00:00Z"))}
+          </CardContent>
+        </Card>
+      )} */}
 
       {/* Overview table (status text thay vì ✓/✗) */}
       <Card>
@@ -1299,11 +1926,15 @@ export default function DailyChecklistHistory() {
             <table className="min-w-max w-full text-sm whitespace-nowrap">
               <thead>
                 <tr className="text-left text-gray-500">
-                  <th className="py-2 pr-4 sticky left-0 z-10 bg-white">Date</th>
+                  <th className="py-2 pr-4 sticky left-0 z-10 bg-white">
+                    Date
+                  </th>
                   <th className="py-2 pr-4">Trades</th>
                   <th className="py-2 pr-4">Pass rate</th>
-                  {RULE_COLUMNS.map(col => (
-                    <th key={col.key} className="py-2 pr-4">{col.label}</th>
+                  {RULE_COLUMNS.map((col) => (
+                    <th key={col.key} className="py-2 pr-4">
+                      {col.label}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -1320,7 +1951,9 @@ export default function DailyChecklistHistory() {
                       className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
                       onClick={() => setFocusDate(d.date)}
                     >
-                      <td className="py-2 pr-4 sticky left-0 bg-white">{fmt(new Date(d.date + "T00:00:00Z"))}</td>
+                      <td className="py-2 pr-4 sticky left-0 bg-white">
+                        {fmt(new Date(d.date + "T00:00:00Z"))}
+                      </td>
                       {/* Trades (mới) */}
                       <td className="py-2 pr-4">{trades}</td>
                       {/* Pass rate (mới, theo status) */}
@@ -1339,7 +1972,10 @@ export default function DailyChecklistHistory() {
         </CardContent>
       </Card>
 
-      <div className="text-xs text-gray-500">Tip: Status được lấy từ <code>condition.status</code> của API theo ngày <code>created_at</code> (mặc định <code>not_executed</code>).</div>
-    </div >
+      <div className="text-xs text-gray-500">
+        Tip: Status được lấy từ <code>condition.status</code> của API theo ngày{" "}
+        <code>created_at</code> (mặc định <code>not_executed</code>).
+      </div>
+    </div>
   );
 }
