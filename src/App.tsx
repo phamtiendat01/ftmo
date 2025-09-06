@@ -32,6 +32,8 @@ import CallbackLogin from 'pages/Login/CallbackLogin';
 import ActivationEmail from 'pages/Email/ActivationEmail';
 import { mixPostV1 } from 'services/mixin';
 import { API_URL, API_URL_3 } from 'env';
+import NotificationMainPage from 'pages/Notifications';
+import NotificationDetailPage from 'pages/Notifications/detail';
 
 declare global {
   interface Window {
@@ -129,6 +131,8 @@ const App: React.FC = () => {
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
             <Route path='/email-activation' element={<ActivationEmail />} />
+            <Route path='/notifications' element={<NotificationMainPage />} />
+            <Route path='/notifications/:id' element={<NotificationDetailPage />} />
           </Routes >
         }
       </AccountProvider>
