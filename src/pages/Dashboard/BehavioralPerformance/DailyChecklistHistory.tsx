@@ -440,6 +440,7 @@ export default function DailyChecklistHistory() {
   const [todayTrade, setTodayTrade] = useState<number>(0);
   const [preEntry, setPreEntry] = useState<preEntry[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const [showPersonalInfo, setShowPersonalInfo] = useState<boolean>(true);
 
   const Dialog: React.FC<{
     open: boolean;
@@ -497,6 +498,21 @@ export default function DailyChecklistHistory() {
   }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
 
   useEffect(() => { void fetchApiStatuses(); }, [id]);
+
+  function getUserDob(){
+    const userData = localStorage.getItem('user')
+    if (userData) {
+      const userObject = JSON.parse(userData);
+      const dob = userObject.birthday;
+      if (!dob) return null;
+      const date = new Date(dob);
+      if (isNaN(date.getTime())) return dob;
+      return date.toLocaleDateString();
+    } else {
+      console.log('Not found user from localStorage');
+      return null;
+    }
+  }
 
   async function handleLoadRules() {
     try {
@@ -922,6 +938,39 @@ export default function DailyChecklistHistory() {
           <HeaderStat label="Trades today">
             <span className="text-gray-800 font-medium">{daily.trades}</span>
           </HeaderStat>
+            
+            {showPersonalInfo ? (
+              <div className="w-full flex flex-col gap-2 items-center" onClick={() => setShowPersonalInfo((prev) => !prev)}>
+              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1 ">
+                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">
+                Personal Year : 
+                </span>
+                <span className="text-xs font-medium text-gray-800 ml-1">5 (The Investigator)</span>
+              </div>
+              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
+                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">
+                Personal Month : 
+                </span>
+                <span className="text-xs font-medium text-gray-800 ml-1">2 (The Investigator)</span>
+              </div>
+              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
+                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">
+                Personal Day : 
+                </span>
+                <span className="text-xs font-medium text-gray-800 ml-1">8 (The Investigator)</span>
+              </div>
+              </div>
+            ) : (
+              <div className="flex flex-col justify-start gap-2 w-full border border-gray-300 rounded-lg px-3 py-3 bg-white max-w-sm cursor-pointer"
+                onClick={() => setShowPersonalInfo((prev) => !prev)}
+              >
+                <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
+                  Date of Birth:
+                </div>
+                <>{getUserDob()}</>
+              </div>
+            )}
+            
         </div>
       </header>
 
