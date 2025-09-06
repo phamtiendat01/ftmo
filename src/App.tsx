@@ -45,27 +45,44 @@ const App: React.FC = () => {
   const token = localStorage.getItem('token')
   const [checkLogin, setCheckLogin] = useState(false)
   const params = new URLSearchParams(new URL(window.location.href).search);
-  const code = params.get("code");
-
-  function decodeCustomString(input: string | null): string {
-    return input.replace("4%2F", "4/");
-  }
+  const code1 = params.get("code");
 
   const handleCallback = async () => {
-    const handledCode = decodeCustomString(code)
-    const res = await mixPostV1('/api/v1/google/callback', {
-      code: handledCode
-    })
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
 
-    if (res.status) {
-      localStorage.setItem('token', res.data.access_token)
-      window.location.href = res.data.auth_url;
+    // Verify state
+    const savedState = sessionStorage.getItem('google_oauth_state');
+    if (state !== savedState) {
+      console.error('State mismatch');
+      return;
     }
-  }
+
+    if (code) {
+      try {
+        const response = await fetch('https://ftmo-api-dev.buso.asia/api/v1/google/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ code, state })
+        });
+
+        const data = await response.json();
+        if (data.status) {
+          localStorage.setItem('token', data.data.access_token);
+          window.location.href = '/';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+      }
+    }
+  };
 
   useEffect(() => {
     const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/email-activation']
-    if (notLogin.includes(location.pathname) === false && !token && code) {
+    if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
     }

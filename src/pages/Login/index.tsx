@@ -7,6 +7,7 @@ import { BsTwitterX } from "react-icons/bs";
 import { FaFacebookF, FaApple } from "react-icons/fa";
 import './styles.scss'
 import { mixGetV1, mixPostV1 } from 'services/mixin'
+import { GoogleLogin } from './LoginByGG';
 
 const LoginPage = () => {
   const [form] = Form.useForm();
@@ -30,7 +31,7 @@ const LoginPage = () => {
   };
 
   const handleLoginGoogle = async() => {
-    const res = await mixGetV1(`/api/v1/google/auth-url?redirect_uri=${window.location.origin}`)
+    const res = await mixGetV1(`/api/v1/google/auth-url?redirect_uri=https://44c717e01e12.ngrok-free.app`)
 
     if (res.status) {
       window.location.href = res.data.auth_url;
@@ -108,14 +109,15 @@ const LoginPage = () => {
         <div className="flex-grow border-t border-gray-300"></div>
       </div>
       <div className='flex flex-col md:flex-row gap-2 mb-2'>
-        <button
+        {/* <button
           type="button"
           onClick={handleLoginGoogle}
           className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
         >
           <FcGoogle className="w-5 h-5" />
           Continue with Google
-        </button>
+        </button> */}
+        <GoogleLogin />
         <button
           type="button"
           onClick={handleLoginTwitter}
