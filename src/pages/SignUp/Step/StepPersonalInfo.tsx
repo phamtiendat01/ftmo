@@ -13,10 +13,12 @@ import {
   InfoCircleOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import DobPopup from "../DobPopup";
 
-const { Title, Text } = Typography;
+dayjs.extend(customParseFormat);
 
+const { Title, Text } = Typography;
 interface StepPersonalInfoProps {
   setCurrentStep: (step: number) => void;
   setProfileData: (data: any) => void;
@@ -144,7 +146,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
                 Name Preview:
               </div>
               <span className="text-lg font-semibold text-blue-400 p-0">
-                {firstName} {lastName}
+                {lastName} {firstName}
               </span>
             </div>
             <small className="text-gray-200">
@@ -169,20 +171,22 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
                 },
               }),
             ]}
-            className="!m-0 !mb-4"
+            className="!m-0 !mb-4 md:!mb-0 !mr-5 md:flex-1 w-full"
           >
             <DatePicker
               style={{ width: "100%", height: "48px" }}
-              format="DD-MM-YYYY"
-              placeholder="Select your date of birth"
+              format={["DD/MM/YYYY", "YYYY-MM-DD", "DD-MM-YYYY", "DD MM YYYY"]}
+              placeholder="DD/MM/YYYY"
               onChange={(date, dateString) => setBirthday(dateString)}
               disabledDate={(current) => {
                 return current && current > dayjs().endOf("day");
               }}
+              inputReadOnly={false}
+              allowClear={true}
               className="custom-input !bg-transparent border-white/30 !rounded-full text-white hover:border-blue-400 focus:border-blue-400"
             />
           </Form.Item>
-          <Tooltip title="Click to learn more about why we need your date of birth">
+          <Tooltip title="Click to learn more about why we need your date of birth" className="flex-1">
             <div onClick={() => setShowPopup(true)}>
               <span className="text-white mr-2 hover:underline">
                 Why do we need your date of birth?
@@ -204,7 +208,7 @@ const StepPersonalInfo: React.FC<StepPersonalInfoProps> = ({
             type="primary"
             htmlType="submit"
             loading={loading}
-            className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 border-blue-600 hover:border-blue-700"
+            className="flex-1 h-12 !bg-transparent !border-[#E9B460] hover:!bg-[#e9b460]/[.8] border-blue-600 hover:border-blue-700"
           >
             Continue
           </Button>

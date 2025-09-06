@@ -54,7 +54,7 @@ const StepTracking: React.FC<StepTrackingProps> = ({ currentStep, completedSteps
                 <div className={`
                   flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 transition-all duration-300
                   ${status === 'completed' ? 'bg-green-500' : 
-                    status === 'active' ? 'bg-blue-500 shadow-lg shadow-blue-500/50' : 
+                    status === 'active' ? 'bg-[#e9b460] shadow-lg shadow-[#e9b460]/50' : 
                     'bg-white/10 border-2 border-white/30'}
                 `}>
                   {status === 'completed' ? (
@@ -71,7 +71,7 @@ const StepTracking: React.FC<StepTrackingProps> = ({ currentStep, completedSteps
                   <div className={`
                     text-md font-semibold transition-colors duration-300 
                     ${status === 'completed' ? 'text-green-400' : 
-                      status === 'active' ? 'text-blue-400' : 
+                      status === 'active' ? 'text-[#e9b460]' : 
                       'text-white'}
                   `}>
                     {step.title}
@@ -83,7 +83,7 @@ const StepTracking: React.FC<StepTrackingProps> = ({ currentStep, completedSteps
                     <RightOutlined className={`
                       text-lg transition-colors duration-300
                       ${status === 'completed' ? '!text-green-500' : 
-                        status === 'active' ? '!text-blue-500' : 
+                        status === 'active' ? '!text-[#e9b460]' : 
                         '!text-white/30'}
                     `} />
                   </div>

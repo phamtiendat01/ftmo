@@ -13,6 +13,7 @@ const DetailStar = () => {
       const res = await mixGetV1(
         `/api/v1/be/numerology_indices?key=${slug}&number=${id}&locale=en&page=1&limit=1`
       )
+
       if (res.status) {
         setData({
           title: res.data.items[0].title ?? "",

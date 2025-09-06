@@ -54,10 +54,9 @@ function SignUp() {
 			{/* Video Overlay */}
 			<div className="fixed inset-0 bg-white/10 -z-10"></div>
 
-
-			{/* <div className='logo-box'>
-				<img className='logo' src='./images/logo-lumir-trang_dark.svg' alt='logo'/>
-			</div> */}
+			<div className='absolute top-4 left-4 cursor-pointer' onClick={() => navigate('/')}>
+				<img className='w-20 h-16 md:w-32 md:h-28 backdrop-blur-md' src='./images/lumir-logo-login.png' alt='logo'/>
+			</div>
 			<div className='signUp-container'>
 				{activeIndex === 0 ? (
 					<Card className="card-custom !p-4 !bg-transparent !bg-white/5 !backdrop-blur-lg !border !border-white/30 !shadow-2xl">

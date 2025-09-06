@@ -16,6 +16,7 @@ import Dragger from "antd/es/upload/Dragger";
 import { CloudUploadOutlined } from '@ant-design/icons';
 import axios from "axios";
 import { useLocation } from "react-router-dom";
+import { getUnreadCount } from "pages/Notifications/function";
 const CheckboxGroup = Checkbox.Group;
 const { Option } = Select;
 interface UserData {
@@ -30,6 +31,7 @@ export let userData: UserData[] = [];
 
 const Dashboard: React.FC = () => {
   const [checked, setChecked] = useState(false);
+  const tradeAccountNumber = 6
   const [isShowModalCredentials, setIsShowModalCredentials] = useState(false);
   const [newAccountModal, setNewAccountModal] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState("");
@@ -39,6 +41,7 @@ const Dashboard: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPage, setTotalPage] = useState<number>(1);
   const [userId, setUserId] = useState<string>('')
+  const [notificationUnreadLength, setNotificationUnreadLength] = useState(0)
   const { notVisibleList, setNotVisibleList } = useAccount();
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
@@ -80,6 +83,10 @@ const Dashboard: React.FC = () => {
       const idData = JSON.parse(data).id
       setUserId(idData)
     }
+
+    getUnreadCount().then(count => {
+            setNotificationUnreadLength(count);
+        });
   }, [])
   const handleShowModalCredentials = (value: boolean, accountId: string) => {
     setIsShowModalCredentials(value);
@@ -307,7 +314,13 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&sort[]=created_at,desc`, {
+    const res = await mixGetV1('/api/v1/be/trade_accounts')
+
+    if (res.status) {
+      setTotalPage(res.data.items.length)
+    }
+
+    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&limit=${tradeAccountNumber}&sort[]=created_at,desc`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token || ''}`,
@@ -353,7 +366,6 @@ const Dashboard: React.FC = () => {
           platform: account.platform,
           broker: account.broker || "Unknown Broker",
         }));
-        setTotalPage(data.data.total_pages || 1);
       })
       .catch((error) => console.error("Error fetching accounts:", error));
 
@@ -385,7 +397,11 @@ const Dashboard: React.FC = () => {
   return (
     <Layout>
       <Helmet>
-        <title>Accounts Overview</title>
+        <title>
+          {notificationUnreadLength === 0
+                        ? ''
+                        : `(${notificationUnreadLength}) `}
+          Accounts Overview</title>
         <meta name="description" content="Overview of all accounts" />
         <link rel="canonical" href="/accounts-overview" />
         <meta property="og:title" content="Accounts Overview" />
@@ -569,9 +585,9 @@ const Dashboard: React.FC = () => {
         <Pagination
           className="mt-6"
           current={currentPage}
-          total={30}
+          total={totalPage}
           align="center"
-          pageSize={10}
+          pageSize={tradeAccountNumber}
           onChange={(page) => setCurrentPage(page)}
           showSizeChanger={false}
           showLessItems={true}

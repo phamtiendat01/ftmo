@@ -4,9 +4,11 @@
       margin-left: 0;
     }
   }
+
   .menu-left {
     height: calc(100vh - 57px);
   }
+
   .app-content {
     margin-left: 174px;
     padding: 20px;
@@ -14,12 +16,15 @@
     height: 100vh;
     overflow-y: auto;
   }
+
   .main-logo {
     height: 100%;
     object-fit: contain;
   }
+
   .tool-bar {
     margin-left: auto;
+
     .lang {
       padding: 0 16px;
       border-radius: 5px;
@@ -34,6 +39,7 @@
       text-transform: uppercase;
     }
   }
+
   .inner-24px-sd {
     overflow: hidden;
     padding: 24px;
@@ -44,8 +50,106 @@
   }
 }
 
+.notification-box {
+  cursor: pointer;
+  transition: background-color 0.6s;
+  padding: 10px 15px;
+  border-bottom: 1px solid #eee;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #a8a8a8 !important;
+  }
+}
+
+.notification-box.isread {
+  background-color: #ffffff;
+  opacity: 0.6;
+}
+
+.notification-box:nth-child(odd) {
+  background-color: #e6e6e6;
+}
+
+.theme-dark .notification-box {
+  &:nth-child(odd) {
+    background-color: #2c2c2c;
+  }
+
+  &:hover {
+    background-color: #3a3a3a !important;
+  }
+
+  &.isread {
+    background-color: #1f1f1f;
+  }
+}
+
+.detailNotification {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.theme-dark .detailNotification {
+  background: #1f1f1f;
+}
+
+.pageChoise {
+  background-color: #fff;
+
+  &.active {
+    background-color: #0683ff;
+  }
+
+  &:disabled {
+    background-color: #e9ecef;
+  }
+}
+
+.theme-dark .pageChoise {
+  background-color: #2c2c2c;
+  color: #fff;
+  border: 1px solid #444;
+
+  &.active {
+    background-color: #0683ff !important;
+  }
+
+  &:disabled {
+    background-color: #3a3a3a;
+    color: #888;
+    border: 1px solid #444;
+  }
+}
+.notificationPageSelect {
+  .ant-select-selector {
+    background-color: #fff !important;
+    border: 1px solid #ccc !important;
+    color: #000 !important;
+  }
+
+  .ant-select-arrow {
+    color: #000 !important;
+  }
+}
+.theme-dark .notificationPageSelect {
+  .ant-select-selector {
+    background-color: #2c2c2c !important;
+    border: 1px solid #444 !important;
+    color: #fff !important;
+  }
+
+  .ant-select-arrow {
+    color: #fff !important;
+  }
+}
+
 #sidebar-main {
   top: 80px;
+
   @media screen and (max-width: 991px) {
     top: 60px;
   }
