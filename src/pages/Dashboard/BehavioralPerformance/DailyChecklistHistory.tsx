@@ -35,7 +35,6 @@ const CardContent: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & W
 
 type ApiRuleStatus = 'passed' | 'failed' | 'not_executed';
 
-
 type RuleParams = {
   max_risk_percent?: number;
   max_sl_percent?: number;
@@ -137,8 +136,6 @@ export type TradeJournalEntry = {
   lossAtSL?: number;
 };
 
-type preEntry = any;
-
 /* ---------------- Utils ---------------- */
 function countTradesOn(dateISO: string, journalMap: Record<string, TradeJournalEntry[]>): number {
   return journalMap?.[dateISO]?.length ?? 0;
@@ -163,7 +160,6 @@ function calcStatusPassRate(rules: RuleCheck[]): { pct: number; passed: number; 
   const pct = total ? Math.round((passed / total) * 100) : 0;
   return { pct, passed, total };
 }
-
 
 function fmt(date: Date) {
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
@@ -252,7 +248,7 @@ async function saveJournalToBackend(accountNumber: number, journal: TradeJournal
       type: "pre_entry"
     };
 
-    const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist&limit=3&page=1`, {
+    const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -265,6 +261,27 @@ async function saveJournalToBackend(accountNumber: number, journal: TradeJournal
     console.log('Pre-entry journal saved successfully');
   } catch (e) {
     console.error('Save journal failed', e);
+    throw e;
+  }
+}
+
+async function deleteJournalFromBackend(journalId: string) {
+  try {
+    const response = await fetch(
+      `${API_URL}/api/v1/daily_behavioral_checklist/${journalId}`,
+      {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to delete journal: ${response.status}`);
+    }
+
+    console.log('Journal deleted successfully');
+  } catch (e) {
+    console.error('Delete journal failed', e);
     throw e;
   }
 }
@@ -349,7 +366,6 @@ function buildRuleCheckFromApi(r: APIRule): RuleCheck {
   };
 }
 
-
 function StatusIcon({ status }: { status?: ApiRuleStatus | "not_excuted" }) {
   const s: ApiRuleStatus =
     (status ?? "not_executed") === "not_excuted"
@@ -393,8 +409,6 @@ function StatusIcon({ status }: { status?: ApiRuleStatus | "not_excuted" }) {
   );
 }
 
-
-
 /* ---------------- Main ---------------- */
 export default function DailyChecklistHistory() {
   const [settings, setSettings] = useState<RuleSettings>({
@@ -414,7 +428,6 @@ export default function DailyChecklistHistory() {
     requireJournalBeforeNewTrade: true,
   });
 
-  const [journals, setJournals] = useState<Record<string, TradeJournalEntry[]>>({});
   const [trader, setTrader] = useState("trader_01");
   const [focusDate, setFocusDate] = useState(ymd(new Date()));
   const [rangeDays, setRangeDays] = useState(7);
@@ -424,12 +437,10 @@ export default function DailyChecklistHistory() {
   const printRef = useRef<HTMLDivElement>(null);
 
   const [plans, setPlans] = useState<Record<string, PreTradePlan | undefined>>({});
-
   const planForFocus = plans[focusDate];
 
   const [apiRuleDefaults, setApiRuleDefaults] = useState<Record<string, RuleCheck>>({});
   const [apiRuleByDate, setApiRuleByDate] = useState<Record<string, Record<string, RuleCheck>>>({});
-
   const { id } = useParams();
   const accountNumber = Number(id);
   const startISO = addDays(focusDate, -(rangeDays - 1));
@@ -438,9 +449,14 @@ export default function DailyChecklistHistory() {
   const [passRate, setPassRate] = useState<number>(0);
   const [passRate7, setPassRate7] = useState<number[]>([]);
   const [todayTrade, setTodayTrade] = useState<number>(0);
-  const [preEntry, setPreEntry] = useState<preEntry[]>([]);
+  const [preEntry, setPreEntry] = useState<TradeJournalEntry[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
-  const [showPersonalInfo, setShowPersonalInfo] = useState<boolean>(true);
+  const [showPersonalInfo, setShowPersonalInfo] = useState<boolean>(false);
+  const [personalNumbers, setPersonalNumbers] = useState({
+    personalYearNumber: null,
+    personalMonthNumber: null,
+    personalDayNumber: null
+  });
 
   const Dialog: React.FC<{
     open: boolean;
@@ -494,25 +510,58 @@ export default function DailyChecklistHistory() {
   /* ---------- Data loaders ---------- */
   useEffect(() => {
     setLoading(true);
-    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults).then(setList).finally(() => setLoading(false));
+    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
+      .then(setList)
+      .finally(() => setLoading(false));
   }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
 
   useEffect(() => { void fetchApiStatuses(); }, [id]);
 
-  function getUserDob(){
-    const userData = localStorage.getItem('user')
+  function getUserDob() {
+    const userData = localStorage.getItem('user');
     if (userData) {
       const userObject = JSON.parse(userData);
       const dob = userObject.birthday;
       if (!dob) return null;
       const date = new Date(dob);
       if (isNaN(date.getTime())) return dob;
-      return date.toLocaleDateString();
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
     } else {
       console.log('Not found user from localStorage');
       return null;
     }
   }
+
+  const fetchPersonalNumbers = async () => {
+    try {
+      const dob = getUserDob();
+      if (!dob) return;
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        console.error('No token found in localStorage');
+        return;
+      }
+
+      const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/be/coaching-daily-personal?birthday=${dob}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const data = await response.json();
+      console.log(data)
+      setPersonalNumbers({
+        personalYearNumber: data.data.personal_year.number,
+        personalMonthNumber: data.data.personal_month.number,
+        personalDayNumber: data.data.personal_day.number
+      });
+    } catch (error) {
+      console.error('Error fetching personal numbers:', error);
+    }
+  };
 
   async function handleLoadRules() {
     try {
@@ -526,6 +575,7 @@ export default function DailyChecklistHistory() {
     try { await saveSettingsToBackend(settings, serverRules); }
     catch (e) { console.warn(e); }
   }
+
   async function fetchApiStatuses() {
     try {
       const base = `/api/v1/trade-rules?account_number=${id}`;
@@ -620,23 +670,40 @@ export default function DailyChecklistHistory() {
 
   const getPreEntryData = async () => {
     try {
-      const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=10&page=1`)
+      const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=10&page=1`);
       if (responseData && typeof responseData === 'object' && Array.isArray(responseData.data?.data)) {
-        setPreEntry(responseData.data.data);
+        const mappedEntries = responseData.data.data.map((item: any) => ({
+          id: item.id,
+          createdAt: item.created_at || item.createdAt,
+          mood: item.condition.mood,
+          conditions: item.condition.conditions,
+          entry: Number(item.condition.entry),
+          lots: Number(item.condition.lots),
+          sl: Number(item.condition.sl),
+          rr: Number(item.condition.rr),
+          valuePerPoint: Number(item.condition.valuePerPoint),
+          equityAtEntry: Number(item.condition.equityAtEntry) || undefined,
+          riskCash: Number(item.condition.riskCash) || undefined,
+          riskPct: Number(item.condition.riskPct) || undefined,
+          profitAtTP: Number(item.condition.profitAtTP) || undefined,
+          lossAtSL: Number(item.condition.lossAtSL) || undefined,
+        }));
+        setPreEntry(mappedEntries);
       } else {
-        setPreEntry([])
+        setPreEntry([]);
       }
     } catch (error) {
-      console.error('Error fetching pre-entry data:', error)
-      setPreEntry([])
+      console.error('Error fetching pre-entry data:', error);
+      setPreEntry([]);
     }
-  }
+  };
 
   useEffect(() => {
-    getDataListWithExtras()
-    getTradeRules()
-    getPreEntryData()
-  }, [])
+    getDataListWithExtras();
+    getTradeRules();
+    getPreEntryData();
+    fetchPersonalNumbers();
+  }, []);
 
   // ---- Set user data for legacy interface ----
   const user = { name: fullname, level: "Disciplined" };
@@ -644,11 +711,10 @@ export default function DailyChecklistHistory() {
 
   const getTradeRules = async () => {
     try {
-      const today = new Date()
+      const today = new Date();
       const sevenDaysAgo = new Date(today);
-
       sevenDaysAgo.setDate(today.getDate() - 7);
-      const userData = localStorage.getItem('user')
+      const userData = localStorage.getItem('user');
       if (userData) {
         const userObject = JSON.parse(userData);
         setFullName(userObject.fullname);
@@ -656,8 +722,8 @@ export default function DailyChecklistHistory() {
         console.log('Not found user from localStorage');
       }
 
-      const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`)
-      const data = await response.json()
+      const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`);
+      const data = await response.json();
 
       let tradeRulesData: TradeRule[] = [];
       if (Array.isArray(data)) {
@@ -717,9 +783,7 @@ export default function DailyChecklistHistory() {
     } catch (error) {
       console.error('Error fetching trade rules:', error);
     }
-
-
-  }
+  };
 
   const daily = {
     compliance: 0.72,
@@ -733,6 +797,66 @@ export default function DailyChecklistHistory() {
       .then(setList)
       .finally(() => setLoading(false));
   }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
+
+  /* ---------- Journal (giữ chức năng cũ) ---------- */
+  async function saveJournalEntry(e: TradeJournalEntry) {
+    try {
+      await saveJournalToBackend(accountNumber, e);
+      setPreEntry((prev) => [...prev, e]);
+      await getPreEntryData();
+    } catch (error) {
+      console.error('Error saving journal entry:', error);
+    }
+  }
+
+  async function removeJournalEntry(id: string) {
+    try {
+      setPreEntry((prev) => prev.filter((entry) => entry.id !== id));
+      await deleteJournalFromBackend(id);
+      await getPreEntryData();
+    } catch (error) {
+      console.error('Error removing journal entry:', error);
+    }
+  }
+
+  const summary = useMemo(() => {
+    if (!list.length) return { passRate: 0, days: 0 };
+    const rates = list.map(d => d.rules.filter(r => r.pass).length / d.rules.length);
+    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+    return { passRate: avg, days: list.length };
+  }, [list]);
+
+  // ========== Lightweight runtime tests (never block UI) ==========
+  useEffect(() => {
+    try {
+      const csv = buildCsv([
+        { a: "plain", b: "x" },
+        { a: "has,comma", b: "multi\nline" },
+        { a: 'quote "q"', b: "ok" },
+      ]);
+      console.assert(csv.split("\n").length === 4, "CSV should have header + 3 rows");
+      console.assert(csv.includes('"has,comma"'), "Comma field must be quoted");
+      console.assert(csv.includes('"quote ""q"""'), "Quotes must be doubled when quoted");
+    } catch (e) {
+      console.warn("CSV self-test failed", e);
+    }
+  }, []);
+
+  /* ---------- Export PDF ---------- */
+  const [isDown, setIsDown] = useState<boolean>(false);
+
+  useEffect(() => {
+    handleLoadRules();
+  }, []);
+
+  const handleDownloadPdf = () => {
+    setIsDown(true);
+    const element = printRef.current;
+    const options = { filename: "checklist-history.pdf", overrideWidth: 1200 };
+    if (!element) return;
+    domToPdf(element, options, () => setIsDown(false));
+  };
+
   /* ---------- Merge API status → từng ngày ---------- */
   const listWithApiStatus: ChecklistDay[] = useMemo(() => {
     return list.map((d) => {
@@ -825,88 +949,6 @@ export default function DailyChecklistHistory() {
 
   const currentDay = useMemo(() => listWithApiStatus.find((d) => d.date === focusDate) || null, [listWithApiStatus, focusDate]);
 
-
-  /* ---------- Journal (giữ chức năng cũ) ---------- */
-  function removeJournalEntry(id: string) {
-    setJournals((prev) => ({ ...prev, [focusDate]: (prev[focusDate] || []).filter((x) => x.id !== id) }));
-  }
-
-  async function saveJournalToBackend(accountNumber: number, journal: TradeJournalEntry) {
-    try {
-      const payload = {
-        account_number: accountNumber.toString(),
-        condition: {
-          mood: journal.mood,
-          conditions: journal.conditions,
-          entry: journal.entry,
-          lots: journal.lots,
-          sl: journal.sl,
-          rr: journal.rr,
-          valuePerPoint: journal.valuePerPoint,
-          equityAtEntry: journal.equityAtEntry,
-          riskCash: journal.riskCash,
-          riskPct: journal.riskPct,
-          profitAtTP: journal.profitAtTP,
-          lossAtSL: journal.lossAtSL,
-        },
-        type: "pre_entry",
-      };
-      await fetch(`${API_URL}/api/v1/daily_behavioral_checklist&limit=3&page=1`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } catch (e) {
-      console.error("Save journal failed", e);
-    }
-  }
-
-  const summary = useMemo(() => {
-    if (!list.length) return { passRate: 0, days: 0 };
-    const rates = list.map(d => d.rules.filter(r => r.pass).length / d.rules.length);
-    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
-    return { passRate: avg, days: list.length };
-  }, [list]);
-
-
-  // ========== Lightweight runtime tests (never block UI) ==========
-  useEffect(() => {
-    try {
-      const csv = buildCsv([
-        { a: "plain", b: "x" },
-        { a: "has,comma", b: "multi\nline" },
-        { a: 'quote "q"', b: "ok" },
-      ]);
-      console.assert(csv.split("\n").length === 4, "CSV should have header + 3 rows");
-      console.assert(csv.includes('"has,comma"'), "Comma field must be quoted");
-      console.assert(csv.includes('"quote ""q"""'), "Quotes must be doubled when quoted");
-    } catch (e) {
-      console.warn("CSV self-test failed", e);
-    }
-  }, []);
-
-  function saveJournalEntry(e: TradeJournalEntry) {
-    setJournals((prev) => ({ ...prev, [focusDate]: [...(prev[focusDate] || []), e] }));
-    saveJournalToBackend(accountNumber, e).catch(console.error);
-  }
-
-  /* ---------- Export PDF ---------- */
-  const [isDown, setIsDown] = useState<boolean>(false);
-  const journalsForFocus = journals[focusDate] || [];
-
-
-
-  useEffect(() => {
-    handleLoadRules()
-  }, [])
-  const handleDownloadPdf = () => {
-    setIsDown(true);
-    const element = printRef.current;
-    const options = { filename: "checklist-history.pdf", overrideWidth: 1200 };
-    if (!element) return;
-    domToPdf(element, options, () => setIsDown(false));
-  };
-
   /* ---------- UI ---------- */
   return (
     <div id="printArea" ref={printRef} className="mx-auto max-w-6xl p-4 space-y-4 bg-white overflow-x-hidden max-w-full">
@@ -917,7 +959,6 @@ export default function DailyChecklistHistory() {
             <p className="text-gray-600 text-sm">Trader: <span className="font-medium">{user.name}</span> • Date: {today}</p>
           </div>
           <div className="flex items-center gap-3">
-            {/* <Badge tone="success">Level: {user.level}</Badge> */}
             <Badge tone="neutral">Compliance Today: {(daily.compliance * 100).toFixed(0)}%</Badge>
             <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>
           </div>
@@ -929,57 +970,37 @@ export default function DailyChecklistHistory() {
               <Sparkline data={passRate7} height={36} />
             </div>
           </HeaderStat>
-          {/* <HeaderStat label="Max DD% (7d)">
-            <div className="flex items-end gap-3">
-              <span className="text-gray-800 font-medium">{dd7[dd7.length - 1]}%</span>
-              <Sparkline data={dd7} height={36} strokeClass="stroke-red-500" />
-            </div>
-          </HeaderStat> */}
           <HeaderStat label="Trades today">
             <span className="text-gray-800 font-medium">{daily.trades}</span>
           </HeaderStat>
-            
-            {showPersonalInfo ? (
-              <div className="w-full flex flex-col gap-2 items-center" onClick={() => setShowPersonalInfo((prev) => !prev)}>
-              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1 ">
-                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">
-                Personal Year : 
-                </span>
-                <span className="text-xs font-medium text-gray-800 ml-1">5 (The Investigator)</span>
+          {showPersonalInfo ? (
+            <div className="w-full flex flex-col gap-2 items-center" onClick={() => setShowPersonalInfo((prev) => !prev)}>
+              <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
+                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">Personal Year: </span>
+                <span className="text-xs font-medium text-gray-800 ml-1">{personalNumbers.personalYearNumber}</span>
               </div>
               <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
-                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">
-                Personal Month : 
-                </span>
-                <span className="text-xs font-medium text-gray-800 ml-1">2 (The Investigator)</span>
+                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">Personal Month: </span>
+                <span className="text-xs font-medium text-gray-800 ml-1">{personalNumbers.personalMonthNumber}</span>
               </div>
               <div className="flex bg-white rounded-sm border border-gray-200 w-full px-3 py-1">
-                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">
-                Personal Day : 
-                </span>
-                <span className="text-xs font-medium text-gray-800 ml-1">8 (The Investigator)</span>
+                <span className="text-xs uppercase tracking-wide text-gray-500 m-0">Personal Day: </span>
+                <span className="text-xs font-medium text-gray-800 ml-1">{personalNumbers.personalDayNumber}</span>
               </div>
-              </div>
-            ) : (
-              <div className="flex flex-col justify-start gap-2 w-full border border-gray-300 rounded-lg px-3 py-3 bg-white max-w-sm cursor-pointer"
-                onClick={() => setShowPersonalInfo((prev) => !prev)}
-              >
-                <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
-                  Date of Birth:
-                </div>
-                <>{getUserDob()}</>
-              </div>
-            )}
-            
+            </div>
+          ) : (
+            <div className="flex flex-col justify-start gap-2 w-full border border-gray-300 rounded-lg px-3 py-3 bg-white max-w-sm cursor-pointer"
+              onClick={() => setShowPersonalInfo((prev) => !prev)}>
+              <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">Date of Birth:</div>
+              <>{getUserDob()}</>
+            </div>
+          )}
         </div>
       </header>
 
       {/* PRE‑TRADE PLAN + SETTINGS */}
       <LegacyCard title="Rule Settings">
-        <RuleSettingsForm
-          value={settings}
-          onChange={setSettings}
-        />
+        <RuleSettingsForm value={settings} onChange={setSettings} />
         <div className="mt-3 flex gap-2">
           <Button className="bg-indigo-600 border-indigo-600 hover:bg-indigo-700" onClick={handleSaveSettings}>Save</Button>
         </div>
@@ -1051,6 +1072,7 @@ export default function DailyChecklistHistory() {
           </div>
         )}
       </LegacyCard>
+
       {/* CURRENT DAY */}
       <div className="space-y-3">
         {settings.requireFirstTradeGoal && !planForFocus && (
@@ -1080,7 +1102,7 @@ export default function DailyChecklistHistory() {
               <select value={rangeDays} onChange={(e) => setRangeDays(parseInt((e.target as HTMLSelectElement).value))} className="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200">
                 <option value={7}>Last 7 days</option>
                 <option value={14}>Last 14 days</option>
-                <option value={30}>Last 30 days</option>
+                <option value={30}> 30 days</option>
                 <option value={60}>Last 60 days</option>
               </select>
             </div>
@@ -1102,64 +1124,60 @@ export default function DailyChecklistHistory() {
           </div>
         </CardContent>
       </Card>
+      {
+        currentDay ? (
+          <Card>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <Card className="p-3">
+                  <div className="text-xs text-gray-500">Compliance</div>
+                  {(() => {
+                    const { pct, passed, total } = calcStatusPassRate(currentDay.rules);
+                    return (
+                      <>
+                        <div className="text-xl font-semibold">{pct}%</div>
+                        <div className="text-xs text-gray-500 mt-1">{passed}/{total} rules passed</div>
+                      </>
+                    );
+                  })()}
+                </Card>
+                <Card className="p-3">
+                  <div className="text-xs text-gray-500">Trades</div>
+                  <div className="text-xl font-semibold">{currentDay.tradesCount || 0}</div>
+                  <div className="text-xs text-gray-500 mt-1">Today</div>
+                </Card>
+                <Card className="p-3">
+                  <div className="text-xs text-gray-500">Max Drawdown (day)</div>
+                  <div className={`text-xl font-semibold ${currentDay.ddPercent && currentDay.ddPercent >= 3 ? "text-rose-600" : "text-gray-900"}`}>{currentDay.ddPercent?.toFixed(1)}%</div>
+                  <div className="text-xs text-gray-500 mt-1">Reset threshold 3%</div>
+                </Card>
+              </div>
 
-      {/* Current day quick cards */}
-      {currentDay ? (
-        <Card>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-              <Card className="p-3">
-                <div className="text-xs text-gray-500">Compliance</div>
-                {(() => {
-                  const { pct, passed, total } = calcStatusPassRate(currentDay.rules);
-                  return (
-                    <>
-                      <div className="text-xl font-semibold">{pct}%</div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        {passed}/{total} rules passed
-                      </div>
-                    </>
-                  );
-                })()}
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-gray-500">Trades</div>
-                <div className="text-xl font-semibold">
-                  {currentDay.tradesCount || 0}
-                </div>
-                <div className="text-xs text-gray-500 mt-1">Today</div>
-              </Card>
-              <Card className="p-3">
-                <div className="text-xs text-gray-500">Max Drawdown (day)</div>
-                <div className={`text-xl font-semibold ${currentDay.ddPercent && currentDay.ddPercent >= 3 ? "text-rose-600" : "text-gray-900"}`}>{currentDay.ddPercent?.toFixed(1)}%</div>
-                <div className="text-xs text-gray-500 mt-1">Reset threshold 3%</div>
-              </Card>
-            </div>
-
-            <div className="divide-y">
-              {currentDay.rules.map((rc) => (
-                <div key={rc.key} className="flex items-start justify-between gap-3 py-1.5">
-                  <div className="min-w-0">
-                    <div className="font-medium text-gray-900 truncate">{rc.title}</div>
-                    {rc.notes && <div className="text-xs text-gray-500 mt-0.5">{rc.notes}</div>}
+              <div className="divide-y">
+                {currentDay.rules.map((rc) => (
+                  <div key={rc.key} className="flex items-start justify-between gap-3 py-1.5">
+                    <div className="min-w-0">
+                      <div className="font-medium text-gray-900 truncate">{rc.title}</div>
+                      {rc.notes && <div className="text-xs text-gray-500 mt-0.5">{rc.notes}</div>}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {rc.value != null && (
+                        <span className="text-xs text-gray-600">
+                          {String(rc.value)}
+                          {rc.limit ? ` / ${rc.limit}` : ``}
+                        </span>
+                      )}
+                      <StatusIcon status={rc.status} />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {rc.value != null && (
-                      <span className="text-xs text-gray-600">
-                        {String(rc.value)}
-                        {rc.limit ? ` / ${rc.limit}` : ``}
-                      </span>
-                    )}
-                    <StatusIcon status={rc.status} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <Card><CardContent>No data for {fmt(new Date(focusDate + "T00:00:00Z"))}</CardContent></Card>
-      )}
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card><CardContent>No data for {fmt(new Date(focusDate + "T00:00:00Z"))}</CardContent></Card>
+        )
+      }
 
       {/* Overview table (status text thay vì ✓/✗) */}
       <Card>
@@ -1194,16 +1212,11 @@ export default function DailyChecklistHistory() {
                       className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
                       onClick={() => setFocusDate(d.date)}
                     >
-                      <td className="py-2 pr-4 sticky left-0 bg-white">
-                        {fmt(new Date(d.date + "T00:00:00Z"))}
-                      </td>
-
+                      <td className="py-2 pr-4 sticky left-0 bg-white">{fmt(new Date(d.date + "T00:00:00Z"))}</td>
                       {/* Trades (mới) */}
                       <td className="py-2 pr-4">{trades}</td>
-
                       {/* Pass rate (mới, theo status) */}
                       <td className="py-2 pr-4 font-medium">{pct}%</td>
-
                       {RULE_COLUMNS.map((col) => (
                         <td key={col.key} className="py-2 pr-4">
                           <StatusIcon status={get(col.key)?.status} />
@@ -1213,13 +1226,12 @@ export default function DailyChecklistHistory() {
                   );
                 })}
               </tbody>
-
             </table>
           </div>
         </CardContent>
       </Card>
 
       <div className="text-xs text-gray-500">Tip: Status được lấy từ <code>condition.status</code> của API theo ngày <code>created_at</code> (mặc định <code>not_executed</code>).</div>
-    </div>
+    </div >
   );
 }
