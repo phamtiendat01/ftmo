@@ -27,6 +27,7 @@ const DetailStar = () => {
 
   useEffect(() => {
     getData()
+    console.log(data)
   }, [slug, id])
 
   return (
@@ -37,10 +38,11 @@ const DetailStar = () => {
         </svg>
         <span>Back</span>
       </Link>
-      <div className="content">
+      {data.title && <div className="content">
         <h3>{data.title}</h3>
         <div dangerouslySetInnerHTML={{ __html: data.content }} />
-      </div>
+      </div>}
+      {!data.title && <p>Updating information ...</p>}
     </Layout>
   )
 }

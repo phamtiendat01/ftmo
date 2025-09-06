@@ -131,7 +131,7 @@ const Dashboard: React.FC = () => {
         if (userString) {
             try {
                 const parseData = JSON.parse(userString)
-                const lastname = `${parseData.last_name || ''} ${parseData.first_name || ''}`
+                const lastname = `${parseData.first_name || ''} ${parseData.last_name || ''}`
 
                 if (parseData.birthday || localStorage.getItem('birthday')) {
                     const birthday = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData.birthday.split(" ")[0]
