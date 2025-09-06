@@ -31,6 +31,7 @@ import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
 import ActivationEmail from 'pages/Email/ActivationEmail';
 import { mixPostV1 } from 'services/mixin';
+import { API_URL } from 'env';
 
 declare global {
   interface Window {
@@ -61,7 +62,7 @@ const App: React.FC = () => {
 
     if (code) {
       try {
-        const response = await fetch('https://ftmo-api-dev.buso.asia/api/v1/google/login', {
+        const response = await fetch(`${API_URL}/api/v1/google/login`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

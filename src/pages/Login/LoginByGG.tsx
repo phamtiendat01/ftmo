@@ -1,3 +1,4 @@
+import { API_URL } from 'env';
 import React, { useEffect } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 
@@ -7,7 +8,7 @@ export const GoogleLogin = () => {
       const state = Math.random().toString(36).substring(2, 15);
       sessionStorage.setItem('google_oauth_state', state);
 
-      const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/google/auth-url?redirect_uri=${encodeURIComponent('https://ftmo.buso.asia')}&state=${state}`);
+      const response = await fetch(`${API_URL}/api/v1/google/auth-url?redirect_uri=${encodeURIComponent(`${window.location.origin}`)}&state=${state}`);
       const data = await response.json();
 
       if (data.status) { 
