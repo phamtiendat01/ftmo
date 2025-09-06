@@ -1,4 +1,4 @@
-import { API_URL } from "env";
+import { API_URL, API_URL_3 } from "env";
 import { useEffect } from "react";
 
 const CallbackLogin = () => {
@@ -17,7 +17,7 @@ const CallbackLogin = () => {
 
       if (code) {
         try {
-          const response = await fetch(`${API_URL}/api/v1/google/login`, {
+          const response = await fetch(`${API_URL_3}/api/v1/google/login`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

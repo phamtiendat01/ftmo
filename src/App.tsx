@@ -31,7 +31,7 @@ import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
 import ActivationEmail from 'pages/Email/ActivationEmail';
 import { mixPostV1 } from 'services/mixin';
-import { API_URL } from 'env';
+import { API_URL, API_URL_3 } from 'env';
 
 declare global {
   interface Window {
@@ -55,13 +55,10 @@ const App: React.FC = () => {
 
     // Verify state
     const savedState = sessionStorage.getItem('google_oauth_state');
-    if (state !== savedState) {
-      console.error('State mismatch');
-      return;
-    }
 
     if (code) {
       try {
+        console.log(code)
         const response = await fetch(`${API_URL}/api/v1/google/login`, {
           method: 'POST',
           headers: {
@@ -84,11 +81,11 @@ const App: React.FC = () => {
   useEffect(() => {
     const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/email-activation']
     if (notLogin.includes(location.pathname) === false && !token && code1) {
-      console.log(code1)
       handleCallback()
       return
     }
     if (notLogin.includes(location.pathname) === false && !token && !code1) {
+      console.log(456)
       navigate('/sign-up')
     }
     if (notLogin.includes(location.pathname) === true && token) {

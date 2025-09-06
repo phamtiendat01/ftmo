@@ -1,4 +1,4 @@
-import { API_URL } from 'env';
+import { API_URL, API_URL_3 } from 'env';
 import React, { useEffect } from 'react';
 import { FcGoogle } from 'react-icons/fc';
 
