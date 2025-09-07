@@ -1001,7 +1001,7 @@ export default function DailyChecklistHistory() {
                 pointerEvents: isDown ? "none" : "all",
                 cursor: isDown ? "not-allowed" : "pointer",
               }}
-              className="flex items-center gap-1 gap-2 px-4 py-2 bg-gray-900 text-white !rounded-lg hover:bg-gray-800 transition-colors duration-200"
+              className="flex items-center gap-1 gap-2 px-4 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200"
             >
               <Download className="w-4 h-4" />
               <span className="inline">Export PDF</span>
@@ -1097,7 +1097,7 @@ export default function DailyChecklistHistory() {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1154,7 +1154,7 @@ export default function DailyChecklistHistory() {
             <div className="mt-3 flex gap-2">
               <button
                 onClick={() => handleSaveSettings(setShowToast)}
-                className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-900 text-white !rounded-lg hover:bg-gray-800 transition-colors duration-200 font-medium text-sm sm:text-base"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base"
               >
                 Save
               </button>
@@ -1173,7 +1173,7 @@ export default function DailyChecklistHistory() {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1258,7 +1258,7 @@ export default function DailyChecklistHistory() {
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -1566,7 +1566,7 @@ export default function DailyChecklistHistory() {
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gray-600 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1679,9 +1679,9 @@ export default function DailyChecklistHistory() {
               </button>
               <button
                 onClick={() => setFocusDate(ymd(new Date()))}
-                className="!px-3 !py-2 !h-10 bg-blue-600 text-white !font-normal !rounded-lg text-sm hover:bg-blue-700 shadow-sm"
+                className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm"
               >
-                Today
+                <span className="text-sm font-medium  inline">Today</span>
               </button>
               <button
                 onClick={handleDownloadPdf}

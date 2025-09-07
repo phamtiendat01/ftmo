@@ -191,7 +191,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       <div>
         <div className="flex items-center justify-between mb-1">
           <span className="text-gray-700">Expected Market Entry Times</span>
-          <Button onClick={addWindow}><Plus className="w-4 h-4" />Add Window</Button>
+          <Button className='bg-[#E9B460] hover:bg-[#d1a154] !rounded-lg text-white' onClick={addWindow}><Plus className="w-4 h-4" />Add Window</Button>
         </div>
         <div className="space-y-2 mt-3">
           {plannedWindows.map((w, idx) => (
@@ -211,7 +211,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       </label>
 
       <div className="flex items-center gap-3">
-        <button onClick={handlePreEntry} className="px-6 py-2 bg-indigo-600 text-white !rounded-lg hover:bg-indigo-700 transition-colors duration-200 font-medium text-base">Save</button>
+        <button onClick={handlePreEntry} className="px-6 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200 font-medium text-base">Save</button>
         {value && <span className="text-xs text-gray-500">Saved at {new Date(value.submittedAt).toLocaleTimeString()}</span>}
       </div>
 
