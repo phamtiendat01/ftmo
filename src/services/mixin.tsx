@@ -21,9 +21,9 @@ export const mixToken = (type = 'get' as any) => {
 }
 
 export const mixLogOut = () => {
-  // localStorage.removeItem('token')
-  // localStorage.removeItem('token_image')
-  // window.location.href = '/dang-nhap'
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+  window.location.href = '/sign-up'
 }
 
 export const mixGetV1 = async (url: string, params = {} as any) => {

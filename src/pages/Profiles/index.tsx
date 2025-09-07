@@ -140,7 +140,7 @@ const Dashboard: React.FC = () => {
         if (getUser) {
           try {
             const user = JSON.parse(getUser)
-            const getUsername = `${user.last_name} ${user.first_name}`
+            const getUsername = `${user.first_name} ${user.last_name}`
             setUsername(getUsername)
             setEmailUser(user.email)
             const handleBirthday = user.birthday ? formatDate(user.birthday) : ''
@@ -186,7 +186,7 @@ const Dashboard: React.FC = () => {
     if (getUser) {
       try {
         const user = JSON.parse(getUser)
-        const getUsername = `${user.last_name} ${user.first_name}`
+        const getUsername = `${user.first_name} ${user.last_name}`
         setUsername(getUsername)
         setEmailUser(user.email)
         const handleBirthday = user.birthday ? formatDate(user.birthday) : ''
@@ -452,7 +452,7 @@ const Dashboard: React.FC = () => {
                     }
                   >
                     <option value="">Select gender</option>
-                    <option value={0}>Nữ</option>
+                    <option value={2}>Nữ</option>
                     <option value={1}>Nam</option>
                   </select>
                 </div>

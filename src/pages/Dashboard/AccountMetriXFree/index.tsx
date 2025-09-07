@@ -380,7 +380,8 @@ const AccountLiveMetriX: React.FC = () => {
   const getData = async () => {
 
     // const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
-    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
+    // const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
+    const res2 = await mixGetV1(`/api/v1/live-trading?account_number=${id}`)
 
     if (res2.status) {
       setListData2(res2.data)
@@ -2120,30 +2121,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Rapid Fire Trades</span>
-                    <span className="text-blue-600 font-semibold">{listData.behavioral_analysis.rapid_fire_trades || 0}</span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Revenge Trades</span>
-                    <span className="text-red-600 font-semibold">{listData.behavioral_analysis.revenge_trades || 0}</span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Wins</span>
-                    <span className="text-green-600 font-semibold">{listData.behavioral_analysis.max_consecutive_wins || 0}</span>
-                  </div>
-
-                  <div className="flex justify-between items-center p-3 bg-white rounded-lg shadow-sm">
-                    <span className="text-gray-700 font-medium whitespace-nowrap">Max Consecutive Losses</span>
-                    <span className="text-red-600 font-semibold">{listData.behavioral_analysis.max_consecutive_losses || 0}</span>
-                  </div>
-                </div>
-
-              </div>)}
-
-            {/* Risk Management Section */}
+                  {/* Risk Management Section */}
             <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
               <div className="flex items-center gap-3 mb-4">
                 <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
@@ -2242,6 +2220,9 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               )}
             </div>
+                </div>
+
+              </div>)}
 
             {listData?.intradays_strategy_performance && showChart2 && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">

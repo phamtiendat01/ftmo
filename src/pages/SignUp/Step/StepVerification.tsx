@@ -155,7 +155,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
 
   const uploadData = async () => {
     function convertDate(input: string): string {
-      const [day, month, year] = input.split("-");
+      const [day, month, year] = input.split("/");
       return `${year}-${month}-${day}`;
     }
 
@@ -443,7 +443,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
         <Button
           type="default"
           size="large"
-          onClick={handleSkip}
+          onClick={uploadData}
           className="flex-1 h-12 bg-transparent !border-[#E9B460]/30 text-white hover:!bg-[#E9B460]/[.8] hover:!border-[#E9B460]/50"
         >
           Skip

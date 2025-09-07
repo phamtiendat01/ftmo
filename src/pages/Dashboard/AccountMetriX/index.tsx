@@ -187,7 +187,8 @@ const AccountMetriX: React.FC = () => {
     // const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
     // console.log(res)
     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
-    const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
+    // const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
+    const res2 = await mixGetV1(`/api/v1/live-trading?account_number=${id}`)
 
     if (res3.success) {
       setListData(res3.data)

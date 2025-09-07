@@ -178,6 +178,7 @@ const Dashboard: React.FC = () => {
         balance_size: parseFloat(balanceSize),
         platform: platform,
         broker: broker,
+        user_id: userId,
       })
       if (!res.status || !res2.status) {
         toast.error(`Error: ${res.detail[0].msg || res2.msg} `, {
@@ -314,13 +315,13 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-    const res = await mixGetV1('/api/v1/be/trade_accounts')
+    const res = await mixGetV1('/api/v1/be/trade_accounts?user_id=' + userId)
 
     if (res.status) {
       setTotalPage(res.data.items.length)
     }
 
-    fetch(API_URL + `/api/v1/be/trade_accounts?page=${currentPage}&limit=${tradeAccountNumber}&sort[]=created_at,desc`, {
+    fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}&sort[]=created_at,desc`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token || ''}`,
