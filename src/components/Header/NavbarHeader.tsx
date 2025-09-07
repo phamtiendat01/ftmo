@@ -154,7 +154,8 @@ const NavbarHeader: React.FC = () => {
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
                     <a href="/accounts-overview" className="brand__image ">
-                        <img src="/images/logo-lumir-trang.svg" alt="logo" />
+                        {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
+                        <img src="/images/logo2.png" style={{ transform: 'scale(8)', width: '100%' }} alt="logo" />
                     </a>
 
                     <div className="navbar__buttons">

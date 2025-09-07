@@ -108,7 +108,7 @@ const Sidebar: React.FC = () => {
                     <Link className={`sidebar__link${useLocation().pathname === "/numerology" ? " active" : ""}`} data-testid="navTicker" id="menuTicker" to="/numerology">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ticker"></i>
-                        <span className="icon-link__text">My Core Numbers</span>
+                        <span className="icon-link__text">Trader DNA Profile</span>
                       </div>
                     </Link>
                     <Link className={`sidebar__link${useLocation().pathname === "/numerologist-products" ? " active" : ""}`} data-testid="navNumerologistproduct" id="menuNumerologistproduct" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" to="/numerologist-products">
