@@ -97,7 +97,7 @@ const NavbarHeader: React.FC = () => {
             try {
                 const user = JSON.parse(getUser)
                 const getUsername = `${user.first_name} ${user.last_name}`
-                const getAvatar = user.last_name.slice(0, 1)
+                const getAvatar = user.last_name?.slice(0, 1)
                 setAvatarLetter(getAvatar)
                 setUsername(getUsername)
                 setEmailUser(user.email)
