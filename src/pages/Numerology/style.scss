@@ -1914,3 +1914,27 @@
 .theme-dark .nut span, .theme-dark .rectangle {
   border: 1px solid #e9b460 !important;
 }
+
+.cts-svg-hover{
+  text{
+    font-size: 72px;
+  }
+
+  @media only screen and (max-width: 480px) {
+    .cts-text-hover{
+      font-size: 28px;
+    }
+  }
+
+  &:hover{
+    circle {
+      fill: #e9b460;
+    }
+
+    text {
+      fill: white;
+    }
+  }
+}
+
+// clip-path: circle(50% at 50% 50%);

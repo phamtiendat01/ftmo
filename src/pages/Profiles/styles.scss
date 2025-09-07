@@ -436,3 +436,15 @@
   margin-top: 8px;
   display: block!important;
 }
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+input:-webkit-autofill:autofill,
+input:-webkit-autofill:out-of-range {
+  -webkit-box-shadow: 0 0 0 1000px #eaeaea inset !important; /* nền của input */
+  -webkit-text-fill-color: #000 !important; /* màu chữ */
+  caret-color: #000 !important; /* màu con trỏ */
+  transition: background-color 5000s ease-in-out 0s !important;
+}

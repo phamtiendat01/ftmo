@@ -157,7 +157,7 @@ const Numerology = () => {
                 <button
                   className="flex items-center justify-center gap-2 rounded-full border-2 border-blue-400 px-6 py-3 text-lg font-semibold text-blue-500 hover:bg-blue-500 hover:!text-white transition-all duration-300"
                   onClick={() => {
-                    navigate('/accounts-overview/#recommendation');
+                    navigate('/numerologist-products');
                   }}
                 >
                   <LinkOutlined className="text-xl" />
