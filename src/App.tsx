@@ -30,6 +30,10 @@ import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
 import ActivationEmail from 'pages/Email/ActivationEmail';
+import { mixPostV1 } from 'services/mixin';
+import { API_URL, API_URL_3 } from 'env';
+import NotificationMainPage from 'pages/Notifications';
+import NotificationDetailPage from 'pages/Notifications/detail';
 
 declare global {
   interface Window {
@@ -43,17 +47,54 @@ const App: React.FC = () => {
   const navigate = useNavigate()
   const token = localStorage.getItem('token')
   const [checkLogin, setCheckLogin] = useState(false)
+  const params = new URLSearchParams(new URL(window.location.href).search);
+  const code1 = params.get("code");
+
+  const handleCallback = async () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+
+    // Verify state
+    const savedState = sessionStorage.getItem('google_oauth_state');
+
+    if (code) {
+      try {
+        console.log(code)
+        const response = await fetch(`${API_URL}/api/v1/google/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ code, state })
+        });
+
+        const data = await response.json();
+        if (data.status) {
+          localStorage.setItem('token', data.data.access_token);
+          window.location.href = '/';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+      }
+    }
+  };
 
   useEffect(() => {
-    const notLogin = ['/login','/sign-up','/forget-password','/reset-password', '/email-activation']
-    if (notLogin.includes(location.pathname) === false && !token) {
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/email-activation']
+    if (notLogin.includes(location.pathname) === false && !token && code1) {
+      handleCallback()
+      return
+    }
+    if (notLogin.includes(location.pathname) === false && !token && !code1) {
+      console.log(456)
       navigate('/sign-up')
     }
     if (notLogin.includes(location.pathname) === true && token) {
       navigate('/')
     }
     setCheckLogin(true)
-  }, [navigate, location.pathname, token])
+  }, [navigate, location.pathname, token, code1])
 
 
 
@@ -90,6 +131,8 @@ const App: React.FC = () => {
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
             <Route path='/email-activation' element={<ActivationEmail />} />
+            <Route path='/notifications' element={<NotificationMainPage />} />
+            <Route path='/notifications/:id' element={<NotificationDetailPage />} />
           </Routes >
         }
       </AccountProvider>

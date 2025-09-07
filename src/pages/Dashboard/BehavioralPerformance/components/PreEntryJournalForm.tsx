@@ -96,7 +96,7 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
             )}
 
             <div className="flex items-center gap-3">
-                <Button className="shadow-sm" onClick={save}>Save</Button>
+                <button onClick={save} className="px-4 sm:px-6 py-2 sm:py-3 bg-purple-600 text-white !rounded-lg hover:bg-purple-700 transition-colors duration-200 font-medium text-sm sm:text-base">Save</button>
                 <span className="text-xs text-gray-500">Time: {new Date().toLocaleTimeString()}</span>
             </div>
         </div>

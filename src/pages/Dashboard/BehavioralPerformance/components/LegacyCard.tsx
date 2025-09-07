@@ -1,13 +1,13 @@
 import React from 'react';
 import { Tooltip } from 'antd';
 
-type Props = { title: string; children: React.ReactNode };
+type Props = { title?: string; children: React.ReactNode };
 
 export default function LegacyCard({ title, children }: Props) {
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
       <h4 className="text-base font-semibold text-gray-900 mb-3 flex items-center">
-        <span>{title}</span>
+        {title ?  <span>{title}</span> : null }
         {title === 'Pre‑Trade Plan' && (
           <Tooltip
             className="ml-2 w-4 h-4 text-gray-600"

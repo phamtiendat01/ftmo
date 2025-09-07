@@ -140,19 +140,19 @@ export default function SvgExample(props: SvgExampleProp) {
               <div className="wrap-number-info">
                 <div className="text-info">
                   <p onClick={() => detailPage('milestone_1', dataList.numerology_indices.milestone_phase.milestone_1.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_1.number}</p>
-                  <p>{dataList.numerology_indices.challenge.challenge_1.number}</p>
+                  <p onClick={() => detailPage('challenge_1', dataList.numerology_indices.challenge.challenge_1.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_1.number}</p>
                 </div>
                 <div className="text-info">
                   <p onClick={() => detailPage('milestone_2', dataList.numerology_indices.milestone_phase.milestone_2.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_2.number}</p>
-                  <p>{dataList.numerology_indices.challenge.challenge_2.number}</p>
+                  <p onClick={() => detailPage('challenge_2', dataList.numerology_indices.challenge.challenge_2.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_2.number}</p>
                 </div>
                 <div className="text-info">
                   <p onClick={() => detailPage('milestone_3', dataList.numerology_indices.milestone_phase.milestone_3.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_3.number}</p>
-                  <p>{dataList.numerology_indices.challenge.challenge_3.number}</p>
+                  <p onClick={() => detailPage('challenge_3', dataList.numerology_indices.challenge.challenge_3.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_3.number}</p>
                 </div>
                 <div className="text-info">
                   <p onClick={() => detailPage('milestone_4', dataList.numerology_indices.milestone_phase.milestone_4.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_4.number}</p>
-                  <p>{dataList.numerology_indices.challenge.challenge_4.number}</p>
+                  <p onClick={() => detailPage('challenge_4', dataList.numerology_indices.challenge.challenge_4.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_4.number}</p>
                 </div>
               </div>
             </div>

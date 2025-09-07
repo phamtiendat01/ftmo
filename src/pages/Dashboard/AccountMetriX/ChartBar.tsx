@@ -10,9 +10,10 @@ type BarChartProps = {
     title: string;
     data: number[];
     xAxis: string[];
+    labelType?: 'currency' | 'number' | 'percentage' | 'time';
 };
 
-const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis , labelType}) => {
     const formattedData = data.map((value: number) => {
         const isNegative = value < 0;
         return {
@@ -34,7 +35,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
             top: 40,
             bottom: 0,
             left: 0,
-            right: 0, // ép vùng vẽ sát phải
+            right: 0,
             containLabel: true,
         },
         tooltip: {
@@ -69,7 +70,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
         xAxis: {
             type: 'category',
             data: xAxis,
-            axisLabel: { interval: 0, rotate: 0 },
+            axisLabel: { interval: 'auto', rotate: 0, hideOverlap: true },
             axisLine: { show: false },
             axisTick: { show: false },
         },

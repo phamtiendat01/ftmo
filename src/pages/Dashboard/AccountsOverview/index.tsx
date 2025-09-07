@@ -16,6 +16,7 @@ import Dragger from "antd/es/upload/Dragger";
 import { CloudUploadOutlined } from '@ant-design/icons';
 import axios from "axios";
 import { useLocation } from "react-router-dom";
+import { getUnreadCount } from "pages/Notifications/function";
 const CheckboxGroup = Checkbox.Group;
 const { Option } = Select;
 interface UserData {
@@ -40,6 +41,7 @@ const Dashboard: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPage, setTotalPage] = useState<number>(1);
   const [userId, setUserId] = useState<string>('')
+  const [notificationUnreadLength, setNotificationUnreadLength] = useState(0)
   const { notVisibleList, setNotVisibleList } = useAccount();
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
@@ -81,6 +83,10 @@ const Dashboard: React.FC = () => {
       const idData = JSON.parse(data).id
       setUserId(idData)
     }
+
+    getUnreadCount().then(count => {
+            setNotificationUnreadLength(count);
+        });
   }, [])
   const handleShowModalCredentials = (value: boolean, accountId: string) => {
     setIsShowModalCredentials(value);
@@ -391,7 +397,11 @@ const Dashboard: React.FC = () => {
   return (
     <Layout>
       <Helmet>
-        <title>Accounts Overview</title>
+        <title>
+          {notificationUnreadLength === 0
+                        ? ''
+                        : `(${notificationUnreadLength}) `}
+          Accounts Overview</title>
         <meta name="description" content="Overview of all accounts" />
         <link rel="canonical" href="/accounts-overview" />
         <meta property="og:title" content="Accounts Overview" />
