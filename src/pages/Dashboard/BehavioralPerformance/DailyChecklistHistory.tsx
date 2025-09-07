@@ -527,7 +527,7 @@ export default function DailyChecklistHistory() {
   /* ---------- Data loaders ---------- */
   useEffect(() => {
     setLoading(true);
-    
+
     loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
       .then(setList)
       .finally(() => setLoading(false));
@@ -539,7 +539,7 @@ export default function DailyChecklistHistory() {
     setLoading(true);
     try {
       await fetchApiStatuses();
-      
+
       const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
       setList(newList);
     } catch (e) {
@@ -1074,11 +1074,13 @@ export default function DailyChecklistHistory() {
             onClick={() => setShowPersonalInfo((prev) => !prev)}
           >
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
-              Date of Birth:
+              Your Personal Numbers
             </div>
             <div className="flex justify-between items-center gap-2 w-full  ">
               <span className="text-gray-800 font-medium">
-                {getUserDob() || "N/A"}
+                {(personalNumbers.personalYearNumber !== null || personalNumbers.personalMonthNumber !== null || personalNumbers.personalDayNumber !== null)
+                  ? `Year ${personalNumbers.personalYearNumber ?? '-'} • Month ${personalNumbers.personalMonthNumber ?? '-'} • Day ${personalNumbers.personalDayNumber ?? '-'}`
+                  : "N/A"}
               </span>
               <span className="ml-2 flex items-center">
                 <svg
@@ -1307,53 +1309,53 @@ export default function DailyChecklistHistory() {
               }}
             />
             {preTradePlan && preTradePlan.length > 0 && <div>
-                <strong className="whitespace-nowrap">Pre-Trade Plan Save History</strong>
-                <div className="flex flex-col ">
-                  {preTradePlan.slice(0, 4).map((item:any) => (
-                    <DetailsPlans key={item.id} item={item} />
-                  ))}
-                </div>
-                
-                {preTradePlan.length > 4 && (
-                  <button
-                    onClick={() => setIsDialogOpen(true)}
-                    style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
-                  >
-                    See All
-                  </button>
-                )}
-                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
-                  <h2>All Pre-Trade Plans</h2>
-                  {preTradePlan.map((item: any) => (
-                    <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-                        <p className="m-0 h-[20px] whitespace-nowrap">.</p>
-                        <p className="m-0 h-[20px] whitespace-nowrap">RR &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
-                      </div>
-                      <div className="flex items-center gap-1.5 content">
-                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
-                          Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
-                        </p>
-                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
-                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
-                      </div>
-                      <div className="flex items-center gap-1.5 content">
-                        <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
-                          <span>Windows:</span>
-                          <p className="flex flex-col whitespace-nowrap">
-                            {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
-                              <span key={index} className="whitespace-nowrap">
-                                {window.label} {window.start}-{window.end}
-                              </span>
-                            ))}
-                          </p>
-                        </p>
-                      </div>
+              <strong className="whitespace-nowrap">Pre-Trade Plan Save History</strong>
+              <div className="flex flex-col ">
+                {preTradePlan.slice(0, 4).map((item: any) => (
+                  <DetailsPlans key={item.id} item={item} />
+                ))}
+              </div>
+
+              {preTradePlan.length > 4 && (
+                <button
+                  onClick={() => setIsDialogOpen(true)}
+                  style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
+                >
+                  See All
+                </button>
+              )}
+              <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+                <h2>All Pre-Trade Plans</h2>
+                {preTradePlan.map((item: any) => (
+                  <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
+                    <div className="flex items-center gap-1.5">
+                      <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+                      <p className="m-0 h-[20px] whitespace-nowrap">.</p>
+                      <p className="m-0 h-[20px] whitespace-nowrap">RR &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
                     </div>
-                  ))}
-                </Dialog>
-              </div>}
+                    <div className="flex items-center gap-1.5 content">
+                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
+                        Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                      </p>
+                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
+                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 content">
+                      <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
+                        <span>Windows:</span>
+                        <p className="flex flex-col whitespace-nowrap">
+                          {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
+                            <span key={index} className="whitespace-nowrap">
+                              {window.label} {window.start}-{window.end}
+                            </span>
+                          ))}
+                        </p>
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </Dialog>
+            </div>}
           </div>
         ) : null}
       </div>
@@ -1414,7 +1416,7 @@ export default function DailyChecklistHistory() {
               settings={settings}
               onSave={async (e) => {
                 saveJournalEntry(e);
-                
+
               }}
             />
             {preEntry.length > 0 && (
@@ -1732,8 +1734,8 @@ export default function DailyChecklistHistory() {
               {loading
                 ? "Loading…"
                 : `${summary.days} days, avg pass rate ${Math.round(
-                    summary.passRate * 100
-                  )}%`}
+                  summary.passRate * 100
+                )}%`}
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
               <button
@@ -1811,14 +1813,12 @@ export default function DailyChecklistHistory() {
                     return (
                       <>
                         <div
-                          className={`flex items-center justify-between p-3 ${
-                            pct > 50 ? "bg-green-50 " : "bg-red-50"
-                          } rounded-lg`}
+                          className={`flex items-center justify-between p-3 ${pct > 50 ? "bg-green-50 " : "bg-red-50"
+                            } rounded-lg`}
                         >
                           <span
-                            className={`text-xl sm:text-2xl font-bold ${
-                              pct > 50 ? "text-green-800 " : "text-red-800"
-                            } `}
+                            className={`text-xl sm:text-2xl font-bold ${pct > 50 ? "text-green-800 " : "text-red-800"
+                              } `}
                           >
                             {pct}%
                           </span>
@@ -1852,13 +1852,12 @@ export default function DailyChecklistHistory() {
                 <div
                   key={rc.key}
                   className={`flex items-start justify-between gap-3 py-2 !rounded-md  px-3
-                  ${
-                    rc.status === "passed"
+                  ${rc.status === "passed"
                       ? "bg-green-50"
                       : rc.status === "failed"
-                      ? "bg-rose-50"
-                      : "bg-gray-50"
-                  }
+                        ? "bg-rose-50"
+                        : "bg-gray-50"
+                    }
                     `}
                 >
                   <div className="min-w-0">
@@ -1884,15 +1883,15 @@ export default function DailyChecklistHistory() {
                         rc.status === "passed"
                           ? "px-2 py-1 whitespace-nowrap bg-green-100 text-green-800 text-xs sm:text-xs font-medium rounded-full"
                           : rc.status === "failed"
-                          ? "px-2 py-1 whitespace-nowrap bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
-                          : "px-2 py-1 whitespace-nowrap bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
+                            ? "px-2 py-1 whitespace-nowrap bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
+                            : "px-2 py-1 whitespace-nowrap bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
                       }
                     >
                       {rc.status === "passed"
                         ? "PASS"
                         : rc.status === "failed"
-                        ? "FAIL"
-                        : "NOT EXECUTED"}
+                          ? "FAIL"
+                          : "NOT EXECUTED"}
                     </span>
                   </div>
                 </div>
