@@ -842,6 +842,9 @@ export default function DailyChecklistHistory() {
       await saveJournalToBackend(accountNumber, e);
       setPreEntry((prev) => [...prev, e]);
       await getPreEntryData();
+      await fetchApiStatuses();
+      const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
+      setList(newList);
     } catch (error) {
       console.error('Error saving journal entry:', error);
     }
@@ -1326,7 +1329,7 @@ export default function DailyChecklistHistory() {
               settings={settings}
               onSave={async (e) => {
                 saveJournalEntry(e);
-                await reloadChecklist();
+                
               }}
             />
             {preEntry.length > 0 && (
