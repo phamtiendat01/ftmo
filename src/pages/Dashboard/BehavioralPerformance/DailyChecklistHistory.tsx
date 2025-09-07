@@ -1027,7 +1027,9 @@ export default function DailyChecklistHistory() {
               Date of Birth:
             </div>
             <div className="flex justify-between items-center gap-2 w-full  ">
-              <span className="text-gray-800 font-medium">{getUserDob() || "N/A"}</span>
+              <span className="text-gray-800 font-medium">
+                {getUserDob() || "N/A"}
+              </span>
               <span className="ml-2 flex items-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1362,10 +1364,10 @@ export default function DailyChecklistHistory() {
                           </div>
                           <button
                             onClick={(e) => {
-                                e.stopPropagation(); // Prevent card click from opening detail dialog
-                                removeJournalEntry(j.id);
-                              }}
-                              className="flex items-center gap-1 sm:gap-2 px-3 py-2 !text-red-600 hover:bg-red-50 !rounded-lg transition-colors duration-200 text-sm"
+                              e.stopPropagation(); // Prevent card click from opening detail dialog
+                              removeJournalEntry(j.id);
+                            }}
+                            className="flex items-center gap-1 sm:gap-2 px-3 py-2 !text-red-600 hover:bg-red-50 !rounded-lg transition-colors duration-200 text-sm"
                           >
                             <Trash2 className="w-4 h-4" />
                             Delete
@@ -1698,26 +1700,37 @@ export default function DailyChecklistHistory() {
         </div>
         {currentDay ? (
           <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200 space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-6 sm:mb-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
               <div>
                 <h3 className="!text-base  font-semibold text-gray-900 mb-4">
                   Compliance
                 </h3>
                 <div className="space-y-4">
-                  
-                    {(() => {
-                      const { pct, passed, total } = calcStatusPassRate(
-                        currentDay.rules
-                      );
-                      return (
-                        <>
-                          <div className={`flex items-center justify-between p-3 ${pct > 50 ? 'bg-green-50 ': 'bg-red-50'} rounded-lg`}>
-                            <span className={`text-xl sm:text-2xl font-bold ${pct > 50 ? 'text-green-800 ': 'text-red-800'} `}>{pct}%</span>
-                            <span className="text-sm font-medium">{passed}/{total} rules passed</span>
-                          </div>
-                        </>
-                      );
-                    })()}
+                  {(() => {
+                    const { pct, passed, total } = calcStatusPassRate(
+                      currentDay.rules
+                    );
+                    return (
+                      <>
+                        <div
+                          className={`flex items-center justify-between p-3 ${
+                            pct > 50 ? "bg-green-50 " : "bg-red-50"
+                          } rounded-lg`}
+                        >
+                          <span
+                            className={`text-xl sm:text-2xl font-bold ${
+                              pct > 50 ? "text-green-800 " : "text-red-800"
+                            } `}
+                          >
+                            {pct}%
+                          </span>
+                          <span className="text-sm font-medium">
+                            {passed}/{total} rules passed
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
               <div>
@@ -1741,11 +1754,13 @@ export default function DailyChecklistHistory() {
                 <div
                   key={rc.key}
                   className={`flex items-start justify-between gap-3 py-2 !rounded-md  px-3
-                  ${rc.status === "passed"
-                    ? "bg-green-50"
-                    : rc.status === "failed"
-                    ? "bg-rose-50"
-                    : "bg-gray-50"}
+                  ${
+                    rc.status === "passed"
+                      ? "bg-green-50"
+                      : rc.status === "failed"
+                      ? "bg-rose-50"
+                      : "bg-gray-50"
+                  }
                     `}
                 >
                   <div className="min-w-0">
@@ -1808,10 +1823,17 @@ export default function DailyChecklistHistory() {
                   <th className="sticky left-0 z-10 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100">
                     Date
                   </th>
-                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Trades</th>
-                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Pass rate</th>
+                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    Trades
+                  </th>
+                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    Pass rate
+                  </th>
                   {RULE_COLUMNS.map((col) => (
-                    <th key={col.key} className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    <th
+                      key={col.key}
+                      className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                    >
                       {col.label}
                     </th>
                   ))}
@@ -1831,23 +1853,51 @@ export default function DailyChecklistHistory() {
                       onClick={() => setFocusDate(d.date)}
                     >
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-10 bg-white !border-r !border-gray-100">
-                      {fmt(new Date(d.date + "T00:00:00Z"))}
+                        {fmt(new Date(d.date + "T00:00:00Z"))}
                       </td>
                       {/* Trades (mới) */}
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
-                      {trades}
+                        {trades}
                       </td>
                       {/* Pass rate (mới, theo status) */}
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
-                      {pct}%
+                        {pct}%
                       </td>
                       {RULE_COLUMNS.map((col) => (
-                      <td
-                        key={col.key}
-                        className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center"
-                      >
-                        <StatusIcon status={get(col.key)?.status} />
-                      </td>
+                        <td
+                          key={col.key}
+                          className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center"
+                        >
+                          {(() => {
+                            const rc = get(col.key);
+                            return (
+                              <div className="flex items-center justify-center">
+                                {!rc && "-"}
+                                {rc && rc.status === "passed" && (
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="lucide lucide-check-circle w-4 h-4 !text-green-600"
+                                  >
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <path d="m9 11 3 3L22 4"></path>
+                                  </svg>
+                                )}
+                                {rc && rc.status === "failed" && (
+                                  <span className="w-4 h-4 text-red-600 flex items-center justify-center">✗</span>
+                                )}
+                                {rc && rc.status !== "passed" && rc.status !== "failed" && "-"}
+                              </div>
+                            );
+                          })()}
+                        </td>
                       ))}
                     </tr>
                   );
