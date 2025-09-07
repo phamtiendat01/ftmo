@@ -130,7 +130,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     }
 
     const getData = async () => {
-        const res = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${accountId}`)
+        const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
         const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
         // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
@@ -340,7 +340,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     return (
         <div className="flex flex-col">
             {
-                listData?.alarm && listData?.alarm.positions.length > 0 ? (
+                listData?.alarm && listData?.alarm?.positions?.length > 0 ? (
                     <>
                         <Alert
                             message={

@@ -45,7 +45,7 @@ const ActiveAccount: React.FC<ActiveAccountProps> = ({
   const handleComplete = () => {
     // Clear registration data and simulate login
     localStorage.removeItem('registrationData');
-    localStorage.setItem('token', 'demo_token_' + Date.now());
+    // localStorage.setItem('token', 'demo_token_' + Date.now());
     navigate('/accounts-overview');
   };
 
