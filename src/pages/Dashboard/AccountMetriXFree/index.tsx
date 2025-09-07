@@ -384,6 +384,7 @@ const AccountLiveMetriX: React.FC = () => {
     const res2 = await mixGetV1(`/api/v1/live-trading?account_number=${id}`)
 
     if (res2.status) {
+      console.log(res2)
       setListData2(res2.data)
     }
 
