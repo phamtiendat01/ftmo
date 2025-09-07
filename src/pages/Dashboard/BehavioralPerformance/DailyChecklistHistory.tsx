@@ -1324,9 +1324,9 @@ export default function DailyChecklistHistory() {
               dateISO={focusDate}
               equity={currentDay?.equityOpen || 10000}
               settings={settings}
-              onSave={(e) => {
+              onSave={async (e) => {
                 saveJournalEntry(e);
-                reloadChecklist();
+                await reloadChecklist();
               }}
             />
             {preEntry.length > 0 && (
