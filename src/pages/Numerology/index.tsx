@@ -85,7 +85,7 @@ const Numerology = () => {
         <div className="container">
           <div className="slit-page">
             <div className="left-block">
-              <h6>BEQ Family Numerology</h6>
+              <h6>Trader DNA Profile</h6>
               <h1>
                 Discover <br />
                 <span>the Trader Behavioral Index</span> <br />
