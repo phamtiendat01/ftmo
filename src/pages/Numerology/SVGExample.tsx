@@ -43,10 +43,11 @@ export default function SvgExample(props: SvgExampleProp) {
                 />
                 <text
                   x="50%"
-                  y="52%"
+                  y="54%"
                   textAnchor="middle"
                   dy=".3em"
                   className="cts-svg-text"
+                  fontSize={32}
                 >
                   {dataList.numerology_indices.maturity.number}
                 </text>
@@ -79,51 +80,99 @@ export default function SvgExample(props: SvgExampleProp) {
         <div className="second-circle">
           <div className="circle-items">
             <div className="avg-item">
-              {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)} className="cts-svg-hover">
-                <circle
-                  cx={75}
-                  cy={75}
-                  r={74}
-                  stroke="currentColor"
-                  fill="none"
-                  strokeWidth={2}
-                />
-              </svg>}
+              {dataList &&
+                <svg
+                  viewBox="0 0 150 150"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)}
+                  className="cts-svg-hover"
+                >
+                  <circle
+                    cx={75}
+                    cy={75}
+                    r={74}
+                    stroke="currentColor"
+                    fill="transparent"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x="50%"
+                    y="54%"
+                    textAnchor="middle"
+                    dy=".3em"
+                    className="cts-svg-text"
+                    fontSize={32}
+                  >
+                    {dataList.numerology_indices.life_path.number}
+                  </text>
+                </svg>
+              }
               {/* check */}
               <p>PPA</p>
-              {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)}>{dataList.numerology_indices.life_path.number}</span>}
             </div>
             <div className="special-item">
-              {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)} className="cts-svg-hover">
-                <circle
-                  cx={75}
-                  cy={75}
-                  r={74}
-                  stroke="currentColor"
-                  fill="none"
-                  strokeWidth={2}
-                />
-              </svg>}
+              {dataList &&
+                <svg
+                  viewBox="0 0 150 150"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)}
+                  className="cts-svg-hover"
+                >
+                  <circle
+                    cx={75}
+                    cy={75}
+                    r={74}
+                    stroke="currentColor"
+                    fill="transparent"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x="50%"
+                    y="54%"
+                    textAnchor="middle"
+                    dy=".3em"
+                    className="cts-svg-text"
+                    fontSize={32}
+                  >
+                    {dataList.numerology_indices.link_connection.number}
+                  </text>
+                </svg>
+              }
               <Tooltip title="How well the long-term path matches current core strengths → showing how sustainable the chosen trading style is.">
                 <p className="first-title">PPAI</p>
               </Tooltip>
-              {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)}>{dataList.numerology_indices.link_connection.number}</span>}
             </div>
             <div className="avg-item">
-              {dataList && <svg viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)} className="cts-svg-hover">
-                <circle
-                  cx={75}
-                  cy={75}
-                  r={74}
-                  stroke="currentColor"
-                  fill="none"
-                  strokeWidth={2}
-                />
-              </svg>}
+              {dataList &&
+                <svg
+                  viewBox="0 0 150 150"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)}
+                  className="cts-svg-hover"
+                >
+                  <circle
+                    cx={75}
+                    cy={75}
+                    r={74}
+                    stroke="currentColor"
+                    fill="transparent"
+                    strokeWidth={2}
+                  />
+                  <text
+                    x="50%"
+                    y="54%"
+                    textAnchor="middle"
+                    dy=".3em"
+                    className="cts-svg-text"
+                    fontSize={32}
+                  >
+                    {dataList.numerology_indices.life_purpose.number}
+                  </text>
+                </svg>
+              }
               <Tooltip title="Core trading abilities and style → showing where the trader has the strongest edge.">
                 <p className="first-title">SPI</p>
               </Tooltip>
-              {dataList && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)}>{dataList.numerology_indices.life_purpose.number}</span>}
             </div>
           </div>
           <div className="curve-item">
@@ -189,49 +238,97 @@ export default function SvgExample(props: SvgExampleProp) {
         </div>
         <div className="third-circle">
           <div className="wrap-circle !cursor-pointer">
-            {dataList && <svg className="cts-svg-hover" viewBox="0 0 150 150" onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}>
-              <circle
-                cx={75}
-                cy={75}
-                r={74}
-                stroke="currentColor"
-                fill="none"
-                strokeWidth={2}
-              />
-            </svg>}
-            {dataList && <p onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}>{dataList.numerology_indices.birth_day.number}</p>}
+            {dataList &&
+              <svg
+                viewBox="0 0 150 150"
+                style={{ cursor: 'pointer' }}
+                onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}
+                className="cts-svg-hover"
+              >
+                <circle
+                  cx={75}
+                  cy={75}
+                  r={74}
+                  stroke="currentColor"
+                  fill="transparent"
+                  strokeWidth={2}
+                />
+                <text
+                  x="50%"
+                  y="54%"
+                  textAnchor="middle"
+                  dy=".3em"
+                  className="cts-svg-text"
+                  fontSize={32}
+                >
+                  {dataList.numerology_indices.birth_day.number}
+                </text>
+              </svg>
+            }
             <Tooltip title="Natural trading edge (sharpness, intuition, reaction speed)">
               <span className="first-title">NEI</span>
             </Tooltip>
           </div>
           <div className="wrap-circle">
-            {dataList && <svg className="cts-svg-hover" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}>
-              <circle
-                cx={75}
-                cy={75}
-                r={74}
-                stroke="currentColor"
-                fill="none"
-                strokeWidth={2}
-              />
-            </svg>}
-            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}>{dataList.numerology_indices.soul.number}</p>}
+            {dataList &&
+              <svg
+                viewBox="0 0 150 150"
+                style={{ cursor: 'pointer' }}
+                onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}
+                className="cts-svg-hover"
+              >
+                <circle
+                  cx={75}
+                  cy={75}
+                  r={74}
+                  stroke="currentColor"
+                  fill="transparent"
+                  strokeWidth={2}
+                />
+                <text
+                  x="50%"
+                  y="54%"
+                  textAnchor="middle"
+                  dy=".3em"
+                  className="cts-svg-text"
+                  fontSize={32}
+                >
+                  {dataList.numerology_indices.soul.number}
+                </text>
+              </svg>
+            }
             <Tooltip title="Sources of motivation and the level of emotional discipline in trading.">
               <span className="span-nth-second">EDI</span>
             </Tooltip>
           </div>
           <div className="wrap-circle">
-            {dataList && <svg className="cts-svg-hover" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}>
-              <circle
-                cx={75}
-                cy={75}
-                r={74}
-                stroke="currentColor"
-                fill="none"
-                strokeWidth={2}
-              />
-            </svg>}
-            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}>{dataList.numerology_indices.personality.number}</p>}
+            {dataList &&
+              <svg
+                viewBox="0 0 150 150"
+                style={{ cursor: 'pointer' }}
+                onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}
+                className="cts-svg-hover"
+              >
+                <circle
+                  cx={75}
+                  cy={75}
+                  r={74}
+                  stroke="currentColor"
+                  fill="transparent"
+                  strokeWidth={2}
+                />
+                <text
+                  x="50%"
+                  y="54%"
+                  textAnchor="middle"
+                  dy=".3em"
+                  className="cts-svg-text"
+                  fontSize={32}
+                >
+                  {dataList.numerology_indices.personality.number}
+                </text>
+              </svg>
+            }
             <Tooltip title="How a trader is recognized in the market → their style and unique mark.">
               <span className="first-title">MPI</span>
             </Tooltip>
@@ -268,17 +365,33 @@ export default function SvgExample(props: SvgExampleProp) {
             <p>{dataList.numerology_indices.passion[0].number}</p>
           </div>}
           <div className="wrap-circle-img">
-            {dataList && <svg className="cts-svg-hover" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}>
-              <circle
-                cx={75}
-                cy={75}
-                r={74}
-                stroke="currentColor"
-                fill="none"
-                strokeWidth={2}
-              />
-            </svg>}
-            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}>{dataList.numerology_indices.soul_personality_link.number}</p>}
+            {dataList &&
+              <svg
+                viewBox="0 0 150 150"
+                style={{ cursor: 'pointer' }}
+                onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}
+                className="cts-svg-hover"
+              >
+                <circle
+                  cx={75}
+                  cy={75}
+                  r={74}
+                  stroke="currentColor"
+                  fill="transparent"
+                  strokeWidth={2}
+                />
+                <text
+                  x="50%"
+                  y="54%"
+                  textAnchor="middle"
+                  dy=".3em"
+                  className="cts-svg-text"
+                  fontSize={32}
+                >
+                  {dataList.numerology_indices.soul_personality_link.number}
+                </text>
+              </svg>
+            }
             <Tooltip title="The consistency between what one wants inside and what is shown outside in trading decisions → reducing inner conflict and increasing coherence.">
               <span className="first-title">IOCI</span>
             </Tooltip>
@@ -287,17 +400,33 @@ export default function SvgExample(props: SvgExampleProp) {
         <div className="fifth-circle">
           <p className="line" />
           <div className="wrap-circle-img">
-            {dataList && <svg className="cts-svg-hover" viewBox="0 0 150 150" style={{ cursor: 'pointer' }} onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}>
-              <circle
-                cx={75}
-                cy={75}
-                r={74}
-                stroke="currentColor"
-                fill="none"
-                strokeWidth={2}
-              />
-            </svg>}
-            {dataList && <p style={{ cursor: 'pointer' }} onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}>{dataList.numerology_indices.subconscious_strength.number}</p>}
+            {dataList &&
+              <svg
+                viewBox="0 0 150 150"
+                style={{ cursor: 'pointer' }}
+                onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}
+                className="cts-svg-hover"
+              >
+                <circle
+                  cx={75}
+                  cy={75}
+                  r={74}
+                  stroke="currentColor"
+                  fill="transparent"
+                  strokeWidth={2}
+                />
+                <text
+                  x="50%"
+                  y="54%"
+                  textAnchor="middle"
+                  dy=".3em"
+                  className="cts-svg-text"
+                  fontSize={32}
+                >
+                  {dataList.numerology_indices.subconscious_strength.number}
+                </text>
+              </svg>
+            }
             <Tooltip title="The stability of unconscious reactions under market reversals or high pressure (the ability not to break discipline in a sudden reflex).">
               <span className="first-title">SSI</span>
             </Tooltip>
@@ -327,43 +456,43 @@ export default function SvgExample(props: SvgExampleProp) {
             <div className="wrap-nuts">
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">0</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">0</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">1</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">1</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">2</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">2</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">3</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">3</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">4</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">4</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">5</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">5</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">6</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">6</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">7</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">7</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">8</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">8</span>}
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-svg-hover">9</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">9</span>}
               </div>
             </div>
           </div>
