@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import { TimePicker } from 'antd';
+import { Modal, TimePicker } from 'antd';
 import { useParams } from 'react-router-dom';
 import { RuleSettings } from '../types';
 import { mixGetV1, mixPostV1 } from 'services/mixin';
@@ -217,34 +217,12 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
       {preTradePlan && preTradePlan.length > 0 && <div>
         <strong>Pre-Trade Plan Save History</strong>
-        {preTradePlan.slice(0, 4).map((item: PreTradePlan) => (
-          <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry">
-            <div className="flex items-center gap-1.5">
-              <p className="m-0 h-[20px]">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-              <p className="m-0 h-[20px]">.</p>
-              <p className="m-0 h-[20px]">RR &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
-            </div>
-            <div className="flex items-center gap-1.5 content">
-              <p className="m-0 text-[13px] h-[20px] text-gray">
-                Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
-              </p>
-              <p className="m-0 text-[13px] h-[20px] text-gray">.</p>
-              <p className="m-0 text-[13px] h-[20px] text-gray">Mood: {item.condition.mood}</p>
-            </div>
-            <div className="flex items-center gap-1.5 content">
-              <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1">
-                <span>Windows:</span>
-                <p className="flex flex-col">
-                  {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
-                    <span key={index}>
-                      {window.label} {window.start}-{window.end}
-                    </span>
-                  ))}
-                </p>
-              </p>
-            </div>
-          </div>
-        ))}
+        <div className="flex flex-wrap -m-2">
+          {preTradePlan.slice(0, 4).map((item: PreTradePlan) => (
+            <DetailsPlans key={item.id} item={item} />
+          ))}
+        </div>
+        
         {preTradePlan.length > 4 && (
           <button
             onClick={() => setIsDialogOpen(true)}
@@ -287,4 +265,79 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       </div>}
     </div>
   );
+}
+
+const DetailsPlans = ({ item }: { item: PreTradePlan }) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  function formatTo12Hour(timeString: string): string {
+    return dayjs(timeString).format("h:mm:ss A");
+  }
+
+  return (
+    <div key={item.id} className="flex p-2 mt-2 cts-pre-entry w-1/2" onClick={() => setIsModalOpen(true)}>
+      <Modal
+        title="Pre-Trade Plan Details"
+        open={isModalOpen}
+        onCancel={() => setIsModalOpen(false)}
+        footer={null}
+        afterOpenChange={(open) => {
+          if (!open) setIsModalOpen(false);
+        }}
+        // Prevent click bubbling from modal content to parent div
+        modalRender={modal => (
+          <div onClick={e => e.stopPropagation()}>{modal}</div>
+        )}
+      >
+        <div className="flex flex-col gap-2">
+          <div className='w-full flex flex-row justify-center items-center'>
+            <p className='w-1/2 !mb-0'><strong>Submitted At:</strong> {formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+            <p className='w-1/2 !mb-0'><strong>Mood:</strong> {item.condition.mood}</p>
+          </div>
+          <div className='w-full flex flex-row justify-center items-center'>
+            <p className='w-1/2 !mb-0'><strong>Planned Trades:</strong> {item.condition.plannedTrades || item.condition.lots || 'N/A'}</p>
+            <p className='w-1/2 !mb-0'><strong>RR Target:</strong> {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+          </div>
+          
+          <div>
+            <strong>Planned Windows:</strong>
+            <ul>
+              {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
+                <li key={index}>
+                  {window.label} {window.start}-{window.end}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {item.condition.notes && <p><strong>Notes:</strong> {item.condition.notes}</p>}
+        </div>
+      </Modal>
+      <div className="flex flex-row items-between gap-1.5 w-full">
+          <div className="flex flex-col items-start gap-1.5 w-1/2">
+            <p className="m-0 h-[20px]">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+            <p className="m-0 h-[20px]">Minimum RR Target &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+          </div>
+          <div className="flex flex-col items-end gap-1.5 w-1/2">
+            <div className="flex flex-row items-center gap-1.5 content">
+              <p className="m-0 text-[13px] h-[20px] text-gray">
+                Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+              </p>
+              <p className="m-0 text-[13px] h-[20px] text-gray">Mood: {item.condition.mood}</p>
+            </div>
+          <div className="flex items-center gap-1.5 content">
+            <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1">
+              <span>Windows:</span>
+              <p className="flex flex-col">
+                {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
+                  <span key={index}>
+                    {window.label} {window.start}-{window.end}
+                  </span>
+                ))}
+              </p>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }

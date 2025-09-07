@@ -532,6 +532,19 @@ export default function DailyChecklistHistory() {
 
   useEffect(() => { void fetchApiStatuses(); }, [id]);
 
+  async function reloadChecklist() {
+    setLoading(true);
+    try {
+      await fetchApiStatuses();
+      const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
+      setList(newList);
+    } catch (e) {
+      console.warn(e);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   function getUserDob() {
     const userData = localStorage.getItem('user');
     if (userData) {
@@ -1311,7 +1324,10 @@ export default function DailyChecklistHistory() {
               dateISO={focusDate}
               equity={currentDay?.equityOpen || 10000}
               settings={settings}
-              onSave={saveJournalEntry}
+              onSave={(e) => {
+                saveJournalEntry(e);
+                reloadChecklist();
+              }}
             />
             {preEntry.length > 0 && (
               <div className="mt-3">
