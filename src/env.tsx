@@ -1,5 +1,5 @@
 // export const API_URL = 'https://sanbox-api-sociallistening.buso.asia'
-export const API_URL = 'https://ftmo-real-api.buso.asia';
+export const API_URL = 'https://ftmo-api-dev.buso.asia';
 export const API_URL_3 = 'https://024b6b8b658c.ngrok-free.app';
 export const DOMAIN_API = 'beq.busodevelopers.com'
 export const SITE_ID = 343
