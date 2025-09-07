@@ -70,7 +70,7 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
 
             <div className="grid md:grid-cols-4 gap-3">
                 <NumberField label="Value per 1 point (per lot)" value={valuePerPoint} onChange={setValuePerPoint} step={0.01} />
-                <div className="rounded-xl border border-gray-200 p-3">
+                <div className="rounded-xl border border-gray-200 p-3 whitespace-nowrap">
                     <div className="text-xs text-gray-500">Risk cash if SL hit</div>
                     <div className={`text-lg font-semibold ${riskTooHigh ? 'text-rose-600' : 'text-gray-900'}`}>{cashRisk.toFixed(2)}</div>
                     <div className="text-xs text-gray-500">≈ {riskPct.toFixed(2)}% of equity</div>
