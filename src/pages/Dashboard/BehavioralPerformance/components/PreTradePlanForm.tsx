@@ -20,8 +20,8 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
   const [mood, setMood] = useState(value?.mood || "Calm");
   const [plannedTrades, setPlannedTrades] = useState<number>(value?.plannedTrades ?? 1);
   const [rrTarget, setRrTarget] = useState<number>(value?.rrTarget ?? settings.minRRAllowed);
-  const [expectedHighTime, setExpectedHighTime] = useState<any>(value?.expectedHighTime || "");
-  const [expectedLowTime, setExpectedLowTime] = useState<any>(value?.expectedLowTime || "");
+  const [expectedHighPrice, setExpectedHighPrice] = useState<any>(value?.expectedHighPrice || "");
+  const [expectedLowPrice, setExpectedLowPrice] = useState<any>(value?.expectedLowPrice || "");
   const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>([{ start: "09:00", end: "10:00", label: "Setup A" }]);
   const [notes, setNotes] = useState<string>(value?.notes || "");
   const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([])
@@ -125,8 +125,8 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
         mood,
         plannedTrades,
         plannedWindows,
-        expectedHighTime,
-        expectedLowTime,
+        expectedHighPrice,
+        expectedLowPrice,
         rrTarget,
         notes,
         submittedAt: now
@@ -138,7 +138,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
       getPreEntryData()
 
-      const plan: PreTradePlan = { mood, plannedTrades: Math.max(0, plannedTrades), plannedWindows: plannedWindows.filter(w => w.start && w.end), expectedHighTime, expectedLowTime, rrTarget: Math.max(0, rrTarget), notes, submittedAt: new Date().toISOString() };
+      const plan: PreTradePlan = { mood, plannedTrades: Math.max(0, plannedTrades), plannedWindows: plannedWindows.filter(w => w.start && w.end), expectedHighPrice, expectedLowPrice, rrTarget: Math.max(0, rrTarget), notes, submittedAt: new Date().toISOString() };
       onSave(plan);
     }
   }
@@ -165,24 +165,24 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
       <div className="grid md:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-gray-700">Expected HIGH Time of Day</span>
+          <span className="text-gray-700">Expected HIGH Price of Day</span>
           <input
             type="number"
             min="0"
-            value={expectedHighTime || ''}
-            onChange={(e) => setExpectedHighTime(e.target.value ? parseInt(e.target.value) : null)}
-            placeholder="Enter hours"
+            value={expectedHighPrice || ''}
+            onChange={(e) => setExpectedHighPrice(e.target.value ? parseInt(e.target.value) : null)}
+            placeholder="Enter price"
             className="rounded-md border border-gray-300 px-3 py-2 w-full"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-gray-700">Expected LOW Time of Day</span>
+          <span className="text-gray-700">Expected LOW Price of Day</span>
           <input
             type="number"
             min="0"
-            value={expectedLowTime || ''}
-            onChange={(e) => setExpectedLowTime(e.target.value ? parseInt(e.target.value) : null)}
-            placeholder="Enter hours"
+            value={expectedLowPrice || ''}
+            onChange={(e) => setExpectedLowPrice(e.target.value ? parseInt(e.target.value) : null)}
+            placeholder="Enter price"
             className="rounded-md border border-gray-300 px-3 py-2 w-full"
           />
         </label>
@@ -217,7 +217,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
       {preTradePlan && preTradePlan.length > 0 && <div>
         <strong>Pre-Trade Plan Save History</strong>
-        <div className="flex flex-wrap -m-2">
+        <div className="flex flex-col ">
           {preTradePlan.slice(0, 4).map((item: PreTradePlan) => (
             <DetailsPlans key={item.id} item={item} />
           ))}
@@ -275,7 +275,10 @@ const DetailsPlans = ({ item }: { item: PreTradePlan }) => {
   }
 
   return (
-    <div key={item.id} className="flex p-2 mt-2 cts-pre-entry w-1/2" onClick={() => setIsModalOpen(true)}>
+    <div key={item.id} className="flex p-2 mt-2 cts-pre-entry w-full cursor-pointer " 
+    onClick={() => {
+      setIsModalOpen(true) 
+    }}>
       <Modal
         title="Pre-Trade Plan Details"
         open={isModalOpen}

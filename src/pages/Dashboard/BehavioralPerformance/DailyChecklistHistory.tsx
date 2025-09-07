@@ -1265,8 +1265,11 @@ export default function DailyChecklistHistory() {
             <PreTradePlanForm
               settings={settings}
               value={planForFocus}
-              onSave={(p) => {
+              onSave={async (p) => {
                 setPlans((prev) => ({ ...prev, [focusDate]: p }));
+                await fetchApiStatuses();
+                const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
+                setList(newList);
               }}
             />
           </div>
