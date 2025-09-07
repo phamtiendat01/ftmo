@@ -436,3 +436,13 @@
 .custom-select.ant-select-focused .ant-select-selector {
   border: #E9B460;
 }
+
+.theme-dark{
+  .cts-p-theme-dark{
+    border: 1px solid #E9B460;
+
+    svg{
+      color: #E9B460;
+    }
+  }
+}

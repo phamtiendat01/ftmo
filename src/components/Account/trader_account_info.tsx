@@ -541,8 +541,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             <div className="flex gap-2">
                                 <div className="flex flex-row gap-2 w-full">
                                     <div className="flex w-fit items-center gap-2">
-                                        <p className="m-0 p-2 bg-background-primary rounded-full text-content-secondary w-8 h-8 flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#000000" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"></path></svg>
+                                        <p className="m-0 p-2 bg-background-primary rounded-full text-content-secondary w-8 h-8 flex items-center justify-center cts-p-theme-dark">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"></path></svg>
                                         </p>
                                         {user && user.userName ? (
                                             <span className="text-content-primary text-headings-h6">

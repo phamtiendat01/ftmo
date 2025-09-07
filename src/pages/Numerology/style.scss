@@ -428,7 +428,7 @@
               svg{
                 width: 75px;
                 height: 75px;
-                background-color: #f4f4f4;
+                background-color: transparent;
               }
 
               @media only screen and (max-width: 768px) {
@@ -1918,6 +1918,8 @@
 .cts-svg-hover{
   text{
     font-size: 72px;
+    fill: #000;
+    color: #000;
   }
 
   @media only screen and (max-width: 480px) {
@@ -1937,4 +1939,24 @@
   }
 }
 
+.theme-dark{
+  .cts-svg-hover{
+    text{
+      fill: #e9b460;
+    }
+
+    &:hover{
+      text{
+        fill: #ffffff;
+      }
+    }
+  }
+}
+
+.cts-span-hover{
+  &:hover{
+    background-color: #e9b460!important;
+    color: #ffffff;
+  }
+}
 // clip-path: circle(50% at 50% 50%);
