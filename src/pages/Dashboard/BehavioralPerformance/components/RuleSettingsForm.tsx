@@ -93,7 +93,7 @@ export default function RuleSettingsForm({ value, onChange }: { value: RuleSetti
             <span className="text-gray-700">Allowed sessions</span>
             <button
               onClick={addSession}
-              className="flex items-center gap-1 px-3  py-2 bg-blue-600 text-white !rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm"
+              className="flex items-center gap-1 px-3  py-2  text-white !rounded-lg bg-[#E9B460] hover:bg-[#d1a154] transition-colors duration-200 text-sm"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
