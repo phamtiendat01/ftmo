@@ -12,11 +12,12 @@ import Badge from "./components/Badge";
 import HeaderStat from "./components/HeaderStat";
 import LegacyCard from "./components/LegacyCard";
 import RuleSettingsForm from "./components/RuleSettingsForm";
-import PreTradePlanForm from "./components/PreTradePlanForm";
+import PreTradePlanForm, { DetailsPlans } from "./components/PreTradePlanForm";
 import PreEntryJournalForm from "./components/PreEntryJournalForm";
 import fetchRulesFromBackend from "./components/FetchRulesFromBackend";
 import parseRulesToSettings from "./components/ParseRulesToSettings";
 import saveSettingsToBackend from "./components/SaveSettingsToBackend";
+import dayjs from "dayjs";
 
 type WithClassName = { className?: string };
 const Button: React.FC<PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & WithClassName>> = ({ className = "", children, ...props }) => (
@@ -439,6 +440,7 @@ export default function DailyChecklistHistory() {
 
   const [plans, setPlans] = useState<Record<string, PreTradePlan | undefined>>({});
   const planForFocus = plans[focusDate];
+  const [preTradePlan, setPreTradePlan] = useState<any[]>([]);
 
   const [apiRuleDefaults, setApiRuleDefaults] = useState<Record<string, RuleCheck>>({});
   const [apiRuleByDate, setApiRuleByDate] = useState<Record<string, Record<string, RuleCheck>>>({});
@@ -525,6 +527,7 @@ export default function DailyChecklistHistory() {
   /* ---------- Data loaders ---------- */
   useEffect(() => {
     setLoading(true);
+    
     loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
       .then(setList)
       .finally(() => setLoading(false));
@@ -536,6 +539,7 @@ export default function DailyChecklistHistory() {
     setLoading(true);
     try {
       await fetchApiStatuses();
+      
       const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
       setList(newList);
     } catch (e) {
@@ -544,6 +548,36 @@ export default function DailyChecklistHistory() {
       setLoading(false);
     }
   }
+
+  function formatTo12Hour(timeString: string): string {
+    return dayjs(timeString).format("h:mm:ss A");
+  }
+
+  const getPreTradePlan = async () => {
+    try {
+      const response = await fetch(
+        `${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=10&page=1`
+      );
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      const responseData = await response.json();
+
+      let preTradePlanData: PreTradePlan[] = [];
+      if (responseData && typeof responseData === 'object' && Array.isArray(responseData.data?.data)) {
+        preTradePlanData = responseData.data.data;
+      } else {
+        console.warn('Dữ liệu pre-trade plan từ API không phải mảng:', responseData);
+        setPreTradePlan([]);
+        return;
+      }
+
+      setPreTradePlan(preTradePlanData);
+    } catch (error) {
+      console.error('Error fetching pre-trade plan:', error);
+      setPreTradePlan([]);
+    }
+  };
 
   function getUserDob() {
     const userData = localStorage.getItem('user');
@@ -617,7 +651,7 @@ export default function DailyChecklistHistory() {
   async function fetchApiStatuses() {
     try {
       const base = `/api/v1/trade-rules?account_number=${id}`;
-
+      await getPreTradePlan();
       // 1) Mặc định not_executed
       const notExecRes = await mixGetV1(`${base}&status=not_executed`);
       const notExecArr: APIRule[] = (notExecRes?.data ?? []) as APIRule[];
@@ -893,7 +927,7 @@ export default function DailyChecklistHistory() {
   const handleDownloadPdf = () => {
     setIsDown(true);
     const element = printRef.current;
-    const options = { filename: "checklist-history.pdf", overrideWidth: 1200 };
+    const options = { filename: "checklist-history.pdf", overrideWidth: 1500 };
     if (!element) return;
     domToPdf(element, options, () => setIsDown(false));
   };
@@ -1006,8 +1040,8 @@ export default function DailyChecklistHistory() {
               {today}
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <Badge tone="neutral">
+          <div className="flex items-center gap-3 whitespace-nowrap">
+            <Badge tone="neutral"  >
               Compliance Today: {(daily.compliance * 100).toFixed(0)}%
             </Badge>
             <button
@@ -1208,9 +1242,9 @@ export default function DailyChecklistHistory() {
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                 </svg>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
+              <div className="max-w-xs">
+                <div className="flex items-center gap-2 w-fit">
+                  <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">
                     Pre-Trade Plan
                   </h2>
                   <svg
@@ -1220,9 +1254,9 @@ export default function DailyChecklistHistory() {
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     className="lucide lucide-help-circle w-4 h-4 text-gray-400"
                   >
                     <circle cx="12" cy="12" r="10"></circle>
@@ -1272,6 +1306,54 @@ export default function DailyChecklistHistory() {
                 setList(newList);
               }}
             />
+            {preTradePlan && preTradePlan.length > 0 && <div>
+                <strong className="whitespace-nowrap">Pre-Trade Plan Save History</strong>
+                <div className="flex flex-col ">
+                  {preTradePlan.slice(0, 4).map((item:any) => (
+                    <DetailsPlans key={item.id} item={item} />
+                  ))}
+                </div>
+                
+                {preTradePlan.length > 4 && (
+                  <button
+                    onClick={() => setIsDialogOpen(true)}
+                    style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
+                  >
+                    See All
+                  </button>
+                )}
+                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+                  <h2>All Pre-Trade Plans</h2>
+                  {preTradePlan.map((item: any) => (
+                    <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+                        <p className="m-0 h-[20px] whitespace-nowrap">.</p>
+                        <p className="m-0 h-[20px] whitespace-nowrap">RR &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 content">
+                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
+                          Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                        </p>
+                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
+                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 content">
+                        <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
+                          <span>Windows:</span>
+                          <p className="flex flex-col whitespace-nowrap">
+                            {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
+                              <span key={index} className="whitespace-nowrap">
+                                {window.label} {window.start}-{window.end}
+                              </span>
+                            ))}
+                          </p>
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </Dialog>
+              </div>}
           </div>
         ) : null}
       </div>
@@ -1354,32 +1436,32 @@ export default function DailyChecklistHistory() {
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <div className="text-sm text-gray-700">
-                              <span className="font-medium">
+                              <span className="font-medium whitespace-nowrap">
                                 {new Date(j.createdAt).toLocaleTimeString()} •
                                 Mood:
                               </span>{" "}
                               {j.mood}
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">
+                            <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
                               {j.conditions}
                             </div>
-                            <div className="text-xs text-gray-700 mt-2">
-                              Entry <span className="font-mono">{j.entry}</span>{" "}
-                              • SL <span className="font-mono">{j.sl}</span> •
-                              Lots <span className="font-mono">{j.lots}</span> •
-                              RR <span className="font-mono">{j.rr}</span>
+                            <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
+                              Entry <span className="font-mono whitespace-nowrap">{j.entry}</span>{" "}
+                              • SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
+                              Lots <span className="font-mono whitespace-nowrap">{j.lots}</span> •
+                              RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
                             </div>
-                            <div className="text-xs text-gray-700">
+                            <div className="text-xs text-gray-700 whitespace-nowrap">
                               Risk≈{" "}
-                              <span className="font-mono">
+                              <span className="font-mono whitespace-nowrap">
                                 {(j.riskCash ?? 0).toFixed(2)}
                               </span>{" "}
                               ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
-                              <span className="font-mono">
+                              <span className="font-mono whitespace-nowrap">
                                 {(j.profitAtTP ?? 0).toFixed(2)}
                               </span>{" "}
                               • SL P/L≈{" "}
-                              <span className="font-mono">
+                              <span className="font-mono whitespace-nowrap">
                                 {(j.lossAtSL ?? 0).toFixed(2)}
                               </span>
                             </div>
@@ -1429,34 +1511,34 @@ export default function DailyChecklistHistory() {
                         <CardContent>
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <div className="text-sm text-gray-700">
-                                <span className="font-medium">
+                              <div className="text-sm text-gray-700 whitespace-nowrap">
+                                <span className="font-medium whitespace-nowrap">
                                   {new Date(j.createdAt).toLocaleTimeString()} •
                                   Mood:
                                 </span>{" "}
                                 {j.mood}
                               </div>
-                              <div className="text-xs text-gray-500 mt-1">
+                              <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
                                 {j.conditions}
                               </div>
-                              <div className="text-xs text-gray-700 mt-2">
+                              <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
                                 Entry{" "}
-                                <span className="font-mono">{j.entry}</span> •
-                                SL <span className="font-mono">{j.sl}</span> •
-                                Lots <span className="font-mono">{j.lots}</span>{" "}
-                                • RR <span className="font-mono">{j.rr}</span>
+                                <span className="font-mono whitespace-nowrap">{j.entry}</span> •
+                                SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
+                                Lots <span className="font-mono whitespace-nowrap">{j.lots}</span>{" "}
+                                • RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
                               </div>
-                              <div className="text-xs text-gray-700">
+                              <div className="text-xs text-gray-700 whitespace-nowrap">
                                 Risk≈{" "}
-                                <span className="font-mono">
+                                <span className="font-mono whitespace-nowrap">
                                   {(j.riskCash ?? 0).toFixed(2)}
                                 </span>{" "}
                                 ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
-                                <span className="font-mono">
+                                <span className="font-mono whitespace-nowrap">
                                   {(j.profitAtTP ?? 0).toFixed(2)}
                                 </span>{" "}
                                 • SL P/L≈{" "}
-                                <span className="font-mono">
+                                <span className="font-mono whitespace-nowrap">
                                   {(j.lossAtSL ?? 0).toFixed(2)}
                                 </span>
                               </div>
@@ -1554,12 +1636,6 @@ export default function DailyChecklistHistory() {
                           {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
                         </span>
                       </div>
-                      <Button
-                        onClick={() => setIsDetailDialogOpen(false)}
-                        className="mt-4"
-                      >
-                        Back
-                      </Button>
                     </div>
                   )}
                 </Dialog>
@@ -1786,7 +1862,7 @@ export default function DailyChecklistHistory() {
                     `}
                 >
                   <div className="min-w-0">
-                    <div className="font-medium text-gray-900 truncate">
+                    <div className="font-medium text-gray-900 whitespace-nowrap">
                       {rc.title}
                     </div>
                     {rc.notes && (
@@ -1806,10 +1882,10 @@ export default function DailyChecklistHistory() {
                     <span
                       className={
                         rc.status === "passed"
-                          ? "px-2 py-1 bg-green-100 text-green-800 text-xs sm:text-xs font-medium rounded-full"
+                          ? "px-2 py-1 whitespace-nowrap bg-green-100 text-green-800 text-xs sm:text-xs font-medium rounded-full"
                           : rc.status === "failed"
-                          ? "px-2 py-1 bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
-                          : "px-2 py-1 bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
+                          ? "px-2 py-1 whitespace-nowrap bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
+                          : "px-2 py-1 whitespace-nowrap bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
                       }
                     >
                       {rc.status === "passed"
