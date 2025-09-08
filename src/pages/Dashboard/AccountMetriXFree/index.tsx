@@ -888,6 +888,7 @@ const AccountLiveMetriX: React.FC = () => {
               )
             }
 
+
             <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
               <div className="_liveMetrixActions_1na7g_66 mb-3">
                 <div className="mr-2 flex items-center justify-between md:mr-0">
@@ -1096,6 +1097,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
               </div>
+
               <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
                 <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
                   <div className="_mainSectionContainer_1aplf_56">
@@ -1103,6 +1105,18 @@ const AccountLiveMetriX: React.FC = () => {
                     <div></div>
                   </div>
                 </div>
+                {(!listData2 || isNaN(listData2.balance) || isNaN(Number(listData2.profit)) || isNaN(Number(listData2.equity))) && (
+                  <div className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-yellow-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 17C11.45 17 11 16.55 11 16C11 15.45 11.45 15 12 15C12.55 15 13 15.45 13 16C13 16.55 12.55 17 12 17ZM13 12H11V7H13V12Z" fill="currentColor" />
+                      </svg>
+                      <span className="text-sm sm:text-base text-yellow-700">
+                        Please upload history data or install Lumir data sync bot.
+                      </span>
+                    </div>
+                  </div>
+                )}
                 <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
                   <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                 </div>
@@ -1131,8 +1145,11 @@ const AccountLiveMetriX: React.FC = () => {
                         </Tooltip>
                       </div>
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
-                      </div>
+                        {listData2 && !isNaN(listData2.balance) ? (
+                          <span>${Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        ) : (
+                          <span>No Data</span>
+                        )}                      </div>
                     </div>
                     <div data-testid="equity-card" className="flex-grow">
                       <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
@@ -1157,7 +1174,13 @@ const AccountLiveMetriX: React.FC = () => {
                         </Tooltip>
                       </div>
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && !isNaN(Number(listData2.profit)) && Number(listData2.profit) < 0 ? '#FD3647' : '' }}>
+                          {listData2 && !isNaN(Number(listData2.equity)) ? (
+                            <span>${Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          ) : (
+                            <span>No Data</span>
+                          )}
+                        </span>
                       </div>
                     </div>
                     <div data-testid="todays-profit-card" className="flex-grow">
@@ -1184,7 +1207,16 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
 
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && !isNaN(Number(listData2.profit)) && Number(listData2.profit) < 0 ? '#FD3647' : '' }}>
+                          {listData2 && !isNaN(Number(listData2.profit)) ? (
+                            <span>
+                              {Number(listData2.profit) < 0 && '-'}
+                              ${Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </span>
+                          ) : (
+                            <span>No Data</span>
+                          )}
+                        </span>
                       </div>
                     </div>
                   </div>
