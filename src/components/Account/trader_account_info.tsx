@@ -860,7 +860,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                   {listData2 && listData2?.equity_analysis?.final_balanc && <div
+                                   {listData2 && listData2?.today_balance && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
                                                 ${ listData2?.today_balance ? Number(listData2?.today_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
@@ -873,7 +873,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         {listData2 && <span>{listData2.today_balance ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency : 0}</span>}
                                     </div>}
 
-                                    {listData2 && !listData2?.equity_analysis?.final_balanc && <div
+                                    {listData2 && !listData2?.today_balance && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
@@ -916,8 +916,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData?.positions.length > 0 && <span>{Number(listData?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
-                                        {!listData?.positions.length && <span>No result</span>}
+                                        {listData2?.positions.length > 0 && <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
+                                        {!listData2?.positions.length && <span>No result</span>}
                                     </div>
                                 </div>
                             </div>
