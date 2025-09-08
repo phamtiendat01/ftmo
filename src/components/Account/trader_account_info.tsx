@@ -74,6 +74,7 @@ interface listDataProp {
 interface listData2Prop {
     net_profit_today: string
     start_time: string
+    equity_analysis: any
 }
 
 const AccountDetail: React.FC<AccountInfoProps> = ({
@@ -132,6 +133,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const getData = async () => {
         const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
         const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
+
+        console.log(res)
+        console.log(res3)
         // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
         if (res.status && res3.success) {
@@ -666,7 +670,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <div className="mt-3">
                             <div className="flex flex-wrap items-center gap-3 text-body-medium sm:gap-8">
                                 <div className="flex">
-                                    <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
+                                    <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
                                 <div className="flex"><span className="text-content-tertiary">Start:</span>
                                     {listData2 && (
@@ -856,19 +860,26 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                    <div
+                                   {listData2 && listData2?.equity_analysis?.final_balanc && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.equity) > 0
+                                                ${ listData2?.equity_analysis?.final_balance ? Number(listData2?.equity_analysis?.final_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData?.equity) < 0
-                                                    ? 'text-functional-danger bg-symbol-badge-danger-opacity'
-                                                    : 'text-functional-warning bg-symbol-badge-warning-opacity'
+                                                : Number(listData2?.equity_analysis?.final_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
+                                                : 'text-functional-success bg-symbol-badge-success-opacity'
                                             }`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData && <span>{Number(listData.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
-                                    </div>
+                                        {listData2 && <span>{listData2.equity_analysis.final_balance ? Number(listData2.equity_analysis.final_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency : 0}</span>}
+                                    </div>}
+
+                                    {listData2 && !listData2?.equity_analysis?.final_balanc && <div
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
+                                        data-sentry-component="BalanceNumber"
+                                        data-sentry-source-file="BalanceNumber.tsx"
+                                    >
+                                        {listData2 && <span>No result</span>}
+                                    </div> }
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
@@ -896,9 +907,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.profit) > 0
+                                                ${Number(listData2?.net_profit_today) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData?.profit) < 0
+                                                : Number(listData2?.net_profit_today) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}

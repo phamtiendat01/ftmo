@@ -290,6 +290,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [isShowLine, setShowLine] = useState(true);
   const [listData, setListData] = useState<ListDataProps>()
   const [listData2, setListData2] = useState<listDataProps2>()
+  const [listData3, setListData3] = useState<any>()
   const [countSecond, setCountSecond] = useState<number>(11)
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
@@ -384,8 +385,26 @@ const AccountLiveMetriX: React.FC = () => {
     const res2 = await mixGetV1(`/api/v1/live-trading?account_number=${id}`)
 
     if (res2.status) {
-      console.log(res2)
       setListData2(res2.data)
+
+      if (res2.data.length > 0) {
+        const dataHandled = res2?.data?.map((item: any) => ({
+          account_number: item.account_number,
+          balance: item.balancebalance,
+          created_at: item.created_at,
+          equity: item.equity,
+          id: item.id,
+          order: item.order,
+          order_id: item.order_id,
+          position: JSON.parse(item.position),
+          position_id: item.position_id,
+          profit: item.profit,
+          time: item.time,
+          updated_at: item.updated_at
+        }))
+
+        setListData3(dataHandled)
+      }
     }
 
     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
@@ -1131,7 +1150,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </Tooltip>
                       </div>
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-content-primary"><span>${listData2 ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                        <span className="text-buttons-large text-content-primary"><span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                       </div>
                     </div>
                     <div data-testid="equity-card" className="flex-grow">
@@ -1157,7 +1176,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </Tooltip>
                       </div>
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData && Number(listData.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                       </div>
                     </div>
                     <div data-testid="todays-profit-card" className="flex-grow">
@@ -1336,7 +1355,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </thead>
                       <tbody>
 
-                        {listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
+                        {listData3 && listData3.map((item: TransactionItemProps, index: number) => (
                           <TransactionItem data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
                         ))}
 
@@ -1464,7 +1483,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div>
                         <p className="text-sm text-gray-600 whitespace-nowrap">Balance</p>
                         <p className="text-lg font-semibold text-gray-900">
-                          ${listData2?.balance ? Number(listData2.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                          ${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                         </p>
                       </div>
                     </div>
