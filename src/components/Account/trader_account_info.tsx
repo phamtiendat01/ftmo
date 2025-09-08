@@ -372,41 +372,54 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     maxHeight: '90vh',
                 }}
                 title={
-                    <>
-                        <div className="flex items-center justify-between">
-                            <span className="text-lg font-semibold">Import Trade History - {accountId} </span>
-                        </div>
-                    </>
+                    <div className="flex items-center justify-between">
+                        <span className="text-lg font-semibold">
+                            Import Trade History - {accountId}
+                        </span>
+                    </div>
                 }
                 width={600}
                 open={openModal}
                 onOk={() => {
-                    setOpenModal(false);
+                    if (!isImport) setOpenModal(false); // chỉ cho đóng khi chưa import
                 }}
-                confirmLoading={
-                    false // Set to true if you want to show a loading state
-                }
-                onCancel={() => { setOpenModal(false); }}
+                confirmLoading={false}
+                onCancel={() => {
+                    if (!isImport) setOpenModal(false); // chặn đóng khi isImport = true
+                }}
+                closable={!isImport} // ẩn nút X nếu đang import
+                maskClosable={!isImport} // chặn click ra ngoài để đóng modal
+                keyboard={!isImport} // chặn phím ESC
                 footer={[
                     <Button
                         size="large"
                         className="!bg-transparent !text-content-secondary hover:!bg-transparent hover:!text-content-primary"
-                        key="cancel" onClick={() => setOpenModal(false)}>
+                        key="cancel"
+                        onClick={() => {
+                            if (!isImport) setOpenModal(false); // chặn nút Cancel
+                        }}
+                    >
                         Cancel
                     </Button>,
                     <Button
+                        className="relative"
                         key="submit"
                         size="large"
                         type="primary"
-                        style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}
+                        style={{
+                            cursor: isImport ? 'not-allowed' : 'pointer',
+                            pointerEvents: isImport ? 'none' : 'all',
+                            opacity: isImport ? '0.3' : '1',
+                        }}
                         icon={<CloudUploadOutlined />}
                         disabled={!file || !selectModalOption}
                         onClick={() => {
-                            tradeHistoryImport()
+                            tradeHistoryImport();
                         }}
                     >
-                        Import Data
-                    </Button>
+                        <span>Import Data</span>
+                        {isImport && <svg className="w-7 h-7 absolute" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><linearGradient id="a11"><stop offset="0" stop-color="#000000" stop-opacity="0"></stop><stop offset="1" stop-color="#000000"></stop></linearGradient><circle fill="none" stroke="url(#a11)" stroke-width="15" stroke-linecap="round" stroke-dasharray="0 44 0 44 0 44 0 44 0 360" cx="100" cy="100" r="70" transform-origin="center"><animateTransform type="rotate" attributeName="transform" calcMode="discrete" dur="1" values="360;324;288;252;216;180;144;108;72;36" repeatCount="indefinite"></animateTransform></circle></svg>}
+                    </Button>,
                 ]}
             >
                 <div className="flex flex-col overflow-y-auto max-h-[620px]">
@@ -415,7 +428,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         Select Trading Platform
                     </p>
                     <Select
-                        className="w-full mb-3"
+                        className="w-full mb-3 custom-select-2"
                         size="large"
                         placeholder="Select platform"
                         optionFilterProp="label"
