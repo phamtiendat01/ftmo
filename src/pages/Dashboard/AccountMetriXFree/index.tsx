@@ -387,24 +387,22 @@ const AccountLiveMetriX: React.FC = () => {
     if (res2.status) {
       setListData2(res2.data)
 
-      if (res2.data.length > 0) {
-        const dataHandled = res2?.data?.data.map((item: any) => ({
-          account_number: item.account_number,
-          balance: item.balancebalance,
-          created_at: item.created_at,
-          equity: item.equity,
-          id: item.id,
-          order: item.order,
-          order_id: item.order_id,
-          position: JSON.parse(item.position),
-          position_id: item.position_id,
-          profit: item.profit,
-          time: item.time,
-          updated_at: item.updated_at
-        }))
+      const dataHandled = res2?.data?.data?.map((item: any) => ({
+        account_number: item.account_number,
+        balance: item.balancebalance,
+        created_at: item.created_at,
+        equity: item.equity,
+        id: item.id,
+        order: item.order,
+        order_id: item.order_id,
+        position: JSON.parse(item.position),
+        position_id: item.position_id,
+        profit: item.profit,
+        time: item.time,
+        updated_at: item.updated_at
+      }))
 
-        setListData3(dataHandled)
-      }
+      setListData3(dataHandled)
     }
 
     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
