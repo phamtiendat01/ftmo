@@ -57,18 +57,18 @@ const AccountInfoPage: React.FC = () => {
                                     <span className="nav-link__label">Security</span>
                                 </a>
                             </li>
-                            <li className="nav-item">
-                                <a href="/identity" data-notification-target="nav-profile-identity" className="nav-link ">
+                            <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                                <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">LUMIR Identity</span>
                                 </a>
                             </li>
-                            <li className="nav-item">
-                                <a href="/profile/newsletter" className="nav-link ">
+                            <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">Email Newsletters</span>
                                 </a>
                             </li>
-                            <li className="nav-item">
-                                <a href="/profile/ftmo-points" className="nav-link">
+                            <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">LUMIR Points</span>
                                 </a>
                             </li>
@@ -94,21 +94,9 @@ const AccountInfoPage: React.FC = () => {
                                     onChange={(e) => setLanguage(e.target.value)}
                                     value={language}
                                     className="form-select" required>
-                                    <option value="cs">Čeština
-                                    </option>
                                     <option value="en">English
                                     </option>
-                                    <option value="de">Deutsch
-                                    </option>
                                     <option value="vi" style={{ fontFamily: 'Roboto, sans-serif' }}>Tiếng Việt
-                                    </option>
-                                    <option value="fr">Français
-                                    </option>
-                                    <option value="es">Español
-                                    </option>
-                                    <option value="it">Italiano
-                                    </option>
-                                    <option value="pt">Português
                                     </option>
                                 </select>
                                 <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>

@@ -158,6 +158,8 @@ const Dashboard: React.FC = () => {
           }
         }
       }
+
+      window.location.reload();
     } else {
       toast.error('Updated account information failed', {
         position: "top-right",
@@ -248,18 +250,18 @@ const Dashboard: React.FC = () => {
                   <span className="nav-link__label">Security</span>
                 </a>
               </li>
-              <li className="nav-item">
-                <a href="/identity" data-notification-target="nav-profile-identity" className="nav-link ">
+              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                   <span className="nav-link__label">LUMIR Identity</span>
                 </a>
               </li>
-              <li className="nav-item">
-                <a href="/profile/newsletter" className="nav-link ">
+              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                   <span className="nav-link__label">Email Newsletters</span>
                 </a>
               </li>
-              <li className="nav-item">
-                <a href="/profile/ftmo-points" className="nav-link">
+              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                   <span className="nav-link__label">LUMIR Points</span>
                 </a>
               </li>
@@ -279,7 +281,7 @@ const Dashboard: React.FC = () => {
             </div>
             <div className="profile-bio__info-wrap">
               <div className="profile-bio__info-name profile-bio__row mb-2">
-                <span className="profile-bio__row-label">{username}</span>
+                <span className="profile-bio__row-label">{username == 'null null' ? 'Unknown' : username}</span>
                 <i
                   className="fi fi--edit profile-bio__row-icon--md"
                   onClick={handleShowFormEdit}
