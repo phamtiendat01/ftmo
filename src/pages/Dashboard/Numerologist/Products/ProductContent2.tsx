@@ -141,7 +141,7 @@ const ProductContent = ({ data, typeC }: any) => {
 						className={`main-content ${currentIndex === item.id ? 'selected' : ''}`}
 					>
 						<div
-							className="bg-main"
+							className="bg-main py-3"
 							style={{ backgroundImage: `url(${item.banner_image_url})` }}
 						>
 							<CloseOutlined
