@@ -75,6 +75,8 @@ interface listData2Prop {
     net_profit_today: string
     start_time: string
     equity_analysis: any
+    today_balance: number
+    sum_net_profit: number
 }
 
 const AccountDetail: React.FC<AccountInfoProps> = ({
@@ -107,9 +109,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         positions: [],
         alarm: { positions: [], orders: [] },
     })
-    const [listData2, setListData2] = useState<listData2Prop>({
+    const [listData2, setListData2] = useState<any>({
         start_time: "",
-        net_profit_today: ""
+        net_profit_today: "",
     })
     const [countSecond, setCountSecond] = useState<number>(11)
     const [openModal, setOpenModal] = useState(false);
@@ -820,9 +822,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData2?.net_profit_today) > 0
+                                                ${Number(listData2?.sum_net_profit) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.net_profit_today) < 0
+                                                : Number(listData2?.sum_net_profit) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}
@@ -830,8 +832,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
 
-                                        {listData2.net_profit_today && <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
-                                        {!listData2.net_profit_today && <span>No result</span>}
+                                        {listData2.sum_net_profit && <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
+                                        {!listData2.sum_net_profit && <span>No result</span>}
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
@@ -860,15 +862,15 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                    {listData2 && listData2?.equity_analysis?.final_balanc && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${ listData2?.equity_analysis?.final_balance ? Number(listData2?.equity_analysis?.final_balance) > 0
+                                                ${ listData2?.today_balance ? Number(listData2?.today_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.equity_analysis?.final_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
+                                                : Number(listData2?.today_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 : 'text-functional-success bg-symbol-badge-success-opacity'
                                             }`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2 && <span>{listData2.equity_analysis.final_balance ? Number(listData2.equity_analysis.final_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency : 0}</span>}
+                                        {listData2 && <span>{listData2.today_balance ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency : 0}</span>}
                                     </div>}
 
                                     {listData2 && !listData2?.equity_analysis?.final_balanc && <div
@@ -905,9 +907,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData2?.net_profit_today) > 0
+                                                ${Number(listData2?.sum_net_profit) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.net_profit_today) < 0
+                                                : Number(listData2?.sum_net_profit) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}
