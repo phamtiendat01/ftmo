@@ -51,18 +51,18 @@ const AccountSecurityoPage: React.FC = () => {
                                     <span className="nav-link__label">Security</span>
                                 </a>
                             </li>
-                            <li className="nav-item">
-                                <a href="/identity" data-notification-target="nav-profile-identity" className="nav-link ">
+                            <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                                <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">LUMIR Identity</span>
                                 </a>
                             </li>
-                            <li className="nav-item">
-                                <a href="/profile/newsletter" className="nav-link ">
+                            <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">Email Newsletters</span>
                                 </a>
                             </li>
-                            <li className="nav-item">
-                                <a href="/profile/ftmo-points" className="nav-link">
+                            <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">LUMIR Points</span>
                                 </a>
                             </li>
@@ -144,7 +144,7 @@ type TwoFactorAuthProps = {
 
 const TwoFactorAuth: React.FC<TwoFactorAuthProps> = ({ isEnabled, setIsEnabled }) => {
     const [deviceList, setDeviceList] = useState<{ name: string, date: Date }[]>([
-        
+
     ]);
     function addDevice(name: string) {
         const newDevice = { name, date: new Date() };
@@ -392,7 +392,7 @@ const Modal2FAActive: React.FC<Modal2FAActiveProps> = ({ active, setIsActive, ad
             >
                 <div className="w-full mx-auto bg-white shadow-md rounded-md p-3">
                     <p className="text-sm text-gray-600 mb-6">
-                        Quét mã QR để tải ứng dụng xác thực (Authenticator) về điện thoại. Nếu bạn đã có bất kỳ ứng dụng xác thực nào trong điện thoại của mình, bạn không cần phải tải xuống lại. Các mã QR này liên kết với ứng dụng được giới thiệu bởi chúng tôi - Google Authenticator.
+                        Scan the QR code to download the Authenticator app to your phone. If you already have any authenticator app on your phone, you do not need to download it again. These QR codes are linked to the app recommended by us - Google Authenticator.
                     </p>
 
                     <div className="grid grid-cols-2 gap-4 justify-center items-center">
@@ -418,12 +418,12 @@ const Modal2FAActive: React.FC<Modal2FAActiveProps> = ({ active, setIsActive, ad
                     </div>
 
                     <p className="text-sm text-gray-600 mt-6">
-                        Khi bạn đã tải xuống ứng dụng xác thực Authenticator, bạn có thể nhấn nút "Tiến hành kích hoạt" và hệ thống sẽ đăng xuất bạn. Lưu ý rằng bạn chỉ có thể đăng nhập bằng cách liên kết đăng ký của mình với ứng dụng Authenticator và kích hoạt nó.
+                        Once you have downloaded the Authenticator app, you can click the "Proceed to Activate" button and the system will log you out. Please note that you will only be able to log in by linking your registration with the Authenticator app and activating it.
                     </p>
 
                     <div className="mt-6 flex justify-between">
                         <button className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 text-sm font-medium" onClick={handleCancel} disabled={confirmLoading}>
-                            Hủy bỏ
+                            Cancel
                         </button>
                         <F2AAddDevide type='activeF2A' onClick={onClose} disabled={confirmLoading || active}
                             addDevice={(addDivece && addDivece) || (() => { })}
@@ -530,7 +530,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                             {/* Tên thiết bị */}
                             <div>
                                 <label className=" font-semibold mb-1">
-                                    1. Hãy cung cấp tên thiết bị để giúp bạn quản lý các thiết bị OTP của mình.
+                                    1. Please provide a device name to help you manage your OTP devices.
                                 </label>
                                 <input
                                     type="text"
@@ -545,7 +545,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                             {/* Mã QR */}
                             <div>
                                 <label className=" font-semibold mb-2">
-                                    2. Hãy mở ứng dụng và quét mã QR:
+                                    2. Please open the app and scan the QR code:
                                 </label>
                                 <div className="flex items-start gap-4">
                                     <QRCode
@@ -555,12 +555,16 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                                         icon="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
                                     />
                                     <div className="text-sm space-y-1 mt-1">
-                                        <p>Bạn có thể sử dụng một trong các ứng dụng sau:</p>
+                                        <p>
+                                            You can use one of the following apps:
+                                        </p>
                                         <p className="text-blue-400">
                                             FreeOTP • Google Authenticator • Microsoft Authenticator
                                         </p>
-                                        <a href="#" className="text-blue-500 underline block">Không quét được?</a>
-                                        <a href="#" className="text-blue-500 underline block">Khắc phục sự cố</a>
+                                        <a href="#" className="text-blue-500 underline block">Can't scan the code?</a>
+                                        <a href="#" className="text-blue-500 underline block">
+                                            Troubleshooting
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -568,7 +572,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                             {/* Mã OTP */}
                             <div>
                                 <label className=" font-semibold mb-1">
-                                    3. Hãy nhập mã dùng một lần được cung cấp bởi ứng dụng và nhấp vào "Gửi" để hoàn tất
+                                    3. Please enter the one-time code provided by the app and click "Submit" to complete
                                 </label>
                                 <input
                                     type="text"
@@ -586,7 +590,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                                     type="submit"
                                     className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded text-sm"
                                 >
-                                    Gửi
+                                    Send
                                 </button>
                                 <button
                                     type="button"
@@ -600,7 +604,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                                         }
                                     }}
                                 >
-                                    Hủy
+                                    Cancel
                                 </button>
                             </div>
                         </form>
