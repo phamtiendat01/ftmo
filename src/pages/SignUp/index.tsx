@@ -55,7 +55,7 @@ function SignUp() {
 			<div className="fixed inset-0 bg-white/10 -z-10"></div>
 
 			<div className='absolute top-4 left-4 cursor-pointer' onClick={() => navigate('/')}>
-				<img className='w-38 h-16 md:w-48 md:h-26 backdrop-blur-md' src='./images/logo2.png' alt='logo'/>
+				<img className='w-38 h-14 md:w-48 md:h-24 backdrop-blur-md' src='./images/logo2.png' alt='logo'/>
 			</div>
 			<div className='signUp-container'>
 				{activeIndex === 0 ? (
