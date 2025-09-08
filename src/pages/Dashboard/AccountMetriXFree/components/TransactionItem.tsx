@@ -44,9 +44,6 @@ export interface TransactionItemProps {
 const TransactionItem = (props: any) => {
 
   const { data } = props
-
-  console.log(data)
-
   const [getDate, setGetDate] = useState<string>('')
   const [getTime, setGetTime] = useState<string>('')
 
