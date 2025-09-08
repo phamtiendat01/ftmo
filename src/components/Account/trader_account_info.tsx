@@ -133,9 +133,6 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const getData = async () => {
         const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
         const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
-
-        console.log(res)
-        console.log(res3)
         // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
         if (res.status && res3.success) {
