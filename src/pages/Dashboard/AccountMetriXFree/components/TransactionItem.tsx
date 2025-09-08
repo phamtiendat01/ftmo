@@ -44,9 +44,6 @@ export interface TransactionItemProps {
 const TransactionItem = (props: any) => {
 
   const { data } = props
-
-  console.log(data)
-
   const [getDate, setGetDate] = useState<string>('')
   const [getTime, setGetTime] = useState<string>('')
 
@@ -88,7 +85,7 @@ const TransactionItem = (props: any) => {
                     </svg>
                   )
                   : (
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.TradeType === 0 ? 'rotate(90deg)' : '', color: data.TradeType === 0 ? '#03C7B4' : '#FF3648' }}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-[12px] lg:size-[16px]" data-testid="buy-icon" style={{ transform: data.position.side === 'Sell' ? 'rotate(90deg)' : '', color: data.position.side === 'Sell' ? '#FF3648' : '#03C7B4' }}>
                       <path d="M7.02833 2L7.02833 4.83487L17.1558 4.83487L2 20.0014L4.01134 22L19.1671 6.83345L19.1671 16.9823L22 16.9823L22 2L7.02833 2Z" fill="currentColor"></path>
                     </svg>
                   )
@@ -97,7 +94,7 @@ const TransactionItem = (props: any) => {
                 props.platform === 'mt5' ? (
                   <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.position.side === 'Buy' ? '#03C7B4' : '#FF3648' }}>{data.position.side}</span>
                 ) : (
-                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.TradeType == 0 ? '#03C7B4' : '#FF3648' }}>{data.TradeType == 0 ? 'Buy' : data.TradeType == 1 ? 'Sell' : ""}</span>
+                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: data.position.side === 'Buy' ? '#03C7B4' : '#FF3648' }}>{data.position.side}</span>
                 )
               }
 
@@ -111,11 +108,13 @@ const TransactionItem = (props: any) => {
               props.platform === 'mt5' ? (
                 <span>
                   {
-                    dayjs(data.open_time?.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3')).format('DD MMM YYYY HH:mm:ss')
+                    dayjs(data.time?.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3')).format('DD MMM YYYY HH:mm:ss')
                   }
                 </span>
               ) : (
-                <span>{getDate} {getTime}</span>
+                <span>{
+                    dayjs(data.time?.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3')).format('DD MMM YYYY HH:mm:ss')
+                  }</span>
               )
             }
           </div>
@@ -127,7 +126,7 @@ const TransactionItem = (props: any) => {
               props.platform === 'mt5' ? (
                 data.position.volume_units?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
               ) : (
-                data.VolumeInUnits.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
+                data.position.volume_units?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
               )
             }
           </div>
@@ -141,7 +140,7 @@ const TransactionItem = (props: any) => {
                 </span>
               ) : (
                 <span className="text-labels-medium text-content-primary">
-                  {data.SymbolCode}
+                  {data.position.symbol?.toUpperCase() || data.SymbolName}
                 </span>
               )
             }
@@ -157,9 +156,10 @@ const TransactionItem = (props: any) => {
                     {typeof data.position.profit === 'number' ? Math.abs(data.position.profit).toFixed(2) : '-'}
                   </span>
                 ) : (
-                  <span
-                    className={`text-${data.NetProfit < 0 ? 'functional-danger' : 'functional-success'}`}
-                  >{data.NetProfit < 0 && '-'}${Math.abs(Number(data.NetProfit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className={`${typeof data.position.profit === 'number' && data.position.profit < 0 ? 'text-functional-danger' : 'text-functional-success'}`}>
+                    {`${typeof data.position.profit === 'number' && data.position.profit < 0 ? '-' : ''}`}
+                    {typeof data.position.profit === 'number' ? Math.abs(data.position.profit).toFixed(2) : '-'}
+                  </span>
                 )
               }
 
@@ -184,7 +184,8 @@ const TransactionItem = (props: any) => {
                   </span>
                 ) : (
                   <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                    {Math.floor((new Date(data.LastUpdateTime).getTime() - new Date(data.EntryTime).getTime()) / (1000 * 60 * 60 * 24))} days
+                    {/* {Math.floor((new Date(data.LastUpdateTime).getTime() - new Date(data.EntryTime).getTime()) / (1000 * 60 * 60 * 24))} */}
+                    No data
                   </span>
                 )
               }
