@@ -23311,16 +23311,20 @@ select:disabled {
 }
 
 .brand__image {
-    display: block;
-    width: 126px;
-    max-height: 28px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 132px;
+    height: 100%;
+    max-height: 40px;
     flex: 0 0 auto;
     position: relative;
 
     @media screen and (min-width: 991px) {
         img {
             width: auto;
-            height: 28px;
+            height: 40px;
             display: block;
             object-fit: contain
         }

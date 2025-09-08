@@ -330,7 +330,7 @@ const Dashboard: React.FC = () => {
       .then((response) => response.json())
       .then((data) => {
         // Assuming the API returns an array of accounts in data.items
-        const accounts = data.data.items || [];
+        const accounts = data?.data?.items || [];
         setUserLevelAccounts(
           accounts.map((account: any, index: number) => ({
             idAccount: account.id,
@@ -393,6 +393,10 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     getData();
     setLoadings(false);
+    const el = document.querySelector('.page');
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
   }, [currentPage, countUpdate]);
 
   return (
@@ -408,7 +412,7 @@ const Dashboard: React.FC = () => {
         <meta property="og:title" content="Accounts Overview" />
         <meta property="og:description" content="Overview of all accounts" />
       </Helmet>
-      <div className="accounts-overview _tw">
+      <div className="accounts-overview _tw" >
         <nav className="breadcrumb__container">
           <div
             className="breadcrumb__gradient breadcrumb__gradient--left"
@@ -589,7 +593,11 @@ const Dashboard: React.FC = () => {
           total={totalPage}
           align="center"
           pageSize={tradeAccountNumber}
-          onChange={(page) => setCurrentPage(page)}
+          onChange={(page) => {
+            setCurrentPage(page);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+          }}
           showSizeChanger={false}
           showLessItems={true}
           showTitle={false}

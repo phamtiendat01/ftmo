@@ -99,7 +99,11 @@ const NavbarHeader: React.FC = () => {
                 const getUsername = `${user.first_name} ${user.last_name}`
                 const getAvatar = user.last_name?.slice(0, 1)
                 setAvatarLetter(getAvatar)
-                setUsername(getUsername)
+                if (getUsername === 'null null') {
+                    setUsername('Unknown')
+                } else {
+                    setUsername(getUsername)
+                }
                 setEmailUser(user.email)
             } catch (error) {
                 console.error('Lỗi parse JSON:', error)

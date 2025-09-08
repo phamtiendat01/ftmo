@@ -32,12 +32,12 @@ const DetailStar = () => {
 
   return (
     <Layout>
-      <Link to='/numerology' className='back-btn'>
+      <div className="back-btn" onClick={() => window.history.back()}>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
           <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
         </svg>
         <span>Back</span>
-      </Link>
+      </div>
       {data.title && <div className="content">
         <h3>{data.title}</h3>
         <div dangerouslySetInnerHTML={{ __html: data.content }} />

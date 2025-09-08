@@ -1199,6 +1199,14 @@
               }
             }
 
+            .wrap-rectangle-img:hover{
+              background-color: #e9b460;
+
+              div{
+                color: #ffffff;
+              }
+            }
+
             @media only screen and (max-width: 480px) {
               .wrap-rectangle-img{
                 left: 80px;
@@ -1957,6 +1965,22 @@
   &:hover{
     background-color: #e9b460!important;
     color: #ffffff;
+  }
+}
+
+.cts-text-hover-link:hover {
+  color: #e9b460 !important;
+}
+
+.theme-dark{
+  .wrap-rectangle-img:hover{
+    div{
+      color: #ffffff !important;
+    }
+  }
+
+  .cts-text-hover-link:hover {
+    color: #ffffff !important;
   }
 }
 // clip-path: circle(50% at 50% 50%);

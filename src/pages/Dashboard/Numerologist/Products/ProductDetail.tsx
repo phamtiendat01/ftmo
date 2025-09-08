@@ -147,7 +147,10 @@ function ProductDetail() {
                         title={
                             <>
                                 Click The Button Below &amp; Pay Only{" "}
-                                <span className="price-old overlay">$29.99</span>{" "}
+                                <span className="price-old " style={{
+                                    textDecoration: 'line-through',
+                                    textDecorationColor: '#e74c3c',
+                                }}>$29.99</span>{" "}
                                 <span className="price-new">${detailData?.point_price}</span> For Your Personality Decoder Today
                             </>
                         }
