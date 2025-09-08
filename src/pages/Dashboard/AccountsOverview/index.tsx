@@ -330,7 +330,7 @@ const Dashboard: React.FC = () => {
       .then((response) => response.json())
       .then((data) => {
         // Assuming the API returns an array of accounts in data.items
-        const accounts = data.data.items || [];
+        const accounts = data?.data?.items || [];
         setUserLevelAccounts(
           accounts.map((account: any, index: number) => ({
             idAccount: account.id,

@@ -149,6 +149,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 positions: res.data.positions || [],
                 alarm: res.alarm || []
             })
+
             setListData2(res3.data)
         }
     }
@@ -860,9 +861,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                   {listData2 && listData2?.today_balance && <div
+                                    {listData2 && listData2?.today_balance && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${ listData2?.today_balance ? Number(listData2?.today_balance) > 0
+                                                ${listData2?.today_balance ? Number(listData2?.today_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
                                                 : Number(listData2?.today_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 : 'text-functional-success bg-symbol-badge-success-opacity'
@@ -879,7 +880,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
                                         {listData2 && <span>No result</span>}
-                                    </div> }
+                                    </div>}
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
@@ -905,7 +906,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                    <div
+                                    {listData2 && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
                                                 ${Number(listData2?.sum_net_profit) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
@@ -916,9 +917,17 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2?.positions.length > 0 && <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
-                                        {!listData2?.positions.length && <span>No result</span>}
-                                    </div>
+                                        {listData2?.sum_net_profit && (
+                                            <span>
+                                                {Number(listData2?.sum_net_profit).toLocaleString('en-US', {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                }) + " " + currency}
+                                            </span>
+                                        )}
+
+                                        {!listData2?.sum_net_profit && <span>No result</span>}
+                                    </div>}
                                 </div>
                             </div>
                         </div>
