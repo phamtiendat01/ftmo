@@ -830,7 +830,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
 
-                                        <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                        {listData2.net_profit_today && <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
+                                        {!listData2.net_profit_today && <span>No result</span>}
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
