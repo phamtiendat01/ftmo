@@ -11,7 +11,7 @@ import CurrentResults from './components/CurrentResults';
 import { mixGetV1, mixGetV2 } from 'services/mixin';
 import HightChart from './HightChart'
 import TradingJournalItem from './components/TradingJournalItem';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { BaselineChartHandle } from '../AccountMetriXFree/HightChart';
 import { API_URL } from 'env';
@@ -498,10 +498,10 @@ const AccountMetriX: React.FC = () => {
             <span className="actions-bar__label">Live MetriX</span>
           </a>
 
-          <a className="actions-bar__link" href="#">
+          <Link className="actions-bar__link" to='/'>
             <i className="fi fi--dashed-x-square actions-bar__icon"></i>
             <span className="actions-bar__label"> Close account </span>
-          </a>
+          </Link>
         </div>
 
         <div className="row">

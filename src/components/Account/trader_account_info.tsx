@@ -74,6 +74,7 @@ interface listDataProp {
 interface listData2Prop {
     net_profit_today: string
     start_time: string
+    equity_analysis: any
 }
 
 const AccountDetail: React.FC<AccountInfoProps> = ({
@@ -132,6 +133,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const getData = async () => {
         const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
         const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
+
+        console.log(res)
+        console.log(res3)
         // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
         if (res.status && res3.success) {
@@ -372,41 +376,54 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     maxHeight: '90vh',
                 }}
                 title={
-                    <>
-                        <div className="flex items-center justify-between">
-                            <span className="text-lg font-semibold">Import Trade History - {accountId} </span>
-                        </div>
-                    </>
+                    <div className="flex items-center justify-between">
+                        <span className="text-lg font-semibold">
+                            Import Trade History - {accountId}
+                        </span>
+                    </div>
                 }
                 width={600}
                 open={openModal}
                 onOk={() => {
-                    setOpenModal(false);
+                    if (!isImport) setOpenModal(false); // chỉ cho đóng khi chưa import
                 }}
-                confirmLoading={
-                    false // Set to true if you want to show a loading state
-                }
-                onCancel={() => { setOpenModal(false); }}
+                confirmLoading={false}
+                onCancel={() => {
+                    if (!isImport) setOpenModal(false); // chặn đóng khi isImport = true
+                }}
+                closable={!isImport} // ẩn nút X nếu đang import
+                maskClosable={!isImport} // chặn click ra ngoài để đóng modal
+                keyboard={!isImport} // chặn phím ESC
                 footer={[
                     <Button
                         size="large"
                         className="!bg-transparent !text-content-secondary hover:!bg-transparent hover:!text-content-primary"
-                        key="cancel" onClick={() => setOpenModal(false)}>
+                        key="cancel"
+                        onClick={() => {
+                            if (!isImport) setOpenModal(false); // chặn nút Cancel
+                        }}
+                    >
                         Cancel
                     </Button>,
                     <Button
+                        className="relative"
                         key="submit"
                         size="large"
                         type="primary"
-                        style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}
+                        style={{
+                            cursor: isImport ? 'not-allowed' : 'pointer',
+                            pointerEvents: isImport ? 'none' : 'all',
+                            opacity: isImport ? '0.3' : '1',
+                        }}
                         icon={<CloudUploadOutlined />}
                         disabled={!file || !selectModalOption}
                         onClick={() => {
-                            tradeHistoryImport()
+                            tradeHistoryImport();
                         }}
                     >
-                        Import Data
-                    </Button>
+                        <span>Import Data</span>
+                        {isImport && <svg className="w-7 h-7 absolute" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><linearGradient id="a11"><stop offset="0" stop-color="#000000" stop-opacity="0"></stop><stop offset="1" stop-color="#000000"></stop></linearGradient><circle fill="none" stroke="url(#a11)" stroke-width="15" stroke-linecap="round" stroke-dasharray="0 44 0 44 0 44 0 44 0 360" cx="100" cy="100" r="70" transform-origin="center"><animateTransform type="rotate" attributeName="transform" calcMode="discrete" dur="1" values="360;324;288;252;216;180;144;108;72;36" repeatCount="indefinite"></animateTransform></circle></svg>}
+                    </Button>,
                 ]}
             >
                 <div className="flex flex-col overflow-y-auto max-h-[620px]">
@@ -415,7 +432,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         Select Trading Platform
                     </p>
                     <Select
-                        className="w-full mb-3"
+                        className="w-full mb-3 custom-select-2"
                         size="large"
                         placeholder="Select platform"
                         optionFilterProp="label"
@@ -653,7 +670,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <div className="mt-3">
                             <div className="flex flex-wrap items-center gap-3 text-body-medium sm:gap-8">
                                 <div className="flex">
-                                    <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
+                                    <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
                                 <div className="flex"><span className="text-content-tertiary">Start:</span>
                                     {listData2 && (
@@ -843,19 +860,26 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                    <div
+                                   {listData2 && listData2?.equity_analysis?.final_balanc && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.equity) > 0
+                                                ${ listData2?.equity_analysis?.final_balance ? Number(listData2?.equity_analysis?.final_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData?.equity) < 0
-                                                    ? 'text-functional-danger bg-symbol-badge-danger-opacity'
-                                                    : 'text-functional-warning bg-symbol-badge-warning-opacity'
+                                                : Number(listData2?.equity_analysis?.final_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
+                                                : 'text-functional-success bg-symbol-badge-success-opacity'
                                             }`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData && <span>{Number(listData.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
-                                    </div>
+                                        {listData2 && <span>{listData2.equity_analysis.final_balance ? Number(listData2.equity_analysis.final_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency : 0}</span>}
+                                    </div>}
+
+                                    {listData2 && !listData2?.equity_analysis?.final_balanc && <div
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
+                                        data-sentry-component="BalanceNumber"
+                                        data-sentry-source-file="BalanceNumber.tsx"
+                                    >
+                                        {listData2 && <span>No result</span>}
+                                    </div> }
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
@@ -883,9 +907,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData?.profit) > 0
+                                                ${Number(listData2?.net_profit_today) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData?.profit) < 0
+                                                : Number(listData2?.net_profit_today) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}

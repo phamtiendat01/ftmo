@@ -155,7 +155,7 @@ const NavbarHeader: React.FC = () => {
                     </button>
                     <a href="/accounts-overview" className="brand__image ">
                         {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
-                        <img src="/images/logo2.png" style={{ transform: 'scale(8)', width: '100%' }} alt="logo" />
+                        <img src="/images/logo2.png" style={{ maxWidth: '100%', width: '100%', display: 'flex', transform: 'scale(5.1)' }} alt="logo" />
                     </a>
 
                     <div className="navbar__buttons">
