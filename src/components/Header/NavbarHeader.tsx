@@ -149,7 +149,7 @@ const NavbarHeader: React.FC = () => {
         <nav id="top-bar" className="navbar navbar--fixed navbar--main navbar--expand-lg" data-avatar-with-picture="false" style={{ top: 0 }}>
 
             <div className="container">
-                <div className="navbar__content">
+                <div className="navbar__content relative">
                     <button
                         type="button"
                         className={`sidebar-hamburger ${isSidebarShown ? 'sidebar-hamburger--active' : ''}`}
@@ -157,9 +157,9 @@ const NavbarHeader: React.FC = () => {
                     >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
-                    <a href="/accounts-overview" className="brand__image !max-md:hidden">
+                    <a href="/accounts-overview" className="absolute top-[-15px] left-[25px] !max-md:hidden w-38 h-12 md:w-48 md:h-22">
                         {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
-                        <img src="/images/logo2.png" className="max-md:hidden w-12 h-8" alt="logo" />
+                        <img src="/images/logo2.png" className="max-md:hidden" alt="logo" />
                     </a>
 
                     <div className="navbar__buttons">

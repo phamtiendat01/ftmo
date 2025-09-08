@@ -54,8 +54,8 @@ function SignUp() {
 			{/* Video Overlay */}
 			<div className="fixed inset-0 bg-white/10 -z-10"></div>
 
-			<div className='absolute top-4 left-4 cursor-pointer' onClick={() => navigate('/')}>
-				<img className='w-38 h-14 md:w-48 md:h-24 backdrop-blur-md' src='./images/logo2.png' alt='logo'/>
+			<div className='absolute top-4 left-4 cursor-pointer w-38 h-12 md:w-48 md:h-22' onClick={() => navigate('/')}>
+				<img className='' src='./images/logo2.png' alt='logo'/>
 			</div>
 			<div className='signUp-container'>
 				{activeIndex === 0 ? (
