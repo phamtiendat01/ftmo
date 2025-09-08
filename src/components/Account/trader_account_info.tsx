@@ -133,9 +133,6 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const getData = async () => {
         const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
         const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
-
-        console.log(res)
-        console.log(res3)
         // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
         if (res.status && res3.success) {
@@ -833,7 +830,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
 
-                                        <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>
+                                        {listData2.net_profit_today && <span>{Number(listData2?.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
+                                        {!listData2.net_profit_today && <span>No result</span>}
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">

@@ -388,7 +388,7 @@ const AccountLiveMetriX: React.FC = () => {
       setListData2(res2.data)
 
       if (res2.data.length > 0) {
-        const dataHandled = res2?.data?.map((item: any) => ({
+        const dataHandled = res2?.data?.data.map((item: any) => ({
           account_number: item.account_number,
           balance: item.balancebalance,
           created_at: item.created_at,
@@ -1176,7 +1176,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </Tooltip>
                       </div>
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData && Number(listData.profit) < 0 ? '#FD3647' : '' }}><span>${listData2 ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData && Number(listData.today_balance) < 0 ? '#FD3647' : '' }}><span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                       </div>
                     </div>
                     <div data-testid="todays-profit-card" className="flex-grow">
@@ -1203,7 +1203,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
 
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && Number(listData2.profit) < 0 ? '#FD3647' : '' }}><span>{listData2 && Number(listData2.profit) < 0 && '-'}${listData2 ? Number(listData2.profit) >= 0 ? Number(listData2.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData2.profit)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData && Number(listData.net_profit_today) < 0 ? '#FD3647' : '' }}><span>{listData && Number(listData.net_profit_today) < 0 && '-'}${listData ? Number(listData.net_profit_today) >= 0 ? Number(listData.net_profit_today).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(-Number(listData.net_profit_today)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                       </div>
                     </div>
                   </div>
