@@ -68,7 +68,7 @@ const NavbarHeader: React.FC = () => {
     }
 
     useEffect(() => {
-        getNotificationPageUnread(1,10).then((unread) => {
+        getNotificationPageUnread(1, 10).then((unread) => {
             if (unread && typeof unread === 'object' && 'data' in unread && Array.isArray(unread.data)) {
                 setNotificationList(unread.data);
             } else if (Array.isArray(unread)) {
@@ -153,9 +153,9 @@ const NavbarHeader: React.FC = () => {
                     >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
-                    <a href="/accounts-overview" className="brand__image ">
+                    <a href="/accounts-overview" className="brand__image !max-md:hidden">
                         {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
-                        <img src="/images/logo2.png" style={{ transform: 'scale(8)', width: '100%' }} alt="logo" />
+                        <img src="/images/logo2.png" className="max-md:hidden" style={{ transform: 'scale(2)', width: '100%' }} alt="logo" />
                     </a>
 
                     <div className="navbar__buttons">
