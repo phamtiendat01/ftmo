@@ -158,6 +158,8 @@ const Dashboard: React.FC = () => {
           }
         }
       }
+
+      window.location.reload();
     } else {
       toast.error('Updated account information failed', {
         position: "top-right",
@@ -279,7 +281,7 @@ const Dashboard: React.FC = () => {
             </div>
             <div className="profile-bio__info-wrap">
               <div className="profile-bio__info-name profile-bio__row mb-2">
-                <span className="profile-bio__row-label">{username}</span>
+                <span className="profile-bio__row-label">{username == 'null null' ? 'Unknown' : username}</span>
                 <i
                   className="fi fi--edit profile-bio__row-icon--md"
                   onClick={handleShowFormEdit}
