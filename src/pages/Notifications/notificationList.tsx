@@ -16,7 +16,6 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message,
             onClick={
                 async () => {
                     const success = await markAsRead(Number(id));
-                    console.log('Mark as read success:', success);
                     window.open(`/notifications/${id}`, '_self');
                 }}
             className={`notification-box ${isRead ? 'isread' : ''}`} style={{ width: '100%', wordBreak: 'break-word' }}>

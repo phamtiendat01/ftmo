@@ -138,7 +138,7 @@ const ProductContent = ({ data, typeC }: any) => {
 			<div className="main-container">
 				<div className={`header-content flex justify-between px-3 product-header  py-2  ${currentIndex === -1 ? 'hidden' : ''}`}>
 					<div className="flex flex-row justify-start items-center px-3 py-2 gap-4">
-						<div className={ `cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'overview' ? 'active' : ''}`} onClick={() => setTag('overview')
+						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'overview' ? 'active' : ''}`} onClick={() => setTag('overview')
 						}> Overview </div>
 						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'bonuses' ? 'active' : ''}`} onClick={() => setTag('bonuses')
 						}> Bonuses </div>
@@ -147,53 +147,107 @@ const ProductContent = ({ data, typeC }: any) => {
 					</div>
 					<div className="items-center  px-3 py-2" onClick={() => setCurrentIndex(-1)}>
 						<CloseOutlined
-						className="icon-close"
-						onClick={() => setCurrentIndex(-1)}
-					/>
+							className="icon-close"
+							onClick={() => setCurrentIndex(-1)}
+						/>
 					</div>
 				</div>
-				{data.map((item: any) => (
-					<div
-						key={item.id}
-						className={`main-content ${currentIndex === item.id ? 'selected' : ''}`}
-					>
-						
-						
-						<div
-							className="bg-main py-3"
-							style={{ backgroundImage: `url(${item.banner_image_url})` }}
-						>
-							
-							{/* <div className="product-content-header">
+				{
+					tag === 'overview' && detailData && (
+						data.map((item: any) => (
+							<div
+								key={item.id}
+								className={`main-content ${currentIndex === item.id ? 'selected' : ''}`}
+							>
+
+
+								<div
+									className="bg-main py-3"
+									style={{ backgroundImage: `url(${item.banner_image_url})` }}
+								>
+
+									{/* <div className="product-content-header">
 								<span>Over View</span>
 								<CloseOutlined />
 							</div> */}
-							<div className="content py-10 px-8">
-								<h1 className="titlev1 !text-[18px]">{item.title}</h1>
-								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
-								{detailData?.map((item2: any, index: number) => {
-									const replacedDescription = replaceTemplate(item2.description, { name, birtday, email, phone })
+									<div className="content py-10 px-8">
+										<h1 className="titlev1 !text-[18px]">{item.title}</h1>
+										{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
+										{detailData?.map((item2: any, index: number) => {
+											const replacedDescription = replaceTemplate(item2.description, { name, birtday, email, phone })
 
-									return (
-										<div key={index} >
-											{/* <h3>{item2.title}</h3> */}
-											<div className="!text-[14px]" dangerouslySetInnerHTML={{ __html: replacedDescription }} />
-										</div>
-									)
-								})}
-								{/* <div className='contentv1'>{item.subtitle}</div> */}
-								<button className="!py-2 !px-4 !text-[12px] rounded-lg">
-									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
-								</button>
+											return (
+												<div key={index} >
+													{/* <h3>{item2.title}</h3> */}
+													<div className="!text-[14px]" dangerouslySetInnerHTML={{ __html: replacedDescription }} />
+												</div>
+											)
+										})}
+										{/* <div className='contentv1'>{item.subtitle}</div> */}
+										<button className="!py-2 !px-4 !text-[12px] rounded-lg">
+											<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
+										</button>
+									</div>
+
+									<div className="wrap-img">
+										<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
+									</div>
+								</div>
 							</div>
 
-							<div className="wrap-img">
-								<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
+						))
+					)
+				}
+				{
+					tag === 'bonuses' && detailData && (
+						<div className="h-32 flex justify-center items-center">
+							No Bonuses available right now
+						</div>
+					)
+				}
+				{tag === 'detail' && detailData && (
+					data.map((item: any) => (
+						<div
+							key={item.id}
+							className={`main-content ${currentIndex === item.id ? 'selected' : ''}`}
+						>
+
+
+							<div
+								className="bg-main py-3"
+								style={{ backgroundImage: `url(${item.banner_image_url})` }}
+							>
+
+								{/* <div className="product-content-header">
+								<span>Over View</span>
+								<CloseOutlined />
+							</div> */}
+								<div className="content py-10 px-8">
+									<h1 className="titlev1 !text-[18px]">{item.title}</h1>
+									{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
+									{detailData?.map((item2: any, index: number) => {
+										const replacedDescription = replaceTemplate(item2.description, { name, birtday, email, phone })
+
+										return (
+											<div key={index} >
+												{/* <h3>{item2.title}</h3> */}
+												<div className="!text-[14px]" dangerouslySetInnerHTML={{ __html: replacedDescription }} />
+											</div>
+										)
+									})}
+									{/* <div className='contentv1'>{item.subtitle}</div> */}
+									
+								</div>
+
+								<div className="wrap-img">
+									<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
+								</div>
 							</div>
 						</div>
-					</div>
 
-				))}
+					))
+				)
+				}
 			</div>
 		</div>
 	)

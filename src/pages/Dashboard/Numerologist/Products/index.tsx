@@ -11,6 +11,7 @@ import { mixGetV1 } from 'services/mixin';
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
 import { message } from 'antd';
 import { Helmet } from 'react-helmet-async';
+import { getUnreadCount } from 'pages/Notifications/function';
 
 interface productProps {
 	id: number
@@ -38,6 +39,12 @@ function Products() {
 	const [products, setProducts] = useState<productProps[]>([])
 	const [boughtProducts, setBoughtProducts] = useState<productProps[]>([])
 	const [product2, setProducts2] = useState<productProps[]>([])
+	const [notificationCount, setNotificationCount] = useState(0)
+	useEffect(() => {
+		getUnreadCount().then((count) => {
+            setNotificationCount(count);
+        });
+    }, []);
 
 	const getRecommend = async () => {
 		const localData = localStorage.getItem('user')
@@ -110,7 +117,11 @@ function Products() {
 	return (
 		<Layout>
 			<Helmet>
-				<title>Lumir Products</title>
+				<title>
+					{notificationCount === 0
+                        ? ''
+                        : `(${notificationCount}) `}
+					Lumir Products</title>
 				<meta name="description" content="Lumir Products" />
 			</Helmet>
 			<ScrollUnlocker />

@@ -40,6 +40,7 @@ const ProductContent = ({ data, typeC }: any) => {
 				setPhone(test1.phone ? test1.phone : '')
 				setEmail(test1.email ? test1.email : '')
 				setDetailData(JSON.parse(dataSelect))
+				console.log('data' , data)
 			}
 		}
 		setCurrentIndex(index)
@@ -102,8 +103,6 @@ const ProductContent = ({ data, typeC }: any) => {
 			return str
 		}
 	}
-
-	console.log(data)
 
 	return (
 		<div className="product-content">
