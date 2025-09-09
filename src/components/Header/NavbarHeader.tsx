@@ -326,7 +326,7 @@ const NavbarHeader: React.FC = () => {
                                             </div>
                                         </a>
                                     </li>
-                                    <li className="quick-actions__list-item">
+                                    <li className="quick-actions__list-item !opacity-50 pointer-events-none">
                                         <a href="/billing" className="quick-actions__item-link">
                                             <i className="fi fi--primary fi--price-tag quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
@@ -339,7 +339,7 @@ const NavbarHeader: React.FC = () => {
                                             </div>
                                         </a>
                                     </li>
-                                    <li className="quick-actions__list-item">
+                                    <li className="quick-actions__list-item !opacity-50 pointer-events-none">
                                         <a href="#personalizationSettingModal" id="personalizationSettingButton" className="quick-actions__item-link" data-bs-toggle="modal">
                                             <i className="fi fi--primary fi--settings quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
