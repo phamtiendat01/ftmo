@@ -303,8 +303,8 @@ const StepVerification: React.FC<StepVerificationProps> = ({
           <div className="flex-1">
             <Text className="text-white block mb-2 font-medium">
               {selectedDocType === "id_card"
-                ? "Trang có ký (Hộ chiếu)"
-                : "Mặt trước"}
+                ? "Passport"
+                : "Front Side"}
             </Text>
             <Card className="border-dashed !bg-transparent !border-gray-300 overflow-hidden !w-[280px] !h-[180px] flex items-center justify-center p-0 relative">
               {frontCardUploaded && frontPreviewUrl ? (
