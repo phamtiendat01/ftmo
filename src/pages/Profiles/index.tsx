@@ -5,6 +5,7 @@ import { DatePicker } from 'antd';
 import dayjs from 'dayjs'
 import { mixGetV1, mixPostV1, mixPutV1 } from 'services/mixin';
 import { toast } from "react-toastify";
+import IdentityVerification from './IndentifyVerification';
 
 const Dashboard: React.FC = () => {
   const [isModalShown, setModalShown] = useState(false);
@@ -475,6 +476,10 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
 
+          <IdentityVerification 
+            userId={idUser !== null ? idUser : undefined}
+          />
+
           <h6>Contact Information</h6>
           <div className="portlet mt-3 mb-5 pt-0">
             <div className="portlet__body">
@@ -668,7 +673,7 @@ const Dashboard: React.FC = () => {
                   </select>
                   <div className={countryNotice ? 'valid-feedback' : 'invalid-feedback'}>Country cannot empty.</div>
                 </div>
-                <div id="states" className="form-group col-12 col-md-6 mb-4 d-none">
+                {/* <div id="states" className="form-group col-12 col-md-6 mb-4 d-none">
                   <label htmlFor="state" className="form-label">Bang</label>
                   <select id="state" name="state" autoComplete="off" className="form-select  ">
                     <option disabled value="" id="state-placeholder" selected={true}> Vui lòng chọn tiểu bang </option>
@@ -753,8 +758,14 @@ const Dashboard: React.FC = () => {
                     <option className="d-none disabled" value="YT" data-country-id="45"> Yukon </option>
                   </select>
                   <div className="invalid-feedback">Invalid state code for the given country.</div>
+                </div> */}
+                <div className="col-12 col-md-6">
+                  <label htmlFor="zip_code" className="form-label">Postal Code</label>
+                  <input type="text" id="zip_code" name="zip_code" pattern="^(?!\s)[ a-zA-Z0-9\-\._\/]{3,10}(?&lt;!\s)$" className="form-control placeholder:!text-[#7d7d7f]" required={true} value={postalCode} onChange={(e) => setpostalCode(e.target.value)} placeholder='Please fill your postal code' />
+                  <div className={postalNotice ? 'valid-feedback' : 'invalid-feedback'}>Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
                 </div>
               </div>
+              
 
               <div className="mb-3 alert alert--danger alert-au-order d-none">
                 <div className="alert__content">
@@ -771,7 +782,7 @@ const Dashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="row">
+              {/* <div className="row">
                 <div className="col-12 col-md-6 mb-4">
                   <label htmlFor="city" className="form-label">City</label>
                   <input type="text" id="city" name="city" pattern="^[^&lt;&gt;]{1,50}$" className="form-control " required={true} value={city} onChange={(e) => setCity(e.target.value)} placeholder='Please fill your city' />
@@ -782,14 +793,14 @@ const Dashboard: React.FC = () => {
                   <input type="text" id="street" name="street" pattern="^[^&lt;&gt;]{1,100}$" className="form-control " required={true} value={address} onChange={(e) => setAddress(e.target.value)} placeholder='Please fill your address' />
                   <div className={addressNotice ? 'valid-feedback' : 'invalid-feedback'}>Address must be between 1 and 100 characters.</div>
                 </div>
-              </div>
-              <div className="row">
+              </div> */}
+              {/* <div className="row">
                 <div className="col-12 col-md-6">
                   <label htmlFor="zip_code" className="form-label">Postal Code</label>
                   <input type="text" id="zip_code" name="zip_code" pattern="^(?!\s)[ a-zA-Z0-9\-\._\/]{3,10}(?&lt;!\s)$" className="form-control " required={true} value={postalCode} onChange={(e) => setpostalCode(e.target.value)} placeholder='Please fill your postal code' />
                   <div className={postalNotice ? 'valid-feedback' : 'invalid-feedback'}>Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
 
