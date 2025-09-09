@@ -1123,7 +1123,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div></div>
                   </div>
                 </div>
-                {(!listData2 || listData2.data.length == 0) && (
+                {(!listData2 || listData2.data.length === 0) && (listData?.today_balance == null) && (
                   <div 
                    className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center gap-2">
