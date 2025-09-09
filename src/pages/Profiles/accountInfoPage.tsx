@@ -1,18 +1,76 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Layout from 'Layout'
 import './styles.scss'
 import { timeZones } from './timezoneList';
+import { API_URL } from 'env';
+import { error } from 'console';
+import { toast } from 'react-toastify';
 
 const AccountInfoPage: React.FC = () => {
-    const [userName, setUserName] = useState('Huan');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [userId, setUserId] = useState(0);
     const [language, setLanguage] = useState('en');
     const [timeZone, setTimeZone] = useState('');
 
-    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    useEffect(() => {
+        const userData = localStorage.getItem('user');
+        if (userData) {
+            const userObject = JSON.parse(userData)
+            setLastName(userObject.last_name)
+            setFirstName(userObject.first_name)
+            setUserId(userObject.id)
+        }
+    }, [])
+
+
+    async function handleSubmit() {
         // Handle form submission logic here
-        console.log('Form submitted with:', { userName, language, timeZone });
+        try {
+            const token = localStorage.getItem('token');
+            if (language) {
+                localStorage.setItem('language', language)
+            }
+
+            if (timeZone) {
+                localStorage.setItem('timezone', timeZone)
+            }
+
+            const response = await fetch(`${API_URL}/api/v1/be/user/${userId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ first_name: firstName, last_name: lastName })
+            })
+            if (!response) {
+                toast.error('Updated account information failed', {
+                    position: "top-right",
+                    autoClose: 3000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            } else {
+                toast.success('Updated account information successfully', {
+                    position: "top-right",
+                    autoClose: 3000,
+                    hideProgressBar: false,
+                    closeOnClick: false,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            }
+        } catch (error) {
+            console.error(error)
+        }
     }
     return (
         <Layout>
@@ -80,13 +138,14 @@ const AccountInfoPage: React.FC = () => {
                     <div className="portlet__body">
                         <div className="row">
                             <div className="col-12 col-md-6 mb-4">
-                                <label htmlFor="userName" className="form-label">Username</label>
-                                <input type="text" id="first_name" name="first_name" className="form-control "
-                                    onChange={(e) => setUserName(e.target.value)}
-                                    pattern="^(?!.*[.@]).{1,50}$"
-                                    title="First name must be between 1 and 50 characters and must not include '.' or '@'."
-                                    required={true} value={userName} />
+                                <label htmlFor="first_name" className="form-label">First Name</label>
+                                <input type="text" id="first_name" name="first_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                                 <div className="invalid-feedback">First name must be between 1 and 50 characters and must not include '.' or '@'.</div>
+                            </div>
+                            <div className="col-12 col-md-6 mb-4">
+                                <label htmlFor="last_name" className="form-label">Last Name</label>
+                                <input type="text" id="last_name" name="last_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                                <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                             </div>
                             <div className="col-12 col-md-6 mb-4">
                                 <label htmlFor="language" className="form-label">Language</label>
@@ -101,8 +160,6 @@ const AccountInfoPage: React.FC = () => {
                                 </select>
                                 <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                             </div>
-                        </div>
-                        <div className="row">
                             <div className="col-12 col-md-6">
                                 <label htmlFor="time_zone" className="form-label">TimeZone</label>
                                 <select id="time_zone" name="time_zone" className="form-select" value={timeZone}
@@ -118,7 +175,7 @@ const AccountInfoPage: React.FC = () => {
                     </div>
                 </div>
                 <div className="text-center mb-5">
-                    <button id="submit-account-information" type="submit" className="btn btn-primary col-8 mb-3 col-md-4 mx-md-3 my-md-0">Save</button>
+                    <button id="submit-account-information" type="submit" className="btn btn-primary col-8 mb-3 col-md-4 mx-md-3 my-md-0" onClick={handleSubmit}>Save</button>
                 </div>
                 <div className="footer mb-5 mb-md-auto">
                     <div className="row my-4 small">

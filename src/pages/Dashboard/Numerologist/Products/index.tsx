@@ -42,9 +42,9 @@ function Products() {
 	const [notificationCount, setNotificationCount] = useState(0)
 	useEffect(() => {
 		getUnreadCount().then((count) => {
-            setNotificationCount(count);
-        });
-    }, []);
+			setNotificationCount(count);
+		});
+	}, []);
 
 	const getRecommend = async () => {
 		const localData = localStorage.getItem('user')
@@ -56,13 +56,15 @@ function Products() {
 				const res2 = await mixGetV1('/api/v1/be/products?locale=en&page=1&limit=3')
 
 				if (res.status) {
-					setProducts(res.data.items)
+					const fillterData = res.data.items.filter((item: any) => item.image !== null)
+					setProducts(fillterData)
 				} else {
 					message.error("Failed call data", res.message);
 				}
 
 				if (res2.status) {
-					setProducts2(res2.data.items)
+					const fillterData2 = res2.data.items.filter((item: any) => item.image !== null)
+					setProducts2(fillterData2)
 				} else {
 					message.error("Failed call data", res.message);
 				}
@@ -119,8 +121,8 @@ function Products() {
 			<Helmet>
 				<title>
 					{notificationCount === 0
-                        ? ''
-                        : `(${notificationCount}) `}
+						? ''
+						: `(${notificationCount}) `}
 					Lumir Products</title>
 				<meta name="description" content="Lumir Products" />
 			</Helmet>
