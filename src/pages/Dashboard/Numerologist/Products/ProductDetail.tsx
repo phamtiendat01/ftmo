@@ -6,6 +6,7 @@ import { mixGetV1, mixPostV1 } from 'services/mixin';
 import { useEffect, useState } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"
+import { Helmet } from 'react-helmet-async';
 
 
 function ProductDetail() {
@@ -115,6 +116,10 @@ function ProductDetail() {
 
     return (
         <Layout>
+            <Helmet>
+                <title>{detailData?.title}</title>
+                <meta name="description" content={detailData?.subtitle} />
+            </Helmet>
             <div className='numer-product-detail'>
                 <header>
                     <div className='detail-sub-title'>
@@ -230,7 +235,7 @@ function ProductDetail() {
                             />
                         </PayPalScriptProvider>
 
-                        <div className='text'>
+                        <div className='text mt-2'>
                             <img className='icon-block' src='/images/numerlogist/lock.png' alt='icon-block' />
                             <span>All orders are processed on a secure server</span>
                         </div>

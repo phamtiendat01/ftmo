@@ -10,9 +10,12 @@ import { useEffect, useState } from 'react';
 import { mixGetV1 } from 'services/mixin';
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
 import { message } from 'antd';
+import { Helmet } from 'react-helmet-async';
 
 interface productProps {
 	id: number
+	product_id: string
+	product: any
 	title: string
 	subtitle: string
 	point_price: number
@@ -72,6 +75,8 @@ function Products() {
 					`/api/v1/be/orders?locale=en&user_id=${data.id}`
 				);
 
+				//`/api/v1/be/orders?locale=en&user_id=${data.id}&status=paid`
+
 				if (res.status) {
 					const handleData = res.data.items.map((item: any) => ({
 						created_at: item.created_at,
@@ -82,9 +87,12 @@ function Products() {
 						subtitle: item.product ? item.product.subtitle : "",
 						title: item.product ? item.product.title : "",
 						updated_at: item.updated_at,
+						product_id: item.product ? item.product.product_id : "",
+						product: item.product ? item.product : null,
 					}));
+					const fillterNull = handleData.filter((item: any) => item.product !== null);
 
-					setBoughtProducts(handleData);
+					setBoughtProducts(fillterNull);
 				} else {
 					message.error("Failed call data", res.message);
 				}
@@ -101,6 +109,10 @@ function Products() {
 
 	return (
 		<Layout>
+			<Helmet>
+				<title>Lumir Products</title>
+				<meta name="description" content="Lumir Products" />
+			</Helmet>
 			<ScrollUnlocker />
 			<div className='numerologist-product'>
 				{product2.length > 0 && <ProductSlider products={product2} />}

@@ -1,7 +1,7 @@
 .numerologist-product{
 	--primary-color:#e9b460;
 	background-color: #fff;
-	padding: 20px 0 0;
+	padding: 0 0;
 	.slider{
 		.slider-container{
 			padding: 0 20px;
@@ -103,11 +103,13 @@
 				}
 				.slick-list {
 					// height: fit-content !important;
+					height: 350px;
 					margin: 0 -10px; /* bù lại khoảng trống 2 bên slider */
 					.slick-track{
 						display: flex;
 					}
 					.slick-slide {	
+						height: 350px;
 						margin: 0 10px;
 						// transition: all 0.5s ease;
 						// &:hover{
@@ -121,9 +123,7 @@
 						background-position: center center;
 						transition: all 0.5s ease;
 						position: relative;
-						&:hover{
-							transform: scale(1.1);
-						}
+						
 						.bg-content {
 							position: absolute; 
 							top: 0;
@@ -195,6 +195,12 @@
 						&:hover{
 							border: 4px solid #1e1e1e;
 						}
+					}
+					.slick-list:has(.height-154) {
+						height: 204px !important;
+					}
+					.slick-slide:has(.height-154) {
+						height: 220px !important;
 					}
 					.slider-container.selected{
 						position: relative;
@@ -814,4 +820,27 @@
 			}
 		}
 	}
+}
+
+.product-header {
+	background-color: rgba(254, 155, 7, .1);
+	color: #000;
+}
+.dark .product-header {
+	background-color: rgba(254, 155, 7, .3);
+	color: #000;
+}
+
+.active {
+	border-bottom: 2px solid var(--primary-color);
+	color: var(--primary-color);
+}
+.active::before {
+	content: "";
+	position: absolute;
+	bottom: -2px;
+	left: 0;
+	width: 100%;
+	height: 2px;
+	background-color: var(--primary-color);
 }

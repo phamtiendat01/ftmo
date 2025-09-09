@@ -17,6 +17,7 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [email, setEmail] = useState<string>('')
 	const [birtday, setBirthday] = useState<string>('')
 	const [phone, setPhone] = useState<string>('')
+	const [tag, setTag] = useState<string>('overview')
 
 	function formatDate(dateStr: string): string {
 		const date = new Date(dateStr);
@@ -45,10 +46,10 @@ const ProductContent = ({ data, typeC }: any) => {
 	}
 
 	const settingSlider = {
-		slidesToScroll: 1,
+		slidesToScroll: 4,
 		centerMode: false,
 		slidesToShow: 4,
-		dots: true,
+		dots: false,
 		arrows: true,
 		fade: false,
 		adaptiveHeight: true,
@@ -63,7 +64,7 @@ const ProductContent = ({ data, typeC }: any) => {
 				breakpoint: 1400,
 				settings: {
 					slidesToShow: 3,
-					slidesToScroll: 1,
+					slidesToScroll: 3,
 				}
 			},
 			{
@@ -135,38 +136,53 @@ const ProductContent = ({ data, typeC }: any) => {
 				{/* <TestSlider data={data} handleShow={handleShow} currentIndex={currentIndex} /> */}
 			</div>
 			<div className="main-container">
+				<div className={`header-content flex justify-between px-3 product-header  py-2  ${currentIndex === -1 ? 'hidden' : ''}`}>
+					<div className="flex flex-row justify-start items-center px-3 py-2 gap-4">
+						<div className={ `cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'overview' ? 'active' : ''}`} onClick={() => setTag('overview')
+						}> Overview </div>
+						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'bonuses' ? 'active' : ''}`} onClick={() => setTag('bonuses')
+						}> Bonuses </div>
+						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'detail' ? 'active' : ''}`} onClick={() => setTag('detail')
+						}> Detail </div>
+					</div>
+					<div className="items-center  px-3 py-2" onClick={() => setCurrentIndex(-1)}>
+						<CloseOutlined
+						className="icon-close"
+						onClick={() => setCurrentIndex(-1)}
+					/>
+					</div>
+				</div>
 				{data.map((item: any) => (
 					<div
 						key={item.id}
 						className={`main-content ${currentIndex === item.id ? 'selected' : ''}`}
 					>
+						
+						
 						<div
 							className="bg-main py-3"
 							style={{ backgroundImage: `url(${item.banner_image_url})` }}
 						>
-							<CloseOutlined
-								className="icon-close"
-								onClick={() => setCurrentIndex(-1)}
-							/>
+							
 							{/* <div className="product-content-header">
 								<span>Over View</span>
 								<CloseOutlined />
 							</div> */}
-							<div className="content">
-								<h1 className="titlev1">{item.title}</h1>
+							<div className="content py-10 px-8">
+								<h1 className="titlev1 !text-[18px]">{item.title}</h1>
 								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
 								{detailData?.map((item2: any, index: number) => {
 									const replacedDescription = replaceTemplate(item2.description, { name, birtday, email, phone })
 
 									return (
-										<div key={index}>
+										<div key={index} >
 											{/* <h3>{item2.title}</h3> */}
-											<div dangerouslySetInnerHTML={{ __html: replacedDescription }} />
+											<div className="!text-[14px]" dangerouslySetInnerHTML={{ __html: replacedDescription }} />
 										</div>
 									)
 								})}
 								{/* <div className='contentv1'>{item.subtitle}</div> */}
-								<button>
+								<button className="!py-2 !px-4 !text-[12px] rounded-lg">
 									<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
 								</button>
 							</div>
