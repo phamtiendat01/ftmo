@@ -41,13 +41,13 @@ const Sidebar: React.FC = () => {
   return (
     <div id="sidebar-main" className="sidebar sidebar--expand-lg">
       <div className="sidebar__content">
-        <div className="sidebar__header">
+        {/* <div className="sidebar__header">
           <div className="sidebar__button-group">
             <button className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
               New LUMIRs Challenge
             </button>
           </div>
-        </div>
+        </div> */}
         <div className="sidebar__links-wrapper">
           <ul className="sidebar__links">
             <li className="sidebar__item">
