@@ -21,7 +21,7 @@ import DashboardCharts from './ChartBar';
 import DashboardCharts2 from './ChartBar2';
 import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
-// import domToPdf from 'dom-to-pdf';
+import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
 import { toCanvas } from "html-to-image"
 import jsPDF from "jspdf";
@@ -1124,8 +1124,8 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
                 {(!listData2 || listData2.data.length === 0) && (listData?.today_balance == null) && (
-                  <div 
-                   className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div
+                    className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <svg className="w-4 h-4 text-yellow-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 17C11.45 17 11 16.55 11 16C11 15.45 11.45 15 12 15C12.55 15 13 15.45 13 16C13 16.55 12.55 17 12 17ZM13 12H11V7H13V12Z" fill="currentColor" />
@@ -1168,7 +1168,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span>
                         ) : (
                           <span>No Data</span>
-                        )}                      
+                        )}
                       </div>
                     </div>
                     <div data-testid="equity-card" className="flex-grow">
@@ -1476,6 +1476,9 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
               <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
             </div>
+
+            {isDown && <div className='h-[500px]' />}
+
             {/* Trading Statistics Section */}
             {listData && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
@@ -2115,6 +2118,9 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
                 </div>
             </div> */}
+
+            {isDown && <div className="h-[270px]" />}
+
             {showChart1 && listData?.behavioral_analysis && (
               <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
                 {/* Behavioral Analysis Section */}
@@ -2290,6 +2296,8 @@ const AccountLiveMetriX: React.FC = () => {
                 <PerformanceChart data={listData.intradays_strategy_performance} />
               </div>
             )}
+
+            {isDown && <div className="h-[310px]" />}
 
             {/* Time Analysis Charts */}
             {listData?.time_analysis && showChart3 && (
