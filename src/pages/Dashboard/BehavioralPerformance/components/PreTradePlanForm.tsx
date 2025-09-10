@@ -27,6 +27,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
   const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([])
   const [preTradePlan, setPreTradePlan] = useState<PreTradePlan[]>([])
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const [selectedSymbol, setSelectedSymbol] = useState<string>(value?.symbol || "US30");
 
   const Dialog: React.FC<{
     open: boolean;
@@ -129,7 +130,8 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
         expectedLowPrice,
         rrTarget,
         notes,
-        submittedAt: now
+        submittedAt: now,
+        symbol: selectedSymbol
       },
       type: "daily"
     })
@@ -145,11 +147,17 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
   return (
     <div className="grid grid-cols-1 gap-3 text-sm">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
           <span className="text-gray-700">Today's Mood</span>
           <select className="rounded-md border border-gray-300 px-3 py-2 w-24" value={mood} onChange={e => setMood(e.target.value)}>
             {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
+          <span className="text-gray-700">Symbol</span>
+          <select className="rounded-md border border-gray-300 px-3 py-2 w-27" value={selectedSymbol} onChange={e => setSelectedSymbol(e.target.value)}>
+            {['US30', 'S&P500', 'XAUUSD', 'BTCUSD'].map(s => <option key={s}>{s}</option>)}
           </select>
         </label>
         <label className="flex gap-3 items-center" style={{ display: 'flex' }}>

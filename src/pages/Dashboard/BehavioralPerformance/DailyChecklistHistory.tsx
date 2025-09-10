@@ -1074,12 +1074,12 @@ export default function DailyChecklistHistory() {
             onClick={() => setShowPersonalInfo((prev) => !prev)}
           >
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
-              Your Personal Numbers
+              Your Timing Alignment Index
             </div>
             <div className="flex justify-between items-center gap-2 w-full  ">
               <span className="text-gray-800 font-medium">
                 {(personalNumbers.personalYearNumber !== null || personalNumbers.personalMonthNumber !== null || personalNumbers.personalDayNumber !== null)
-                  ? `Year ${personalNumbers.personalYearNumber ?? '-'} • Month ${personalNumbers.personalMonthNumber ?? '-'} • Day ${personalNumbers.personalDayNumber ?? '-'}`
+                  ? `AMI ${personalNumbers.personalYearNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • DAI ${personalNumbers.personalDayNumber ?? '-'}`
                   : "N/A"}
               </span>
               <span className="ml-2 flex items-center">
@@ -1102,7 +1102,7 @@ export default function DailyChecklistHistory() {
           </div>
           <Modal
             open={showPersonalInfo}
-            title="Your Personal Numbers"
+            title="Your Timing Alignment Index"
             onCancel={() => setShowPersonalInfo(false)}
             footer={null}
           >
@@ -1113,7 +1113,7 @@ export default function DailyChecklistHistory() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-lg font-semibold">
-                    Personal Year Number
+                    AMI
                   </h3>
                   <span className="text-2xl font-bold text-blue-600">
                     {personalNumbers.personalYearNumber ?? "-"}
@@ -1124,7 +1124,7 @@ export default function DailyChecklistHistory() {
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-lg font-semibold">
-                    Personal Month Number
+                    MRI
                   </h3>
                   <span className="text-2xl font-bold text-blue-600">
                     {personalNumbers.personalMonthNumber ?? "-"}
@@ -1134,7 +1134,7 @@ export default function DailyChecklistHistory() {
               </div>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">Personal Day Number</h3>
+                  <h3 className="text-lg font-semibold">DAI</h3>
                   <span className="text-2xl font-bold text-blue-600">
                     {personalNumbers.personalDayNumber ?? "-"}
                   </span>
