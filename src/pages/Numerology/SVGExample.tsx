@@ -63,13 +63,13 @@ export default function SvgExample(props: SvgExampleProp) {
               <Tooltip title="The ability to handle drawdowns and crises.">
                 <p className="first-title">CMI</p>
               </Tooltip>
-              <p>{dataList.numerology_indices.balance.number}</p>
+              <p className="cts-text-hover-link" style={{ cursor: 'pointer' }} onClick={() => detailPage('balance', dataList.numerology_indices.balance.number)}>{dataList.numerology_indices.balance.number}</p>
             </div>
             <div className="block-item">
               <Tooltip title="Rational bandwidth in decision-making: the extent to which one relies on reasoning rather than emotions or the crowd.">
                 <p className="first-title">ARI</p>
               </Tooltip>
-              <p>{dataList.numerology_indices.rational_thinking.number}</p>
+              <p className="cts-text-hover-link" style={{ cursor: 'pointer' }} onClick={() => detailPage('rational_thinking', dataList.numerology_indices.rational_thinking.number)}>{dataList.numerology_indices.rational_thinking.number}</p>
             </div>
           </div>
         </div>
@@ -457,42 +457,52 @@ export default function SvgExample(props: SvgExampleProp) {
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">0</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">1</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">2</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">3</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">4</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">5</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">6</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">7</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">8</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <label>AMI</label>}
               </div>
               <div className="nut">
                 <p />
                 {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">9</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <label>AMI</label>}
               </div>
             </div>
           </div>

@@ -175,7 +175,7 @@
             position: absolute;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 10;
+            z-index: 50;
 
             .wrap-first-circle{
               position: relative;
@@ -1461,6 +1461,10 @@
                     background-color: #f4f4f4;
                     padding: 1px 8px;
                     z-index: 10;
+                  }
+
+                  label{
+                    transform: translateX(-4px);
                   }
                 }
               }

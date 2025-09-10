@@ -21,7 +21,7 @@ import DashboardCharts from './ChartBar';
 import DashboardCharts2 from './ChartBar2';
 import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
-// import domToPdf from 'dom-to-pdf';
+import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
 import { toCanvas } from "html-to-image"
 import jsPDF from "jspdf";
@@ -158,7 +158,6 @@ interface ListDataProps {
   raw_trades: rawTradesProp[]
 }
 
-
 interface rawTradesProp {
   balance_after: number
   close_time: string
@@ -221,7 +220,6 @@ interface TransactionItemProps {
   Volume: number
   Profit: number
 }
-
 
 interface listDataProps2 {
   login_id: string
@@ -614,6 +612,8 @@ const AccountLiveMetriX: React.FC = () => {
   const handleDownloadPdf = async () => {
     setIsDown(true);
 
+    await new Promise(r => setTimeout(r, 50))
+
     try {
       const element = document.getElementById("chart-pdf");
       if (!element) return;
@@ -692,7 +692,7 @@ const AccountLiveMetriX: React.FC = () => {
         </Helmet>
         <div className='_tw' ref={printRef}>
           <div id="chart-pdf">
-            <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
+            {!isDown && <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
               <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_homeIcon_x7nfb_95">
@@ -723,9 +723,9 @@ const AccountLiveMetriX: React.FC = () => {
               </nav>
 
               {listData && <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>}
-            </div>
+            </div>}
 
-            <div className='pdf-section'>
+            {!isDown && <div className='pdf-section'>
               <div className="rounded-1 bg-background-secondary border border-gray-200">
                 <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
                   <div className="_mainSectionContainer_1aplf_56">
@@ -789,7 +789,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                 </div>
               </div>
-            </div>
+            </div>}
             {contextHolder}
             {
               isShowModalShare && (
@@ -921,117 +921,117 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
                 {/* <div className="relative">
-              <div className="_noScrollbar_1hzrj_37 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth">
-                <div className="ml-3 mr-3 flex gap-3 sm:ml-0 sm:mr-0">
-                  <div className="mb-4 lg:mb-0">
-                    <button
-                      type="button"
-                      className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap"
-                    >
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-4">
-                        <g clipPath="url(#clip0_17_334)">
-                          <path
-                            d="M9.23676 12.6854L7.70405 7.23988C7.57944 6.80374 7.70405 6.34268 8.02804 6.0187L13.6978 0.348915C14.1713 -0.124606 14.9938 -0.124606 15.4548 0.348915L23.3302 8.2243C23.567 8.46106 23.6916 8.77259 23.6916 9.10904C23.6916 9.43303 23.5545 9.75702 23.3302 9.99378L17.6604 15.6636C17.4237 15.9003 17.0997 16.0249 16.7757 16.0249C16.6636 16.0249 16.5514 16.0125 16.4393 15.9751L11.0062 14.4424L7.00623 18.4424L8.3271 19.7632L6.57009 21.5203L5.23676 20.1994L4.52648 20.9097L5.84735 22.2305L4.09034 23.9875L1 20.9221L9.23676 12.6854ZM16.4143 13.3832L20.6885 9.10904L14.5826 2.99066L10.2959 7.2648L11.6417 12.0249L16.4143 13.3832Z"
-                            fill="currentColor"
-                          ></path>
-                          <path
-                            d="M15.3551 4.99689L18.6822 8.32399C19.0435 8.68536 19.0435 9.28349 18.6822 9.64486C18.4952 9.83178 18.2585 9.91901 18.0217 9.91901C17.785 9.91901 17.5482 9.83178 17.3613 9.64486L14.0342 6.31776C13.6728 5.95639 13.6728 5.35826 14.0342 4.99689C14.3956 4.63552 14.9937 4.62306 15.3551 4.99689Z"
-                            fill="currentColor"
-                          ></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_17_334"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                      Credentials
-                    </button>
-                  </div>
-                  <div>
-                    <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_contactUsIcon_qo7w6_29">
-                        <path
-                          d="M14.3673 20.0368H10.5759C10.0729 20.0368 9.65567 19.6196 9.65567 19.1166C9.65567 18.6135 10.0729 18.1963 10.5759 18.1963H14.3673C14.8704 18.1963 15.2876 18.6135 15.2876 19.1166C15.2876 19.6196 14.8704 20.0368 14.3673 20.0368Z"
-                          fill="currentColor"
-                        ></path>
-                        <path
-                          d="M17.1166 24H7.82822C5.71779 24 4 22.2945 4 20.1841V3.82822C4 1.71779 5.71779 0 7.82822 0H17.1166C19.227 0 20.9448 1.71779 20.9448 3.82822V20.1718C20.9448 22.2945 19.227 24 17.1166 24ZM7.82822 2.45399C7.06748 2.45399 6.45399 3.06748 6.45399 3.82822V20.1718C6.45399 20.9325 7.06748 21.546 7.82822 21.546H17.1166C17.8773 21.546 18.4908 20.9325 18.4908 20.1718V3.82822C18.4908 3.06748 17.865 2.45399 17.1166 2.45399H7.82822Z"
-                          fill="currentColor"
-                        ></path>
-                      </svg>
-                      Contact us
-                    </button>
-                  </div>
-                  <div>
-                    <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap" onClick={() => getData()}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g clipPath="url(#clip0_22_216)">
-                          <path
-                            d="M20.5763 3.51314C16.0094 -1.17104 8.59438 -1.17104 4.02743 3.51314L2.50931 5.07024V0.115819H0V9.45844H9.10881V6.88472H4.27838L5.7965 5.32762C9.38482 1.64719 15.219 1.64719 18.7948 5.32762C22.3705 9.00804 22.3831 14.992 18.7948 18.6595C18.4435 19.0198 18.0671 19.3544 17.6656 19.6375L19.1335 21.7222C19.6354 21.3491 20.1121 20.9244 20.5638 20.474C25.1433 15.8155 25.1433 8.19732 20.5763 3.51314Z"
-                            fill="currentColor"
-                          ></path>
-                          <path d="M3.11258 12.341L0.603264 12.4311C0.665997 14.3614 1.19293 16.2531 2.10883 17.926L4.29195 16.652C3.5768 15.3394 3.16276 13.8466 3.11258 12.341Z" fill="currentColor"></path>
-                          <path d="M5.60904 18.4665L3.77726 20.2295L4.02816 20.4869C5.29537 21.7866 6.77586 22.7389 8.4571 23.3308L9.28517 20.8986C7.96779 20.4354 6.80097 19.6761 5.80979 18.6595L5.60904 18.4665Z" fill="currentColor"></path>
-                          <path d="M11.4308 21.3877L11.1924 23.9485C11.5562 23.9871 11.9326 24 12.309 24C13.8271 24 15.3076 23.704 16.7003 23.1249L15.7593 20.7442C14.3917 21.3105 12.9113 21.5421 11.4308 21.3877Z" fill="currentColor"></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_22_216"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                      Refresh
-                    </button>
-                  </div>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowModalShare(true);
-                        handleShare();
-                      }}
-                      className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap"
-                    >
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-[16px] w-[16px]">
-                        <g clipPath="url(#clip0_22_221)">
-                          <path
-                            d="M16.5691 20.6531H2.27598V9.0797H7.18072V6.80372H1.13799C0.512096 6.80372 0 7.31581 0 7.94171V21.791C0 22.4169 0.512096 22.929 1.13799 22.929H17.7071C18.333 22.929 18.8451 22.4169 18.8451 21.791V15.0883H16.5691V20.6531Z"
-                            fill="currentColor"
-                          ></path>
-                          <path
-                            d="M17.7297 7.93036H19.6416L16.6031 10.9688L18.2077 12.5734L24.0001 6.78099L18.2077 1L16.6031 2.60457L19.6416 5.643H17.7297C12.5291 5.643 8.29579 9.87632 8.29579 15.0769H10.5718C10.5604 11.1395 13.7809 7.93036 17.7297 7.93036Z"
-                            fill="currentColor"
-                          ></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_22_221"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                      Share
-                    </button>
-                  </div>
-                  <div>
-                    <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g clipPath="url(#clip0_6_2813)">
-                          <path
-                            d="M16.5823 9.14314L14.8471 7.4079L11.9926 10.2624L9.13814 7.40791L7.40291 9.14314L10.2574 11.9976L7.39423 14.8607L9.12946 16.596L11.9926 13.7328L14.8557 16.596L16.591 14.8607L13.7278 11.9976L16.5823 9.14314Z"
-                            fill="currentColor"
-                          ></path>
-                          <path d="M2.45399 2.45399H8.04908V0H0V8.04908H2.45399V2.45399Z" fill="currentColor"></path>
-                          <path d="M21.546 21.546H15.9509V24H24V15.9509H21.546V21.546Z" fill="currentColor"></path>
-                          <path d="M2.45399 15.9509H0V24H8.04908V21.546H2.45399V15.9509Z" fill="currentColor"></path>
-                          <path d="M15.9509 0V2.45399H21.546V8.04908H24V0H15.9509Z" fill="currentColor"></path>
-                        </g>
-                        <defs>
-                          <clipPath id="clip0_6_2813"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                        </defs>
-                      </svg>
-                      Close account
-                    </button>
-                  </div>
+                  <div className="_noScrollbar_1hzrj_37 flex w-full snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth">
+                    <div className="ml-3 mr-3 flex gap-3 sm:ml-0 sm:mr-0">
+                      <div className="mb-4 lg:mb-0">
+                        <button
+                          type="button"
+                          className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap"
+                        >
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-4">
+                            <g clipPath="url(#clip0_17_334)">
+                              <path
+                                d="M9.23676 12.6854L7.70405 7.23988C7.57944 6.80374 7.70405 6.34268 8.02804 6.0187L13.6978 0.348915C14.1713 -0.124606 14.9938 -0.124606 15.4548 0.348915L23.3302 8.2243C23.567 8.46106 23.6916 8.77259 23.6916 9.10904C23.6916 9.43303 23.5545 9.75702 23.3302 9.99378L17.6604 15.6636C17.4237 15.9003 17.0997 16.0249 16.7757 16.0249C16.6636 16.0249 16.5514 16.0125 16.4393 15.9751L11.0062 14.4424L7.00623 18.4424L8.3271 19.7632L6.57009 21.5203L5.23676 20.1994L4.52648 20.9097L5.84735 22.2305L4.09034 23.9875L1 20.9221L9.23676 12.6854ZM16.4143 13.3832L20.6885 9.10904L14.5826 2.99066L10.2959 7.2648L11.6417 12.0249L16.4143 13.3832Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M15.3551 4.99689L18.6822 8.32399C19.0435 8.68536 19.0435 9.28349 18.6822 9.64486C18.4952 9.83178 18.2585 9.91901 18.0217 9.91901C17.785 9.91901 17.5482 9.83178 17.3613 9.64486L14.0342 6.31776C13.6728 5.95639 13.6728 5.35826 14.0342 4.99689C14.3956 4.63552 14.9937 4.62306 15.3551 4.99689Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_334"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                          Credentials
+                        </button>
+                      </div>
+                      <div>
+                        <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_contactUsIcon_qo7w6_29">
+                            <path
+                              d="M14.3673 20.0368H10.5759C10.0729 20.0368 9.65567 19.6196 9.65567 19.1166C9.65567 18.6135 10.0729 18.1963 10.5759 18.1963H14.3673C14.8704 18.1963 15.2876 18.6135 15.2876 19.1166C15.2876 19.6196 14.8704 20.0368 14.3673 20.0368Z"
+                              fill="currentColor"
+                            ></path>
+                            <path
+                              d="M17.1166 24H7.82822C5.71779 24 4 22.2945 4 20.1841V3.82822C4 1.71779 5.71779 0 7.82822 0H17.1166C19.227 0 20.9448 1.71779 20.9448 3.82822V20.1718C20.9448 22.2945 19.227 24 17.1166 24ZM7.82822 2.45399C7.06748 2.45399 6.45399 3.06748 6.45399 3.82822V20.1718C6.45399 20.9325 7.06748 21.546 7.82822 21.546H17.1166C17.8773 21.546 18.4908 20.9325 18.4908 20.1718V3.82822C18.4908 3.06748 17.865 2.45399 17.1166 2.45399H7.82822Z"
+                              fill="currentColor"
+                            ></path>
+                          </svg>
+                          Contact us
+                        </button>
+                      </div>
+                      <div>
+                        <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap" onClick={() => getData()}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_22_216)">
+                              <path
+                                d="M20.5763 3.51314C16.0094 -1.17104 8.59438 -1.17104 4.02743 3.51314L2.50931 5.07024V0.115819H0V9.45844H9.10881V6.88472H4.27838L5.7965 5.32762C9.38482 1.64719 15.219 1.64719 18.7948 5.32762C22.3705 9.00804 22.3831 14.992 18.7948 18.6595C18.4435 19.0198 18.0671 19.3544 17.6656 19.6375L19.1335 21.7222C19.6354 21.3491 20.1121 20.9244 20.5638 20.474C25.1433 15.8155 25.1433 8.19732 20.5763 3.51314Z"
+                                fill="currentColor"
+                              ></path>
+                              <path d="M3.11258 12.341L0.603264 12.4311C0.665997 14.3614 1.19293 16.2531 2.10883 17.926L4.29195 16.652C3.5768 15.3394 3.16276 13.8466 3.11258 12.341Z" fill="currentColor"></path>
+                              <path d="M5.60904 18.4665L3.77726 20.2295L4.02816 20.4869C5.29537 21.7866 6.77586 22.7389 8.4571 23.3308L9.28517 20.8986C7.96779 20.4354 6.80097 19.6761 5.80979 18.6595L5.60904 18.4665Z" fill="currentColor"></path>
+                              <path d="M11.4308 21.3877L11.1924 23.9485C11.5562 23.9871 11.9326 24 12.309 24C13.8271 24 15.3076 23.704 16.7003 23.1249L15.7593 20.7442C14.3917 21.3105 12.9113 21.5421 11.4308 21.3877Z" fill="currentColor"></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_22_216"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                          Refresh
+                        </button>
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowModalShare(true);
+                            handleShare();
+                          }}
+                          className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap"
+                        >
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-[16px] w-[16px]">
+                            <g clipPath="url(#clip0_22_221)">
+                              <path
+                                d="M16.5691 20.6531H2.27598V9.0797H7.18072V6.80372H1.13799C0.512096 6.80372 0 7.31581 0 7.94171V21.791C0 22.4169 0.512096 22.929 1.13799 22.929H17.7071C18.333 22.929 18.8451 22.4169 18.8451 21.791V15.0883H16.5691V20.6531Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M17.7297 7.93036H19.6416L16.6031 10.9688L18.2077 12.5734L24.0001 6.78099L18.2077 1L16.6031 2.60457L19.6416 5.643H17.7297C12.5291 5.643 8.29579 9.87632 8.29579 15.0769H10.5718C10.5604 11.1395 13.7809 7.93036 17.7297 7.93036Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_22_221"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                          Share
+                        </button>
+                      </div>
+                      <div>
+                        <button type="button" className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 flex items-center whitespace-nowrap">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_6_2813)">
+                              <path
+                                d="M16.5823 9.14314L14.8471 7.4079L11.9926 10.2624L9.13814 7.40791L7.40291 9.14314L10.2574 11.9976L7.39423 14.8607L9.12946 16.596L11.9926 13.7328L14.8557 16.596L16.591 14.8607L13.7278 11.9976L16.5823 9.14314Z"
+                                fill="currentColor"
+                              ></path>
+                              <path d="M2.45399 2.45399H8.04908V0H0V8.04908H2.45399V2.45399Z" fill="currentColor"></path>
+                              <path d="M21.546 21.546H15.9509V24H24V15.9509H21.546V21.546Z" fill="currentColor"></path>
+                              <path d="M2.45399 15.9509H0V24H8.04908V21.546H2.45399V15.9509Z" fill="currentColor"></path>
+                              <path d="M15.9509 0V2.45399H21.546V8.04908H24V0H15.9509Z" fill="currentColor"></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_6_2813"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                          Close account
+                        </button>
+                      </div>
 
-                </div>
-                <div className="_shadowRight_1hzrj_59 top-[-8px] bottom-[8px] xl:bottom-[-8px] bg-gradient-to-r from-transparent via-[rgba(244,244,244,0.8)_60%] to-[rgba(244,244,244,0.95)_85%]"></div>
-              </div>
-            </div> */}
+                    </div>
+                    <div className="_shadowRight_1hzrj_59 top-[-8px] bottom-[8px] xl:bottom-[-8px] bg-gradient-to-r from-transparent via-[rgba(244,244,244,0.8)_60%] to-[rgba(244,244,244,0.95)_85%]"></div>
+                  </div>
+                </div> */}
               </div>
               <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
                 <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
@@ -1119,13 +1119,13 @@ const AccountLiveMetriX: React.FC = () => {
               <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
                 <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
                   <div className="_mainSectionContainer_1aplf_56">
-                    <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Current Results</h6></div>
+                    <div className={`_itemTitleWrapper_1aplf_32 ${isDown && 'px-6'}`}><h6 className="_itemTitle_1aplf_17 text-headings-h6">Current Results</h6></div>
                     <div></div>
                   </div>
                 </div>
                 {(!listData2 || listData2.data.length === 0) && (listData?.today_balance == null) && (
-                  <div 
-                   className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div
+                    className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center gap-2">
                       <svg className="w-4 h-4 text-yellow-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 17C11.45 17 11 16.55 11 16C11 15.45 11.45 15 12 15C12.55 15 13 15.45 13 16C13 16.55 12.55 17 12 17ZM13 12H11V7H13V12Z" fill="currentColor" />
@@ -1168,7 +1168,7 @@ const AccountLiveMetriX: React.FC = () => {
                           <span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span>
                         ) : (
                           <span>No Data</span>
-                        )}                      
+                        )}
                       </div>
                     </div>
                     <div data-testid="equity-card" className="flex-grow">
@@ -1235,7 +1235,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
+                  {!isDown && <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
                     <div>
                       <div className="mb-2 truncate text-labels-medium text-content-secondary">Trading Objective Lines</div>
                       <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
@@ -1305,7 +1305,7 @@ const AccountLiveMetriX: React.FC = () => {
                     >
                       Zoom out
                     </button>
-                  </div>
+                  </div>}
                   <div className="h-px bg-separators-primary mb-6"></div>
                   <div className="relative xl:min-h-[300px] xl:flex-grow">
                     {listData && listData2 &&
@@ -1402,7 +1402,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="_paginationWrapper_f7gul_3">
+                  {!isDown && <div className="_paginationWrapper_f7gul_3">
                     <div className="_totalTrades_f7gul_42">Total open trades: {listData2?.positions?.length}</div>
                     <div className="_pagination_f7gul_3">
                       <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
@@ -1469,13 +1469,16 @@ const AccountLiveMetriX: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </div>}
                 </div>
               </div>
             </div>
             <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
               <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
             </div>
+
+            {isDown && <div className='h-[500px]' />}
+
             {/* Trading Statistics Section */}
             {listData && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
@@ -2115,6 +2118,9 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
                 </div>
             </div> */}
+
+            {isDown && <div className="h-[270px]" />}
+
             {showChart1 && listData?.behavioral_analysis && (
               <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
                 {/* Behavioral Analysis Section */}
@@ -2291,6 +2297,8 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             )}
 
+            {isDown && <div className="h-[310px]" />}
+
             {/* Time Analysis Charts */}
             {listData?.time_analysis && showChart3 && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
@@ -2336,7 +2344,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="bg-background-secondary pdf-section">
               <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 p-6">
                 <div className="h-full w-full rounded bg-background-secondary" data-testid="daily-summary-container" data-sentry-component="DailySummary" data-sentry-source-file="DailySummary.tsx">
-                  <div className="box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200">
+                  <div className={`box-border flex ${!isDown && 'max-h-[380px]'} min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200`}>
                     <div className="flex items-center justify-between p-4 pb-1">
                       <div className="flex items-center gap-1">
                         <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
@@ -2359,7 +2367,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </Tooltip>
                       </div>
-                      <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                      {!isDown && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                         <button type="button" aria-label="show-daily-summary-chart" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71" data-testid="display-daily-summary-chart-button">
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_6_2798)">
@@ -2374,9 +2382,9 @@ const AccountLiveMetriX: React.FC = () => {
                             </defs>
                           </svg>
                         </button>
-                      </div>
+                      </div>}
                     </div>
-                    <div className="overflow-y-auto bg-white-500">
+                    <div className={`bg-white-500 ${isDown ? 'h-max overflow-visible' : 'overflow-y-auto'}`}>
                       <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
                         <thead>
                           <tr>
@@ -2471,7 +2479,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </div> */}
                         </div>
                       </div>
-                      <div className="mb-3 xl:mb-0">
+                      {!isDown && <div className="mb-3 xl:mb-0">
                         <div className="gap-3 bg-background-secondary px-3 py-3 md:px-6 _grid_15g01_3">
                           <div className="_area_sort_15g01_57 flex flex-col gap-1">
                             <div className="text-labels-small font-semibold text-content-tertiary">Sort by</div>
@@ -2618,14 +2626,14 @@ const AccountLiveMetriX: React.FC = () => {
                             </button>
                           </div>
                         </div>
-                      </div>
+                      </div>}
                     </div>
                   </div>
                   <div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-«r6k»-trigger-CLOSED_TRADES" id="radix-«r6k»-content-CLOSED_TRADES" tabIndex={0}>
                     <div>
                       <div>
                         <div className="" data-sentry-component="TradesTable" data-sentry-source-file="TradesTable.tsx">
-                          <div style={{ maxHeight: '750px', overflowY: 'scroll' }}>
+                          <div style={{ maxHeight: isDown ? 'none' : '750px', overflowY: isDown ? 'visible' : 'scroll', overflowX: isDown && 'visible' }}>
                             <table className="_table_11ccc_13">
                               <thead>
                                 <tr>
@@ -2688,16 +2696,16 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
 
-            <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section">
+            {!isDown && <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section">
               <div className="_mainSectionContainer_1aplf_56">
                 <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">Economic Calendar</h6></div>
                 <div></div>
               </div>
-            </div>
+            </div>}
 
-            <div className="pdf-section">
+            {!isDown && <div className="pdf-section">
               <CalanderApi />
-            </div>
+            </div>}
           </div>
 
           <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section">
