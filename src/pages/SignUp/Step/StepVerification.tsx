@@ -219,7 +219,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
   const canProceed = selectedDocType === "id_card" ? frontCardUploaded : frontCardUploaded && backCardUploaded;
 
   return (
-    <div className="identity-verification-step w-full min-w-[320px] max-w-[680px] mx-auto px-4 sm:px-6">
+    <div className="identity-verification-step w-full min-w-[240px] max-w-[680px] mx-auto px-0 sm:px-6">
       <div className="text-start !mb-4 sm:!mb-6">
         <Title level={3} className="!text-white !text-xl sm:!text-2xl lg:!text-3xl">
           Identity Verification
