@@ -1,4 +1,4 @@
-import { BanknoteX, FileUp, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { BanknoteX, FileUp, ShieldAlert, ShieldCheck, Upload, X } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { toast } from "react-toastify";
 
@@ -15,6 +15,8 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
   const [selectedCountry, setSelectedCountry] = useState('VN');
   const [selectedDocType, setSelectedDocType] = useState('citizen_card');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dragOverFront, setDragOverFront] = useState(false);
+  const [dragOverBack, setDragOverBack] = useState(false);
 
   // Load from localStorage on mount to check if user is verified
   useEffect(() => {
@@ -104,7 +106,123 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
     }
   };
 
+  const handleDragOver = (e: React.DragEvent, isBack = false) => {
+    e.preventDefault();
+    if (isBack) {
+      setDragOverBack(true);
+    } else {
+      setDragOverFront(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent, isBack = false) => {
+    e.preventDefault();
+    if (isBack) {
+      setDragOverBack(false);
+    } else {
+      setDragOverFront(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent, isBack = false) => {
+    e.preventDefault();
+    if (isBack) {
+      setDragOverBack(false);
+    } else {
+      setDragOverFront(false);
+    }
+    
+    const files = e.dataTransfer.files;
+    if (files && files[0]) {
+      handleFileUpload(files[0], isBack);
+    }
+  };
+
+  const removeImage = (isBack = false) => {
+    if (isBack) {
+      setBackPreviewUrl('');
+    } else {
+      setFrontPreviewUrl('');
+    }
+  };
+
   const canProceed = frontPreviewUrl && (selectedDocType === 'passport' || backPreviewUrl);
+
+  const UploadArea = ({ 
+    title, 
+    isBack = false, 
+    previewUrl, 
+    dragOver 
+  }: { 
+    title: string; 
+    isBack?: boolean; 
+    previewUrl: string; 
+    dragOver: boolean;
+  }) => (
+    <div className="mb-4">
+      <label className="form-label fw-semibold mb-3">{title}</label>
+      
+      {previewUrl ? (
+        <div className="position-relative">
+          <img 
+            src={previewUrl} 
+            alt={`${title} Preview`} 
+            className="img-thumbnail w-100 rounded-3"
+            style={{ 
+              height: '260px', 
+              objectFit: 'cover',
+              border: '2px solid #e9ecef'
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => removeImage(isBack)}
+            className="btn btn-sm position-absolute"
+            style={{ top: '10px', right: '10px', borderRadius: '50%', width: '32px', height: '32px' }}
+          >
+            <X size={20} className='text-red-500 hover:text-red-600 hover:!scale-125 transition-all duration-200' />
+          </button>
+        </div>
+      ) : (
+        <div
+          className={`border-2 border-dashed rounded-3 p-5 text-center cursor-pointer transition-all ${
+            dragOver ? 'border-primary bg-light' : 'border-secondary'
+          }`}
+          style={{ 
+            minHeight: '260px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: dragOver ? 'rgba(13, 110, 253, 0.05)' : '#f8f9fa',
+            cursor: 'pointer'
+          }}
+          onDragOver={(e) => handleDragOver(e, isBack)}
+          onDragLeave={(e) => handleDragLeave(e, isBack)}
+          onDrop={(e) => handleDrop(e, isBack)}
+          onClick={() => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*,.pdf';
+            input.onchange = (e) => {
+              const file = (e.target as HTMLInputElement).files?.[0];
+              if (file) handleFileUpload(file, isBack);
+            };
+            input.click();
+          }}
+        >
+          <Upload size={48} className="text-muted mb-3" />
+          <h5 className="mb-2 text-dark">Upload Document</h5>
+          <p className="text-muted mb-0">
+            Drag & Drop or Click to Select
+          </p>
+          <small className="text-muted mt-2">
+            Supported formats: JPG, PNG, PDF (Max 20MB)
+          </small>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="identity-verification-section">
@@ -222,49 +340,23 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
               </div>
 
               <div className="row">
-                <div className={`${selectedDocType === 'passport' ? 'col-12' : 'col-12 col-md-6'} mb-3`}>
-                  <label className="form-label">
-                    {selectedDocType === 'passport' ? 'Passport Photo Page' : 'Front Side'}
-                  </label>
-                  <input
-                    type="file"
-                    className="form-control mb-2"
-                    accept="image/*,.pdf"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleFileUpload(file, false);
-                    }}
+                <div className={`${selectedDocType === 'passport' ? 'col-12' : 'col-12 col-md-6'}`}>
+                  <UploadArea
+                    title={selectedDocType === 'passport' ? 'Passport Photo Page' : 'Front Side'}
+                    isBack={false}
+                    previewUrl={frontPreviewUrl}
+                    dragOver={dragOverFront}
                   />
-                  {frontPreviewUrl && (
-                    <img 
-                      src={frontPreviewUrl} 
-                      alt="Front Preview" 
-                      className="img-thumbnail w-100"
-                      style={{ height: '240px', objectFit: 'cover' }}
-                    />
-                  )}
                 </div>
 
                 {selectedDocType !== 'passport' && (
-                  <div className="col-12 col-md-6 mb-3">
-                    <label className="form-label">Back Side</label>
-                    <input
-                      type="file"
-                      className="form-control mb-2"
-                      accept="image/*,.pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, true);
-                      }}
+                  <div className="col-12 col-md-6">
+                    <UploadArea
+                      title="Back Side"
+                      isBack={true}
+                      previewUrl={backPreviewUrl}
+                      dragOver={dragOverBack}
                     />
-                    {backPreviewUrl && (
-                      <img 
-                        src={backPreviewUrl} 
-                        alt="Back Preview" 
-                        className="img-thumbnail w-100"
-                        style={{ height: '240px', objectFit: 'cover' }}
-                      />
-                    )}
                   </div>
                 )}
               </div>
