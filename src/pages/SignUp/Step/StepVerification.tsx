@@ -73,8 +73,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
   birthday
 }) => {
   const [selectedCountry, setSelectedCountry] = useState("vietnam");
-  const [selectedDocType, setSelectedDocType] =
-    useState<string>("citizen_card");
+  const [selectedDocType, setSelectedDocType] = useState<string>("citizen_card");
   const [frontCardFile, setFrontCardFile] = useState<File | null>(null);
   const [backCardFile, setBackCardFile] = useState<File | null>(null);
   const [frontCardUploaded, setFrontCardUploaded] = useState(false);
@@ -217,22 +216,20 @@ const StepVerification: React.FC<StepVerificationProps> = ({
     }
   }
 
-  const canProceed =
-    selectedDocType === "id_card"
-      ? frontCardUploaded
-      : frontCardUploaded && backCardUploaded;
+  const canProceed = selectedDocType === "id_card" ? frontCardUploaded : frontCardUploaded && backCardUploaded;
 
   return (
-    <div className="identity-verification-step min-w-[400px] max-w-[680px]">
-      <div className="text-start !mb-4">
-        <Title level={3} className="!text-white">
+    <div className="identity-verification-step w-full min-w-[320px] max-w-[680px] mx-auto px-4 sm:px-6">
+      <div className="text-start !mb-4 sm:!mb-6">
+        <Title level={3} className="!text-white !text-xl sm:!text-2xl lg:!text-3xl">
           Identity Verification
         </Title>
       </div>
 
-      <div className="flex justify-between space-x-4">
+      {/* Country & Document Type Selection */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:space-x-4 space-y-4 sm:space-y-0">
         <div className="!mb-4 w-full">
-          <Text className="text-white block mb-2 !font-medium">
+          <Text className="text-white block mb-2 !font-medium text-sm sm:text-base">
             Issuing Country
           </Text>
           <Select
@@ -253,9 +250,10 @@ const StepVerification: React.FC<StepVerificationProps> = ({
           </Select>
         </div>
 
-        {/* Document Types Dropdown */}
         <div className="!mb-4 w-full">
-          <Text className="text-white block mb-2 !font-medium">Document Type</Text>
+          <Text className="text-white block mb-2 !font-medium text-sm sm:text-base">
+            Document Type
+          </Text>
           <Select
             value={selectedDocType}
             onChange={handleDocumentTypeSelect}
@@ -267,7 +265,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
                 <div className="!flex !items-center space-x-2">
                   <span className="flex-shrink-0">{doc.icon}</span>
                   <div className="flex items-center space-x-1">
-                    <div className="font-medium">{doc.title}</div>
+                    <div className="font-medium text-sm sm:text-base">{doc.title}</div>
                   </div>
                 </div>
               </Option>
@@ -276,17 +274,13 @@ const StepVerification: React.FC<StepVerificationProps> = ({
         </div>
       </div>
 
-      
-
       {/* Requirements Alert */}
       <Alert
         message="Requirements for ID Card/Passport/Driver's License"
         description={
-          <ul className="list-disc list-inside text-sm space-y-1 mt-2">
+          <ul className="list-disc list-inside text-xs sm:text-sm space-y-1 mt-2">
             <li>Must be a valid, non-expired photo ID</li>
-            <li>
-              Must contain your full legal name, photo, and date of birth
-            </li>
+            <li>Must contain your full legal name, photo, and date of birth</li>
             <li>
               Please provide copies of both the front and back of the ID, except for passports (Only the page with the signature)
             </li>
@@ -295,21 +289,21 @@ const StepVerification: React.FC<StepVerificationProps> = ({
         }
         type="info"
         showIcon
-        className="!mb-4 !bg-yellow-100 !border-yellow-300 !p-2"
+        className="!mb-4 sm:!mb-6 !bg-yellow-100 !border-yellow-300 !p-2 sm:!p-3"
       />
 
-      <div className="upload-section" style={{ minHeight: "300px" }}>
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <Text className="text-white block mb-2 font-medium">
-              {selectedDocType === "id_card"
-                ? "Passport"
-                : "Front Side"}
+      {/* Upload Section */}
+      <div className="upload-section" style={{ minHeight: "200px" }}>
+        <div className={`flex ${selectedDocType === "id_card" ? 'justify-center' : 'flex-col lg:flex-row'} items-start gap-4`}>
+          {/* Front Upload */}
+          <div className="flex-1 w-full max-w-full lg:max-w-none">
+            <Text className="text-white block mb-2 font-medium text-sm sm:text-base">
+              {selectedDocType === "id_card" ? "Passport" : "Front Side"}
             </Text>
-            <Card className="border-dashed !bg-transparent !border-gray-300 overflow-hidden !w-[280px] !h-[180px] flex items-center justify-center p-0 relative">
-              {frontCardUploaded && frontPreviewUrl ? (
-                <>
-                  <div className="!relative w-full h-full">
+            <div className="relative">
+              <Card className={`border-dashed !bg-transparent !border-gray-300 overflow-hidden w-full ${selectedDocType === "id_card" ? 'max-w-[320px] mx-auto lg:max-w-[280px]' : 'sm:max-w-[280px]'} h-[160px] sm:h-[180px] flex items-center justify-center p-0`}>
+                {frontCardUploaded && frontPreviewUrl ? (
+                  <div className="relative w-full h-full">
                     <Image
                       src={frontPreviewUrl}
                       alt="Front Document Preview"
@@ -317,14 +311,14 @@ const StepVerification: React.FC<StepVerificationProps> = ({
                       height="100%"
                       style={{
                         objectFit: "cover",
-                        maxWidth: "280px",
-                        maxHeight: "200px",
+                        maxWidth: "100%",
+                        maxHeight: "180px",
                       }}
                       preview={{
                         mask: (
                           <div className="text-center">
                             <CheckCircleOutlined className="text-green-500 text-lg mb-1" />
-                            <div className="text-white text-sm">
+                            <div className="text-white text-xs sm:text-sm">
                               Click to Enlarge
                             </div>
                           </div>
@@ -332,79 +326,16 @@ const StepVerification: React.FC<StepVerificationProps> = ({
                       }}
                     />
                   </div>
-                </>
-              ) : (
-                <Dragger
-                  {...uploadProps}
-                  onChange={handleFrontCardUpload}
-                  className="border-none !bg-transparent hover:!bg-gray-100/10 !w-full !h-full flex items-center justify-center"
-                  style={{ height: "180px" }}
-                >
-                  <div className="text-center">
-                    <InboxOutlined className="!text-4xl text-gray-400 mb-2" />
-                    <div className="text-lg font-medium text-gray-200 mb-1">
-                      Upload Document
-                    </div>
-                    <div className="text-xs text-gray-400">
-                      Drag & Drop or Click to Select
-                    </div>
-                  </div>
-                </Dragger>
-              )}
-            </Card>
-            {frontCardUploaded && (
-              <Button
-                type="primary"
-                size="small"
-                icon={<ReloadOutlined />}
-                onClick={handleReUploadFront}
-                className="absolute !top-2 !bg-blue-500 hover:!bg-blue-600 !border-blue-500 !z-10"
-              >
-                Reload
-              </Button>
-            )}
-          </div>
-          {/* Back Upload (only for non-passport documents) */}
-          {selectedDocType !== "id_card" && (
-            <div className="flex-1">
-              <Text className="text-white block mb-2 font-medium">Back Side</Text>
-              <Card className="border-dashed !bg-transparent !border-gray-300 overflow-hidden !w-[280px] !h-[180px] flex items-center justify-center p-0 relative">
-                {backCardUploaded && backPreviewUrl ? (
-                  <>
-                    <div className="relative w-full h-full">
-                      <Image
-                        src={backPreviewUrl}
-                        alt="Back Document Preview"
-                        width="100%"
-                        height="100%"
-                        style={{
-                          objectFit: "cover",
-                          maxWidth: "280px",
-                          maxHeight: "200px",
-                        }}
-                        preview={{
-                          mask: (
-                            <div className="text-center">
-                              <CheckCircleOutlined className="text-green-500 text-lg mb-1" />
-                              <div className="text-white text-sm">
-                                Click to Enlarge
-                              </div>
-                            </div>
-                          ),
-                        }}
-                      />
-                    </div>
-                  </>
                 ) : (
                   <Dragger
                     {...uploadProps}
-                    onChange={handleBackCardUpload}
+                    onChange={handleFrontCardUpload}
                     className="border-none !bg-transparent hover:!bg-gray-100/10 !w-full !h-full flex items-center justify-center"
-                    style={{ height: "180px" }}
+                    style={{ height: "100%" }}
                   >
-                    <div className="text-center">
-                      <InboxOutlined className="text-4xl text-gray-400 mb-2" />
-                      <div className="text-lg font-medium text-gray-200 mb-1">
+                    <div className="text-center px-2">
+                      <InboxOutlined className="!text-2xl sm:!text-4xl text-gray-400 mb-2" />
+                      <div className="text-sm sm:text-lg font-medium text-gray-200 mb-1">
                         Upload Document
                       </div>
                       <div className="text-xs text-gray-400">
@@ -414,17 +345,83 @@ const StepVerification: React.FC<StepVerificationProps> = ({
                   </Dragger>
                 )}
               </Card>
-              {backCardUploaded && (
+              {frontCardUploaded && (
                 <Button
                   type="primary"
                   size="small"
                   icon={<ReloadOutlined />}
-                  onClick={handleReUploadBack}
-                  className="absolute top-2 !bg-blue-500 hover:bg-blue-600 border-blue-500 z-10"
+                  onClick={handleReUploadFront}
+                  className="absolute top-2 right-2 !bg-blue-500 hover:!bg-blue-600 !border-blue-500 !z-10 text-xs sm:text-sm"
                 >
                   Reload
                 </Button>
               )}
+            </div>
+          </div>
+
+          {/* Back Upload (only for non-passport documents) */}
+          {selectedDocType !== "id_card" && (
+            <div className="flex-1 w-full max-w-full lg:max-w-none">
+              <Text className="text-white block mb-2 font-medium text-sm sm:text-base">
+                Back Side
+              </Text>
+              <div className="relative">
+                <Card className="border-dashed !bg-transparent !border-gray-300 overflow-hidden w-full sm:max-w-[280px] h-[160px] sm:h-[180px] flex items-center justify-center p-0">
+                  {backCardUploaded && backPreviewUrl ? (
+                    <div className="relative w-full h-full">
+                      <Image
+                        src={backPreviewUrl}
+                        alt="Back Document Preview"
+                        width="100%"
+                        height="100%"
+                        style={{
+                          objectFit: "cover",
+                          maxWidth: "100%",
+                          maxHeight: "180px",
+                        }}
+                        preview={{
+                          mask: (
+                            <div className="text-center">
+                              <CheckCircleOutlined className="text-green-500 text-lg mb-1" />
+                              <div className="text-white text-xs sm:text-sm">
+                                Click to Enlarge
+                              </div>
+                            </div>
+                          ),
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <Dragger
+                      {...uploadProps}
+                      onChange={handleBackCardUpload}
+                      className="border-none !bg-transparent hover:!bg-gray-100/10 !w-full !h-full flex items-center justify-center"
+                      style={{ height: "100%" }}
+                    >
+                      <div className="text-center px-2">
+                        <InboxOutlined className="!text-2xl sm:!text-4xl text-gray-400 mb-2" />
+                        <div className="text-sm sm:text-lg font-medium text-gray-200 mb-1">
+                          Upload Document
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          Drag & Drop or Click to Select
+                        </div>
+                      </div>
+                    </Dragger>
+                  )}
+                </Card>
+                {backCardUploaded && (
+                  <Button
+                    type="primary"
+                    size="small"
+                    icon={<ReloadOutlined />}
+                    onClick={handleReUploadBack}
+                    className="absolute top-2 right-2 !bg-blue-500 hover:!bg-blue-600 !border-blue-500 !z-10 text-xs sm:text-sm"
+                  >
+                    Reload
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -434,17 +431,18 @@ const StepVerification: React.FC<StepVerificationProps> = ({
             message="*If you currently do not have the necessary documents, you can come back later to upload them."
             type="warning"
             showIcon={false}
-            className="text-center !bg-yellow-100 !border-yellow-300 mt-4"
+            className="text-center !bg-yellow-100 !border-yellow-300 mt-4 text-xs sm:text-sm"
           />
         )}
       </div>
 
-      <div className="flex gap-3 mt-2">
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row gap-3 mt-4 sm:mt-6">
         <Button
           type="default"
           size="large"
           onClick={uploadData}
-          className="flex-1 h-12 bg-transparent !border-[#E9B460]/30 text-white hover:!bg-[#E9B460]/[.8] hover:!border-[#E9B460]/50"
+          className="w-full sm:flex-1 h-10 sm:h-12 bg-transparent !border-[#E9B460]/30 text-white hover:!bg-[#E9B460]/[.8] hover:!border-[#E9B460]/50 text-sm sm:text-base"
         >
           Skip
         </Button>
@@ -455,7 +453,7 @@ const StepVerification: React.FC<StepVerificationProps> = ({
           onClick={uploadData}
           disabled={!canProceed}
           loading={isSubmitting}
-          className="flex-1 h-12 text-white bg-yellow-500 hover:bg-yellow-600 border-yellow-500 hover:border-yellow-600"
+          className="w-full sm:flex-1 h-10 sm:h-12 text-white bg-yellow-500 hover:bg-yellow-600 border-yellow-500 hover:border-yellow-600 text-sm sm:text-base"
         >
           Send →
         </Button>
