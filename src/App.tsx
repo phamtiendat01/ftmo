@@ -61,7 +61,6 @@ const App: React.FC = () => {
 
     if (code) {
       try {
-        console.log(code)
         const response = await fetch(`${API_URL}/api/v1/google/login`, {
           method: 'POST',
           headers: {
@@ -73,6 +72,7 @@ const App: React.FC = () => {
         const data = await response.json();
         if (data.status) {
           localStorage.setItem('token', data.data.access_token);
+          localStorage.setItem('user', JSON.stringify(data.data.info))
           window.location.href = '/';
         }
       } catch (error) {
