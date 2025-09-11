@@ -39,7 +39,7 @@ function ProductDetail() {
     //     "data-sdk-integration-source": "developer-studio",
     // };
 
-    const PAYPAL_CLIENT_ID = REACT_APP_PAYPAL_MODE === 'live' 
+    const PAYPAL_CLIENT_ID = REACT_APP_PAYPAL_MODE === 'live'
         ? 'AZFX-UaOLaMkQqwVbbt7w0cInOZ5uANZ6UMrh4OY0mL0eA3m_ZSpXt1ubhu6F_Jn9EDbVgKqUIom8ZYH'  // Live
         : 'AdphNSOOqYVzVBFbvGgWqPm0z5296JAchw5hl9AiPguR-mGjsqIzxpI699FNbb_g6gWTUHJUMtJCOCVs'; // Sandbox
 
@@ -199,16 +199,27 @@ function ProductDetail() {
                                             setPaymentId(orderData.data.payment_id);
                                             return orderData.data.order_id;
                                         } else {
+                                            if (!orderData.status && orderData.error.already_purchased) {
+                                                toast.error(orderData.error.already_purchased, {
+                                                    position: "top-right",
+                                                    autoClose: 3000,
+                                                    hideProgressBar: false,
+                                                    closeOnClick: false,
+                                                    pauseOnHover: true,
+                                                    draggable: true,
+                                                    progress: undefined,
+                                                    theme: "light",
+                                                });
+                                            }
                                             const errorDetail = orderData?.details?.[0];
                                             const errorMessage = errorDetail
                                                 ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})`
                                                 : JSON.stringify(orderData);
-
-                                            throw new Error(errorMessage);
+                                            // throw new Error(errorMessage);
                                         }
                                     } catch (error: any) {
                                         console.log(error);
-                                        toast.error('You purched this product', {
+                                        toast.error('There is an error, please try again', {
                                             position: "top-right",
                                             autoClose: 3000,
                                             hideProgressBar: false,
@@ -218,7 +229,7 @@ function ProductDetail() {
                                             progress: undefined,
                                             theme: "light",
                                         });
-                                        setMessage(`Could not initiate PayPal Checkout...${error}`);
+                                        // setMessage(`Could not initiate PayPal Checkout...${error}`);
                                         throw error;
                                     }
                                 }}
