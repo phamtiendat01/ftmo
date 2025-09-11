@@ -2,12 +2,11 @@ import { Card } from 'antd';
 import Layout from 'Layout'
 import './styles.scss'
 import { useParams } from "react-router-dom";
-import { mixGetV1, mixPostV1 } from 'services/mixin';
+import { mixGetV1, mixPostV1, mixPostV3 } from 'services/mixin';
 import { useEffect, useState } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"
 import { Helmet } from 'react-helmet-async';
-
 
 function ProductDetail() {
 
@@ -175,8 +174,8 @@ function ProductDetail() {
                                     try {
                                         const orderData = await mixPostV1('/api/v1/be/orders/paypal/create', {
                                             user_id: userId,
-                                            product_id: id,
-                                            return_url: `${window.location.origin}/numerologist-products/${id}`,
+                                            product_id: Number(id),
+                                            return_url: `${window.location.origin}/numerologist-products`,
                                             cancel_url: `${window.location.origin}/numerologist-products/${id}`,
                                             quantity: 1
                                         });
@@ -193,8 +192,18 @@ function ProductDetail() {
 
                                             throw new Error(errorMessage);
                                         }
-                                    } catch (error) {
-                                        console.error(error);
+                                    } catch (error: any) {
+                                        console.log(error);
+                                        toast.error('You purched this product', {
+                                            position: "top-right",
+                                            autoClose: 3000,
+                                            hideProgressBar: false,
+                                            closeOnClick: false,
+                                            pauseOnHover: true,
+                                            draggable: true,
+                                            progress: undefined,
+                                            theme: "light",
+                                        });
                                         setMessage(`Could not initiate PayPal Checkout...${error}`);
                                         throw error;
                                     }
@@ -209,7 +218,20 @@ function ProductDetail() {
 
                                         const errorDetail = orderData?.data;
 
-                                        console.log(errorDetail, orderData);
+                                        if (orderData.status) {
+                                            toast.success('Payment successfully', {
+                                                position: "top-right",
+                                                autoClose: 3000,
+                                                hideProgressBar: false,
+                                                closeOnClick: false,
+                                                pauseOnHover: true,
+                                                draggable: true,
+                                                progress: undefined,
+                                                theme: "light",
+                                            });
+                                        }
+
+                                        console.log(errorDetail);
 
                                         if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
                                             return actions.restart();

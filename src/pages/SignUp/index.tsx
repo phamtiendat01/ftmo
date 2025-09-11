@@ -1,13 +1,11 @@
-import { Button, Card, Form, Input, Typography, message } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { Card, Typography } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import FormSignUp from './FormSignUp';
 import './SignUp.scss'
 import LoginPage from 'pages/Login';
 import { useEffect, useState } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-const { Text } = Typography;
-
 
 function SignUp() {
 	const [activeIndex, setActiveIndex] = useState(0)

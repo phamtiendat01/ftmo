@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircleOutlined, UserOutlined, MailOutlined, SafetyCertificateOutlined, WalletOutlined, RightOutlined } from '@ant-design/icons';
+import { CheckCircleOutlined, UserOutlined, SafetyCertificateOutlined, WalletOutlined, RightOutlined } from '@ant-design/icons';
 
 interface StepTrackingProps {
   currentStep: number;

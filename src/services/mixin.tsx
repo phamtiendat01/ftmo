@@ -1,4 +1,4 @@
-import { API_URL, API_URL_v2, API_URL_IMAGE } from '../env';
+import { API_URL, API_URL_v2, API_URL_IMAGE, API_URL_3 } from '../env';
 
 export const mixFnum = (number: number) => {
   return new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: 3 }).format(number);
@@ -86,6 +86,24 @@ export const mixGetV2 = async (url: string, params = {} as any) => {
 
 export const mixPostV1 = async (url: string, param: {}) => {
   const response = await fetch(`${API_URL}${url}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify(param),
+  })
+  if (!response.ok) {
+    if (response.status === 401) {
+      mixLogOut()
+    }
+  }
+  const temp = await response.json()
+  return temp
+}
+
+export const mixPostV3 = async (url: string, param: {}) => {
+  const response = await fetch(`${API_URL_3}${url}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

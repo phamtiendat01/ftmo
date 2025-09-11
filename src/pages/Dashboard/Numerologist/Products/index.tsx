@@ -51,9 +51,13 @@ function Products() {
 
 		if (localData) {
 			try {
+				// const handledData = JSON.parse(localData)
+				// console.log(handledData)
+				// const handledDate = formatDate(handledData.birthday)
+				// console.log(handledDate)
 				const res = await mixGetV1(`/api/v1/be/products?locale=en`)
 
-				const res2 = await mixGetV1('/api/v1/be/products?locale=en&page=1&limit=3')
+				const res2 = await mixGetV1(`/api/v1/be/products?locale=en&page=1&limit=3`)
 
 				if (res.status) {
 					const fillterData = res.data.items.filter((item: any) => item.image !== null)
@@ -110,6 +114,14 @@ function Products() {
 			}
 		}
 	}
+
+	function formatDate(input: any): any {
+		const [datePart] = input.split(" ");
+		const [year, month, day] = datePart.split("-");
+
+		return `${day}/${month}/${year}`;
+	}
+
 
 	useEffect(() => {
 		getRecommend()
