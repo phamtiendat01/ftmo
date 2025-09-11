@@ -47,7 +47,7 @@ export const mixGetV1 = async (url: string, params = {} as any) => {
   });
   if (!response.ok) {
     if (response.status === 401) {
-      mixLogOut()
+      // mixLogOut()
     }
     throw new Error('Network response was not ok');
   }
