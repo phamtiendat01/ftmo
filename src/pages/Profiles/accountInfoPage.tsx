@@ -115,6 +115,11 @@ const AccountInfoPage: React.FC = () => {
                                     <span className="nav-link__label">Security</span>
                                 </a>
                             </li>
+                            <li className="nav-item">
+                                <a href="/profile/teams" className="nav-link ">
+                                    <span className="nav-link__label">Teams</span>
+                                </a>
+                            </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">LUMIR Identity</span>

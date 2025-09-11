@@ -35,6 +35,8 @@ import { API_URL, API_URL_3 } from 'env';
 import NotificationMainPage from 'pages/Notifications';
 import NotificationDetailPage from 'pages/Notifications/detail';
 import Affiliate from 'pages/Affiliate';
+import AccountTeams from 'pages/Profiles/accountTeams';
+import TeamDetails from 'pages/Profiles/teamDetails';
 
 declare global {
   interface Window {
@@ -121,6 +123,8 @@ const App: React.FC = () => {
             <Route path='/manager' element={<AccountManager />} />
             <Route path='/profile/account' element={<AccountInfoPage />} />
             <Route path='/profile/security' element={<AccountSecurityoPage />} />
+            <Route path='/profile/teams' element={<AccountTeams />} />
+            <Route path='/profile/teams/:team' element={<TeamDetails />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/test" element={<TestHelmet />} />
             <Route path="/numerology" element={<Numerology />} />

@@ -251,6 +251,11 @@ const Dashboard: React.FC = () => {
                   <span className="nav-link__label">Security</span>
                 </a>
               </li>
+              <li className="nav-item">
+                <a href="/profile/teams" className="nav-link ">
+                  <span className="nav-link__label">Teams</span>
+                </a>
+              </li>
               <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                 <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                   <span className="nav-link__label">LUMIR Identity</span>
@@ -476,7 +481,7 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          <IdentityVerification 
+          <IdentityVerification
             userId={idUser !== null ? idUser : undefined}
           />
 
@@ -765,7 +770,7 @@ const Dashboard: React.FC = () => {
                   <div className={postalNotice ? 'valid-feedback' : 'invalid-feedback'}>Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
                 </div>
               </div>
-              
+
 
               <div className="mb-3 alert alert--danger alert-au-order d-none">
                 <div className="alert__content">
