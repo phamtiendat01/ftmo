@@ -53,55 +53,53 @@ function ProductDetail() {
     };
 
 
-    const [message, setMessage] = useState("")
+    // const handleBuy = async () => {
+    //     const localeData = localStorage.getItem('user')
 
-    const handleBuy = async () => {
-        const localeData = localStorage.getItem('user')
+    //     if (localeData) {
+    //         const idData = JSON.parse(localeData).id
 
-        if (localeData) {
-            const idData = JSON.parse(localeData).id
+    //         const res = await mixPostV1('/api/v1/be/orders/purchase-with-points', {
+    //             "user_id": idData,
+    //             "product_id": id
+    //         })
 
-            const res = await mixPostV1('/api/v1/be/orders/purchase-with-points', {
-                "user_id": idData,
-                "product_id": id
-            })
-
-            if (res.status) {
-                toast.success('Purched product successful', {
-                    position: "top-right",
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: false,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "light",
-                });
-            } else {
-                toast.error('Purched failed', {
-                    position: "top-right",
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: false,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "light",
-                });
-            }
-        } else {
-            toast.error('Failed load data locale', {
-                position: "top-right",
-                autoClose: 3000,
-                hideProgressBar: false,
-                closeOnClick: false,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: "light",
-            });
-        }
-    }
+    //         if (res.status) {
+    //             toast.success('Purched product successful', {
+    //                 position: "top-right",
+    //                 autoClose: 3000,
+    //                 hideProgressBar: false,
+    //                 closeOnClick: false,
+    //                 pauseOnHover: true,
+    //                 draggable: true,
+    //                 progress: undefined,
+    //                 theme: "light",
+    //             });
+    //         } else {
+    //             toast.error('Purched failed', {
+    //                 position: "top-right",
+    //                 autoClose: 3000,
+    //                 hideProgressBar: false,
+    //                 closeOnClick: false,
+    //                 pauseOnHover: true,
+    //                 draggable: true,
+    //                 progress: undefined,
+    //                 theme: "light",
+    //             });
+    //         }
+    //     } else {
+    //         toast.error('Failed load data locale', {
+    //             position: "top-right",
+    //             autoClose: 3000,
+    //             hideProgressBar: false,
+    //             closeOnClick: false,
+    //             pauseOnHover: true,
+    //             draggable: true,
+    //             progress: undefined,
+    //             theme: "light",
+    //         });
+    //     }
+    // }
 
     const scrollToOrderBox = () => {
         document.getElementById("order-box")?.scrollIntoView({
@@ -211,10 +209,10 @@ function ProductDetail() {
                                                     theme: "light",
                                                 });
                                             }
-                                            const errorDetail = orderData?.details?.[0];
-                                            const errorMessage = errorDetail
-                                                ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})`
-                                                : JSON.stringify(orderData);
+                                            // const errorDetail = orderData?.details?.[0];
+                                            // const errorMessage = errorDetail
+                                            //     ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})`
+                                            //     : JSON.stringify(orderData);
                                             // throw new Error(errorMessage);
                                         }
                                     } catch (error: any) {
@@ -229,7 +227,6 @@ function ProductDetail() {
                                             progress: undefined,
                                             theme: "light",
                                         });
-                                        // setMessage(`Could not initiate PayPal Checkout...${error}`);
                                         throw error;
                                     }
                                 }}
@@ -267,17 +264,31 @@ function ProductDetail() {
                                             const transaction =
                                                 orderData.data;
 
-                                            setMessage(
-                                                `Transaction ${transaction.status}: ${transaction.capture_id}.`
-                                            );
+                                            toast.error(`Transaction ${transaction.status}: ${transaction.capture_id}.`, {
+                                                position: "top-right",
+                                                autoClose: 3000,
+                                                hideProgressBar: false,
+                                                closeOnClick: false,
+                                                pauseOnHover: true,
+                                                draggable: true,
+                                                progress: undefined,
+                                                theme: "light",
+                                            });
 
                                             console.log("Capture result", orderData);
                                         }
                                     } catch (error) {
                                         console.error(error);
-                                        setMessage(
-                                            `Sorry, your transaction could not be processed...${error}`
-                                        );
+                                        toast.error(`Sorry, your transaction could not be processed...${error}`, {
+                                            position: "top-right",
+                                            autoClose: 3000,
+                                            hideProgressBar: false,
+                                            closeOnClick: false,
+                                            pauseOnHover: true,
+                                            draggable: true,
+                                            progress: undefined,
+                                            theme: "light",
+                                        });
                                     }
                                 }}
                             />
