@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js"
 import { Helmet } from 'react-helmet-async';
+import { REACT_APP_PAYPAL_MODE } from 'env';
 
 function ProductDetail() {
 
@@ -27,15 +28,28 @@ function ProductDetail() {
         }
     }
 
+    // const initialOptions = {
+    //     "clientId": "AdphNSOOqYVzVBFbvGgWqPm0z5296JAchw5hl9AiPguR-mGjsqIzxpI699FNbb_g6gWTUHJUMtJCOCVs",
+    //     "enable-funding": "venmo",
+    //     "disable-funding": "",
+    //     "buyer-country": "VN",
+    //     currency: "USD",
+    //     "data-page-type": "product-details",
+    //     components: "buttons",
+    //     "data-sdk-integration-source": "developer-studio",
+    // };
+
+    const PAYPAL_CLIENT_ID = REACT_APP_PAYPAL_MODE === 'live' 
+        ? 'AZFX-UaOLaMkQqwVbbt7w0cInOZ5uANZ6UMrh4OY0mL0eA3m_ZSpXt1ubhu6F_Jn9EDbVgKqUIom8ZYH'  // Live
+        : 'AdphNSOOqYVzVBFbvGgWqPm0z5296JAchw5hl9AiPguR-mGjsqIzxpI699FNbb_g6gWTUHJUMtJCOCVs'; // Sandbox
+
     const initialOptions = {
-        "clientId": "AdphNSOOqYVzVBFbvGgWqPm0z5296JAchw5hl9AiPguR-mGjsqIzxpI699FNbb_g6gWTUHJUMtJCOCVs",
-        "enable-funding": "venmo",
-        "disable-funding": "",
-        "buyer-country": "VN",
-        currency: "USD",
-        "data-page-type": "product-details",
-        components: "buttons",
-        "data-sdk-integration-source": "developer-studio",
+        "client-id": PAYPAL_CLIENT_ID,
+        "currency": "USD",
+        "intent": "capture",
+        "components": "buttons",
+        "enable-funding": "venmo,paylater",
+        "disable-funding": ""
     };
 
 
@@ -236,7 +250,8 @@ function ProductDetail() {
                                         if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
                                             return actions.restart();
                                         } else if (errorDetail) {
-                                            throw new Error(`${errorDetail.description} (${orderData.debug_id})`);
+                                            // throw new Error(`${errorDetail.description} (${orderData.debug_id})`);
+                                            return
                                         } else {
                                             const transaction =
                                                 orderData.data;
