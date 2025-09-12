@@ -37,6 +37,7 @@ import NotificationDetailPage from 'pages/Notifications/detail';
 import Affiliate from 'pages/Affiliate';
 import AccountTeams from 'pages/Profiles/accountTeams';
 import TeamDetails from 'pages/Profiles/teamDetails';
+import ChatWidget from 'components/ChatWidget';
 
 declare global {
   interface Window {
@@ -59,7 +60,7 @@ const App: React.FC = () => {
     const state = urlParams.get('state');
 
     // Verify state
-    const savedState = sessionStorage.getItem('google_oauth_state');
+    // const savedState = sessionStorage.getItem('google_oauth_state');
 
     if (code) {
       try {
@@ -141,6 +142,9 @@ const App: React.FC = () => {
             <Route path='/affiliate' element={<Affiliate />} />
           </Routes >
         }
+        
+        {/* Chat Widget - hiển thị trên tất cả trang khi user đã login */}
+        <ChatWidget />
       </AccountProvider>
     </>
   )
