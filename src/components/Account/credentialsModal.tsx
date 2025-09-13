@@ -606,7 +606,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
     async function checkData() {
         const errors = [];
         if (!accountId) {
-            errors.push({ field: 'accountId', message: 'Account ID is required', error: true });
+            errors.push({ field: 'accountId', message: 'Account Number is required', error: true });
         }
         else {
             errors.push({ field: 'accountId', message: '', error: false });
@@ -617,12 +617,12 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
         else {
             errors.push({ field: 'nickname', message: '', error: false });
         }
-        if (!balanceSize || isNaN(Number(balanceSize)) || Number(balanceSize) <= 0) {
-            errors.push({ field: 'balanceSize', message: 'Balance size must be a positive number', error: true });
-        }
-        else {
-            errors.push({ field: 'balanceSize', message: '', error: false });
-        }
+        // if (!balanceSize || isNaN(Number(balanceSize)) || Number(balanceSize) <= 0) {
+        //     errors.push({ field: 'balanceSize', message: 'Balance size must be a positive number', error: true });
+        // }
+        // else {
+        //     errors.push({ field: 'balanceSize', message: '', error: false });
+        // }
         if (!platform) {
             errors.push({ field: 'platform', message: 'Platform is required', error: true });
         }
@@ -682,7 +682,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex-basis-0 flex h-min min-h-0 flex-shrink flex-grow flex-col overflow-auto pb-4 pt-3">
                 <div className="grid gap-2">
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Id</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Number</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="text"
@@ -720,7 +720,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                             )
                         }
                     </div>
-                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                    {/* <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
                         <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Init Balance</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
@@ -751,7 +751,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                                 </div>
                             )
                         }
-                    </div>
+                    </div> */}
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
                         <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Platform</span></div>
                         <ConfigProvider
@@ -864,7 +864,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
     async function checkData() {
         const errors = [];
         if (!accountId) {
-            errors.push({ field: 'accountId', message: 'Account ID is required', error: true });
+            errors.push({ field: 'accountId', message: 'Account Number is required', error: true });
         }
         else {
             errors.push({ field: 'accountId', message: '', error: false });
@@ -875,12 +875,12 @@ export const EditAccount = ({ onClose, onSave, account }: {
         else {
             errors.push({ field: 'nickname', message: '', error: false });
         }
-        if (!balanceSize || isNaN(Number(balanceSize)) || Number(balanceSize) <= 0) {
-            errors.push({ field: 'balanceSize', message: 'Balance size must be a positive number', error: true });
-        }
-        else {
-            errors.push({ field: 'balanceSize', message: '', error: false });
-        }
+        // if (!balanceSize || isNaN(Number(balanceSize)) || Number(balanceSize) <= 0) {
+        //     errors.push({ field: 'balanceSize', message: 'Balance size must be a positive number', error: true });
+        // }
+        // else {
+        //     errors.push({ field: 'balanceSize', message: '', error: false });
+        // }
         if (!platform) {
             errors.push({ field: 'platform', message: 'Platform is required', error: true });
         }
@@ -923,7 +923,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex-basis-0 flex h-min min-h-0 flex-shrink flex-grow flex-col overflow-auto pb-4 pt-3">
                 <div className="grid gap-2">
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Id</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Number</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="text"
@@ -963,7 +963,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                             )
                         }
                     </div>
-                    <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
+                    {/* <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
                         <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Init Balance</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
@@ -994,7 +994,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                                 </div>
                             )
                         }
-                    </div>
+                    </div> */}
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
                         <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Platform</span></div>
                         <ConfigProvider

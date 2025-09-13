@@ -2004,11 +2004,6 @@ export default function DailyChecklistHistory() {
           </div>
         </CardContent>
       </Card>
-
-      <div className="text-xs text-gray-500">
-        Tip: Status được lấy từ <code>condition.status</code> của API theo ngày{" "}
-        <code>created_at</code> (mặc định <code>not_executed</code>).
-      </div>
     </div>
   );
 }
