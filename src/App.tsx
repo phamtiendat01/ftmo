@@ -38,6 +38,7 @@ import Affiliate from 'pages/Affiliate';
 import AccountTeams from 'pages/Profiles/accountTeams';
 import TeamDetails from 'pages/Profiles/teamDetails';
 import ChatWidget from 'components/ChatWidget';
+import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 
 declare global {
   interface Window {
@@ -85,7 +86,7 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/email-activation']
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password']
     if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
@@ -136,7 +137,6 @@ const App: React.FC = () => {
             <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
-            <Route path='/email-activation' element={<ActivationEmail />} />
             <Route path='/notifications' element={<NotificationMainPage />} />
             <Route path='/notifications/:id' element={<NotificationDetailPage />} />
             <Route path='/affiliate' element={<Affiliate />} />

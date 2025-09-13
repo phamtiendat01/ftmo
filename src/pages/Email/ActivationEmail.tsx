@@ -33,15 +33,17 @@ const ActivationEmail: React.FC = () => {
             Vui lòng không chia sẻ mật khẩu của bạn với bất kì ai, ngay cả với HFM và đội ngũ hỗ trợ. Xin lưu ý rằng HFM nghiêm cấm giao dịch với bên thứ 3.
           </p>
 
-          <h4>Bắt đầu giao dịch chỉ trong ít phút</h4>
-          <ol>
-            <li>Hoàn thành Hồ sơ</li>
-            <li>Tài khoản Giao dịch Ký quỹ</li>
-            <li>Bắt đầu Giao dịch</li>
-          </ol>
+          <h6 style="font-weight: 600; color:red;">Bắt đầu giao dịch chỉ trong ít phút</h6>
+          <div style="display:flex; flex-direction:row; gap:6px; font-size:14px; align-items:center; margin-top:12px; margin-bottom:48px;">
+            <span>Hoàn thành Hồ sơ</span>
+            <span style="color:red; font-size:16px;">➤</span>
+            <span>Tài khoản Giao dịch Ký quỹ</span>
+            <span style="color:red; font-size:16px;">➤</span>
+            <span>Bắt đầu Giao dịch</span>
+          </div>
 
           <p style="margin-top:18px;">
-            <a href="/login" style="display:inline-block;padding:10px 18px;background:#E9B460;color:#fff;border-radius:6px;text-decoration:none;">Đăng Nhập Ngay</a>
+            <a href="/sign-in" target="_blank" style="display:inline-block;padding:10px 18px;background:#E9B460;color:#fff;border-radius:6px;text-decoration:none;">Đăng Nhập Ngay</a>
           </p>
 
           <p>Trân trọng,<br/>Đội ngũ HFM</p>
@@ -77,7 +79,6 @@ const ActivationEmail: React.FC = () => {
       }
     } catch (err) {
       setResult({ ok: false, message: 'Failed to contact backend, using mailto fallback.' })
-      // mailto fallback
       const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(payload.text)}`
       window.location.href = mailto
     } finally {
