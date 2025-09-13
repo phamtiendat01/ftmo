@@ -155,7 +155,9 @@ interface ListDataProps {
 
   intradays_strategy_performance: any
   time_analysis: TimeAnalysis
-  raw_trades: rawTradesProp[]
+  raw_trades: rawTradesProp[],
+
+  equity_analysis: any
 }
 
 interface rawTradesProp {
@@ -232,6 +234,7 @@ interface listDataProps2 {
   positions: any
   balance: number
   data: any[]
+  equity_analysis: any
 }
 
 interface curveEquityProp {
@@ -1194,7 +1197,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </Tooltip>
                       </div>
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && !isNaN(Number(listData2.profit)) && Number(listData2.profit) < 0 ? '#FD3647' : '' }}>
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData2?.profit && !isNaN(Number(listData2?.profit)) && Number(listData2?.profit) < 0 ? '#FD3647' : '' }}>
                           ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                         </span>
                       </div>
@@ -1223,10 +1226,10 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
 
                       <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2 && !isNaN(Number(listData2.profit)) && Number(listData2.profit) < 0 ? '#FD3647' : '' }}>
-                          {listData && !isNaN(Number(listData?.performance_summary?.net_profit)) ? (
+                        <span className="text-buttons-large text-functional-success" style={{ color: listData?.equity_analysis?.final_balance && listData?.balance_init && (Number(listData.equity_analysis.final_balance) - Number(listData.balance_init)) < 0 ? '#FD3647' : '' }}>
+                          {listData?.equity_analysis?.final_balance && listData?.balance_init ? (
                             <span>
-                              ${Number(listData?.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              ${Number(listData.equity_analysis.final_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </span>
                           ) : (
                             <span>No Data</span>
@@ -1755,7 +1758,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600 whitespace-nowrap">Best Trade:</span>
                         <span className="font-medium text-green-600">
-                          ${Number(listData.performance_summary?.best_trade.profit || listData.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          ${Number(listData.performance_summary?.best_trade?.profit || listData.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">

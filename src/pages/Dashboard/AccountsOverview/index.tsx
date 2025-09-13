@@ -113,19 +113,19 @@ const Dashboard: React.FC = () => {
         });
         return;
       }
-      if (isNaN(parseFloat(balanceSize)) || parseFloat(balanceSize) <= 0) {
-        toast.error('Balance size must be a positive number', {
-          position: "top-right",
-          autoClose: 5000,
-          hideProgressBar: false,
-          closeOnClick: false,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "light",
-        });
-        return;
-      }
+      // if (isNaN(parseFloat(balanceSize)) || parseFloat(balanceSize) <= 0) {
+      //   toast.error('Balance size must be a positive number', {
+      //     position: "top-right",
+      //     autoClose: 5000,
+      //     hideProgressBar: false,
+      //     closeOnClick: false,
+      //     pauseOnHover: true,
+      //     draggable: true,
+      //     progress: undefined,
+      //     theme: "light",
+      //   });
+      //   return;
+      // }
       if (userData.some((item) => item.accountId === accountId)) {
         const updateAccount = userLevelAccounts?.find((item) => item.accountId === accountId);
         const updateInfo = await fetch(API_URL + `/api/v1/be/trade_account/${updateAccount?.idAccount}?nickname=${nickname}&balance_size=${parseFloat(balanceSize)}&platform=${platform}&broker=${broker}`,

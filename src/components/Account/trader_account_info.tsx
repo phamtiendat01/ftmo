@@ -211,19 +211,19 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 });
                 return;
             }
-            if (isNaN(balanceSize) || balanceSize <= 0) {
-                toast.error('Balance size must be a positive number', {
-                    position: "top-right",
-                    autoClose: 5000,
-                    hideProgressBar: false,
-                    closeOnClick: false,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "light",
-                });
-                return;
-            }
+            // if (isNaN(balanceSize) || balanceSize <= 0) {
+            //     toast.error('Balance size must be a positive number', {
+            //         position: "top-right",
+            //         autoClose: 5000,
+            //         hideProgressBar: false,
+            //         closeOnClick: false,
+            //         pauseOnHover: true,
+            //         draggable: true,
+            //         progress: undefined,
+            //         theme: "light",
+            //     });
+            //     return;
+            // }
             const updateInfo = await fetch(API_URL + `/api/v1/be/trade_account/${accountId}?nickname=${nickName}&balance_size=${balanceSize}&broker=${broker}`,
                 {
                     method: "PUT",
@@ -823,18 +823,66 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData2?.sum_net_profit) > 0
-                                                ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.sum_net_profit) < 0
-                                                    ? 'text-functional-danger bg-symbol-badge-danger-opacity'
-                                                    : 'text-functional-warning bg-symbol-badge-warning-opacity'
-                                            }`}
+                                                ${(() => {
+                                                    if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
+                                                        return Number(listData2?.sum_net_profit) > 0
+                                                            ? 'text-functional-success bg-symbol-badge-success-opacity'
+                                                            : Number(listData2?.sum_net_profit) < 0
+                                                                ? 'text-functional-danger bg-symbol-badge-danger-opacity'
+                                                                : 'text-functional-warning bg-symbol-badge-warning-opacity';
+                                                    }
+                                                    
+                                                    const today = new Date().toISOString().split('T')[0];
+                                                    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+                                                    
+                                                    const todayData = listData2.daily_summary.find((item: any) => item.date === today);
+                                                    const yesterdayData = listData2.daily_summary.find((item: any) => item.date === yesterday);
+                                                    
+                                                    if (!todayData || !yesterdayData) {
+                                                        return Number(listData2?.sum_net_profit) > 0
+                                                            ? 'text-functional-success bg-symbol-badge-success-opacity'
+                                                            : Number(listData2?.sum_net_profit) < 0
+                                                                ? 'text-functional-danger bg-symbol-badge-danger-opacity'
+                                                                : 'text-functional-warning bg-symbol-badge-warning-opacity';
+                                                    }
+                                                    
+                                                    const todayResult = Number(todayData.result);
+                                                    const yesterdayResult = Number(yesterdayData.result);
+                                                    const difference = todayResult - yesterdayResult;
+                                                    
+                                                    return difference > 0
+                                                        ? 'text-functional-success bg-symbol-badge-success-opacity'
+                                                        : difference < 0
+                                                            ? 'text-functional-danger bg-symbol-badge-danger-opacity'
+                                                            : 'text-functional-warning bg-symbol-badge-warning-opacity';
+                                                })()}`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
 
-                                        {listData2.sum_net_profit && <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>}
-                                        {!listData2.sum_net_profit && <span>No result</span>}
+                                        {(() => {
+                                            if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
+                                                return listData2.sum_net_profit ? 
+                                                    <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span> :
+                                                    <span>No result</span>;
+                                            }
+                                            
+                                            const today = new Date().toISOString().split('T')[0];
+                                            const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+                                            
+                                            const todayData = listData2.daily_summary.find((item: any) => item.date === today);
+                                            const yesterdayData = listData2.daily_summary.find((item: any) => item.date === yesterday);
+                                            
+                                            if (!todayData || !yesterdayData) {
+                                                    return <span>0 {currency}</span>;
+                                            }
+                                            
+                                            const todayResult = Number(todayData.result);
+                                            const yesterdayResult = Number(yesterdayData.result);
+                                            const difference = todayResult - yesterdayResult;
+                                            
+                                            return <span>{difference.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>;
+                                        })()}
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
@@ -908,25 +956,25 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>
                                     {listData2 && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
-                                                ${Number(listData2?.sum_net_profit) > 0
+                                                ${Number(listData2?.equity_analysis?.final_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.sum_net_profit) < 0
+                                                : Number(listData2?.equity_analysis?.final_balance) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2?.sum_net_profit && (
+                                        {listData2?.equity_analysis?.final_balance && (
                                             <span>
-                                                {Number(listData2?.sum_net_profit).toLocaleString('en-US', {
+                                                {Number(listData2?.equity_analysis?.final_balance).toLocaleString('en-US', {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
                                                 }) + " " + currency}
                                             </span>
                                         )}
 
-                                        {!listData2?.sum_net_profit && <span>No result</span>}
+                                        {!listData2?.equity_analysis?.final_balance && <span>No result</span>}
                                     </div>}
                                 </div>
                             </div>
