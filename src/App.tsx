@@ -29,7 +29,6 @@ import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
-import ActivationEmail from 'pages/Email/ActivationEmail';
 import { mixPostV1 } from 'services/mixin';
 import { API_URL, API_URL_3 } from 'env';
 import NotificationMainPage from 'pages/Notifications';
@@ -85,7 +84,7 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/email-activation']
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password']
     if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
@@ -136,7 +135,6 @@ const App: React.FC = () => {
             <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
-            <Route path='/email-activation' element={<ActivationEmail />} />
             <Route path='/notifications' element={<NotificationMainPage />} />
             <Route path='/notifications/:id' element={<NotificationDetailPage />} />
             <Route path='/affiliate' element={<Affiliate />} />
