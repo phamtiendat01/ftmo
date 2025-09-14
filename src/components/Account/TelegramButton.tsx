@@ -35,7 +35,7 @@ const TelegramButton: React.FC<TelegramButtonProps> = ({ userId }) => {
   return (
     <div className="relative">
       {/* <p className="mb-4 text-lg text-gray-700">Click the button to log in via Telegram</p> */}
-      <div className="telegram flex justify-center items-center h-16 w-full"></div> {/* Centered container */}
+      <div className="telegram flex justify-start items-center h-16 w-full"></div> {/* Centered container */}
     </div>
   );
 };

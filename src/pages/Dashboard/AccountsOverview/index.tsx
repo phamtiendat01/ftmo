@@ -435,31 +435,35 @@ const Dashboard: React.FC = () => {
         <div className="_sectionHeaderItem_1aplf_3">
           <div className="_mainSectionContainer_1aplf_56">
             <div className="_itemTitleWrapper_1aplf_32">
-              <div
-                className="relative flex size-4 items-center justify-center -mr-2"
-                data-sentry-component="Pulse"
-                data-sentry-source-file="Pulse.tsx"
-              >
-                <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
-                <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+              <div className="flex flex-col md:flex-row md:justify-between gap-4 justify-start w-full">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="relative flex size-4 items-center justify-center -mr-2"
+                    data-sentry-component="Pulse"
+                    data-sentry-source-file="Pulse.tsx"
+                  >
+                    <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
+                    <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+                  </div>
+                  <h6 className="_itemTitle_1aplf_17 text-headings-h6 md:!text-sm !text-[10px] m-0">
+                    Active accounts
+                  </h6>
+                  <div
+                    className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
+                    onClick={() => setNewAccountModal(!newAccountModal)}
+                  >
+                    <p className="flex items-center gap-2 text-blue-500 md:!text-sm !text-[9px] m-0 font-medium">
+                      + Add new account
+                    </p>
+                  </div>
+                </div>
+                {userId && <TelegramButton userId={userId} />}
               </div>
-              <h6 className="_itemTitle_1aplf_17 text-headings-h6">
-                Active accounts
-              </h6>
-              <div
-                className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
-                onClick={() => setNewAccountModal(!newAccountModal)}
-              >
-                <p className="flex items-center gap-2 text-blue-500 m-0">
-                  + Add new account
-                </p>
-              </div>
-              {userId && <TelegramButton userId={userId} />}
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <label
-                  className="cursor-pointer select-none text-labels-small text-content-primary text-right"
+                  className="cursor-pointer select-none text-labels-small text-content-primary text-right md:!text-sm !text-[9px]"
                   htmlFor="custom-checkbox"
                   onClick={handleToggle} // Click vào label cũng toggle luôn
                 >
