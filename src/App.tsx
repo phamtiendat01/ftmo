@@ -29,7 +29,6 @@ import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
-import ActivationEmail from 'pages/Email/ActivationEmail';
 import { mixPostV1 } from 'services/mixin';
 import { API_URL, API_URL_3 } from 'env';
 import NotificationMainPage from 'pages/Notifications';
