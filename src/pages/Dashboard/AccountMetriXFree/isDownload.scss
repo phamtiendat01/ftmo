@@ -1,0 +1,40 @@
+.is-download-page{
+    .fix-boder-head{
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+    .wrap-box1{
+        background: #fff !important;
+    }
+    .hide-mod{
+        display: none !important;
+    }
+    .height-r1{
+        height: 700px !important;
+    }
+    .list-tb1-fix{
+        max-height: unset !important;
+        overflow: unset !important;
+    }
+    .list-tb2-fix{
+        max-height: unset !important;
+        overflow: unset !important;
+    }
+    .fix-tb2-layout{
+        padding: 1.5rem;
+        background: #fff;
+        .area1{
+            border: 1px solid;
+            border-color: var(--color-gray-200);
+            border-radius: 0.375rem;
+            overflow: hidden;
+        }
+        .fixpading{
+            padding-bottom: 20px;
+        }
+    }
+    .no-boder{
+        border: none !important;
+    }
+}
