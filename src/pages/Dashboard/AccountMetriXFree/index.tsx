@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import Layout from 'Layout'
 import './AccountLiveMetriX.scss'
 import HightChart, { BaselineChartHandle } from './HightChart'
@@ -297,21 +297,19 @@ const AccountLiveMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
   const [numberMonth, setNumberMonth] = useState<number>(12)
-  // Function to get default date range (3 months ago to today)
-  const getDefaultDateRange = () => {
-    const today = new Date();
-    const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(today.getMonth() - 3);
-    
-    return {
-      from: threeMonthsAgo.toISOString().split('T')[0],
-      to: today.toISOString().split('T')[0]
-    };
-  };
+  // Empty dependency array means this only runs once
 
-  const defaultDateRange = getDefaultDateRange();
-  const [closeTimeFrom, setCloseTimeFrom] = useState<string>(defaultDateRange.from)
-  const [closeTimeTo, setCloseTimeTo] = useState<string>(defaultDateRange.to)
+  const [closeTimeFrom, setCloseTimeFrom] = useState<string>('')
+  const [closeTimeTo, setCloseTimeTo] = useState<string>('')
+
+  // Memoize dayjs values to prevent recreation on every render
+  const dayjsFrom = useMemo(() => {
+    return (closeTimeFrom && closeTimeFrom !== '*' && closeTimeFrom !== '') ? dayjs(closeTimeFrom) : null
+  }, [closeTimeFrom])
+
+  const dayjsTo = useMemo(() => {
+    return (closeTimeTo && closeTimeTo !== '*' && closeTimeTo !== '') ? dayjs(closeTimeTo) : null
+  }, [closeTimeTo])
   const [isShowModalShare, setShowModalShare] = useState(false);
   const [mobileCurrentPage, setMobileCurrentPage] = useState(1);
   const [metaImg, setMetaImg] = useState<string | null>(null);
@@ -420,7 +418,13 @@ const AccountLiveMetriX: React.FC = () => {
       setListData3(dataHandled)
     }
 
-    const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}&date_from=${closeTimeFrom}&date_to=${closeTimeTo}`)
+    // Build API URL with conditional date_from parameter
+    let apiUrl = `/api/v1/be/trade-history/reports?account_number=${id}&date_to=${closeTimeTo}`
+    if (closeTimeFrom && closeTimeFrom !== '') {
+      apiUrl += `&date_from=${closeTimeFrom}`
+    }
+    
+    const res3 = await mixGetV1(apiUrl)
 
     if (res3.success) {
       setListData(res3.data)
@@ -774,28 +778,30 @@ const AccountLiveMetriX: React.FC = () => {
                         </p>
                         <DatePicker
                           placeholder='Start date'
-                          value={closeTimeFrom !== '*' ? dayjs(closeTimeFrom) : null}
+                          value={dayjsFrom}
+                          allowClear={false}
+                          format="YYYY-MM-DD"
                           onChange={
                             (date, dateString) => {
                               if (date) {
                                 setCloseTimeFrom(date.format('YYYY-MM-DD'));
                               } else {
-                                setCloseTimeFrom('*');
+                                setCloseTimeFrom(''); // Set to empty string instead of '*'
                               }
-                              setCountSecond(10);
                             }
                           } />
                         <DatePicker
                           placeholder='End date'
-                          value={closeTimeTo !== '*' ? dayjs(closeTimeTo) : null}
+                          value={dayjsTo}
+                          allowClear={false}
+                          format="YYYY-MM-DD"
                           onChange={
                             (date, dateString) => {
                               if (date) {
                                 setCloseTimeTo(date.format('YYYY-MM-DD'));
                               } else {
-                                setCloseTimeTo('*');
+                                setCloseTimeTo(''); // Set to empty string instead of '*'
                               }
-                              setCountSecond(10);
                             }
                           } />
                       </div>
