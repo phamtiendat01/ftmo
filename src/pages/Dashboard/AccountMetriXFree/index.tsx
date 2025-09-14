@@ -297,8 +297,21 @@ const AccountLiveMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
   const [numberMonth, setNumberMonth] = useState<number>(12)
-  const [closeTimeFrom, setCloseTimeFrom] = useState<string>('*')
-  const [closeTimeTo, setCloseTimeTo] = useState<string>('*')
+  // Function to get default date range (3 months ago to today)
+  const getDefaultDateRange = () => {
+    const today = new Date();
+    const threeMonthsAgo = new Date();
+    threeMonthsAgo.setMonth(today.getMonth() - 3);
+    
+    return {
+      from: threeMonthsAgo.toISOString().split('T')[0],
+      to: today.toISOString().split('T')[0]
+    };
+  };
+
+  const defaultDateRange = getDefaultDateRange();
+  const [closeTimeFrom, setCloseTimeFrom] = useState<string>(defaultDateRange.from)
+  const [closeTimeTo, setCloseTimeTo] = useState<string>(defaultDateRange.to)
   const [isShowModalShare, setShowModalShare] = useState(false);
   const [mobileCurrentPage, setMobileCurrentPage] = useState(1);
   const [metaImg, setMetaImg] = useState<string | null>(null);
@@ -407,7 +420,7 @@ const AccountLiveMetriX: React.FC = () => {
       setListData3(dataHandled)
     }
 
-    const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
+    const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}&date_from=${closeTimeFrom}&date_to=${closeTimeTo}`)
 
     if (res3.success) {
       setListData(res3.data)
@@ -761,6 +774,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </p>
                         <DatePicker
                           placeholder='Start date'
+                          value={closeTimeFrom !== '*' ? dayjs(closeTimeFrom) : null}
                           onChange={
                             (date, dateString) => {
                               if (date) {
@@ -773,6 +787,7 @@ const AccountLiveMetriX: React.FC = () => {
                           } />
                         <DatePicker
                           placeholder='End date'
+                          value={closeTimeTo !== '*' ? dayjs(closeTimeTo) : null}
                           onChange={
                             (date, dateString) => {
                               if (date) {
