@@ -55,7 +55,7 @@
 				.nav-item{
 					animation: pulsing_img 2.8s ease-in-out infinite;
 					.icon{
-						background-color: var(--primary-color);
+						// background-color: var(--primary-color);
 					}
 					.text{
 						display:none;
@@ -536,7 +536,7 @@
 					left: 0;
 					width: 100%;
 					height: 100%;
-					background-image: url('../../../../../public/images/bg-center-slider.png');
+					// background-image: url('../../../../../public/images/bg-center-slider.png');
 					background-position: center center;
 					background-repeat: no-repeat;
 					background-size: cover;

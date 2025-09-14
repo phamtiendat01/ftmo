@@ -36,15 +36,12 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     if (!birthday) return "01/01/1990"; 
     
     try {
-      // Parse the date string
       const date = new Date(birthday);
       
-      // Check if date is valid
       if (isNaN(date.getTime())) {
         return "01/01/1990";
       }
       
-      // Format to dd/mm/yyyy
       const day = date.getDate().toString().padStart(2, '0');
       const month = (date.getMonth() + 1).toString().padStart(2, '0');
       const year = date.getFullYear();
@@ -56,7 +53,6 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     }
   };
 
-  // Function to send user data to iframe
   const sendUserDataToIframe = useCallback(() => {
     if (!isAuthenticated || !user) {
       return false;
@@ -88,7 +84,6 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     try {
       const targetOrigin = 'https://flutter-iframe.vercel.app';
       iframe.contentWindow?.postMessage(userData, targetOrigin);
-      console.log('🚀 WEB OUT: Sent user data to chat iframe:', userData);
       sentDataRef.current = true;
       return true;
     } catch (error) {
@@ -96,7 +91,6 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     }
   }, [isAuthenticated, user]);
 
-  // Load script and initialize widget
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
 
@@ -127,7 +121,6 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     };
   }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, sendUserDataToIframe]);
 
-  // Listen for iframe ready messages
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== 'https://flutter-iframe.vercel.app') return;
@@ -143,7 +136,6 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     return () => window.removeEventListener('message', handleMessage);
   }, [sendUserDataToIframe]);
 
-  // Global autoLogin function
   useEffect(() => {
     if (isAuthenticated && user) {
       window.autoLogin = () => {
@@ -157,12 +149,10 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
     }
   }, [isAuthenticated, user, sendUserDataToIframe]);
 
-  // Reset sent flag when user changes
   useEffect(() => {
     sentDataRef.current = false;
   }, [user?.id]);
 
-  // Only render if user is authenticated
   if (!isAuthenticated || loading) {
     return null;
   }
