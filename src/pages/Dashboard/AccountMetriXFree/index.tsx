@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react'
 import Layout from 'Layout'
 import './AccountLiveMetriX.scss'
+import './isDownload.scss'
 import HightChart, { BaselineChartHandle } from './HightChart'
 import { Button, DatePicker, Tooltip } from 'antd';
 import { mixGetV1, mixGetV2 } from 'services/mixin';
@@ -25,6 +26,8 @@ import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
 import { toCanvas } from "html-to-image"
 import jsPDF from "jspdf";
+import OptimizedTable from './components/PaginatedJournalClosedTradesTable';
+import PaginatedDailySummaryTable from './components/PaginatedDailySummaryTable';
 
 interface dailySummaryProp {
   date: string
@@ -423,7 +426,7 @@ const AccountLiveMetriX: React.FC = () => {
     if (closeTimeFrom && closeTimeFrom !== '') {
       apiUrl += `&date_from=${closeTimeFrom}`
     }
-    
+
     const res3 = await mixGetV1(apiUrl)
 
     if (res3.success) {
@@ -710,9 +713,9 @@ const AccountLiveMetriX: React.FC = () => {
           <meta name="twitter:description" content={`Account Live MetriX for ${id} on ${tradePlatform}`} />
           <meta name="twitter:image" content={metaImg || ""} />
         </Helmet>
-        <div className='_tw' ref={printRef}>
+        <div className={`_tw ${isDown ? 'is-download-page' : ''}`} ref={printRef}>
           <div id="chart-pdf">
-            {!isDown && <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section">
+            <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section hide-mod">
               <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="_homeIcon_x7nfb_95">
@@ -743,10 +746,10 @@ const AccountLiveMetriX: React.FC = () => {
               </nav>
 
               {listData && <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />Export PDF</Button>}
-            </div>}
+            </div>
 
-            {!isDown && <div className='pdf-section'>
-              <div className="rounded-1 bg-background-secondary border border-gray-200">
+            <div className='pdf-section'>
+              <div className="rounded-1 bg-background-secondary border border-gray-200 fix-boder-head">
                 <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
                   <div className="_mainSectionContainer_1aplf_56">
                     <div className="_itemTitleWrapper_1aplf_32 justify-between md:flex-row flex-col w-full" >
@@ -772,7 +775,7 @@ const AccountLiveMetriX: React.FC = () => {
 
                         </h5>
                       </div>
-                      <div className="inline-flex items-center gap-2 w-[40%] float-end">
+                      <div className="inline-flex items-center gap-2 w-[40%] float-end hide-mod">
                         <p className="text-labels-small text-content-secondary m-0">
                           Time Fillter:
                         </p>
@@ -813,7 +816,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                 </div>
               </div>
-            </div>}
+            </div>
             {contextHolder}
             {
               isShowModalShare && (
@@ -929,8 +932,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               )
             }
-
-
+            <div className='wrap-box1'>
             <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
               <div className="_liveMetrixActions_1na7g_66 mb-3">
                 <div className="mr-2 flex items-center justify-between md:mr-0">
@@ -1168,7 +1170,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div data-testid="balance-card" className="flex-grow">
                       <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
                         <span className="truncate text-labels-medium text-content-secondary">Balance</span>
-                        <Tooltip className="text-content-secondary" title="Số dư tài khoản là số tiền bạn gửi ban đầu và mọi khoản lãi hoặc lỗ từ các giao dich đã đóng.">
+                        <Tooltip className="text-content-secondary hide-mod" title="Số dư tài khoản là số tiền bạn gửi ban đầu và mọi khoản lãi hoặc lỗ từ các giao dich đã đóng.">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
                               <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -1198,7 +1200,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div data-testid="equity-card" className="flex-grow">
                       <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
                         <span className="truncate text-labels-medium text-content-secondary">Equity</span>
-                        <Tooltip className="text-content-secondary" title="Vốn chủ sở hữu là giá trị tính theo thời gian thực của chủ sở hữu">
+                        <Tooltip className="text-content-secondary hide-mod" title="Vốn chủ sở hữu là giá trị tính theo thời gian thực của chủ sở hữu">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
                               <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -1226,7 +1228,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div data-testid="todays-profit-card" className="flex-grow">
                       <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
                         <span className="truncate text-labels-medium text-content-secondary">Unrealized PnL</span>
-                        <Tooltip className="text-content-secondary" title="Giá trị thực cho biết lãi hoặc lỗ">
+                        <Tooltip className="text-content-secondary hide-mod" title="Giá trị thực cho biết lãi hoặc lỗ">
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
                               <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -1259,7 +1261,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  {!isDown && <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr]">
+                  <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr] hide-mod">
                     <div>
                       <div className="mb-2 truncate text-labels-medium text-content-secondary">Trading Objective Lines</div>
                       <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
@@ -1329,7 +1331,7 @@ const AccountLiveMetriX: React.FC = () => {
                     >
                       Zoom out
                     </button>
-                  </div>}
+                  </div>
                   <div className="h-px bg-separators-primary mb-6"></div>
                   <div className="relative xl:min-h-[300px] xl:flex-grow">
                     {listData && listData2 &&
@@ -1374,7 +1376,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
                   <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                 </div>
-                <div>
+                <div className="height-r1">
                   <div className="rounded-b-none">
                     <table className="_table_11ccc_13 dn-1400">
                       <thead>
@@ -1426,7 +1428,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  {!isDown && <div className="_paginationWrapper_f7gul_3">
+                  <div className="_paginationWrapper_f7gul_3 hide-mod">
                     <div className="_totalTrades_f7gul_42">Total open trades: {listData2?.positions?.length}</div>
                     <div className="_pagination_f7gul_3">
                       <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
@@ -1493,19 +1495,18 @@ const AccountLiveMetriX: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                  </div>}
+                  </div>
                 </div>
               </div>
+            </div>
             </div>
             <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
               <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
             </div>
 
-            {isDown && <div className='h-[500px]' />}
-
             {/* Trading Statistics Section */}
             {listData && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200">
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 no-boder">
                 <div className="flex items-center gap-3 mb-6">
                   <h3 className="text-headings-h6 text-content-primary">Trading Statistics Overview</h3>
                 </div>
@@ -1847,7 +1848,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             )}
 
-            <div className="d-flex column-767 p-6 bg-background-secondary rounded-1 border border-gray-200" style={{ marginTop: '20px' }}>
+            <div className="d-flex column-767 p-6 bg-background-secondary rounded-1 border border-gray-200 no-boder" style={{ marginTop: '20px' }}>
               <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
                 <div className="_consistencyScoreContent_1l4jq_12">
                   <div>
@@ -2148,7 +2149,7 @@ const AccountLiveMetriX: React.FC = () => {
             {showChart1 && listData?.behavioral_analysis && (
               <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
                 {/* Behavioral Analysis Section */}
-                <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+                <div className="bg-background-secondary rounded-1 p-6 border border-gray-200 no-boder">
                   <div className="flex items-center gap-3 mb-4">
                     <h3 className="text-headings-h6 text-content-primary">Behavioral Analysis</h3>
                   </div>
@@ -2210,7 +2211,7 @@ const AccountLiveMetriX: React.FC = () => {
 
                 <div className="space-y-3">
                   {/* Risk Management Section */}
-                  <div className="bg-background-secondary rounded-1 p-6 border border-gray-200">
+                  <div className="bg-background-secondary rounded-1 p-6 border border-gray-200 no-boder">
                     <div className="flex items-center gap-3 mb-4">
                       <h3 className="text-headings-h6 text-content-primary">Risk Management</h3>
                     </div>
@@ -2313,7 +2314,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>)}
 
             {listData?.intradays_strategy_performance && showChart2 && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
                   <h3 className="text-headings-h6 text-content-primary">Intraday Strategy Performance</h3>
                 </div>
@@ -2325,7 +2326,7 @@ const AccountLiveMetriX: React.FC = () => {
 
             {/* Time Analysis Charts */}
             {listData?.time_analysis && showChart3 && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section">
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 w-full pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
                   <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
                 </div>
@@ -2335,7 +2336,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             )}
             {listData?.time_analysis && showChart3 && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
                   <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
                 </div>
@@ -2345,7 +2346,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             )}
             {listData?.time_analysis && showChart3 && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
                   <h3 className="text-headings-h6 text-content-primary">Time-based Analysis</h3>
                 </div>
@@ -2357,7 +2358,7 @@ const AccountLiveMetriX: React.FC = () => {
 
             {/* Equity Curve Chart */}
             {listData?.raw_trades && showChart4 && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section">
+              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section no-boder fix-height-bot">
                 <div className="flex items-center gap-3 mb-4">
                   <h3 className="text-headings-h6 text-content-primary">Equity Curve</h3>
                 </div>
@@ -2368,7 +2369,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="bg-background-secondary pdf-section">
               <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 p-6">
                 <div className="h-full w-full rounded bg-background-secondary" data-testid="daily-summary-container" data-sentry-component="DailySummary" data-sentry-source-file="DailySummary.tsx">
-                  <div className={`box-border flex ${!isDown && 'max-h-[380px]'} min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200`}>
+                  <div className='list-tb1-fix box-border flex max-h-[380px] min-h-[380px] w-full min-w-0 flex-col overflow-y-hidden rounded-1 border border-gray-200'>
                     <div className="flex items-center justify-between p-4 pb-1">
                       <div className="flex items-center gap-1">
                         <h6 className="m-0 p-0 text-headings-h6">Daily Summary</h6>
@@ -2409,36 +2410,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>}
                     </div>
                     <div className={`bg-white-500 ${isDown ? 'h-max overflow-visible' : 'overflow-y-auto'}`}>
-                      <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
-                        <thead>
-                          <tr>
-                            <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Date</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Trades</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Lots</div>
-                            </th>
-                            <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">Result</div></div>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {dailySummary && dailySummary?.map((item, index: number) => (<tr key={index} className="">
-                            <td style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-                              <div className="w-[100px] text-content-active"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{formatDateToDayMonthShort(item.date)}</span></div>
-                            </td>
-                            <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.trades).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                            <td style={{ width: '150px', minWidth: '20px', maxWidth: 9.0072e15 }}><div className="text-labels-medium text-content-primary">{Number(item.lots).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                            <td style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                              <div className={`text-right text-labels-medium font-semibold ${Number(item.result) < 0 ? 'text-functional-danger' : 'text-functional-success'}`}><span>{Number(item.result) < 0 && '-'}${Number(item.result) < 0 ? (Number(item.result) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(item.result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                            </td>
-                          </tr>))}
-                        </tbody>
-                      </table>
+                      <PaginatedDailySummaryTable dailySummary={dailySummary} formatDateToDayMonthShort={formatDateToDayMonthShort} />
                     </div>
                   </div>
                 </div>
@@ -2446,17 +2418,17 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
 
             <div className="_closedTrades_1na7g_30 rounded-lg pdf-section" style={{ paddingTop: '20px' }}>
-              <div role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
-                <div dir="ltr" data-orientation="horizontal" data-sentry-element="Tabs.Root" data-sentry-source-file="ComponentsRootProvider.tsx">
+              <div className='fix-tb2-layout' role="radiogroup" aria-required="false" dir="ltr" aria-label="View density" data-sentry-element="RadioGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
+                <div dir="ltr" className='area1' data-orientation="horizontal" data-sentry-element="Tabs.Root" data-sentry-source-file="ComponentsRootProvider.tsx">
                   <div role="group" dir="ltr" data-sentry-element="ToggleGroup.Root" data-sentry-source-file="ComponentsRootProvider.tsx" tabIndex={-1} style={{ outline: 'none' }}>
-                    <div className="flex flex-col border border-gray-200 rounded-1" data-testid="closed-trades-container">
+                    <div className="flex flex-col border border-gray-200 rounded-1 no-boder" data-testid="closed-trades-container">
                       <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
                         <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
                       </div>
                       <div className="border-0 border-b border-solid border-separators-primary bg-background-secondary">
                         <div className="_tabContainer_1dcxo_29" data-sentry-component="PrimaryItemTabs" data-sentry-source-file="PrimaryItemTabs.tsx">
                           <div className="_mainSectionContainer_1aplf_56">
-                            <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6" style={{ paddingTop: '20px' }}>Trading journal</h6></div>
+                            <div className="_itemTitleWrapper_1aplf_32 fixpading"><h6 className="_itemTitle_1aplf_17 text-headings-h6" style={{ paddingTop: '20px' }}>Trading journal</h6></div>
                             <div></div>
                           </div>
                           {/* <div className="_tabListWrapper_1dcxo_65">
@@ -2503,8 +2475,8 @@ const AccountLiveMetriX: React.FC = () => {
                           </div> */}
                         </div>
                       </div>
-                      {!isDown && <div className="mb-3 xl:mb-0">
-                        <div className="gap-3 bg-background-secondary px-3 py-3 md:px-6 _grid_15g01_3">
+                      <div className="mb-3 xl:mb-0">
+                        <div className="gap-3 bg-background-secondary px-3 py-3 md:px-6 _grid_15g01_3 hide-mod">
                           <div className="_area_sort_15g01_57 flex flex-col gap-1">
                             <div className="text-labels-small font-semibold text-content-tertiary">Sort by</div>
                             <div className="w-full css-dwi5zf-container" style={{ position: 'relative' }}>
@@ -2650,67 +2622,15 @@ const AccountLiveMetriX: React.FC = () => {
                             </button>
                           </div>
                         </div>
-                      </div>}
+                      </div>
                     </div>
                   </div>
                   <div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-«r6k»-trigger-CLOSED_TRADES" id="radix-«r6k»-content-CLOSED_TRADES" tabIndex={0}>
                     <div>
                       <div>
                         <div className="" data-sentry-component="TradesTable" data-sentry-source-file="TradesTable.tsx">
-                          <div style={{ maxHeight: isDown ? 'none' : '750px', overflowY: isDown ? 'visible' : 'scroll', overflowX: isDown && 'visible' }}>
-                            <table className="_table_11ccc_13">
-                              <thead>
-                                <tr>
-                                  <th colSpan={1} style={{ width: '160px', minWidth: '160px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Close Time</div>
-                                  </th>
-                                  <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Symbol</div>
-                                  </th>
-                                  <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Side</div>
-                                  </th>
-                                  <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
-                                  </th>
-                                  <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Net Profit</div>
-                                  </th>
-                                  {/* <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary">Commission</div>
-                              </th>
-                              <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
-                                <div className="select-none text-headings-headline text-content-tertiary">Swap</div>
-                              </th> */}
-                                  <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Gross Profit</div>
-                                  </th>
-                                  <th colSpan={1} style={{ width: '160px', minWidth: '140px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Balance After</div>
-                                  </th>
-                                  <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-                                    <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody style={{ maxHeight: '1000px', overflowY: 'scroll' }}>
-                                {
-                                  listData?.journal_closed_trades?.sort(
-                                    (a, b) => {
-                                      if (sortBy === 'close_time_desc') {
-                                        return new Date(b.opentime).getTime() - new Date(a.opentime).getTime();
-                                      } else if (sortBy === 'close_time_asc') {
-                                        return new Date(a.opentime).getTime() - new Date(b.opentime).getTime();
-                                      }
-                                      return 0;
-                                    }
-                                  ).filter((item: any) =>
-                                    item.symbol?.toLowerCase().includes(searchTradingJounal.toLowerCase()) ||
-                                    (Array.isArray(item.tags) && item.tags.some((tag: string) => tag?.toLowerCase().includes(searchTradingJounal.toLowerCase())) || item.history_id.toLowerCase().includes(searchTradingJounal.toLowerCase()))
-                                  )?.map((item, index: number) => (<ClosedTradeItem key={index} data={item} />))
-                                }
-                              </tbody>
-                            </table>
+                          <div className='list-tb2-fix' style={{ maxHeight: '750px', overflowY: 'scroll', overflowX: 'hidden' }}>
+                            <OptimizedTable listData={listData} sortBy={sortBy} searchTradingJounal={searchTradingJounal} />
                           </div>
                         </div>
                       </div>
@@ -2720,23 +2640,23 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
 
-            {!isDown && <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section">
+            <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section hide-mod">
               <div className="_mainSectionContainer_1aplf_56">
                 <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">Economic Calendar</h6></div>
                 <div></div>
               </div>
-            </div>}
+            </div>
 
-            {!isDown && <div className="pdf-section">
+            <div className="pdf-section hide-mod">
               <CalanderApi />
-            </div>}
+            </div>
           </div>
 
-          <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section">
+          <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section hide-mod">
             THE VALUES IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING VALUES CAN BE SEEN IN THE TRADING PLATFORM.
           </div>
 
-          <div className="footer mb-5 mb-md-auto">
+          <div className="footer mb-5 mb-md-auto hide-mod">
             <div className="row my-4 small">
               <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
                 <a href="#" id="ftmo-cookie-settings" className=""> Cookie settings </a>
