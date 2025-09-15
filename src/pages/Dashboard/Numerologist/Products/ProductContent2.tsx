@@ -184,9 +184,14 @@ const ProductContent = ({ data, typeC }: any) => {
 											)
 										})}
 										{/* <div className='contentv1'>{item.subtitle}</div> */}
-										<button className="!py-2 !px-4 !text-[12px] rounded-lg">
-											<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
-										</button>
+										{JSON.parse(item.description)[0] ?
+											<button className="!py-2 !px-4 !text-[12px] rounded-lg">
+												<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
+											</button>
+											:
+											<button disabled className="!py-2 !px-4 !text-[12px] rounded-lg btn-disabled">Coming soon</button>
+										}
+
 									</div>
 
 									<div className="wrap-img">
@@ -236,7 +241,7 @@ const ProductContent = ({ data, typeC }: any) => {
 										)
 									})}
 									{/* <div className='contentv1'>{item.subtitle}</div> */}
-									
+
 								</div>
 
 								<div className="wrap-img">

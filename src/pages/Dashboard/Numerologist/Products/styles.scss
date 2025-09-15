@@ -38,6 +38,11 @@
 					background-color: var(--primary-color);
 					color: #fff;
 					text-decoration: none;
+					&.btn-disabled{
+						background-color: #ccc;
+						cursor: not-allowed;
+						color: #262729;
+					}
 				}
 			}
 			.img-box{
@@ -297,6 +302,10 @@
 							border-radius: 5px;
 							background-color: var(--primary-color) !important;
 							text-transform: uppercase;
+							&.btn-disabled{
+								background-color: #ccc !important;
+								cursor: not-allowed;
+							}
 							a{
 								color: #fff;
 								text-decoration: none;

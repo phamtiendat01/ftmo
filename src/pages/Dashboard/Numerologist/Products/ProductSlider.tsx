@@ -51,7 +51,11 @@ function ProductSlider(props: any) {
 								{/* <div className="context" dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction)[0].description}} style={{ height: 'max-content' }}></div> */}
 								<div className="context" style={{ height: 'max-content' }}>{item.subtitle}</div>
 								{/* <a className='btn-link1' href={item.href}>{item.subtitle}</a> */}
-								<Link className='btn-link1' to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
+								{JSON.parse(item.description)[0] ?
+									<Link className='btn-link1' to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
+									:
+									<div className='btn-link1 btn-disabled'>Coming soon</div>
+								}
 							</div>
 							{item.image_url && (
 								<div className="img-box">
