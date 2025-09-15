@@ -71,7 +71,7 @@ const Affiliate: React.FC = () => {
 
     const fetchReferralUser = async () => {
         try {
-            const response = await fetch(`${API_URL}/api/v1/be/affiliate/stats`, {
+            const response = await fetch(`${API_URL}/api/v1/be/affiliate/referred-users`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -81,6 +81,7 @@ const Affiliate: React.FC = () => {
 
             const data = await response.json()
             if (data.status && Array.isArray(data.data.referred_users)) {
+                console.log(data.data.referred_users)
                 setReferralUser(data.data.referred_users);
             } else {
                 console.error("Invalid or missing referred_users in response:", data);
@@ -185,10 +186,10 @@ const Affiliate: React.FC = () => {
                         The more people you bring on board, the greater your earnings. It’s that
                         simple!
                     </p>
+                    <h2 className="flex !text-sm font-semibold ml-1 mb-2 max-md:ml-1 max-md:text-xs z-20">
+                        Invited ({referralUser.length})
+                    </h2>
                     <div className="w-full h-6 max-md:h-4 relative">
-                        <span className="flex text-white text-sm font-semibold ml-2 max-md:ml-1 max-md:text-xs z-20">
-                            Invited ({referralUser.length})
-                        </span>
                         <div className="absolute top-0 left-0 w-[80%] h-6 max-md:h-4 flex justify-between items-center z-10 px-1 max-md:px-0.5">
                             <span className="w-8 max-md:w-5 h-8 max-md:h-5 bg-[#efefef] rounded-full"></span>
                             <span className="w-8 max-md:w-5 h-8 max-md:h-5 bg-[#efefef] rounded-full"></span>
@@ -256,7 +257,6 @@ const Affiliate: React.FC = () => {
                                 <th className="p-2 cursor-pointer">Email ↓</th>
                                 <th className="p-2 cursor-pointer">First Name ↓</th>
                                 <th className="p-2 cursor-pointer">Last Name ↓</th>
-                                <th className="p-2 cursor-pointer">Created At ↓</th>
                                 <th className="p-2">Action</th>
                             </tr>
                         </thead>
@@ -267,7 +267,6 @@ const Affiliate: React.FC = () => {
                                     <td className="p-2">{item.email}</td>
                                     <td className="p-2">{item.first_name}</td>
                                     <td className="p-2">{item.last_name}</td>
-                                    <td className="p-2">{item.created_at}</td>
                                     <td className="p-2 relative">
                                         <button
                                             className="btn-primary btn px-2 py-1 text-white"
