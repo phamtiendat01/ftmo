@@ -13,6 +13,8 @@ export default function SvgExample(props: SvgExampleProp) {
 
   const { dataList } = props
 
+  console.log(dataList)
+
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
   };
@@ -358,11 +360,15 @@ export default function SvgExample(props: SvgExampleProp) {
           </svg>
         </div>
         <div className="fourth-circle">
-          {dataList && <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }} onClick={() => detailPage('passion', dataList.numerology_indices.passion[0].number)}>
+          {dataList && <div className="wrap-rectangle-img" style={{ cursor: 'pointer' }}>
             <Tooltip title="The special strength area that helps a trader break through.">
               <div className="rectangle">SAI</div>
             </Tooltip>
-            <p>{dataList.numerology_indices.passion[0].number}</p>
+            <div className="wrap-p">
+              {dataList && dataList.numerology_indices.passion.map((item: any) => (
+                <p onClick={() => detailPage('passion', item.number)}>{item.number}</p>
+              ))}
+            </div>
           </div>}
           <div className="wrap-circle-img">
             {dataList &&

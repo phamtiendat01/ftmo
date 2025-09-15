@@ -1,5 +1,5 @@
 import Layout from "Layout";
-import { Activity, CircleX, Currency, DollarSign, Eye, Mail, Send, Share2, TrendingUp, Users } from "lucide-react";
+import { CircleX, Eye, Mail, Send, Share2, Users } from "lucide-react";
 import { useState } from "react";
 
 const TeamDetails: React.FC = () => {
