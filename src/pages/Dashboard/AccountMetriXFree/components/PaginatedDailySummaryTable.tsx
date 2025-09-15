@@ -74,7 +74,7 @@ export default function PaginatedDailySummaryTable({
       {hasMore && (
         <div className='hide-mod' style={{ textAlign: 'center', margin: '16px 0' }}>
           <button type="button" className="btn btn-secondary" onClick={handleLoadMore}>
-            Xem thêm
+            Load more
           </button>
         </div>
       )}
