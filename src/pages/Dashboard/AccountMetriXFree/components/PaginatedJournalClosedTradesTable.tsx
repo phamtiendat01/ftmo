@@ -90,7 +90,7 @@ export default function PaginatedJournalClosedTradesTable({
             className="btn btn-secondary"
             onClick={handleLoadMore}
           >
-            Xem thêm
+            Load more
           </button>
         </div>
       )}
