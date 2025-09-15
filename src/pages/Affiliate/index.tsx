@@ -1,15 +1,32 @@
 import { Button } from "antd";
+import { API_URL } from "env";
 import Layout from "Layout";
 import { ArrowDown, ArrowDownToLine, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+
+interface ReferredUser {
+    id: number;
+    email: string;
+    first_name: string;
+    last_name: string;
+    created_at: string;
+}
 
 const Affiliate: React.FC = () => {
-    const invitedCount = 98;
+
+    const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
+    const [referralCode, setReferralCode] = useState<string>('');
+    const [referralLink, setReferralLink] = useState<string>('');
+    const [referralUser, setReferralUser] = useState<ReferredUser[]>([]);
+    const [progressWidth, setProgressWidth] = useState<string>("0%");
+    const [copiedCode, setCopiedCode] = useState<boolean>(false);
+    const [copiedLink, setCopiedLink] = useState<boolean>(false);
+
     const milestones = [0, 5, 25, 50, 100];
-    const progress = Math.max(0, invitedCount);
     const totalWidth = 75;
 
-    const calculateProgressWidth = () => {
+    const calculateProgressWidth = (progress: number) => {
         if (progress >= milestones[milestones.length - 1]) {
             return `${totalWidth}%`;
         }
@@ -32,19 +49,76 @@ const Affiliate: React.FC = () => {
         return `${widthOffset + segmentProgressWidth}%`;
     };
 
-    const progressWidth = calculateProgressWidth();
+    const fetchReferralInfo = async () => {
+        try {
+            const response = await fetch(`${API_URL}/api/v1/be/affiliate/stats`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+            })
 
-    // Dữ liệu bảng
-    const tableData = [
-        { id: "#4827", user: "Binh Do", status: "Monthly", daysLeft: "1" },
-        { id: "#4826", user: "Nguyen Van A", status: "Yearly", daysLeft: "2" },
-        { id: "#4825", user: "Tran Thi B", status: "Monthly", daysLeft: "2" },
-        { id: "#4824", user: "Duong Van C", status: "Yearly", daysLeft: "15" },
-        { id: "#4823", user: "Dao Cong D", status: "Free", daysLeft: "N/A" },
-    ];
+            const data = await response.json()
+            if (data.status) {
+                setReferralCode(data.data.referral_code)
+                setReferralLink(`${window.location.protocol}//${window.location.host}/sign-up?referral_code=${data.data.referral_code}`)
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
 
-    // Quản lý state isOpen cho từng hàng
-    const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
+    const fetchReferralUser = async () => {
+        try {
+            const response = await fetch(`${API_URL}/api/v1/be/affiliate/stats`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+            })
+
+            const data = await response.json()
+            if (data.status && Array.isArray(data.data.referred_users)) {
+                setReferralUser(data.data.referred_users);
+            } else {
+                console.error("Invalid or missing referred_users in response:", data);
+                setReferralUser([]);
+            }
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    const handleCopy = async (text: string, type: 'code' | 'link') => {
+        try {
+            await navigator.clipboard.writeText(text);
+            toast.success(`${type === 'code' ? 'Referral code' : 'Referral link'} copied to clipboard!`);
+            if (type === 'code') {
+                setCopiedCode(true);
+                setTimeout(() => setCopiedCode(false), 2000);
+            } else {
+                setCopiedLink(true);
+                setTimeout(() => setCopiedLink(false), 2000);
+            }
+        } catch (error) {
+            console.error("Failed to copy:", error);
+            toast.error("Failed to copy to clipboard.");
+        }
+    };
+
+    useEffect(() => {
+        const progress = Math.max(0, referralUser.length);
+        const width = calculateProgressWidth(progress)
+
+        setProgressWidth(width)
+    }, [referralUser])
+
+    useEffect(() => {
+        fetchReferralUser()
+        fetchReferralInfo()
+    }, [])
 
     return (
         <Layout>
@@ -69,11 +143,16 @@ const Affiliate: React.FC = () => {
                         <div className="flex items-center gap-2">
                             <input
                                 type="text"
-                                value="A271648"
+                                value={referralCode ? referralCode : ''}
                                 readOnly
                                 className="bg-[#f4f4f4] text-black py-2 max-md:py-1 px-3 max-md:px-2 rounded-l-lg w-full max-md:w-auto flex-1"
                             />
-                            <button className="btn-primary btn">Copy</button>
+                            <button
+                                className="btn-primary btn"
+                                onClick={() => handleCopy(referralCode, 'code')}
+                            >
+                                {copiedCode ? 'Copied' : 'Copy'}
+                            </button>
                         </div>
                     </div>
                     <div className="portlet">
@@ -85,11 +164,16 @@ const Affiliate: React.FC = () => {
                         <div className="flex items-center gap-2">
                             <input
                                 type="text"
-                                value="A271648"
+                                value={referralLink ? referralLink : ''}
                                 readOnly
                                 className="bg-[#f4f4f4] text-black py-2 max-md:py-1 px-3 max-md:px-2 rounded-l-lg w-full max-md:w-auto flex-1"
                             />
-                            <button className="btn-primary btn">Copy</button>
+                            <button
+                                className="btn-primary btn"
+                                onClick={() => handleCopy(referralLink, 'link')}
+                            >
+                                {copiedLink ? 'Copied' : 'Copy'}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -103,7 +187,7 @@ const Affiliate: React.FC = () => {
                     </p>
                     <div className="w-full h-6 max-md:h-4 relative">
                         <span className="flex text-white text-sm font-semibold ml-2 max-md:ml-1 max-md:text-xs z-20">
-                            Invited ({invitedCount})
+                            Invited ({referralUser.length})
                         </span>
                         <div className="absolute top-0 left-0 w-[80%] h-6 max-md:h-4 flex justify-between items-center z-10 px-1 max-md:px-0.5">
                             <span className="w-8 max-md:w-5 h-8 max-md:h-5 bg-[#efefef] rounded-full"></span>
@@ -113,36 +197,14 @@ const Affiliate: React.FC = () => {
                             <span className="w-8 max-md:w-5 h-8 max-md:h-5 bg-[#efefef] rounded-full"></span>
                         </div>
                         <div className="absolute top-0 left-0 w-[80%] h-6 max-md:h-4 flex justify-between items-center z-20 px-1 max-md:px-0.5">
-                            <div className="flex items-center justify-center w-8 max-md:w-5 h-8 max-md:h-5">
-                                <span
-                                    className={`w-6 max-md:w-3 h-6 max-md:h-3 rounded-full ${progress >= milestones[0] ? "bg-[#E9B460]" : "bg-transparent"
-                                        }`}
-                                ></span>
-                            </div>
-                            <div className="flex items-center justify-center w-8 max-md:w-5 h-8 max-md:h-5">
-                                <span
-                                    className={`w-6 max-md:w-3 h-6 max-md:h-3 rounded-full ${progress >= milestones[1] ? "bg-[#E9B460]" : "bg-transparent"
-                                        }`}
-                                ></span>
-                            </div>
-                            <div className="flex items-center justify-center w-8 max-md:w-5 h-8 max-md:h-5">
-                                <span
-                                    className={`w-6 max-md:w-3 h-6 max-md:h-3 rounded-full ${progress >= milestones[2] ? "bg-[#E9B460]" : "bg-transparent"
-                                        }`}
-                                ></span>
-                            </div>
-                            <div className="flex items-center justify-center w-8 max-md:w-5 h-8 max-md:h-5">
-                                <span
-                                    className={`w-6 max-md:w-3 h-6 max-md:h-3 rounded-full ${progress >= milestones[3] ? "bg-[#E9B460]" : "bg-transparent"
-                                        }`}
-                                ></span>
-                            </div>
-                            <div className="flex items-center justify-center w-8 max-md:w-5 h-8 max-md:h-5">
-                                <span
-                                    className={`w-6 max-md:w-3 h-6 max-md:h-3 rounded-full ${progress >= milestones[4] ? "bg-[#E9B460]" : "bg-transparent"
-                                        }`}
-                                ></span>
-                            </div>
+                            {milestones.map((milestone, index) => (
+                                <div key={index} className="flex items-center justify-center w-8 max-md:w-5 h-8 max-md:h-5">
+                                    <span
+                                        className={`w-6 max-md:w-3 h-6 max-md:h-3 rounded-full ${referralUser.length >= milestone ? "bg-[#E9B460]" : "bg-transparent"
+                                            }`}
+                                    ></span>
+                                </div>
+                            ))}
                         </div>
                         <div className="absolute top-1.5 max-md:top-1 left-4 w-[calc(100%-8px)] h-3.5 max-md:h-2 bg-[#efefef] z-10 rounded-r-lg"></div>
                         <div
@@ -191,19 +253,21 @@ const Affiliate: React.FC = () => {
                         <thead>
                             <tr className="text-black">
                                 <th className="p-2 cursor-pointer">ID ↓</th>
-                                <th className="p-2 cursor-pointer">User ↓</th>
-                                <th className="p-2 cursor-pointer">Status ↓</th>
-                                <th className="p-2 cursor-pointer">Days Left ↓</th>
+                                <th className="p-2 cursor-pointer">Email ↓</th>
+                                <th className="p-2 cursor-pointer">First Name ↓</th>
+                                <th className="p-2 cursor-pointer">Last Name ↓</th>
+                                <th className="p-2 cursor-pointer">Created At ↓</th>
                                 <th className="p-2">Action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {tableData.map((item, index) => (
+                            {referralUser.map((item, index) => (
                                 <tr key={index} className="border-b border-gray-700 text-black">
                                     <td className="p-2">{item.id}</td>
-                                    <td className="p-2">{item.user}</td>
-                                    <td className="p-2">{item.status}</td>
-                                    <td className="p-2">{item.daysLeft}</td>
+                                    <td className="p-2">{item.email}</td>
+                                    <td className="p-2">{item.first_name}</td>
+                                    <td className="p-2">{item.last_name}</td>
+                                    <td className="p-2">{item.created_at}</td>
                                     <td className="p-2 relative">
                                         <button
                                             className="btn-primary btn px-2 py-1 text-white"
