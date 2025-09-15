@@ -1,9 +1,10 @@
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type SliderType from "react-slick";
 import SliderOrig from "react-slick";
-import { CloseOutlined } from '@ant-design/icons';
+import { CloseOutlined, ConsoleSqlOutlined } from '@ant-design/icons';
 import { Link } from "react-router-dom";
+import { mixGetV1 } from "services/mixin";
 
 import './styles.scss'
 
@@ -103,6 +104,24 @@ const ProductContent = ({ data, typeC }: any) => {
 			return str
 		}
 	}
+	const [obProductDisplay, setObProductDisplay] = useState({} as any)
+	const getOrder = async () => {
+		const user = localStorage.getItem('user')
+		const res = await mixGetV1(`/api/v1/be/orders?locale=en&user_id=${user ? JSON.parse(user).id : ''}`)
+		if (res.status) {
+			const temp = {} as any
+			res.data.items.map((val: any) => {
+				if (val.product_display) {
+					temp[val.product_display.id] = val.product_display
+				}
+			})
+			setObProductDisplay(temp)
+		}
+	}
+
+	useEffect(() =>{
+		getOrder()
+	}, [])
 
 	return (
 		<div className="product-content">
@@ -180,7 +199,7 @@ const ProductContent = ({ data, typeC }: any) => {
 								})}
 								{/* <div className='contentv1'>{item.subtitle}</div> */}
 								<button className="!py-2 !px-4 !text-[12px] rounded-lg">
-									<Link to={`/numerologist-products/${item.id}`}>Download file</Link>
+									<a target="_blank" download href={obProductDisplay[item.id]?.pdf_url || '#'}>Download file</a>
 								</button>
 							</div>
 
