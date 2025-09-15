@@ -10,8 +10,9 @@ import { BsTwitterX } from "react-icons/bs";
 import { FaFacebookF, FaApple } from "react-icons/fa";
 import "./SignUp.scss";
 import { mixPostV1 } from "services/mixin";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Link } from "lucide-react";
 
 dayjs.extend(customParseFormat);
 interface FormSignUpProp {
@@ -27,6 +28,8 @@ function FormSignUp(props: FormSignUpProp) {
   const [password, setPassword] = useState("");
   const [showPasswordStrength, setShowPasswordStrength] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [referralCode, setReferralCode] = useState<string>("");
+  const [isReferralCodeReadOnly, setIsReferralCodeReadOnly] = useState<boolean>(false);
 
   const handleLoginGoogle = async () => {
     // logic login here
@@ -46,7 +49,19 @@ function FormSignUp(props: FormSignUpProp) {
   };
 
   const navigate = useNavigate();
-  
+  const location = useLocation();
+
+  // Lấy referral_code từ URL
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const referralCodeFromUrl = searchParams.get("referral_code");
+    if (referralCodeFromUrl) {
+      setReferralCode(referralCodeFromUrl);
+      setIsReferralCodeReadOnly(true);
+      form.setFieldsValue({ referral_code: referralCodeFromUrl });
+    }
+  }, [location.search, form]);
+
   const onFinish = async (values: any) => {
     setLoading(true);
     function formatDate(dateString: string) {
@@ -62,6 +77,7 @@ function FormSignUp(props: FormSignUpProp) {
       email: values.email,
       password: values.password,
       password_confirmation: values.password_confirmation,
+      referral_code: values.referral_code || "",
       //   fullname: `${values.firstName} ${values.lastName}`,
       //   phone: values.phone,
       //   birthday: values.birthday ? formatDate(values.birthday.$d) : "",
@@ -185,6 +201,21 @@ function FormSignUp(props: FormSignUpProp) {
             prefix={<LockOutlined className="text-white" />}
             placeholder="Enter your confirm password"
             className="custom-input !rounded-full !bg-transparent !text-white"
+          />
+        </Form.Item>
+        <Form.Item
+          name="referral_code"
+          rules={[
+            { required: false },
+            { pattern: /^[A-Z0-9]{8}$/, message: "Referral code must be 8 alphanumeric characters!" },
+          ]}
+        >
+          <Input
+            prefix={<Link className="text-white w-5 h-5" />}
+            placeholder="Enter referral code (optional)"
+            className="custom-input !rounded-full !bg-transparent !text-white"
+            readOnly={isReferralCodeReadOnly}
+            onChange={(e) => setReferralCode(e.target.value)}
           />
         </Form.Item>
         <Form.Item>
