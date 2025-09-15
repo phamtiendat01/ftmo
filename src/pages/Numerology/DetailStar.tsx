@@ -40,7 +40,7 @@ const DetailStar = () => {
       </div>
       {data.title && <div className="content">
         <h3>{data.title}</h3>
-        <div dangerouslySetInnerHTML={{ __html: data.content }} />
+        <div className='content-full-box' dangerouslySetInnerHTML={{ __html: data.content }} />
       </div>}
       {!data.title && <p>Updating information ...</p>}
     </Layout>
