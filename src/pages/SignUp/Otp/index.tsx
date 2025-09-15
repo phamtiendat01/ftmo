@@ -7,20 +7,17 @@ import type { GetProps } from 'antd';
 type OTPProps = GetProps<typeof Input.OTP>;
 const OTPPage = () => {
     const navigate = useNavigate();
-    const searchParams = new URLSearchParams(window.location.search);
-    const code = searchParams.get('code');
-    const [otpValue, setOtpValue] = useState(code || '');
+    // const searchParams = new URLSearchParams(window.location.search);
+    // const code = searchParams.get('code');
+    const [otpValue, setOtpValue] = useState('');
     useEffect(() => {
-        if (code) {
-            setOtpValue(code);
-        }
         if (otpValue.length === 6) {
             // Simulate OTP verification process
             setTimeout(() => {
                 navigate('/sign-up');
             }, 1000); // Redirect after 1 second
         }
-    }, [code]);
+    }, [otpValue]);
     const onChange: OTPProps['onChange'] = (text) => {
         // trigger when complete
         console.log('Complete OTP' + text);
