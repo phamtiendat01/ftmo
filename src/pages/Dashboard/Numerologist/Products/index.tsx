@@ -51,26 +51,18 @@ function Products() {
 
 		if (localData) {
 			try {
-				// const handledData = JSON.parse(localData)
-				// console.log(handledData)
-				// const handledDate = formatDate(handledData.birthday)
-				// console.log(handledDate)
 				const res = await mixGetV1(`/api/v1/be/products?locale=en`)
 
-				const res2 = await mixGetV1(`/api/v1/be/products?locale=en&page=1&limit=3`)
+				const res2 = await mixGetV1(`/api/v1/be/products?locale=en&page=1&is_featured=1&limit=50`)
 
 				if (res.status) {
 					const fillterData = res.data.items.filter((item: any) => item.image !== null)
 					setProducts(fillterData)
-				} else {
-					message.error("Failed call data", res.message);
 				}
 
 				if (res2.status) {
 					const fillterData2 = res2.data.items.filter((item: any) => item.image !== null)
 					setProducts2(fillterData2)
-				} else {
-					message.error("Failed call data", res.message);
 				}
 			} catch (error: any) {
 				message.error("Failed call data", error);
