@@ -1189,21 +1189,24 @@
                 font-weight: 400;
               }
 
-              p{
+              .wrap-p{
                 margin: 0;
                 font-size: 13px;
                 position: absolute;
                 top: -20px;
                 left: 50%;
                 transform: translateX(-50%);
-              }
-            }
+                display: flex;
+                gap: 4px;
+                z-index: 555;
 
-            .wrap-rectangle-img:hover{
-              background-color: #e9b460;
-
-              div{
-                color: #ffffff;
+                p{
+                  cursor: pointer;
+                  
+                  &:hover{
+                    color: #e9b460;
+                  }
+                }
               }
             }
 

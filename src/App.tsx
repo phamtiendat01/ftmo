@@ -141,7 +141,7 @@ const App: React.FC = () => {
             <Route path='/callback-login' element={<CallbackLogin />} />
             <Route path='/notifications' element={<NotificationMainPage />} />
             <Route path='/notifications/:id' element={<NotificationDetailPage />} />
-            <Route path='/affiliate' element={<Affiliate />} />
+            <Route path='/profile/affiliate' element={<Affiliate />} />
           </Routes >
         }
 
