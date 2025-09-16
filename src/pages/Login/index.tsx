@@ -27,6 +27,9 @@ const LoginPage = () => {
     }
     else if (res.status === false && res.error && res.error.needs_verification) {
       res.error.needs_verification ? window.location.href = `/verify-otp?uid=${res.error.user_id}&reactive=true` : message.error(res.message);
+    }else if (res.status === false && res.error && res.error.password_wrong) {
+      message.error('Incorrect password, please try again!');
+      return;
     }
     else {
       message.error('Login failed, please try again!');
