@@ -123,6 +123,60 @@ const Affiliate: React.FC = () => {
 
     return (
         <Layout>
+            <div className="section-header mb-4">
+                <div className="section-title">
+                    <div className="section-title__title-wrap">
+                        <div className="section-title__icon">
+                            <i className="fi fi--user fi--themed"></i>
+                        </div>
+                        <div className="section-title--main">Profile</div>
+                    </div>
+                </div>
+                <div className="section-header__tabs">
+                    <ul className="nav nav-tabs">
+                        <li className="nav-item">
+                            <a href="/profile" className="nav-link">
+                                <span className="nav-link__label">Personal Information</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
+                            <a href="/profile/account" className="nav-link ">
+                                <span className="nav-link__label">Account Information</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
+                            <a href="/profile/security" className="nav-link ">
+                                <span className="nav-link__label">Security</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
+                            <a href="/profile/teams" className="nav-link ">
+                                <span className="nav-link__label">Teams</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
+                            <a href="/profile/affiliate" className="nav-link active">
+                                <span className="nav-link__label">Affiliate</span>
+                            </a>
+                        </li>
+                        <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                            <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                                <span className="nav-link__label">LUMIR Identity</span>
+                            </a>
+                        </li>
+                        <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                            <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                                <span className="nav-link__label">Email Newsletters</span>
+                            </a>
+                        </li>
+                        <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                            <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                                <span className="nav-link__label">LUMIR Points</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
             <div className="text-white min-h-screen p-4 max-md:p-2">
                 <div className="flex max-md:flex-col justify-between items-center mb-4 max-md:mb-2">
                     <h1 className="text-2xl max-md:text-xl font-bold mb-4 max-md:mb-2 whitespace-nowrap">Invite, Earn and Grow</h1>
