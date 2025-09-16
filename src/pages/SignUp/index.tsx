@@ -57,18 +57,7 @@ function SignUp() {
 					</Card>
 				) : (
 					<div className="flex justify-between lg:max-w-4xl mx-auto">
-						<Card className="card-custom !p-4 !bg-transparent !bg-white/5 !backdrop-blur-lg !border !border-white/30 !shadow-2xl !flex-1">
-							<Typography.Title level={2} className="text-center !text-3xl text-white !mb-8">
-								Register
-							</Typography.Title>
-							<div className='form'>
-								<FormSignUp setActiveIndex={setActiveIndex} setRegisSuccess={setRegisSuccess} regisSuccess={regisSuccess} />
-							</div>
-							<div className='flex gap-2 items-center justify-center text-white/90 mt-6'>
-								<p>Already have an account?</p>
-								<p className='text-white font-bold cursor-pointer hover:text-white/80 transition-colors duration-200' onClick={() => setActiveIndex(0)}>Login</p>
-							</div>
-						</Card>
+						<FormSignUp setActiveIndex={setActiveIndex} setRegisSuccess={setRegisSuccess} regisSuccess={regisSuccess} />
 					</div>
 				)
 				}
