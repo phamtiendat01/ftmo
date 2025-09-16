@@ -72,7 +72,7 @@ function Products() {
 			const handledData = JSON.parse(localData)
 
 			try {
-				const res = await mixGetV1(`/api/v1/be/products?locale=en&full_name=${handledData.fullname}&birthday=${formatToDDMMYYYY(handledData.birthday)}`)
+				const res = await mixGetV1(`/api/v1/be/products?locale=en&full_name=${handledData.fullname}&date_of_birth=${formatToDDMMYYYY(handledData.birthday)}`)
 
 				const res2 = await mixGetV1(`/api/v1/be/products?locale=en&page=1&is_featured=1&limit=50`)
 
