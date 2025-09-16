@@ -12,23 +12,6 @@ function SignUp() {
 	const [regisSuccess, setRegisSuccess] = useState<number>(0)
 	const navigate = useNavigate();
 
-	useEffect(() => {
-		if (regisSuccess > 0) {
-			toast.success("Registration successful!", {
-				position: "top-right",
-				autoClose: 3000,
-				hideProgressBar: false,
-				closeOnClick: true,
-				pauseOnHover: true,
-				draggable: true,
-				theme: "colored",
-			})
-			// simulate redirecting to setup profile
-			setTimeout(() => {
-				navigate('/sign-up/step/personal-information');
-			}, 3000);
-		}
-	}, [regisSuccess, navigate])
 
 	return (
 		<div className="sign-up-page relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-8">

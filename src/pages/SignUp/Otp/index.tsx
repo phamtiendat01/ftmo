@@ -1,26 +1,85 @@
-import { Button, Typography } from "antd";
+import { Button, message, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Flex, Input } from 'antd';
 import type { GetProps } from 'antd';
+import { mixPostV1 } from "services/mixin";
 
 type OTPProps = GetProps<typeof Input.OTP>;
 const OTPPage = () => {
     const navigate = useNavigate();
-    // const searchParams = new URLSearchParams(window.location.search);
-    // const code = searchParams.get('code');
+    const searchParams = new URLSearchParams(window.location.search);
+    const code = searchParams.get('code');
+    const uid = searchParams.get('uid');
+    const reactive = searchParams.get('reactive');
+
     const [otpValue, setOtpValue] = useState('');
+    async function verifyOtp(otp: string, uid: string | null) {
+        try {
+            if (!uid) {
+                message.error('User ID is missing!');
+                return;
+            }
+            if (otp.length !== 6) {
+                message.error('Please enter a valid 6-digit OTP code!');
+                return;
+            }
+            if (!reactive) {
+                const res = await mixPostV1('/api/v1/verify-email-otp', {
+                    user_id: uid,
+                    otp: otp
+                });
+                if (res.status) {
+                    message.success('OTP verified successfully!');
+                    navigate('/sign-up/step/personal-information');
+                } else {
+                    message.error(res.message || 'OTP verification failed, please try again!');
+                }
+            }
+            else {
+                const res = await mixPostV1('/api/v1/complete-verification', {
+                    user_id: uid,
+                    otp: otp
+                });
+                if (res.status) {
+                    message.success('OTP verified successfully!');
+                    navigate('/sign-up');
+                } else {
+                    message.error(res.message || 'OTP verification failed, please try again!');
+                }
+            }
+        }
+        catch (error) {
+            message.error('OTP verification failed, please try again!');
+        }
+    }
+
+    async function resendOtp(uid: string | null) {
+        try {
+            if (!uid) {
+                message.error('User ID is missing!');
+                return;
+            }
+            const res = await mixPostV1('/api/v1/resend-verification-otp', {
+                user_id: uid,
+            });
+            if (res.status) {
+                message.success('OTP resent successfully! Please check your email.');
+            } else {
+                message.error(res.message || 'Failed to resend OTP, please try again!');
+            }
+        }
+        catch (error) {
+            message.error('Failed to resend OTP, please try again!');
+        }
+    }
+
     useEffect(() => {
-        if (otpValue.length === 6) {
-            // Simulate OTP verification process
-            setTimeout(() => {
-                navigate('/sign-up');
-            }, 1000); // Redirect after 1 second
+        if (otpValue.length === 6 && uid) {
+            verifyOtp(otpValue, uid);
         }
     }, [otpValue]);
-    const onChange: OTPProps['onChange'] = (text) => {
-        // trigger when complete
-        console.log('Complete OTP' + text);
+    const onChange: OTPProps['onChange'] = async (text) => {
         setOtpValue(text);
     };
 
@@ -75,7 +134,11 @@ const OTPPage = () => {
                         </div>
                         <div className='flex gap-2 flex-row items-center justify-center text-white/90 mt-6'>
                             <p>Didn't receive the code?</p>
-                            <p className="text-white text-decoration-underline font-bold cursor-pointer hover:text-white/80 transition-colors duration-200">
+                            <p onClick={
+                                () => {
+                                    resendOtp(uid);
+                                }
+                            } className="text-white text-decoration-underline font-bold cursor-pointer hover:text-white/80 transition-colors duration-200">
                                 Resend
                             </p>
                         </div>

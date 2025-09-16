@@ -24,7 +24,11 @@ const LoginPage = () => {
       message.success('Login successful!');
       window.location.href = '/accounts-overview'; // Redirect to accounts overview page
       return;
-    } else {
+    }
+    else if (res.status === false && res.error && res.error.needs_verification) {
+      res.error.needs_verification ? window.location.href = `/verify-otp?uid=${res.error.user_id}&reactive=true` : message.error(res.message);
+    }
+    else {
       message.error('Login failed, please try again!');
       return;
     }

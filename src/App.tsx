@@ -86,7 +86,7 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/otp' ]
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/verify-otp' ]
     if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
@@ -116,7 +116,7 @@ const App: React.FC = () => {
             <Route path='/sign-up/step' element={<ProfileSetup />} />
             <Route path='/forget-password' element={<ForgetPassword />} />
             <Route path='/reset-password' element={<NewPassword />} />
-            <Route path='/otp' element={<OTPPage />} />
+            <Route path='/verify-otp' element={<OTPPage />} />
 
             <Route path='/profile' element={<Profiles />} />
             <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
