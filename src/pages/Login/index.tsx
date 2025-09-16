@@ -24,13 +24,31 @@ const LoginPage = () => {
       message.success('Login successful!');
       window.location.href = '/accounts-overview'; // Redirect to accounts overview page
       return;
-    } else {
+    }
+    else if (res.status === false && res.error && res.error.needs_verification) {
+      const resOtp = await mixPostV1('/api/v1/request-verification', {
+        email: values.email,
+        password: values.password,
+      });
+      if (resOtp.status) {
+        message.success('Verification code sent to your email. Please check your inbox.');
+      } else {
+        message.error(resOtp.message || 'Failed to send verification code, please try again!');
+        return;
+      }
+      window.location.href = `/verify-otp?uid=${res.error.user_id}&reactive=true`;
+
+    } else if (res.status === false && res.error && res.error.password_wrong) {
+      message.error('Incorrect password, please try again!');
+      return;
+    }
+    else {
       message.error('Login failed, please try again!');
       return;
     }
   };
 
-  const handleLoginGoogle = async() => {
+  const handleLoginGoogle = async () => {
     const res = await mixGetV1(`/api/v1/google/auth-url?redirect_uri=https://44c717e01e12.ngrok-free.app`)
 
     if (res.status) {

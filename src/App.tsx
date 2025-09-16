@@ -38,6 +38,7 @@ import AccountTeams from 'pages/Profiles/accountTeams';
 import TeamDetails from 'pages/Profiles/teamDetails';
 import ChatWidget from 'components/ChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
+import OTPPage from 'pages/SignUp/Otp';
 
 declare global {
   interface Window {
@@ -85,7 +86,7 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password']
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/verify-otp' ]
     if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
@@ -105,6 +106,7 @@ const App: React.FC = () => {
   return (
     <>
       <AccountProvider>
+
         {checkLogin &&
           <Routes>
             <Route path='/' element={<Navigate to="/accounts-overview" replace />} />
@@ -114,6 +116,7 @@ const App: React.FC = () => {
             <Route path='/sign-up/step' element={<ProfileSetup />} />
             <Route path='/forget-password' element={<ForgetPassword />} />
             <Route path='/reset-password' element={<NewPassword />} />
+            <Route path='/verify-otp' element={<OTPPage />} />
 
             <Route path='/profile' element={<Profiles />} />
             <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
@@ -138,10 +141,10 @@ const App: React.FC = () => {
             <Route path='/callback-login' element={<CallbackLogin />} />
             <Route path='/notifications' element={<NotificationMainPage />} />
             <Route path='/notifications/:id' element={<NotificationDetailPage />} />
-            <Route path='/affiliate' element={<Affiliate />} />
+            <Route path='/profile/affiliate' element={<Affiliate />} />
           </Routes >
         }
-        
+
         {/* Chat Widget - hiển thị trên tất cả trang khi user đã login */}
         <ChatWidget />
       </AccountProvider>

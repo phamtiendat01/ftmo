@@ -46,12 +46,33 @@ function Products() {
 		});
 	}, []);
 
+	function formatToDDMMYYYY(dateTimeStr: string) {
+		if (!dateTimeStr || typeof dateTimeStr !== 'string') return null;
+
+		const datePart = dateTimeStr.split(' ')[0];
+
+		const parts = datePart.includes('-') ? datePart.split('-') : datePart.split('/');
+
+		if (parts.length < 3) return null;
+
+		const [year, month, day] = parts;
+
+		const dd = String(day).padStart(2, '0');
+		const mm = String(month).padStart(2, '0');
+		const yyyy = String(year);
+
+		return `${dd}/${mm}/${yyyy}`;
+	}
+
 	const getRecommend = async () => {
-		const localData = localStorage.getItem('user')
+		const localData = localStorage.getItem('user') as any
 
 		if (localData) {
+
+			const handledData = JSON.parse(localData)
+
 			try {
-				const res = await mixGetV1(`/api/v1/be/products?locale=en`)
+				const res = await mixGetV1(`/api/v1/be/products?locale=en&full_name=${handledData.fullname}&date_of_birth=${formatToDDMMYYYY(handledData.birthday)}`)
 
 				const res2 = await mixGetV1(`/api/v1/be/products?locale=en&page=1&is_featured=1&limit=50`)
 
