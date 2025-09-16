@@ -13,6 +13,13 @@ const OTPPage = () => {
     const uid = searchParams.get('uid');
     const reactive = searchParams.get('reactive');
 
+    useEffect(() => {
+        if (!uid) {
+            message.error('User ID is missing!');
+            navigate('/sign-up');
+        }
+    }, [uid, navigate]);
+
     const [otpValue, setOtpValue] = useState('');
     async function verifyOtp(otp: string, uid: string | null) {
         try {
@@ -43,7 +50,9 @@ const OTPPage = () => {
                 });
                 if (res.status) {
                     message.success('OTP verified successfully!');
-                    navigate('/sign-up');
+                    localStorage.setItem('token', res.data.access_token);
+                    localStorage.setItem('user', JSON.stringify(res.data.info));
+                    navigate('/');
                 } else {
                     message.error(res.message || 'OTP verification failed, please try again!');
                 }
