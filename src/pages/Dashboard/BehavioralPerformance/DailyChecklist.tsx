@@ -1,0 +1,1727 @@
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import type { PropsWithChildren, ButtonHTMLAttributes, HTMLAttributes } from "react";
+import { Minus, XCircle, Download, Trash2, CheckCircle } from "lucide-react";
+import { Modal } from 'antd'
+import domToPdf from "dom-to-pdf";
+import { mixGetV1 } from "services/mixin";
+import { useParams } from "react-router-dom";
+import { API_URL } from "env";
+import './style.scss'
+import Sparkline from "./components/Sparkline";
+import Badge from "./components/Badge";
+import HeaderStat from "./components/HeaderStat";
+import RuleSettingsForm from "./components/RuleSettingsForm";
+import PreTradePlanForm, { DetailsPlans } from "./components/PreTradePlanForm";
+import PreEntryJournalForm from "./components/PreEntryJournalForm";
+import fetchRulesFromBackend from "./components/FetchRulesFromBackend";
+import parseRulesToSettings from "./components/ParseRulesToSettings";
+import saveSettingsToBackend from "./components/SaveSettingsToBackend";
+import dayjs from "dayjs";
+
+// Types
+type WithClassName = { className?: string };
+type ApiRuleStatus = 'passed' | 'failed' | 'not_executed';
+
+type RuleCheck = {
+  key: string;
+  title: string;
+  description?: string;
+  pass: boolean;
+  level?: "info" | "warning" | "error";
+  value?: number | string | null;
+  limit?: number | string | null;
+  notes?: string;
+  status?: ApiRuleStatus;
+};
+
+export type APIRule = {
+  id: number;
+  account_number: number;
+  name: string;
+  description?: string;
+  condition: any;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type RuleSession = { start: string; end: string; tz: string; label?: string };
+
+export type RuleSettings = {
+  maxRiskPercent: number;
+  maxPositions: number;
+  maxLotsPerTrade: number;
+  maxSLPercent: number;
+  maxDailyDDPercent: number;
+  minRRAllowed: number;
+  allowedSessions: RuleSession[];
+  violateOutsideSession: boolean;
+  maxSLTPChangePercent: number;
+  requireFirstTradeGoal: boolean;
+  requireJournalBeforeNewTrade: boolean;
+};
+
+type ChecklistDay = {
+  date: string;
+  trader: string;
+  equityOpen?: number;
+  equityClose?: number;
+  ddPercent?: number;
+  journalUrl?: string | null;
+  rules: RuleCheck[];
+  tradesCount: number;
+};
+
+export type PreTradePlan = {
+  mood: string;
+  plannedTrades: number;
+  plannedWindows: { start: string; end: string; label?: string }[];
+  expectedHighTime?: string;
+  expectedLowTime?: string;
+  rrTarget: number;
+  notes?: string;
+  submittedAt: string;
+};
+
+export type TradeJournalEntry = {
+  id: string;
+  createdAt: string;
+  mood: "Calm" | "Focused" | "Anxious" | "Euphoric" | "Stressed";
+  conditions: string;
+  entry: number;
+  lots: number;
+  sl: number;
+  rr: number;
+  valuePerPoint: number;
+  equityAtEntry?: number;
+  riskCash?: number;
+  riskPct?: number;
+  profitAtTP?: number;
+  lossAtSL?: number;
+};
+
+// Components
+const Button: React.FC<PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & WithClassName>> = ({ className = "", children, ...props }) => (
+  <button className={`inline-flex items-center gap-2 px-4 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:border-gray-300 font-medium ${className}`} {...props}>
+    {children}
+  </button>
+);
+
+const Card: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
+  <div {...rest} className={`bg-white rounded-2xl shadow-sm border border-gray-100 ${className}`}>{children}</div>
+);
+
+const CardHeader: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
+  <div {...rest} className={`p-3 border-b border-gray-100 ${className}`}>{children}</div>
+);
+
+const CardContent: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
+  <div {...rest} className={`p-3 ${className}`}>{children}</div>
+);
+
+const Dialog: React.FC<{
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}> = ({ open, onClose, children }) => {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+      <div className="bg-white p-5 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+        <button onClick={onClose} className="float-right cursor-pointer">
+          Close
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+// Constants
+const RULE_COLUMNS = [
+  { key: "max_risk_percent", label: "Max Risk" },
+  { key: "no_overtrade", label: "No Overtrade" },
+  { key: "stop_loss_required", label: "SL Required" },
+  { key: "max_sl_percent", label: "Max SL" },
+  { key: "max_daily_dd", label: "Max Daily DD" },
+  { key: "pre_trade_journal", label: "Pre-Trade Journal" },
+  { key: "rr_target_declared", label: "RR Declared" },
+  { key: "session_allowed", label: "Sessions" },
+  { key: "first_trade_goal", label: "First Trade Goal" },
+  { key: "max_sl_tp_change_percent", label: "SL/TP Change" },
+];
+
+const RULE_COLUMNS_KEYS = [
+  "max_risk_percent", "no_overtrade", "stop_loss_required",
+  "max_sl_percent", "max_daily_dd", "pre_trade_journal", "rr_target_declared",
+  "session_allowed", "first_trade_goal", "max_sl_tp_change_percent"
+];
+
+// Utility functions
+const calcStatusPassRate = (rules: RuleCheck[]): { pct: number; passed: number; total: number } => {
+  const relevant = rules.filter(r => r.status === "passed" || r.status === "failed");
+  const passed = relevant.filter(r => r.status === "passed").length;
+  const total = relevant.length;
+  const pct = total ? Math.round((passed / total) * 100) : 0;
+  return { pct, passed, total };
+};
+
+const fmt = (date: Date) => date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (iso: string, n: number) => {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return ymd(d);
+};
+const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
+
+const normalizeApiRuleKey = (name: string): string => {
+  const n = name.trim().toLowerCase();
+  if (n.includes("pre-trade journal")) return "pre_trade_journal";
+  if (n.includes("rr target declared")) return "rr_target_declared";
+  if (n.includes("max risk")) return "max_risk_percent";
+  if (n.includes("no overtrade")) return "no_overtrade";
+  if (n.includes("stop loss required")) return "stop_loss_required";
+  if (/\bmax\s*sl\b/.test(n)) return "max_sl_percent";
+  if (n.includes("max daily dd")) return "max_daily_dd";
+  if (n.includes("allowed trading sessions")) return "session_allowed";
+  if (n.includes("first trade must have goal")) return "first_trade_goal";
+  if (n.includes("max sl/tp change")) return "max_sl_tp_change_percent";
+  return n.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+};
+
+const buildRuleCheckFromApi = (r: APIRule): RuleCheck => {
+  const key = normalizeApiRuleKey(r.name);
+  const status = (r.condition?.status ?? "not_executed") as ApiRuleStatus;
+  const level: RuleCheck["level"] = status === "failed" ? "error" : status === "passed" ? "info" : "warning";
+
+  const limit: RuleCheck["limit"] = (() => {
+    switch (key) {
+      case "max_risk_percent": return `${r.condition?.max_risk_percent}%`;
+      case "max_sl_percent": return `${r.condition?.max_sl_percent}%`;
+      case "max_daily_dd": return `${r.condition?.max_dd_percent}%`;
+      case "no_overtrade":
+        return `${r.condition?.max_positions} positions${r.condition?.max_lots_per_trade ? `, ${r.condition.max_lots_per_trade} lot/trade` : ""}`;
+      case "rr_target_declared": return r.condition?.min_rr_allowed != null ? `${r.condition.min_rr_allowed} RR` : (r.condition?.require_rr_declared ?? null);
+      case "pre_trade_journal": return null;
+      case "max_sl_tp_change_percent": return `${r.condition?.max_sl_tp_change_percent}%`;
+      default: return null;
+    }
+  })();
+
+  const notes = key === "session_allowed"
+    ? (r.condition?.allowed_sessions || [])
+      .map((s: any) => `${s.label || ""} ${s.start}-${s.end} (${s.tz})`)
+      .join("; ")
+    : undefined;
+
+  return {
+    key,
+    title: r.name,
+    description: r.description,
+    pass: status === "passed",
+    level,
+    limit,
+    notes,
+    status,
+  };
+};
+
+const buildDayFromAPI = (
+  dateISO: string,
+  trader: string,
+  settings: RuleSettings,
+  apiRuleByDate: Record<string, Record<string, RuleCheck>>,
+  apiRuleDefaults: Record<string, RuleCheck>
+): ChecklistDay => {
+  const dayRules = apiRuleByDate[dateISO] || {};
+
+  const rules: RuleCheck[] = RULE_COLUMNS_KEYS.map(key => {
+    const rule = dayRules[key] || apiRuleDefaults[key];
+
+    if (rule) {
+      return {
+        ...rule,
+        key,
+        status: rule.status || 'not_executed'
+      };
+    }
+
+    return {
+      key,
+      title: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      pass: false,
+      status: 'not_executed' as ApiRuleStatus,
+      level: 'warning' as const
+    };
+  });
+
+  const tradesCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
+
+  return {
+    date: dateISO,
+    trader,
+    equityOpen: 10000,
+    equityClose: 10000,
+    ddPercent: 0,
+    journalUrl: null,
+    rules,
+    tradesCount,
+  };
+};
+
+const loadChecklistRange = async (
+  trader: string,
+  startISO: string,
+  endISO: string,
+  settings: RuleSettings,
+  apiRuleByDate: Record<string, Record<string, RuleCheck>> = {},
+  apiRuleDefaults: Record<string, RuleCheck> = {}
+): Promise<ChecklistDay[]> => {
+  await delay(150);
+  const days: string[] = [];
+  let d = new Date(startISO + "T00:00:00Z");
+  const end = new Date(endISO + "T00:00:00Z");
+  for (; d <= end; d = new Date(d.getTime() + 86400000)) {
+    days.push(d.toISOString().slice(0, 10));
+  }
+  return days.map(iso => buildDayFromAPI(iso, trader, settings, apiRuleByDate, apiRuleDefaults));
+};
+
+// API Functions
+const saveJournalToBackend = async (accountNumber: number, journal: TradeJournalEntry) => {
+  const payload = {
+    account_number: accountNumber.toString(),
+    condition: {
+      mood: journal.mood,
+      conditions: journal.conditions,
+      entry: journal.entry,
+      lots: journal.lots,
+      sl: journal.sl,
+      rr: journal.rr,
+      valuePerPoint: journal.valuePerPoint,
+      equityAtEntry: journal.equityAtEntry,
+      riskCash: journal.riskCash,
+      riskPct: journal.riskPct,
+      profitAtTP: journal.profitAtTP,
+      lossAtSL: journal.lossAtSL
+    },
+    type: "pre_entry"
+  };
+
+  const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to save journal: ${response.status}`);
+  }
+};
+
+const deleteJournalFromBackend = async (journalId: string) => {
+  const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist/${journalId}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to delete journal: ${response.status}`);
+  }
+};
+
+// Main Component
+export default function DailyChecklistHistory() {
+  // State
+  const [settings, setSettings] = useState<RuleSettings>({
+    maxRiskPercent: 5,
+    maxPositions: 5,
+    maxLotsPerTrade: 1,
+    maxSLPercent: 2,
+    maxDailyDDPercent: 5,
+    minRRAllowed: 1.5,
+    allowedSessions: [
+      { start: "07:00", end: "11:00", tz: "Asia/Ho_Chi_Minh", label: "VN" },
+      { start: "19:00", end: "23:00", tz: "Asia/Ho_Chi_Minh", label: "VN" },
+    ],
+    violateOutsideSession: true,
+    maxSLTPChangePercent: 10,
+    requireFirstTradeGoal: true,
+    requireJournalBeforeNewTrade: true,
+  });
+
+  const [trader] = useState("trader_01");
+  const [focusDate, setFocusDate] = useState(ymd(new Date()));
+  const [rangeDays, setRangeDays] = useState(7);
+  const [list, setList] = useState<ChecklistDay[]>([]);
+  const [serverRules, setServerRules] = useState<APIRule[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [plans, setPlans] = useState<Record<string, PreTradePlan | undefined>>({});
+  const [preTradePlan, setPreTradePlan] = useState<any[]>([]);
+  const [apiRuleDefaults, setApiRuleDefaults] = useState<Record<string, RuleCheck>>({});
+  const [apiRuleByDate, setApiRuleByDate] = useState<Record<string, Record<string, RuleCheck>>>({});
+  const [fullname, setFullName] = useState<string>('');
+  const [passRate, setPassRate] = useState<number>(0);
+  const [passRate7, setPassRate7] = useState<number[]>([]);
+  const [todayTrade, setTodayTrade] = useState<number>(0);
+  const [preEntry, setPreEntry] = useState<TradeJournalEntry[]>([]);
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  const [showPersonalInfo, setShowPersonalInfo] = useState<boolean>(false);
+  const [personalNumbers, setPersonalNumbers] = useState({
+    personalYearNumber: null,
+    personalMonthNumber: null,
+    personalDayNumber: null
+  });
+  const [personalNumberMessage, setPersonalNumberMessage] = useState({
+    year: '',
+    month: '',
+    day: ''
+  });
+  const [showRuleSetting, setShowRuleSetting] = useState<boolean>(true);
+  const [showPreTradePlan, setShowPreTradePlan] = useState<boolean>(true);
+  const [showPreEntryJournal, setShowPreEntryJournal] = useState<boolean>(true);
+  const [showToast, setShowToast] = useState(false);
+  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState<boolean>(false);
+  const [selectedEntry, setSelectedEntry] = useState<TradeJournalEntry | null>(null);
+  const [isDown, setIsDown] = useState<boolean>(false);
+
+  const printRef = useRef<HTMLDivElement>(null);
+  const { id } = useParams();
+  const accountNumber = Number(id);
+
+  // Computed values
+  const startISO = useMemo(() => addDays(focusDate, -(rangeDays - 1)), [focusDate, rangeDays]);
+  const endISO = useMemo(() => focusDate, [focusDate]);
+  const planForFocus = useMemo(() => plans[focusDate], [plans, focusDate]);
+  const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const daily = useMemo(() => ({ compliance: 0.72, trades: todayTrade }), [todayTrade]);
+
+  const summary = useMemo(() => {
+    if (!list.length) return { passRate: 0, days: 0 };
+    const rates = list.map(d => d.rules.filter(r => r.pass).length / d.rules.length);
+    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+    return { passRate: avg, days: list.length };
+  }, [list]);
+
+  // API Functions with useCallback
+  const fetchApiStatuses = useCallback(async () => {
+    try {
+      const base = `/api/v1/trade-rules?account_number=${id}`;
+
+      await getPreTradePlan();
+
+      const notExecRes = await mixGetV1(`${base}&status=not_executed`);
+      const notExecArr: APIRule[] = (notExecRes?.data ?? []) as APIRule[];
+
+      const defaults: Record<string, RuleCheck> = {};
+      notExecArr.forEach((r) => {
+        const rc = buildRuleCheckFromApi({ ...r, condition: { ...r.condition, status: "not_executed" } });
+        defaults[rc.key] = rc;
+      });
+
+      const executedRes = await mixGetV1(`${base}&status_not=not_executed`);
+      const executedArr: APIRule[] = (executedRes?.data ?? []) as APIRule[];
+
+      const toLocalDay = (timestamp?: string) => {
+        if (!timestamp) return "";
+        const date = new Date(timestamp);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      };
+
+      const recordsByDateAndRule: Record<string, Record<string, APIRule[]>> = {};
+      executedArr.forEach((record) => {
+        const day = toLocalDay(record.updated_at || record.created_at);
+        if (!day) return;
+
+        const ruleKey = normalizeApiRuleKey(record.name);
+        if (!recordsByDateAndRule[day]) recordsByDateAndRule[day] = {};
+        if (!recordsByDateAndRule[day][ruleKey]) recordsByDateAndRule[day][ruleKey] = [];
+        recordsByDateAndRule[day][ruleKey].push(record);
+      });
+
+      const aggregatedByDate: Record<string, Record<string, RuleCheck>> = {};
+      Object.entries(recordsByDateAndRule).forEach(([date, rulesForDate]) => {
+        aggregatedByDate[date] = {};
+        Object.entries(rulesForDate).forEach(([ruleKey, records]) => {
+          const passedCount = records.filter(r => (r.condition?.status ?? "not_executed") === "passed").length;
+          const failedCount = records.filter(r => (r.condition?.status ?? "not_executed") === "failed").length;
+
+          if (passedCount + failedCount === 0) return;
+
+          const finalStatus: ApiRuleStatus = passedCount >= failedCount ? "passed" : "failed";
+          const latestRecord = records.sort((a, b) => {
+            const timeA = new Date(a.updated_at || a.created_at || "").getTime();
+            const timeB = new Date(b.updated_at || b.created_at || "").getTime();
+            return timeB - timeA;
+          })[0];
+
+          const mergedRecord: APIRule = {
+            ...latestRecord,
+            condition: { ...latestRecord.condition, status: finalStatus }
+          };
+
+          const ruleCheck = buildRuleCheckFromApi(mergedRecord);
+          const countNote = `✓ ${passedCount} • ✗ ${failedCount}`;
+
+          aggregatedByDate[date][ruleKey] = {
+            ...ruleCheck,
+            notes: ruleCheck.notes ? `${ruleCheck.notes} | ${countNote}` : countNote
+          };
+        });
+      });
+
+      setApiRuleDefaults(defaults);
+      setApiRuleByDate(aggregatedByDate);
+    } catch (err) {
+      console.error("fetchApiStatuses error:", err);
+    }
+  }, [id]);
+
+  const getPreTradePlan = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=10&page=1`);
+      if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+      const responseData = await response.json();
+      const preTradePlanData = responseData?.data?.data || [];
+      setPreTradePlan(preTradePlanData);
+    } catch (error) {
+      console.error('Error fetching pre-trade plan:', error);
+      setPreTradePlan([]);
+    }
+  }, [id]);
+
+  const getPreEntryData = useCallback(async () => {
+    try {
+      const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=10&page=1`);
+      const data = responseData?.data?.data || [];
+
+      const mappedEntries = data.map((item: any) => ({
+        id: item.id,
+        createdAt: item.created_at || item.createdAt,
+        mood: item.condition.mood,
+        conditions: item.condition.conditions,
+        entry: Number(item.condition.entry),
+        lots: Number(item.condition.lots),
+        sl: Number(item.condition.sl),
+        rr: Number(item.condition.rr),
+        valuePerPoint: Number(item.condition.valuePerPoint),
+        equityAtEntry: Number(item.condition.equityAtEntry) || undefined,
+        riskCash: Number(item.condition.riskCash) || undefined,
+        riskPct: Number(item.condition.riskPct) || undefined,
+        profitAtTP: Number(item.condition.profitAtTP) || undefined,
+        lossAtSL: Number(item.condition.lossAtSL) || undefined,
+      }));
+      setPreEntry(mappedEntries);
+    } catch (error) {
+      console.error('Error fetching pre-entry data:', error);
+      setPreEntry([]);
+    }
+  }, [id]);
+
+  const getTradeRules = useCallback(async () => {
+    try {
+      const today = new Date();
+      const sevenDaysAgo = new Date(today);
+      sevenDaysAgo.setDate(today.getDate() - 7);
+
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        const userObject = JSON.parse(userData);
+        setFullName(userObject.fullname);
+      }
+
+      const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`);
+      const data = await response.json();
+
+      let tradeRulesData: any[] = Array.isArray(data) ? data : (data?.data || []);
+
+      const todayStr = today.toISOString().split('T')[0];
+      const todayTrades = tradeRulesData.filter((rule: any) => {
+        const updatedAtDate = new Date(rule.updated_at).toISOString().split('T')[0];
+        return updatedAtDate === todayStr && ['passed', 'failed'].includes(rule.condition.status);
+      });
+
+      const dailyStats: { [date: string]: { passed: number; failed: number } } = {};
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() - i);
+        const dateStr = date.toISOString().split('T')[0];
+        dailyStats[dateStr] = { passed: 0, failed: 0 };
+      }
+
+      tradeRulesData.forEach((rule: any) => {
+        const updatedAtDate = new Date(rule.updated_at).toISOString().split('T')[0];
+        if (dailyStats[updatedAtDate]) {
+          if (rule.condition.status === 'passed') {
+            dailyStats[updatedAtDate].passed += 1;
+          } else if (rule.condition.status === 'failed') {
+            dailyStats[updatedAtDate].failed += 1;
+          }
+        }
+      });
+
+      let totalPassed = 0;
+      let totalTrades = 0;
+      Object.values(dailyStats).forEach(({ passed, failed }) => {
+        totalPassed += passed;
+        totalTrades += passed + failed;
+      });
+
+      const avgPassRate = totalTrades > 0 ? (totalPassed / totalTrades) * 100 : 0;
+      setPassRate(Number(avgPassRate.toFixed(2)));
+      setTodayTrade(todayTrades.length);
+
+      const passRate7Data = Object.keys(dailyStats)
+        .sort()
+        .map((date) => {
+          const { passed, failed } = dailyStats[date];
+          const total = passed + failed;
+          return total > 0 ? Number(((passed / total) * 100).toFixed(2)) : 0;
+        });
+      setPassRate7(passRate7Data);
+    } catch (error) {
+      console.error('Error fetching trade rules:', error);
+    }
+  }, [accountNumber]);
+
+  const fetchPersonalNumbers = useCallback(async () => {
+    try {
+      const userData = localStorage.getItem('user');
+      if (!userData) return;
+
+      const userObject = JSON.parse(userData);
+      const dob = userObject.birthday;
+      if (!dob) return;
+
+      let formattedDob: string;
+      const date = new Date(dob);
+      if (isNaN(date.getTime())) {
+        formattedDob = dob;
+      } else {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        formattedDob = `${day}/${month}/${year}`;
+      }
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        console.error('No token found in localStorage');
+        return;
+      }
+
+      const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await response.json();
+
+      setPersonalNumbers({
+        personalYearNumber: data.data.personal_year.number,
+        personalMonthNumber: data.data.personal_month.number,
+        personalDayNumber: data.data.personal_day.number
+      });
+      setPersonalNumberMessage({
+        year: data.data.personal_year.items[0].description,
+        month: data.data.personal_month.items[0].description,
+        day: data.data.personal_day.items[0].description
+      });
+    } catch (error) {
+      console.error('Error fetching personal numbers:', error);
+    }
+  }, []);
+
+  const handleLoadRules = useCallback(async () => {
+    try {
+      const rules = await fetchRulesFromBackend(accountNumber);
+      setServerRules(rules);
+      setSettings(prev => parseRulesToSettings(rules, prev));
+    } catch (e) {
+      console.warn(e);
+    }
+  }, [accountNumber]);
+
+  const handleSaveSettings = useCallback(async () => {
+    try {
+      await saveSettingsToBackend(settings, serverRules);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (e) {
+      console.warn(e);
+    }
+  }, [settings, serverRules]);
+
+  const saveJournalEntry = useCallback(async (e: TradeJournalEntry) => {
+    try {
+      await saveJournalToBackend(accountNumber, e);
+      await getPreEntryData();
+      await fetchApiStatuses();
+    } catch (error) {
+      console.error('Error saving journal entry:', error);
+    }
+  }, [accountNumber, getPreEntryData, fetchApiStatuses]);
+
+  const removeJournalEntry = useCallback(async (id: string) => {
+    try {
+      setPreEntry((prev) => prev.filter((entry) => entry.id !== id));
+      await deleteJournalFromBackend(id);
+      await getPreEntryData();
+    } catch (error) {
+      console.error('Error removing journal entry:', error);
+    }
+  }, [getPreEntryData]);
+
+  const handleDownloadPdf = useCallback(() => {
+    setIsDown(true);
+    const element = printRef.current;
+    const options = { filename: "checklist-history.pdf", overrideWidth: 1500 };
+    if (!element) return;
+    domToPdf(element, options, () => setIsDown(false));
+  }, []);
+
+  const formatTo12Hour = useCallback((timeString: string): string => {
+    return dayjs(timeString).format("h:mm:ss A");
+  }, []);
+
+  // Effects
+  useEffect(() => {
+    fetchApiStatuses();
+    getPreEntryData();
+    getTradeRules();
+    fetchPersonalNumbers();
+  }, [fetchApiStatuses, getPreEntryData, getTradeRules, fetchPersonalNumbers]);
+
+  useEffect(() => {
+    handleLoadRules();
+  }, [handleLoadRules]);
+
+  useEffect(() => {
+    setLoading(true);
+    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
+      .then(setList)
+      .finally(() => setLoading(false));
+  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
+
+  // Computed data
+  const listWithApiStatus: ChecklistDay[] = useMemo(() => {
+    return list.map((d) => {
+      const normalizeLimit = (r: RuleCheck): RuleCheck => {
+        const parseNum = (v: any) => (typeof v === "string" ? parseFloat(v.replace("%", "")) : Number(v));
+        if (r.key === "max_risk_2_percent") {
+          const limit = getLimitNum("max_risk_percent");
+          const v = parseNum(r.value);
+          const pass = Number.isFinite(v) ? v <= limit : r.pass;
+          return { ...r, key: "max_risk_percent", title: `Max Risk ${limit}%`, limit: `${limit}%`, pass };
+        }
+        if (r.key === "max_sl_0_5_percent") {
+          const limit = getLimitNum("max_sl_percent");
+          const v = parseNum(r.value);
+          const pass = Number.isFinite(v) ? v <= limit : r.pass;
+          return { ...r, key: "max_sl_percent", title: `Max SL ${limit}%`, limit: `${limit}%`, pass };
+        }
+        if (r.key === "max_daily_dd") {
+          const limit = getLimitNum("max_daily_dd");
+          const v = parseNum(r.value);
+          const pass = Number.isFinite(v) ? v <= limit : r.pass;
+          return { ...r, title: `Max Daily DD ${limit}%`, limit: `${limit}%`, pass };
+        }
+        return r;
+      };
+
+      const getLimitNum = (key: string) => {
+        const meta = apiRuleByDate[d.date]?.[key] || apiRuleDefaults[key];
+        if (!meta?.limit) return ({
+          max_risk_percent: 5,
+          max_sl_percent: 2,
+          max_daily_dd: 5,
+        } as any)[key] ?? null;
+        if (typeof meta.limit === "string" && meta.limit.endsWith("%")) return Number(meta.limit.slice(0, -1));
+        return Number(meta.limit);
+      };
+
+      let rules = d.rules.map(normalizeLimit);
+
+      Object.keys(apiRuleDefaults).forEach((key) => {
+        if (!rules.some((r) => r.key === key)) {
+          rules.push(apiRuleDefaults[key]);
+        }
+      });
+
+      rules = rules.map((r) => {
+        const metaForDay = apiRuleByDate[d.date]?.[r.key];
+        const defaultMeta = apiRuleDefaults[r.key];
+        const showMeta = metaForDay || defaultMeta;
+        const status: ApiRuleStatus = metaForDay?.status || "not_executed";
+        return {
+          ...r,
+          title: showMeta?.title || r.title,
+          description: showMeta?.description || r.description,
+          limit: showMeta?.limit ?? r.limit,
+          notes: showMeta?.notes ?? r.notes,
+          status,
+        };
+      });
+
+      const rrKey = "rr_target_declared";
+      if (!rules.some(r => r.key === rrKey)) {
+        rules.push(apiRuleDefaults[rrKey] ?? {
+          key: rrKey,
+          title: "RR Target Declared",
+          pass: false,
+          status: "not_executed",
+        });
+      }
+
+      rules = rules.map(r =>
+        r.key === rrKey
+          ? { ...r, status: (apiRuleByDate[d.date]?.[rrKey]?.status as ApiRuleStatus) || "not_executed" }
+          : r
+      );
+
+      return { ...d, rules };
+    });
+  }, [list, apiRuleDefaults, apiRuleByDate, settings.minRRAllowed]);
+
+  const currentDay = useMemo(() =>
+    listWithApiStatus.find((d) => d.date === focusDate) || null,
+    [listWithApiStatus, focusDate]
+  );
+
+  return (
+    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl px-1 space-y-4 overflow-x-hidden max-w-full">
+      {/* HEADER */}
+      <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex-1 min-w-[220px]">
+            <p className="text-gray-600 text-sm">
+              Trader: <span className="font-medium">{user.name}</span> | Date: {today}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 whitespace-nowrap">
+            <Badge tone="neutral">
+              Compliance Today: {(daily.compliance * 100).toFixed(0)}%
+            </Badge>
+            <button
+              onClick={handleDownloadPdf}
+              style={{
+                opacity: isDown ? "0.3" : "1",
+                pointerEvents: isDown ? "none" : "all",
+                cursor: isDown ? "not-allowed" : "pointer",
+              }}
+              className="flex items-center gap-1 gap-2 px-4 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200"
+            >
+              <Download className="w-4 h-4" />
+              <span className="inline">Export PDF</span>
+              <span className="hidden">PDF</span>
+            </button>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <HeaderStat label="Pass rate (7d)">
+            <div className="flex items-end gap-3">
+              <span className="text-emerald-600 font-medium">{passRate}%</span>
+              <Sparkline data={passRate7} height={36} />
+            </div>
+          </HeaderStat>
+          <HeaderStat label="Trades today">
+            <span className="text-gray-800 font-medium">{daily.trades}</span>
+          </HeaderStat>
+          <div
+            className="rounded-xl border border-gray-200 bg-white p-3 cursor-pointer hover:shadow-sm transition-shadow"
+            onClick={() => setShowPersonalInfo((prev) => !prev)}
+          >
+            <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
+              Your Timing Alignment Index
+            </div>
+            <div className="flex justify-between items-center gap-2 w-full">
+              <span className="text-gray-800 font-medium">
+                {(personalNumbers.personalYearNumber !== null || personalNumbers.personalMonthNumber !== null || personalNumbers.personalDayNumber !== null)
+                  ? `AMI ${personalNumbers.personalYearNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • DAI ${personalNumbers.personalDayNumber ?? '-'}`
+                  : "N/A"}
+              </span>
+              <span className="ml-2 flex items-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-chevron-right w-4 h-4 text-gray-400"
+                >
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <Modal
+            open={showPersonalInfo}
+            title="Your Timing Alignment Index"
+            onCancel={() => setShowPersonalInfo(false)}
+            footer={null}
+          >
+            <div className="space-y-4 overflow-y-auto max-h-[70vh]" style={{ scrollbarWidth: "none" }}>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">AMI</h3>
+                  <span className="text-2xl font-bold text-blue-600">
+                    {personalNumbers.personalYearNumber ?? "-"}
+                  </span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.year}</p>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">MRI</h3>
+                  <span className="text-2xl font-bold text-blue-600">
+                    {personalNumbers.personalMonthNumber ?? "-"}
+                  </span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.month}</p>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">DAI</h3>
+                  <span className="text-2xl font-bold text-blue-600">
+                    {personalNumbers.personalDayNumber ?? "-"}
+                  </span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.day}</p>
+              </div>
+            </div>
+          </Modal>
+        </div>
+      </header>
+
+      {/* RULE SETTINGS */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-settings w-5 h-5 text-white"
+                >
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <h2 className="!text-lg font-semibold text-gray-900 mb-0">Rule Settings</h2>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">Configure your trading rules and risk parameters</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowRuleSetting((prev) => !prev)}
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-eye-off w-4 h-4"
+              >
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" x2="22" y1="2" y2="22"></line>
+              </svg>
+              <span className="hidden sm:inline">Hide</span>
+            </button>
+          </div>
+        </div>
+        {showRuleSetting && (
+          <div className="p-4 sm:p-6">
+            <RuleSettingsForm value={settings} onChange={setSettings} />
+            <div className="mt-3 flex gap-2">
+              <button
+                onClick={handleSaveSettings}
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base"
+              >
+                Save
+              </button>
+              {showToast && (
+                <div className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg animate-fade-in">
+                  Settings saved successfully!
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* PRE-TRADE PLAN */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-book-open w-5 h-5 text-white"
+                >
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </div>
+              <div className="max-w-xs">
+                <div className="flex items-center gap-2 w-fit">
+                  <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">Pre-Trade Plan</h2>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="lucide lucide-help-circle w-4 h-4 text-gray-400"
+                  >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <path d="M12 17h.01"></path>
+                  </svg>
+                </div>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">Plan your trading session before market open</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowPreTradePlan((prev) => !prev)}
+              className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-eye-off w-4 h-4"
+              >
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" x2="22" y1="2" y2="22"></line>
+              </svg>
+              <span className="hidden sm:inline">Hide</span>
+            </button>
+          </div>
+        </div>
+        {showPreTradePlan && (
+          <div className="p-4 sm:p-6">
+            <PreTradePlanForm
+              settings={settings}
+              value={planForFocus}
+              onSave={async (p) => {
+                setPlans((prev) => ({ ...prev, [focusDate]: p }));
+                await fetchApiStatuses();
+                const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
+                setList(newList);
+              }}
+            />
+            {preTradePlan && preTradePlan.length > 0 && (
+              <div>
+                <strong className="whitespace-nowrap">Pre-Trade Plan Save History</strong>
+                <div className="flex flex-col">
+                  {preTradePlan.slice(0, 4).map((item: any) => (
+                    <DetailsPlans key={item.id} item={item} />
+                  ))}
+                </div>
+                {preTradePlan.length > 4 && (
+                  <button
+                    onClick={() => setIsDialogOpen(true)}
+                    style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
+                  >
+                    See All
+                  </button>
+                )}
+                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+                  <h2>All Pre-Trade Plans</h2>
+                  {preTradePlan.map((item: any) => (
+                    <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+                        <p className="m-0 h-[20px] whitespace-nowrap">.</p>
+                        <p className="m-0 h-[20px] whitespace-nowrap">RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 content">
+                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
+                          Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                        </p>
+                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
+                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 content">
+                        <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
+                          <span>Windows:</span>
+                          <p className="flex flex-col whitespace-nowrap">
+                            {item.condition.plannedWindows.map((window: any, index: number) => (
+                              <span key={index} className="whitespace-nowrap">
+                                {window.label} {window.start}-{window.end}
+                              </span>
+                            ))}
+                          </p>
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </Dialog>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* PRE-ENTRY JOURNAL */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-pen-line w-5 h-5 text-white"
+              >
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </div>
+            <div>
+              <div className="flex items-center gap-2 w-fit">
+                <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">Pre-Entry Journal</h2>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-help-circle w-4 h-4 text-gray-400"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+              </div>
+              <div>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
+                  Document your trade setup before entry
+                </p>
+              </div>
+            </div>
+          </div>
+          {showPreEntryJournal && (
+            <div className="">
+              <PreEntryJournalForm
+                dateISO={focusDate}
+                equity={currentDay?.equityOpen || 10000}
+                settings={settings}
+                onSave={async (e) => {
+                  saveJournalEntry(e);
+
+                }}
+              />
+              {preEntry.length > 0 && (
+                <div className="mt-3">
+                  <h4 className="text-sm font-semibold text-gray-900 mb-2">
+                    History
+                  </h4>
+                  <div className="space-y-2">
+                    {preEntry.slice(0, 4).map((j) => (
+                      <Card
+                        key={j.id}
+                        className="border border-gray-200 cursor-pointer"
+                        onClick={() => {
+                          setSelectedEntry(j);
+                          setIsDetailDialogOpen(true);
+                        }}
+                      >
+                        <CardContent>
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="text-sm text-gray-700">
+                                <span className="font-medium whitespace-nowrap">
+                                  {new Date(j.createdAt).toLocaleTimeString()} •
+                                  Mood:
+                                </span>{" "}
+                                {j.mood}
+                              </div>
+                              <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
+                                {j.conditions}
+                              </div>
+                              <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
+                                Entry <span className="font-mono whitespace-nowrap">{j.entry}</span>{" "}
+                                • SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
+                                Lots <span className="font-mono whitespace-nowrap">{j.lots}</span> •
+                                RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
+                              </div>
+                              <div className="text-xs text-gray-700 whitespace-nowrap">
+                                Risk≈{" "}
+                                <span className="font-mono whitespace-nowrap">
+                                  {(j.riskCash ?? 0).toFixed(2)}
+                                </span>{" "}
+                                ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
+                                <span className="font-mono whitespace-nowrap">
+                                  {(j.profitAtTP ?? 0).toFixed(2)}
+                                </span>{" "}
+                                • SL P/L≈{" "}
+                                <span className="font-mono whitespace-nowrap">
+                                  {(j.lossAtSL ?? 0).toFixed(2)}
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevent card click from opening detail dialog
+                                removeJournalEntry(j.id);
+                              }}
+                              className="flex items-center gap-1 sm:gap-2 px-3 py-2 !text-red-600 hover:bg-red-50 !rounded-lg transition-colors duration-200 text-sm"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              Delete
+                            </button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                  {preEntry.length > 4 && (
+                    <button
+                      onClick={() => setIsDialogOpen(true)}
+                      style={{
+                        marginTop: "10px",
+                        padding: "8px 16px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      See All
+                    </button>
+                  )}
+                  <Dialog
+                    open={isDialogOpen}
+                    onClose={() => setIsDialogOpen(false)}
+                  >
+                    <h2>All Journal Entries</h2>
+                    <div className="space-y-2">
+                      {preEntry.map((j) => (
+                        <Card
+                          key={j.id}
+                          className="border border-gray-200 cursor-pointer"
+                          onClick={() => {
+                            setSelectedEntry(j);
+                            setIsDetailDialogOpen(true);
+                          }}
+                        >
+                          <CardContent>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="text-sm text-gray-700 whitespace-nowrap">
+                                  <span className="font-medium whitespace-nowrap">
+                                    {new Date(j.createdAt).toLocaleTimeString()} •
+                                    Mood:
+                                  </span>{" "}
+                                  {j.mood}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
+                                  {j.conditions}
+                                </div>
+                                <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
+                                  Entry{" "}
+                                  <span className="font-mono whitespace-nowrap">{j.entry}</span> •
+                                  SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
+                                  Lots <span className="font-mono whitespace-nowrap">{j.lots}</span>{" "}
+                                  • RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
+                                </div>
+                                <div className="text-xs text-gray-700 whitespace-nowrap">
+                                  Risk≈{" "}
+                                  <span className="font-mono whitespace-nowrap">
+                                    {(j.riskCash ?? 0).toFixed(2)}
+                                  </span>{" "}
+                                  ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
+                                  <span className="font-mono whitespace-nowrap">
+                                    {(j.profitAtTP ?? 0).toFixed(2)}
+                                  </span>{" "}
+                                  • SL P/L≈{" "}
+                                  <span className="font-mono whitespace-nowrap">
+                                    {(j.lossAtSL ?? 0).toFixed(2)}
+                                  </span>
+                                </div>
+                              </div>
+                              <Button
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Prevent card click from opening detail dialog
+                                  removeJournalEntry(j.id);
+                                }}
+                                className="text-rose-600 hover:text-rose-700"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                Delete
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </Dialog>
+                  <Dialog
+                    open={isDetailDialogOpen}
+                    onClose={() => setIsDetailDialogOpen(false)}
+                  >
+                    <h2>Journal Entry Details</h2>
+                    {selectedEntry && (
+                      <div className="space-y-2">
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Created At: </span>
+                          {new Date(selectedEntry.createdAt).toLocaleString()}
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Mood: </span>
+                          {selectedEntry.mood}
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Conditions: </span>
+                          {selectedEntry.conditions}
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Entry: </span>
+                          <span className="font-mono">{selectedEntry.entry}</span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Stop Loss (SL): </span>
+                          <span className="font-mono">{selectedEntry.sl}</span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Lots: </span>
+                          <span className="font-mono">{selectedEntry.lots}</span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">
+                            Risk/Reward Ratio (RR):{" "}
+                          </span>
+                          <span className="font-mono">{selectedEntry.rr}</span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Value Per Point: </span>
+                          <span className="font-mono">
+                            {selectedEntry.valuePerPoint}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Equity at Entry: </span>
+                          <span className="font-mono">
+                            {selectedEntry.equityAtEntry ?? "N/A"}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Risk (Cash): </span>
+                          <span className="font-mono">
+                            {(selectedEntry.riskCash ?? 0).toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Risk (%): </span>
+                          <span className="font-mono">
+                            {(selectedEntry.riskPct ?? 0).toFixed(2)}%
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">
+                            Profit at Take Profit (TP):{" "}
+                          </span>
+                          <span className="font-mono">
+                            {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">
+                            Loss at Stop Loss (SL):{" "}
+                          </span>
+                          <span className="font-mono">
+                            {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </Dialog>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* CURRENT DAY */}
+        <div className="space-y-3">
+          {settings.requireFirstTradeGoal && !planForFocus && (
+            <Card>
+              <CardContent>
+                <div className="text-sm text-amber-700">
+                  ⚠️ You haven't declared RR target/plan for{" "}
+                  {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form
+                  above before your first trade.
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* OVERVIEW TABLE */}
+        {/* Controls */}
+        <div className="rounded-xl border border-gray-200">
+          <div className="p-4 sm:p-6 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-user w-5 h-5 text-white"
+                  >
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4">
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-calendar w-4 h-4 text-gray-500"
+                  >
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                    <path d="M3 10h18"></path>
+                  </svg>
+                  <span className="text-gray-600">Focus date: {focusDate}</span>
+                </div>
+                <select
+                  value={rangeDays}
+                  onChange={(e) =>
+                    setRangeDays(parseInt((e.target as HTMLSelectElement).value))
+                  }
+                  className="px-2 py-1 h-10 border border-gray-300 rounded-lg !text-sm"
+                >
+                  <option value={7}>Last 7 days</option>
+                  <option value={14}>Last 14 days</option>
+                  <option value={30}> 30 days</option>
+                  <option value={60}>Last 60 days</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200">
+            <div className="flex items-center justify-between mb-6">
+              <div className="text-xs sm:text-sm text-gray-600">
+                {loading
+                  ? "Loading…"
+                  : `${summary.days} days, avg pass rate ${Math.round(
+                    summary.passRate * 100
+                  )}%`}
+              </div>
+              <div className="flex items-center gap-1 sm:gap-2">
+                <button
+                  onClick={() => setFocusDate(addDays(focusDate, -1))}
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-chevron-left w-4 h-4"
+                  >
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                  <span className="text-sm font-medium  inline">Prev</span>
+                </button>
+
+                <button
+                  onClick={() => setFocusDate(addDays(focusDate, +1))}
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+                >
+                  <span className="text-sm font-medium  inline">Next</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-chevron-right w-4 h-4"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+                <button
+                  onClick={() => setFocusDate(ymd(new Date()))}
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm"
+                >
+                  <span className="text-sm font-medium  inline">Today</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          {currentDay ? (
+            <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200 space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
+                <div>
+                  <h3 className="!text-base  font-semibold text-gray-900 mb-4">
+                    Compliance
+                  </h3>
+                  <div className="space-y-4">
+                    {(() => {
+                      const { pct, passed, total } = calcStatusPassRate(
+                        currentDay.rules
+                      );
+                      return (
+                        <>
+                          <div
+                            className={`flex items-center justify-between p-3 ${pct > 50 ? "bg-green-50 " : "bg-red-50"
+                              } rounded-lg`}
+                          >
+                            <span
+                              className={`text-xl sm:text-2xl font-bold ${pct > 50 ? "text-green-800 " : "text-red-800"
+                                } `}
+                            >
+                              {pct}%
+                            </span>
+                            <span className="text-sm font-medium">
+                              {passed}/{total} rules passed
+                            </span>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="!text-base font-semibold text-gray-900 mb-4">
+                    Score
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-xs sm:text-sm font-medium">
+                        Trades
+                      </span>
+                      <span className="text-base sm:text-lg font-bold text-blue-800">
+                        {currentDay.tradesCount || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 pb-6">
+                {currentDay.rules.map((rc) => (
+                  <div
+                    key={rc.key}
+                    className={`flex items-start justify-between gap-3 py-2 !rounded-md  px-3
+                  ${rc.status === "passed"
+                        ? "bg-green-50"
+                        : rc.status === "failed"
+                          ? "bg-rose-50"
+                          : "bg-gray-50"
+                      }
+                    `}
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium text-gray-900 whitespace-nowrap">
+                        {rc.title}
+                      </div>
+                      {rc.notes && (
+                        <div className="text-xs text-gray-500 mt-0.5">
+                          {rc.notes}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {rc.value != null && (
+                        <span className="text-xs text-gray-600">
+                          {String(rc.value)}
+                          {rc.limit ? ` / ${rc.limit}` : ``}
+                        </span>
+                      )}
+                      {/* Custom status pill */}
+                      <span
+                        className={
+                          rc.status === "passed"
+                            ? "px-2 py-1 whitespace-nowrap bg-green-100 text-green-800 text-xs sm:text-xs font-medium rounded-full"
+                            : rc.status === "failed"
+                              ? "px-2 py-1 whitespace-nowrap bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
+                              : "px-2 py-1 whitespace-nowrap bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
+                        }
+                      >
+                        {rc.status === "passed"
+                          ? "PASS"
+                          : rc.status === "failed"
+                            ? "FAIL"
+                            : "NOT EXECUTED"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="px-4 sm:px-6 text-center text-gray-500">
+              No data for {fmt(new Date(focusDate + "T00:00:00Z"))}
+            </div>
+          )}
+        </div>
+        {/* Overview table (status text thay vì ✓/✗) */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="font-medium">Overview</div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="max-w-full overflow-x-auto rounded-lg">
+              <table className="min-w-max w-full text-sm whitespace-nowrap">
+                <thead>
+                  <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
+                    <th className="sticky left-0 z-10 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100">
+                      Date
+                    </th>
+                    <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                      Trades
+                    </th>
+                    <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                      Pass rate
+                    </th>
+                    {RULE_COLUMNS.map((col) => (
+                      <th
+                        key={col.key}
+                        className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                      >
+                        {col.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {listWithApiStatus.map((d) => {
+                    const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
+                    const { pct } = calcStatusPassRate(d.rules);
+
+                    const get = (k: string) => d.rules.find((x) => x.key === k);
+
+                    return (
+                      <tr
+                        key={d.date}
+                        className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
+                        onClick={() => setFocusDate(d.date)}
+                      >
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-10 bg-white !border-r !border-gray-100">
+                          {fmt(new Date(d.date + "T00:00:00Z"))}
+                        </td>
+                        {/* Trades (mới) */}
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
+                          {trades}
+                        </td>
+                        {/* Pass rate (mới, theo status) */}
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
+                          {pct}%
+                        </td>
+                        {RULE_COLUMNS.map((col) => (
+                          <td key={col.key} className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center">
+                            {(() => {
+                              const rc = get(col.key);
+                              return (
+                                <div className="flex items-center justify-center" title={rc?.notes || rc?.description || ""}>
+                                  {!rc && "-"}
+                                  {rc && rc.status === "passed" && (
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      width="24"
+                                      height="24"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      className="lucide lucide-check-circle w-4 h-4 !text-green-600"
+                                    >
+                                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                      <path d="m9 11 3 3L22 4"></path>
+                                    </svg>
+
+                                  )}
+                                  {rc && rc.status === "failed" && (
+                                    <span className="w-4 h-4 text-red-600 flex items-center justify-center">✗</span>
+                                  )}
+                                  {rc && rc.status !== "passed" && rc.status !== "failed" && "-"}
+                                </div>
+                              );
+                            })()}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

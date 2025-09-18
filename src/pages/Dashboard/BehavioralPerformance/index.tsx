@@ -1,10 +1,10 @@
 import Layout from "Layout"
-import DailyChecklistHistory from "./DailyChecklistHistory"
+import DailyChecklist from "./DailyChecklist"
 
 const BehavioralPerformance = () => {
   return(
     <Layout>
-      <DailyChecklistHistory />
+      <DailyChecklist />
     </Layout>
   )
 }
