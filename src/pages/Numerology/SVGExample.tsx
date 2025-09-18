@@ -1,5 +1,4 @@
 import { Tooltip } from "antd";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 interface SvgExampleProp {
@@ -9,11 +8,17 @@ interface SvgExampleProp {
 export default function SvgExample(props: SvgExampleProp) {
 
   const navigate = useNavigate()
-  const [isHovered, setIsHovered] = useState<number>(0)
 
   const { dataList } = props
 
-  console.log(dataList)
+  // const handleKey = (data: any) => {
+  //   const checkWeakness = !!data.weakness_arrows
+  //   const isGeneration = !!data.generation
+  //   const strengthArrows = !!data.strength_arrows
+  //   const karmicDebt = !!data.karmic_debt
+  //   const attitude = !!data.attitude
+  //   const subconsciousSelf = !!data.subconscious_self
+  // }
 
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
