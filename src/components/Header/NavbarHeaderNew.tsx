@@ -1,8 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Layout, Menu, Tooltip } from "antd";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-
-const { Sider } = Layout;
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
@@ -104,7 +101,7 @@ const Sidebar: React.FC = () => {
                         <span className="icon-link__text">My Daily Readings </span>
                       </div>
                     </Link>
-                    <Link className={`sidebar__link${useLocation().pathname === "/numerology" ? " active" : ""}`} data-testid="navTicker" id="menuTicker" to="/numerology">
+                    <Link className={`sidebar__link${useLocation().pathname === "/TBI" ? " active" : ""}`} data-testid="navTicker" id="menuTicker" to="/TBI">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ticker"></i>
                         <span className="icon-link__text">Trader DNA Profile</span>
