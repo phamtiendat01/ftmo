@@ -202,7 +202,7 @@ const buildRuleCheckFromApi = (r: APIRule): RuleCheck => {
       case "no_overtrade":
         return `${r.condition?.max_positions} positions${r.condition?.max_lots_per_trade ? `, ${r.condition.max_lots_per_trade} lot/trade` : ""}`;
       case "rr_target_declared": return r.condition?.min_rr_allowed != null ? `${r.condition.min_rr_allowed} RR` : (r.condition?.require_rr_declared ?? null);
-      case "pre_trade_journal": return null;
+      case "require_first_trade_goal": return r.condition?.require_first_trade_goal ?? null;
       case "max_sl_tp_change_percent": return `${r.condition?.max_sl_tp_change_percent}%`;
       default: return null;
     }
