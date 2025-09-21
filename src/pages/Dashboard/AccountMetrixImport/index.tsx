@@ -397,7 +397,6 @@ const AccountLiveMetriX: React.FC = () => {
       }
       setMetaImg(uploadImageData.data.url);
       setShareIDImage(uploadImageData.data.id);
-      console.log('Image uploaded successfully:', uploadImageData);
     }
   };
 
@@ -494,18 +493,6 @@ const AccountLiveMetriX: React.FC = () => {
     const iterations = Math.min(200, totalTrades); // Increased limit to 200, use actual trades count
     const lines = 10; // Number of simulation lines
 
-    console.log('Real trading data from API:', {
-      winRate: `${winRate}%`,
-      avgRR: avgRR,
-      capital: `$${capital.toLocaleString()}`,
-      totalTrades: totalTrades,
-      rawTradesCount: rawTrades.length,
-      listDataTotalTrades: listData.total_trades,
-      riskPercent: `${riskPercent}%`,
-      iterations: iterations,
-      lines: lines,
-      maxTrades: Math.min(200, totalTrades)
-    });
 
     const generateRealisticCurves = () => {
       const curves = [];

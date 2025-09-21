@@ -397,7 +397,6 @@ const AccountLiveMetriX: React.FC = () => {
       }
       setMetaImg(uploadImageData.data.url);
       setShareIDImage(uploadImageData.data.id);
-      console.log('Image uploaded successfully:', uploadImageData);
     }
   };
 
@@ -493,19 +492,6 @@ const AccountLiveMetriX: React.FC = () => {
     const riskPercent = 2; // Default 2% risk per trade
     const iterations = Math.min(200, totalTrades); // Increased limit to 200, use actual trades count
     const lines = 10; // Number of simulation lines
-    
-    console.log('Real trading data from API:', {
-      winRate: `${winRate}%`,
-      avgRR: avgRR,
-      capital: `$${capital.toLocaleString()}`,
-      totalTrades: totalTrades,
-      rawTradesCount: rawTrades.length,
-      listDataTotalTrades: listData.total_trades,
-      riskPercent: `${riskPercent}%`,
-      iterations: iterations,
-      lines: lines,
-      maxTrades: Math.min(200, totalTrades)
-    });
     
     const generateRealisticCurves = () => {
       const curves = [];
@@ -2387,15 +2373,10 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="mt-6 pdf-section">
               <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 border border-gray-200 shadow-sm">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                  </div>
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">
+                    <div className="text-xl font-bold text-gray-900 mb-1">
                       Equity Simulation
-                    </h3>
+                    </div>
                     <p className="text-sm text-gray-600">Simulate your trading performance with different scenarios</p>
                   </div>
                 </div>
