@@ -3,6 +3,7 @@ import { API_URL } from "env";
 import Layout from "Layout";
 import { ArrowDown, ArrowDownToLine, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 
 interface ReferredUser {
@@ -14,7 +15,7 @@ interface ReferredUser {
 }
 
 const Affiliate: React.FC = () => {
-
+    const { t } = useTranslation();
     const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
     const [referralCode, setReferralCode] = useState<string>('');
     const [referralLink, setReferralLink] = useState<string>('');
@@ -129,49 +130,49 @@ const Affiliate: React.FC = () => {
                         <div className="section-title__icon">
                             <i className="fi fi--user fi--themed"></i>
                         </div>
-                        <div className="section-title--main">Profile</div>
+                        <div className="section-title--main">{t("Profile")}</div>
                     </div>
                 </div>
                 <div className="section-header__tabs">
                     <ul className="nav nav-tabs">
                         <li className="nav-item">
-                            <a href="/profile" className="nav-link">
-                                <span className="nav-link__label">Personal Information</span>
+                            <a href="/profile" className="nav-link ">
+                                <span className="nav-link__label">{t('PersonalInformation')}</span>
                             </a>
                         </li>
                         <li className="nav-item">
-                            <a href="/profile/account" className="nav-link ">
-                                <span className="nav-link__label">Account Information</span>
+                            <a href="/profile/account" className="nav-link">
+                                <span className="nav-link__label">{t('AccountInformation')}</span>
                             </a>
                         </li>
                         <li className="nav-item">
                             <a href="/profile/security" className="nav-link ">
-                                <span className="nav-link__label">Security</span>
+                                <span className="nav-link__label">{t('Security')}</span>
                             </a>
                         </li>
                         <li className="nav-item">
                             <a href="/profile/teams" className="nav-link ">
-                                <span className="nav-link__label">Teams</span>
+                                <span className="nav-link__label">{t("Teams")}</span>
                             </a>
                         </li>
                         <li className="nav-item">
                             <a href="/profile/affiliate" className="nav-link active">
-                                <span className="nav-link__label">Affiliate</span>
+                                <span className="nav-link__label">{t('Affiliates')}</span>
                             </a>
                         </li>
                         <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                             <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                <span className="nav-link__label">LUMIR Identity</span>
+                                <span className="nav-link__label">{t('LUMIRIdentity')}</span>
                             </a>
                         </li>
                         <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                             <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                <span className="nav-link__label">Email Newsletters</span>
+                                <span className="nav-link__label">{t('EmailNewsletters')}</span>
                             </a>
                         </li>
                         <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                             <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                <span className="nav-link__label">LUMIR Points</span>
+                                <span className="nav-link__label">{t('LUMIRPoints')}</span>
                             </a>
                         </li>
                     </ul>
@@ -179,21 +180,21 @@ const Affiliate: React.FC = () => {
             </div>
             <div className="text-white min-h-screen p-4 max-md:p-2">
                 <div className="flex max-md:flex-col justify-between items-center mb-4 max-md:mb-2">
-                    <h1 className="text-2xl max-md:text-xl font-bold mb-4 max-md:mb-2 whitespace-nowrap">Invite, Earn and Grow</h1>
+                    <h1 className="text-2xl max-md:text-xl font-bold mb-4 max-md:mb-2 whitespace-nowrap">{t('affiliateTilte')}</h1>
                     <div className="flex gap-1">
                         <button type="button" className="btn-primary btn">
-                            Marketing Assets
+                            {t('MarketingAssets')}
                         </button>
                         <button type="button" className="btn-primary btn">
-                            Affiliate Policies
+                            {t('AffiliatePolicies')}
                         </button>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 max-md:grid-cols-1 gap-4 max-md:gap-2">
                     <div className="portlet">
-                        <h2 className="text-lg max-md:text-base font-semibold mb-2 max-md:mb-1">Referral Code</h2>
+                        <h2 className="text-lg max-md:text-base font-semibold mb-2 max-md:mb-1">{t('ReferralCode')}</h2>
                         <p className="text-gray-500 mb-2 max-md:mb-1 text-sm max-md:text-xs">
-                            Invites others through this referral code and start earning commissions.
+                            {t('referralNote')}
                         </p>
                         <div className="flex items-center gap-2">
                             <input
@@ -211,10 +212,9 @@ const Affiliate: React.FC = () => {
                         </div>
                     </div>
                     <div className="portlet">
-                        <h2 className="text-lg max-md:text-base font-semibold mb-2 max-md:mb-1">Share The Referral Link</h2>
+                        <h2 className="text-lg max-md:text-base font-semibold mb-2 max-md:mb-1">{t('ShareTheReferralLink')}</h2>
                         <p className="text-gray-400 mb-2 max-md:mb-1 text-sm max-md:text-xs">
-                            You can also share your referral link by copying and sending it to your
-                            friends or sharing it on social media.
+                            {t('ShareReferralNote')}
                         </p>
                         <div className="flex items-center gap-2">
                             <input
@@ -234,14 +234,13 @@ const Affiliate: React.FC = () => {
                 </div>
                 <div className="portlet mt-6 max-md:mt-4">
                     <h2 className="text-xl font-semibold mb-2 max-md:text-lg max-md:mb-1">
-                        Earn more by inviting more people
+                        {t('affiliateSectionTilte1')}
                     </h2>
                     <p className="text-gray-400 mb-2 max-md:text-sm max-md:mb-1">
-                        The more people you bring on board, the greater your earnings. It’s that
-                        simple!
+                        {t('affiliateSectionDesc1')}
                     </p>
                     <h2 className="flex !text-sm font-semibold ml-1 mb-2 max-md:ml-1 max-md:text-xs z-20">
-                        Invited ({referralUser.length})
+                        {t('Invited')} ({referralUser.length})
                     </h2>
                     <div className="w-full h-6 max-md:h-4 relative">
                         <div className="absolute top-0 left-0 w-[80%] h-6 max-md:h-4 flex justify-between items-center z-10 px-1 max-md:px-0.5">
@@ -309,9 +308,9 @@ const Affiliate: React.FC = () => {
                             <tr className="text-black">
                                 <th className="p-2 cursor-pointer">ID ↓</th>
                                 <th className="p-2 cursor-pointer">Email ↓</th>
-                                <th className="p-2 cursor-pointer">First Name ↓</th>
-                                <th className="p-2 cursor-pointer">Last Name ↓</th>
-                                <th className="p-2">Action</th>
+                                <th className="p-2 cursor-pointer">{t('FirstName')} ↓</th>
+                                <th className="p-2 cursor-pointer">{t('LastName')} ↓</th>
+                                <th className="p-2">{t('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -330,7 +329,7 @@ const Affiliate: React.FC = () => {
                                                 )
                                             }
                                         >
-                                            Contact
+                                            {t("Contact")}
                                         </button>
                                         {openDropdownIndex === index && (
                                             <div className="absolute text-center left-1 mt-2 w-20 bg-gray-700 text-white rounded shadow-lg z-10">
@@ -350,7 +349,7 @@ const Affiliate: React.FC = () => {
                                                         // Handle Phone action
                                                     }}
                                                 >
-                                                    Phone
+                                                    {t('Phone')}
                                                 </div>
                                             </div>
                                         )}

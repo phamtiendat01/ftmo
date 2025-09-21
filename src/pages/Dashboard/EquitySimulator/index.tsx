@@ -5,6 +5,7 @@ import TradingChart from './TradingChart'
 import { useNavigate } from 'react-router-dom'
 import { Tooltip } from 'antd'
 import { mixGetV2 } from 'services/mixin'
+import { useTranslation } from 'react-i18next'
 
 type EquityCurveProps = {
   avg_equity: number;
@@ -23,6 +24,7 @@ type EquityCurveProps = {
 
 const Dashboard: React.FC = () => {
     const navigate = useNavigate()
+    const { t } = useTranslation();
     const [numberAccount, getNumberAccount] = useState('')
     const [isShowRun, setIsShowRun] = useState(false)
     const [avgDataTable, setAvgDataTable] = useState<{
@@ -74,7 +76,7 @@ const Dashboard: React.FC = () => {
                 <ul className="breadcrumb" data-breadcrumb-scroll-container="">
                     <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
                     <li className="breadcrumb-item active">
-                        Equity Simulator
+                        {t('EquitySimulator')}
                     </li>
                 </ul>
                 <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
@@ -83,9 +85,9 @@ const Dashboard: React.FC = () => {
             <div className="section-header mb-4">
                 <div className="section-title">
                     <div className="section-title__title-wrap">
-                        <div className="section-title--main">Equity Simulator</div>
+                        <div className="section-title--main">{t('EquitySimulator')}</div>
                     </div>
-                    <p className='!text-sm !font-medium !mb-0'>Equity Simulator is your trading flight simulator – test different scenarios of capital, risk, and reward before you step into the real market.</p>
+                    <p className='!text-sm !font-medium !mb-0'>{t('EquitySimulatorDesc')}</p>
                 </div>
             </div>
 
@@ -97,7 +99,7 @@ const Dashboard: React.FC = () => {
                             <div className="col-12 col-md-4">
                                 <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
                                     <label htmlFor="capital" className="col-form-label">
-                                        <span>Capital</span>
+                                        <span>{t("Capital")}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
                                     </label>
                                 </Tooltip>
@@ -128,13 +130,13 @@ const Dashboard: React.FC = () => {
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                 </div>
-                                <div className="invalid-feedback">min. 1</div>
+                                <div className="invalid-feedback">{t('min')}. 1</div>
                             </div>
                             {/* Win rate */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
                                 <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
                                     <label htmlFor="win" className="col-form-label">
-                                        <span>Win rate</span>
+                                        <span>{t('winrate')}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
                                     </label>
                                 </Tooltip>
@@ -202,7 +204,7 @@ const Dashboard: React.FC = () => {
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                 </div>
-                                <div className="invalid-feedback">is required</div>
+                                <div className="invalid-feedback">{t('isrequired')}</div>
                             </div>
                         </div>
                         <div className="row mt-2">
@@ -210,7 +212,7 @@ const Dashboard: React.FC = () => {
                             <div className="col-12 col-md-4">
                                 <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
                                     <label htmlFor="iterations" className="col-form-label">
-                                        <span>Iterations</span>
+                                        <span>{t("Iterations")}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
                                     </label>
                                 </Tooltip>
@@ -240,13 +242,13 @@ const Dashboard: React.FC = () => {
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                 </div>
-                                <div className="invalid-feedback">min. 1</div>
+                                <div className="invalid-feedback">{t("min")}. 1</div>
                             </div>
                             {/* Lines */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
                                 <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
                                     <label htmlFor="lines" className="col-form-label">
-                                        <span>Lines</span>
+                                        <span>{t("Lines")}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
                                     </label>
                                 </Tooltip>
@@ -282,7 +284,7 @@ const Dashboard: React.FC = () => {
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
                                 <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
                                     <label htmlFor="lines" className="col-form-label">
-                                        <span>Risk Percent</span>
+                                        <span>{t('RiskPercent')}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
                                     </label>
                                 </Tooltip>
@@ -320,8 +322,8 @@ const Dashboard: React.FC = () => {
                             <div className="col-12 col-md-4"></div>
                             <div className="col-12 col-md-4">
                                 <button type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true" onClick={sendData}>
-                                    <span className="equity-simulation__btn--compute">Run</span>
-                                    <span className="equity-simulation__btn--loading d-none"> Running <div style={{ color: "white", backgroundColor: "#0781fe" }}></div> </span>
+                                    <span className="equity-simulation__btn--compute">{t('Run')}</span>
+                                    <span className="equity-simulation__btn--loading d-none"> {t("Running")} <div style={{ color: "white", backgroundColor: "#0781fe" }}></div> </span>
                                 </button>
                             </div>
                         </div>
@@ -332,7 +334,7 @@ const Dashboard: React.FC = () => {
             {isShowRun && avgDataTable && equityCurves && (<>
                 <div className="row mt-4" id="equity_simulation_header" style={{ display: 'block' }}>
                     <div className="col-12">
-                        <h6>Trading Account</h6>
+                        <h6>{t('TradingAccounts')}</h6>
                     </div>
                 </div>
 
@@ -364,7 +366,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Minimum Equity out of all simulations.">
                                                 <div className="text-primary">
-                                                    <span>Min equity</span>
+                                                    <span>{t('Minequity')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -375,7 +377,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Maximum Equity out of all simulations.">
                                                 <div className="text-primary">
-                                                    <span>Max equity</span>
+                                                    <span>{t('Maxequity')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -386,7 +388,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Most winners in a row.">
                                                 <div className="text-primary">
-                                                    <span>Max consecutive winners</span>
+                                                    <span>{t('MaxConsecutiveWinners')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -397,7 +399,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Most losers in a row.">
                                                 <div className="text-primary">
-                                                    <span>Max consecutive losers</span>
+                                                    <span>{t('MaxConsecutiveLosers')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -410,7 +412,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Maximum drawdown out of all simulations.">
                                                 <div className="text-primary">
-                                                    <span>Max drawdown</span>
+                                                    <span>{t('MaxDrawdown')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -421,7 +423,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Average drawdown out of all simulations.">
                                                 <div className="text-primary">
-                                                    <span>Avg drawdown</span>
+                                                    <span>{t('Avgdrawdown')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -432,7 +434,7 @@ const Dashboard: React.FC = () => {
                                         <div className="equity-simulation__col">
                                             <Tooltip title="Average maximum drawdown of all lines.">
                                                 <div className="text-primary">
-                                                    <span>Avg max drawdown.</span>
+                                                    <span>{t('Avgmaxdrawdown')}.</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
                                                 </div>
                                             </Tooltip>
@@ -453,19 +455,16 @@ const Dashboard: React.FC = () => {
             <div className="footer mb-5 mb-md-auto">
                 <div className="row my-4 small">
                     <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
-                        <a href="#" id="ftmo-cookie-settings" className=""> Cookie settings </a>
+                        <a href="#" id="ftmo-cookie-settings" className=""> {t('CookieSettings')} </a>
                         &nbsp;
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Privacy policy </a>
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> {t('PrivacyPolicy')} </a>
                         &nbsp;
-                        <a href="#" id="footer__link-terms-conditions"> Terms &amp; Conditions </a>
+                        <a href="#" id="footer__link-terms-conditions"> {t('TermsConditions')} </a>
                     </div>
 
                     <div className="col-12 small">
                         <p>
-                            All information provided on this site is intended solely for educational purposes related to trading on financial markets and does not serve in any way as a specific investment recommendation, business recommendation, investment
-                            opportunity analysis or similar general recommendation regarding the trading of investment instruments. LUMIR only provides services of simulated trading and educational tools for traders. The information on this site is not directed
-                            at residents in any country or jurisdiction where such distribution or use would be contrary to local laws or regulations. LUMIR companies do not act as a broker and do not accept any deposits. The offered technical solution for the
-                            LUMIR platforms and data feed is powered by liquidity providers.
+                            {t('disclaimerFull')}
                         </p>
                     </div>
                 </div>

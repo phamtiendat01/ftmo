@@ -7,8 +7,10 @@ import { API_URL } from 'env';
 import { error } from 'console';
 import { toast } from 'react-toastify';
 import { mixPostV1 } from "services/mixin";
+import { useTranslation } from 'react-i18next';
 
 const AccountInfoPage: React.FC = () => {
+    const { t } = useTranslation();
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     const languageUser = user.language || 'en';
     const [firstName, setFirstName] = useState('');
@@ -49,13 +51,13 @@ const AccountInfoPage: React.FC = () => {
                 <nav className="breadcrumb__container mb-3">
                     <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>
                     <ul className="breadcrumb" data-breadcrumb-scroll-container="">
-                        <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
+                        <li className="breadcrumb-item"><a href="/accounts-overview">{t("Trader")}</a></li>
                         <li className="breadcrumb-item ">
                             <a href="/profile">
-                                Profile
+                                {t("Profile")}
                             </a>
                         </li>
-                        <li className="breadcrumb-item active">Personal Information</li>
+                        <li className="breadcrumb-item active">{t('PersonalInformation')}</li>
                     </ul>
                     <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
                 </nav>
@@ -66,49 +68,49 @@ const AccountInfoPage: React.FC = () => {
                             <div className="section-title__icon">
                                 <i className="fi fi--user fi--themed"></i>
                             </div>
-                            <div className="section-title--main">Profile</div>
+                            <div className="section-title--main">{t("Profile")}</div>
                         </div>
                     </div>
                     <div className="section-header__tabs">
                         <ul className="nav nav-tabs">
                             <li className="nav-item">
                                 <a href="/profile" className="nav-link ">
-                                    <span className="nav-link__label">Personal Information</span>
+                                    <span className="nav-link__label">{t('PersonalInformation')}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
                                 <a href="/profile/account" className="nav-link active">
-                                    <span className="nav-link__label">Account Information</span>
+                                    <span className="nav-link__label">{t('AccountInformation')}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
                                 <a href="/profile/security" className="nav-link ">
-                                    <span className="nav-link__label">Security</span>
+                                    <span className="nav-link__label">{t('Security')}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
                                 <a href="/profile/teams" className="nav-link ">
-                                    <span className="nav-link__label">Teams</span>
+                                    <span className="nav-link__label">{t("Teams")}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
                                 <a href="/profile/affiliate" className="nav-link ">
-                                    <span className="nav-link__label">Affiliate</span>
+                                    <span className="nav-link__label">{t('Affiliates')}</span>
                                 </a>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                    <span className="nav-link__label">LUMIR Identity</span>
+                                    <span className="nav-link__label">{t('LUMIRIdentity')}</span>
                                 </a>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                    <span className="nav-link__label">Email Newsletters</span>
+                                    <span className="nav-link__label">{t('EmailNewsletters')}</span>
                                 </a>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                    <span className="nav-link__label">LUMIR Points</span>
+                                    <span className="nav-link__label">{t('LUMIRPoints')}</span>
                                 </a>
                             </li>
                         </ul>
@@ -119,17 +121,17 @@ const AccountInfoPage: React.FC = () => {
                     <div className="portlet__body">
                         <div className="row">
                             <div className="col-12 col-md-6 mb-4">
-                                <label htmlFor="first_name" className="form-label">First Name</label>
+                                <label htmlFor="first_name" className="form-label">{t('FirstName')}</label>
                                 <input type="text" id="first_name" name="first_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                                <div className="invalid-feedback">First name must be between 1 and 50 characters and must not include '.' or '@'.</div>
+                                <div className="invalid-feedback">{t('FirstNameRequired')}</div>
                             </div>
                             <div className="col-12 col-md-6 mb-4">
-                                <label htmlFor="last_name" className="form-label">Last Name</label>
+                                <label htmlFor="last_name" className="form-label">{t('LastName')}</label>
                                 <input type="text" id="last_name" name="last_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-                                <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
+                                <div className="invalid-feedback">{t('LastNameRequired')}</div>
                             </div>
                             <div className="col-12 col-md-6 mb-4">
-                                <label htmlFor="language" className="form-label">Language</label>
+                                <label htmlFor="language" className="form-label">{t('Language')}</label>
                                 <select id="language" name="language"
                                     onChange={(e) => setLanguage(e.target.value)}
                                     value={language}
@@ -139,10 +141,9 @@ const AccountInfoPage: React.FC = () => {
                                     <option value="vi" style={{ fontFamily: 'Roboto, sans-serif' }}>Tiếng Việt
                                     </option>
                                 </select>
-                                <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
                             </div>
                             <div className="col-12 col-md-6">
-                                <label htmlFor="time_zone" className="form-label">TimeZone</label>
+                                <label htmlFor="time_zone" className="form-label">{t('TimeZone')}</label>
                                 <select id="time_zone" name="time_zone" className="form-select" value={timeZone}
                                     onChange={(e) => setTimeZone(e.target.value)}>
                                     {timeZones.map((zone) => (
@@ -156,22 +157,22 @@ const AccountInfoPage: React.FC = () => {
                     </div>
                 </div>
                 <div className="text-center mb-5">
-                    <button id="submit-account-information" type="submit" className="btn btn-primary col-8 mb-3 col-md-4 mx-md-3 my-md-0" onClick={handleSubmit}>Save</button>
+                    <button id="submit-account-information" type="submit" className="btn btn-primary col-8 mb-3 col-md-4 mx-md-3 my-md-0" onClick={handleSubmit}>{t('Save')}</button>
                 </div>
                 <div className="footer mb-5 mb-md-auto">
                     <div className="row my-4 small">
                         <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
-                            <a href="#" id="ftmo-cookie-settings" className=""> Cookie Settings </a>
+                            <a href="#" id="ftmo-cookie-settings" className=""> {t('CookieSettings')} </a>
                             &nbsp;
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Privacy Policy </a>
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> {t('PrivacyPolicy')} </a>
                             &nbsp;
-                            <a href="#" id="footer__link-terms-conditions"> Terms and Conditions </a>
+                            <a href="#" id="footer__link-terms-conditions">{t('TermsConditions')}</a>
                         </div>
 
                         <div className="col-12 small">
                             <div className="col-12 small">
                                 <p className="text-justify">
-                                    All information related to transactions on financial markets provided on this website is for research purposes only and does not constitute an investment recommendation or specific business advice. It also does not serve as an analysis of investment opportunities or a general recommendation related to the trading of investment instruments. LUMIR only provides traders with simulated trading services and educational tools. The information on this website is not intended for residents of any country or jurisdiction where sharing or using it would violate local laws or regulations. LUMIR companies do not operate as brokers and do not accept any deposits from clients. Technical solutions for LUMIR's trading platforms and data sources are provided by liquidity providers.
+                                    {t('disclaimerFull')}
                                 </p>
                             </div>
                         </div>
