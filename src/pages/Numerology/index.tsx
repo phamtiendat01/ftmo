@@ -5,6 +5,7 @@ import Layout from 'Layout'
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRightOutlined, LinkOutlined } from "@ant-design/icons";
+import { useTranslation } from 'react-i18next'
 
 
 const Numerology = () => {
@@ -13,6 +14,7 @@ const Numerology = () => {
   const [getBirth, setGetBirth] = useState<string>('')
   const [dataList, getDataList] = useState<any>()
   const [today, setToday] = useState<string>('')
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const SvgExample = React.lazy(() => import("./SVGExample"));
@@ -85,11 +87,11 @@ const Numerology = () => {
         <div className="container">
           <div className="slit-page">
             <div className="left-block">
-              <h6>Trader DNA Profile</h6>
+              <h6>{t('TBITile')}</h6>
               <h1>
-                Discover <br />
-                <span>the Trader Behavioral Index</span> <br />
-                Decode your Trading DNA.
+                {t('TBIDesc1_1')} <br />
+                <span>{t('TBIDesc1_2')}</span> <br />
+                {t('TBIDesc1_3')}
               </h1>
               <div className="form-getdata">
                 <ul>
@@ -99,7 +101,7 @@ const Numerology = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                       </svg>
                     </label>
-                    <span>Uncover whether your decisions are driven by logic, emotion, discipline, or intuition.</span>
+                    <span>{t('TBIDesc2')}</span>
                   </li>
                   <li>
                     <label>
@@ -107,7 +109,7 @@ const Numerology = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                       </svg>
                     </label>
-                    <span>Reveal the hidden patterns shaping your trades.</span>
+                    <span>{t('TBIDesc3')}.</span>
                   </li>
                   <li>
                     <label>
@@ -115,7 +117,7 @@ const Numerology = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                       </svg>
                     </label>
-                    <span>Identify the strengths to amplify & the weaknesses to adjust for sustainable success.</span>
+                    <span>{t('TBIDesc4')}.</span>
                   </li>
                 </ul>
                 {/* <div className="title-form">Online Numerology Lookup</div> */}
@@ -150,7 +152,7 @@ const Numerology = () => {
                 <div
                   className="flex items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,rgba(131,58,180,1)_0%,rgba(253,29,29,1)_50%,rgba(252,176,69,1)_100%)] px-6 py-3 text-xs font-semibold text-white shadow-lg"
                 >
-                  Click on the numbers to discover your own Trading DNA Code
+                  {t('TBIGetStarted')}
                   <ArrowRightOutlined className="text-lg" />
                 </div>
                 
@@ -161,7 +163,7 @@ const Numerology = () => {
                   }}
                 >
                   <LinkOutlined className="text-xl" />
-                  Go to Recommendation
+                  {t('GotoRecommendation')}
                 </button>
               </div>
 
@@ -169,18 +171,18 @@ const Numerology = () => {
 
             <div className="right-block">
               {dataList && getBirth ? (
-                <Suspense fallback={<div>Loading chart...</div>}>
+                <Suspense fallback={<div>{t('loading')}</div>}>
                   <SvgExample dataList={dataList} />
                 </Suspense>
               ) : (
                 <div className='wrap-btn-checknow'>
-                  <p>Please update tour birthday to see your star chart</p>
+                  <p>{t('TBIUpdatebirthDate')}</p>
                   <div className="wrap-btn-search">
                     <Link to='/profile'>
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
                         <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                       </svg>
-                      Update Now
+                      {t('UpdateNow')}
                     </Link>
                   </div>
                 </div>

@@ -12,6 +12,7 @@ import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
 import { message } from 'antd';
 import { Helmet } from 'react-helmet-async';
 import { getUnreadCount } from 'pages/Notifications/function';
+import { useTranslation } from 'react-i18next';
 
 interface productProps {
 	id: number
@@ -38,6 +39,7 @@ function Products() {
 
 	const [products, setProducts] = useState<productProps[]>([])
 	const [boughtProducts, setBoughtProducts] = useState<productProps[]>([])
+	const { t } = useTranslation();
 	const [product2, setProducts2] = useState<productProps[]>([])
 	const [notificationCount, setNotificationCount] = useState(0)
 	useEffect(() => {
@@ -154,9 +156,9 @@ function Products() {
 			<ScrollUnlocker />
 			<div className='numerologist-product'>
 				{product2.length > 0 && <ProductSlider products={product2} />}
-				{boughtProducts.length > 0 && <h1 className='title-product'>My Product</h1>}
+				{boughtProducts.length > 0 && <h1 className='title-product'>{t('MyProduct')}</h1>}
 				{boughtProducts.length > 0 && <ProductContent data={boughtProducts} typeC={1} />}
-				<h1 className='title-product'>YOUR RECOMMENDATIONS</h1>
+				<h1 className='title-product'>{t('YOURRECOMMENDATIONS')}</h1>
 				<ProductContent2 data={products} typeC={2} />
 			</div>
 		</Layout>

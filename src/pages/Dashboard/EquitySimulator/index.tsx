@@ -463,9 +463,9 @@ const Dashboard: React.FC = () => {
                     <div className="col-12 small">
                         <p>
                             All information provided on this site is intended solely for educational purposes related to trading on financial markets and does not serve in any way as a specific investment recommendation, business recommendation, investment
-                            opportunity analysis or similar general recommendation regarding the trading of investment instruments. FTMO only provides services of simulated trading and educational tools for traders. The information on this site is not directed
-                            at residents in any country or jurisdiction where such distribution or use would be contrary to local laws or regulations. FTMO companies do not act as a broker and do not accept any deposits. The offered technical solution for the
-                            FTMO platforms and data feed is powered by liquidity providers.
+                            opportunity analysis or similar general recommendation regarding the trading of investment instruments. LUMIR only provides services of simulated trading and educational tools for traders. The information on this site is not directed
+                            at residents in any country or jurisdiction where such distribution or use would be contrary to local laws or regulations. LUMIR companies do not act as a broker and do not accept any deposits. The offered technical solution for the
+                            LUMIR platforms and data feed is powered by liquidity providers.
                         </p>
                     </div>
                 </div>
