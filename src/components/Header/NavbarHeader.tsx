@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from 'react-i18next';
 import { mixGetV1, mixPostV1 } from "services/mixin";
 import { ToastContainer, toast } from "react-toastify";
 import { getNotifications, getUnreadCount, NotificationData, getNotificationPage, getNotificationPageUnread } from "pages/Notifications/function";
 import NotificationBox from "pages/Notifications/notificationBox";
 import { Helmet } from "react-helmet-async";
 
+
 const NavbarHeader: React.FC = () => {
+    const { t } = useTranslation();
     const [showActions, setShowActions] = useState(false);
     const [showMessages, setShowMessages] = useState(false);
     const [isSidebarShown, setSidebarShown] = useState(false);
@@ -192,8 +195,8 @@ const NavbarHeader: React.FC = () => {
                                         </svg>
                                     </div>
                                     <div className="_notificationAreaItem_1i6uc_91">
-                                        <span className="_heading_1i6uc_98">Notifications</span>
-                                        <a href="/notifications" className="_seeAll_1i6uc_102">See all</a>
+                                        <span className="_heading_1i6uc_98">{t('Notifications')}</span>
+                                        <a href="/notifications" className="_seeAll_1i6uc_102">{t('See all')}</a>
                                     </div>
                                     <div data-notifications-target="errorArea"></div>
                                     <div
