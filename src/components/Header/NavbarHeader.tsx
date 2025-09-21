@@ -171,7 +171,7 @@ const NavbarHeader: React.FC = () => {
                     >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
-                    <a href="/accounts-overview" className="absolute top-[-15px] left-[25px] !max-md:hidden w-38 h-12 md:w-48 md:h-22">
+                    <a href="/accounts-overview" className="logo-image-head">
                         {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
                         <img src="/images/logo2.png" className="max-md:hidden" alt="logo" />
                     </a>

@@ -174,12 +174,12 @@ const Sidebar: React.FC = () => {
               </Link>
             </li>
             <li className="sidebar__item">
-              <a className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" href="#">
+              <Link className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" to="/academy">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--tutor"></i>
                   <span className="icon-link__text">{t('LUMIR Academy')}</span>
                 </div>
-              </a>
+              </Link>
             </li>
             {/* <li className="sidebar__item !opacity-[15%] pointer-events-none">
               <a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">

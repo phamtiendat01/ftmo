@@ -1290,3 +1290,10 @@ body {
     color: #ff4d4f;
   }
 }
+.logo-image-head{
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 120px;
+}
