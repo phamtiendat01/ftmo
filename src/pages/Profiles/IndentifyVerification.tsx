@@ -1,5 +1,6 @@
 import { BanknoteX, FileUp, ShieldAlert, ShieldCheck, Upload, X } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from "react-toastify";
 
 interface IdentityVerificationProps {
@@ -17,6 +18,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragOverFront, setDragOverFront] = useState(false);
   const [dragOverBack, setDragOverBack] = useState(false);
+  const { t } = useTranslation();
 
   // Load from localStorage on mount to check if user is verified
   useEffect(() => {
@@ -212,12 +214,12 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
           }}
         >
           <Upload size={48} className="text-muted mb-3" />
-          <h5 className="mb-2 text-dark">Upload Document</h5>
+          <h5 className="mb-2 text-dark">{t('UploadDocument')}</h5>
           <p className="text-muted mb-0">
-            Drag & Drop or Click to Select
+            {t('danddorclicktoselect')}
           </p>
           <small className="text-muted mt-2">
-            Supported formats: JPG, PNG, PDF (Max 20MB)
+            {t('supportedfiles')}
           </small>
         </div>
       )}
@@ -226,7 +228,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
 
   return (
     <div className="identity-verification-section">
-      <h6 className="mt-5">Identity Verification</h6>
+      <h6 className="mt-5">{t('IdentityVerification')}</h6>
       <div className="portlet mt-3 mb-5 pt-0">
         <div className="portlet__body">
           {!showVerification ? (
@@ -236,9 +238,9 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 <div className="alert alert-success flex items-center !justify-start">
                   <ShieldCheck />
                   <div>
-                    <strong>Identity Verified</strong>
+                    <strong>{t('IdentityVerifiedSuccess')}</strong>
                     <br />
-                    <small>Your identity has been successfully verified</small>
+                    <small>{t('IdentityVerifiedSuccessDesc')}</small>
                   </div>
                 </div>
               )}
@@ -247,9 +249,9 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 <div className="alert alert-danger flex items-center !justify-start">
                   <BanknoteX />
                   <div>
-                    <strong>Verification Rejected</strong>
+                    <strong>{t('VerificationRejected')}</strong>
                     <br />
-                    <small>Please resubmit your documents with correct information</small>
+                    <small>{t('VerificationRejectedDesc')}</small>
                   </div>
                 </div>
               )}
@@ -258,9 +260,9 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 <div className="alert alert-warning flex items-center !justify-start">
                   <ShieldAlert />
                   <div>
-                    <strong>Not Verified</strong>
+                    <strong>{t('VerificationNotVerified')}</strong>
                     <br />
-                    <small>Submit your identity documents to verify your account</small>
+                    <small>{t('VerificationNotVerifiedDesc')}</small>
                   </div>
                 </div>
               )}
@@ -270,7 +272,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 <div className="row !my-6">
                   {frontPreviewUrl && (
                     <div className="col-6">
-                      <small className="text-muted !text-[0.875rem] !text-black text-primary d-block mb-1">Current Front</small>
+                      <small className="text-muted !text-[0.875rem] !text-black text-primary d-block mb-1">{t('CurrentFront')}</small>
                       <img 
                         src={frontPreviewUrl} 
                         alt="Front Document" 
@@ -281,7 +283,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                   )}
                   {backPreviewUrl && (
                     <div className="col-6">
-                      <small className="text-muted !text-[0.875rem] !text-black d-block mb-1">Current Back</small>
+                      <small className="text-muted !text-[0.875rem] !text-black d-block mb-1">{t("CurrentBack")}</small>
                       <img 
                         src={backPreviewUrl} 
                         alt="Back Document" 
@@ -300,7 +302,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                   className="!flex !flex-row !justify-center !items-center gap-2 btn btn-primary"
                 >
                   <FileUp />
-                  <span>{verificationStatus === 'not_verified' ? 'Submit Documents' : 'Update Documents'}</span>
+                  <span>{verificationStatus === 'not_verified' ? t('SubmitDocuments') : t('UpdateDocuments')}</span>
                 </button>
               </div>
             </div>
@@ -309,7 +311,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
               {/* Upload Form */}
               <div className="row mb-4">
                 <div className="col-12 col-md-6 mb-3">
-                  <label className="form-label">Country</label>
+                  <label className="form-label">{t('Country')}</label>
                   <select 
                     className="form-select"
                     value={selectedCountry}
@@ -323,7 +325,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                   </select>
                 </div>
                 <div className="col-12 col-md-6 mb-3">
-                  <label className="form-label">Document Type</label>
+                  <label className="form-label">{t('DocumentType')}</label>
                   <select 
                     className="form-select"
                     value={selectedDocType}
@@ -332,9 +334,9 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                       if (e.target.value === 'passport') setBackPreviewUrl('');
                     }}
                   >
-                    <option value="citizen_card">National ID Card</option>
-                    <option value="driving_license">Driving License</option>
-                    <option value="passport">Passport</option>
+                    <option value="citizen_card">{t('citizen_card')}</option>
+                    <option value="driving_license">{t('driving_license')}</option>
+                    <option value="passport">{t('passport')}</option>
                   </select>
                 </div>
               </div>
@@ -342,7 +344,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
               <div className="row">
                 <div className={`${selectedDocType === 'passport' ? 'col-12' : 'col-12 col-md-6'}`}>
                   <UploadArea
-                    title={selectedDocType === 'passport' ? 'Passport Photo Page' : 'Front Side'}
+                    title={selectedDocType === 'passport' ? t('PassportPhotoPage') : t('fontSide')}
                     isBack={false}
                     previewUrl={frontPreviewUrl}
                     dragOver={dragOverFront}
@@ -352,7 +354,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 {selectedDocType !== 'passport' && (
                   <div className="col-12 col-md-6">
                     <UploadArea
-                      title="Back Side"
+                      title={t('backSide')}
                       isBack={true}
                       previewUrl={backPreviewUrl}
                       dragOver={dragOverBack}
@@ -368,7 +370,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                   className="btn btn-secondary"
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button
                   type="button"
@@ -379,10 +381,10 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                   {isSubmitting ? (
                     <>
                       <span className="spinner-border spinner-border-sm me-2"></span>
-                      Processing...
+                      {t('Processing')}
                     </>
                   ) : (
-                    'Submit Documents'
+                    t('SubmitDocuments')
                   )}
                 </button>
               </div>

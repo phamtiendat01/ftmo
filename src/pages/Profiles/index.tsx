@@ -6,6 +6,7 @@ import dayjs from 'dayjs'
 import { mixGetV1, mixPostV1, mixPutV1 } from 'services/mixin';
 import { toast } from "react-toastify";
 import IdentityVerification from './IndentifyVerification';
+import { useTranslation } from 'react-i18next';
 
 const Dashboard: React.FC = () => {
   const [isModalShown, setModalShown] = useState(false);
@@ -27,6 +28,8 @@ const Dashboard: React.FC = () => {
   const [addressNotice, setAddressNotice] = useState<boolean>(false)
   const [birthdayNotice, setBirthdayNotice] = useState<boolean>(false)
   const [postalNotice, setPostalNotice] = useState<boolean>(false)
+
+  const {t} = useTranslation();
 
   const handleShowFormEdit = () => {
     setShowFormEdit(!isShowFormEdit);
@@ -214,70 +217,70 @@ const Dashboard: React.FC = () => {
         <nav className="breadcrumb__container mb-3">
           <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>
           <ul className="breadcrumb" data-breadcrumb-scroll-container="">
-            <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
+            <li className="breadcrumb-item"><a href="/accounts-overview">{t("Trader")}</a></li>
             <li className="breadcrumb-item ">
               <a href="/profile">
-                Profile
+                {t("Profile")}
               </a>
             </li>
-            <li className="breadcrumb-item active">Personal Information</li>
+            <li className="breadcrumb-item active">{t('PersonalInformation')}</li>
           </ul>
           <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
         </nav>
 
         <div className="section-header mb-4">
-          <div className="section-title">
-            <div className="section-title__title-wrap">
-              <div className="section-title__icon">
-                <i className="fi fi--user fi--themed"></i>
-              </div>
-              <div className="section-title--main">Profile</div>
+            <div className="section-title">
+                <div className="section-title__title-wrap">
+                    <div className="section-title__icon">
+                        <i className="fi fi--user fi--themed"></i>
+                    </div>
+                    <div className="section-title--main">{t("Profile")}</div>
+                </div>
             </div>
-          </div>
-          <div className="section-header__tabs">
-            <ul className="nav nav-tabs">
-              <li className="nav-item">
-                <a href="/profile" className="nav-link active">
-                  <span className="nav-link__label">Personal Information</span>
-                </a>
-              </li>
-              <li className="nav-item">
-                <a href="/profile/account" className="nav-link ">
-                  <span className="nav-link__label">Account Information</span>
-                </a>
-              </li>
-              <li className="nav-item">
-                <a href="/profile/security" className="nav-link ">
-                  <span className="nav-link__label">Security</span>
-                </a>
-              </li>
-              <li className="nav-item">
-                <a href="/profile/teams" className="nav-link ">
-                  <span className="nav-link__label">Teams</span>
-                </a>
-              </li>
-              <li className="nav-item">
-                <a href="/profile/affiliate" className="nav-link ">
-                  <span className="nav-link__label">Affiliate</span>
-                </a>
-              </li>
-              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                  <span className="nav-link__label">LUMIR Identity</span>
-                </a>
-              </li>
-              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                  <span className="nav-link__label">Email Newsletters</span>
-                </a>
-              </li>
-              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                  <span className="nav-link__label">LUMIR Points</span>
-                </a>
-              </li>
-            </ul>
-          </div>
+            <div className="section-header__tabs">
+                <ul className="nav nav-tabs">
+                    <li className="nav-item">
+                        <a href="/profile" className="nav-link active">
+                            <span className="nav-link__label">{t('PersonalInformation')}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item">
+                        <a href="/profile/account" className="nav-link">
+                            <span className="nav-link__label">{t('AccountInformation')}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item">
+                        <a href="/profile/security" className="nav-link ">
+                            <span className="nav-link__label">{t('Security')}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item">
+                        <a href="/profile/teams" className="nav-link ">
+                            <span className="nav-link__label">{t("Teams")}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item">
+                        <a href="/profile/affiliate" className="nav-link ">
+                            <span className="nav-link__label">{t('Affiliates')}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                        <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                            <span className="nav-link__label">{t('LUMIRIdentity')}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                        <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                            <span className="nav-link__label">{t('EmailNewsletters')}</span>
+                        </a>
+                    </li>
+                    <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                        <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                            <span className="nav-link__label">{t('LUMIRPoints')}</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
 
         <div className="portlet mb-4">
@@ -309,7 +312,7 @@ const Dashboard: React.FC = () => {
               <div className="profile-bio__row">
                 <i className="fi fi--coin-stack fi--primary profile-bio__row-icon"></i>
                 <div is="ftmo-points" data-testid="points" className="profile-bio__row-label">0</div>
-                <span className="profile-bio__points-label">LUMIR Points</span>
+                <span className="profile-bio__points-label">{t('LUMIRPoints')}</span>
               </div>
             </div>
             <button
@@ -317,7 +320,7 @@ const Dashboard: React.FC = () => {
               id="editNicknameBtn"
               className="btn btn-secondary profile-bio__edit-info-btn"
               onClick={handleShowModal}
-            >Edit Nickname</button>
+            >{t('EditNickname')}</button>
           </div>
         </div>
 
@@ -325,7 +328,7 @@ const Dashboard: React.FC = () => {
           <div className="portlet mb-4">
             <div id="avatar-settings">
               <div className="h6">
-                Profile picture settings
+                {t('Profilepicturesettings')}
               </div>
               <div className="upload_wrapper profile-picture-settings">
                 <div className="row">
@@ -333,7 +336,7 @@ const Dashboard: React.FC = () => {
                     <div id="close_img_wrapper">
                     </div>
                     <div id="avatar-delete-image" className="btn btn-sm link link-danger mt-2 avatar-dropzone__delete delete-image">
-                      Delete
+                      {t('Delete')}
                     </div>
                     <div className="alert alert--primary mb-3">
                       <div className="alert__content">
@@ -343,7 +346,7 @@ const Dashboard: React.FC = () => {
                           </div>
                         </div>
                         <div className="alert__content-body">
-                          <div>Please do not upload pictures (such as ID) or any documents containing sensitive or corrupted data. Your profile picture may be visible to third persons when using selected services.</div>
+                          <div>{t('avatarNote')}</div>
                         </div>
                       </div>
                     </div>
@@ -362,7 +365,7 @@ const Dashboard: React.FC = () => {
                         <div className={`dz-message avatar-dropzone__area ${dragOver ? 'is-dragover' : ''}`} data-dz-message="">
                           <i className="fi fi--plus-in-circle fi--themed me-2"></i>
                           <span className="">
-                            Drag and drop files here or click to upload
+                            {t('danddorclicktoselect')}
                           </span>
                         </div>
                         <input
@@ -386,7 +389,7 @@ const Dashboard: React.FC = () => {
           <div className="modal-dialog modal-dialog-centered">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Edit My Profile</h5>
+                <h5 className="modal-title">{t('EditMyProfile')}</h5>
                 <button onClick={handleShowModal} type="button" className="btn-close" data-bs-dismiss="modal"></button>
               </div>
               <div className="modal-body">
@@ -400,14 +403,14 @@ const Dashboard: React.FC = () => {
                           </div>
                         </div>
                         <div className="alert__content-body">
-                          <div>Nickname cannot be changed. If you have any questions or requests for changes, please contact support@ftmo.com.</div>
+                          <div>{t('nicknameNote')}</div>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   <div className="col-12">
-                    <label htmlFor="nickname" className="form-label">Nickname</label>
+                    <label htmlFor="nickname" className="form-label">{t("Nickname")}</label>
                     <input type="text" id="nickname" name="nickname" className="form-control" pattern="^[a-zA-Z0-9_\-\.]{5,20}$" title="Nickname must be in range 5-20 characters. Only alphanumeric and _ - . characters." />
                     <div id="nickname-response" className="profile-bio__feedback-message"></div>
                   </div>
@@ -415,11 +418,11 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="modal-footer">
                 <button type="button" className="btn btn-secondary" data-bs-dismiss="modal" onClick={handleShowModal}>
-                  Close
+                  {t('Close')}
                 </button>
                 <input type="hidden" name="csrf-token" />
                 <button type="button" id="save-social" className="btn btn-primary" onClick={handleShowModal}>
-                  Save
+                  {t("Save")}
                 </button>
               </div>
             </div>
@@ -435,19 +438,19 @@ const Dashboard: React.FC = () => {
             <div className="portlet__body">
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="first_name" className="form-label">First Name</label>
+                  <label htmlFor="first_name" className="form-label">{t('FirstName')}</label>
                   <input type="text" id="first_name" name="first_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                  <div className="invalid-feedback">First name must be between 1 and 50 characters and must not include '.' or '@'.</div>
+                  <div className="invalid-feedback">{t('FirstNameRequired')}</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="last_name" className="form-label">Last Name</label>
+                  <label htmlFor="last_name" className="form-label">{t('LastName')}</label>
                   <input type="text" id="last_name" name="last_name" className="form-control " required={true} pattern="^[^&lt;&gt;±!@£$%^&amp;_+§¡€#¢§¶•ªº«\/\\&lt;&gt;?:;\|=.,]{1,50}$" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-                  <div className="invalid-feedback">Last name must be between 1 and 50 characters and must not include '.' or '@'.</div>
+                  <div className="invalid-feedback">{t('LastNameRequired')}</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6">
-                  <label htmlFor="title" className="form-label">Title</label>
+                  <label htmlFor="title" className="form-label">{t('Title')}</label>
                   {/* <select id="title" name="title" className="form-select " required value={gender ?? ""} onChange={(e) => setGender(Number(e.target.value))}>
                     <option value="Mr" selected={true}> Mr </option>
                     <option value="Mrs"> Mrs </option>
@@ -464,13 +467,13 @@ const Dashboard: React.FC = () => {
                       setGender(Number(e.target.value))
                     }
                   >
-                    <option value="">Select gender</option>
-                    <option value={2}>Nữ</option>
-                    <option value={1}>Nam</option>
+                    <option value="">{t('SelectGender')}</option>
+                    <option value={2}>{t('female')}</option>
+                    <option value={1}>{t('male')}</option>
                   </select>
                 </div>
                 <div className="col-12 col-md-6 cts-input-birthday">
-                  <label htmlFor="" className='form-label'>Birthday</label>
+                  <label htmlFor="" className='form-label'>{t("Birthday")}</label>
                   <DatePicker
                     style={{ width: '100%' }}
                     format="DD/MM/YYYY"
@@ -480,7 +483,7 @@ const Dashboard: React.FC = () => {
                     }}
                     className='form-select'
                   />
-                  <div className={birthdayNotice ? 'valid-feedback' : 'invalid-feedback'}>Birthday cannot empty.</div>
+                  <div className={birthdayNotice ? 'valid-feedback' : 'invalid-feedback'}>{t('BirthdayNote')}.</div>
                 </div>
               </div>
             </div>
@@ -495,22 +498,22 @@ const Dashboard: React.FC = () => {
             <div className="portlet__body">
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="phone" className="form-label">Phone Number</label>
+                  <label htmlFor="phone" className="form-label">{t('PhoneNumber')}</label>
                   <input type="tel" id="phone" name="phone" pattern="^(?=.*\d)[ 0-9\+\-\(\)]{5,20}$" className="form-control " required={true} value={phone} onChange={(e) => setPhone(e.target.value)} />
-                  <div className="invalid-feedback">Phone number must contain only digits, '+', '-', '(', ')' and must be between 5 and 20 characters long.</div>
+                  <div className="invalid-feedback">{t('PhoneNumberNote')}</div>
                 </div>
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="email" className="form-label">Email Address</label>
+                  <label htmlFor="email" className="form-label">{t('EmailAddress')}</label>
                   <input type="email" id="email" name="email" className="form-control form-control--disabled" disabled={true} readOnly={true} value={emailUser} />
-                  <div className="invalid-feedback">Email is required</div>
+                  <div className="invalid-feedback">{t('EmailAddressNote')}</div>
                 </div>
               </div>
               <div className="row">
                 <div className="col-12 col-md-6 mb-4">
-                  <label htmlFor="country" className="form-label">Country of Residence</label>
+                  <label htmlFor="country" className="form-label">{t('CountryofResidence')}</label>
                   <select id="country" name="country" className="form-select " required={true} value={country} onChange={(e) => setCountry(e.target.value)}>
                     <option value="" disabled>
-                      -- Select country --
+                      -- {t('Selectcountry')} --
                     </option>
                     <option value="AX" data-country-id="9"> Åland Islands </option>
                     <option value="AL" data-country-id="10"> Albania </option>
@@ -681,7 +684,7 @@ const Dashboard: React.FC = () => {
                     <option value="ZM" data-country-id="249"> Zambia </option>
                     <option value="ZW" data-country-id="250"> Zimbabwe </option>
                   </select>
-                  <div className={countryNotice ? 'valid-feedback' : 'invalid-feedback'}>Country cannot empty.</div>
+                  <div className={countryNotice ? 'valid-feedback' : 'invalid-feedback'}>{t('CountryNote')}.</div>
                 </div>
                 {/* <div id="states" className="form-group col-12 col-md-6 mb-4 d-none">
                   <label htmlFor="state" className="form-label">Bang</label>
@@ -770,9 +773,9 @@ const Dashboard: React.FC = () => {
                   <div className="invalid-feedback">Invalid state code for the given country.</div>
                 </div> */}
                 <div className="col-12 col-md-6">
-                  <label htmlFor="zip_code" className="form-label">Postal Code</label>
+                  <label htmlFor="zip_code" className="form-label">{t('PostalCode')}</label>
                   <input type="text" id="zip_code" name="zip_code" pattern="^(?!\s)[ a-zA-Z0-9\-\._\/]{3,10}(?&lt;!\s)$" className="form-control placeholder:!text-[#7d7d7f]" required={true} value={postalCode} onChange={(e) => setpostalCode(e.target.value)} placeholder='Please fill your postal code' />
-                  <div className={postalNotice ? 'valid-feedback' : 'invalid-feedback'}>Postal code must contain only letters (uppercase and lowercase), numbers, '-', '.', '_', '/' and must be between 3 and 10 characters long.</div>
+                  <div className={postalNotice ? 'valid-feedback' : 'invalid-feedback'}>{t('PostalCodeNote')}</div>
                 </div>
               </div>
 
@@ -785,8 +788,8 @@ const Dashboard: React.FC = () => {
                     </div>
                   </div>
                   <div className="alert__content-body">
-                    <div>To update your address to Australia, please contact our LUMIR Support team.
-                      <a href="/customer-support" target="_blank" className="text--danger"> Contact us now. </a>
+                    <div>{t('updateAustralia')}
+                      <a href="/customer-support" target="_blank" className="text--danger"> {t('Contactusnow')} </a>
                     </div>
                   </div>
                 </div>
@@ -823,8 +826,7 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="alert__content-body">
                 <div>
-                  Please note that registration cannot be transferred or changed to another person. Changes to your personal information can only be accepted in the event that you change your address or officially change your name
-                  (e.g. in the case of marriage). Any attempt to transfer an account to another person will be considered a violation of the Terms &amp; Conditions and will also be considered a fraudulent act leading to your registration being suspended.
+                  {t('registrationWarning')}
                 </div>
               </div>
             </div>
@@ -840,17 +842,17 @@ const Dashboard: React.FC = () => {
         <div className="footer mb-5 mb-md-auto">
           <div className="row my-4 small">
             <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
-              <a href="#" id="ftmo-cookie-settings" className=""> Cookie Settings </a>
+              <a href="#" id="ftmo-cookie-settings" className=""> {t('CookieSettings')} </a>
               &nbsp;
-              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Privacy Policy </a>
+              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> {t('PrivacyPolicy')} </a>
               &nbsp;
-              <a href="#" id="footer__link-terms-conditions"> Terms and Conditions </a>
+              <a href="#" id="footer__link-terms-conditions"> {t('TermsConditions')} </a>
             </div>
 
             <div className="col-12 small">
               <div className="col-12 small">
                 <p className="text-justify">
-                  All information related to transactions on financial markets provided on this website is for research purposes only and does not constitute an investment recommendation or specific business advice. It also does not serve as an analysis of investment opportunities or a general recommendation related to the trading of investment instruments. LUMIR only provides traders with simulated trading services and educational tools. The information on this website is not intended for residents of any country or jurisdiction where sharing or using it would violate local laws or regulations. LUMIR companies do not operate as brokers and do not accept any deposits from clients. Technical solutions for LUMIR's trading platforms and data sources are provided by liquidity providers.
+                  {t('disclaimerFull')}
                 </p>
               </div>
             </div>
