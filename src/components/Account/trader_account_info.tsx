@@ -13,6 +13,7 @@ import Marquee from 'react-fast-marquee';
 import axios from 'axios'
 import TelegramButton from "./TelegramButton";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 const { Dragger } = Upload;
 interface AccountInfoProps {
     idAccount: number
@@ -119,6 +120,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
     const [editModal, setEditModal] = useState(false);
     const [file, setFile] = useState<File | null>(null);
     const [isImport, setIsImport] = useState<boolean>(false)
+    const { t } = useTranslation();
 
     function formatDateTime(input: string): string {
         const date = new Date(input);
@@ -354,7 +356,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     {listData.alarm.positions.map((item, index) => (
                                         <span key={index} className="text-content-secondary text-body-medium">
                                             <span key={index} className="text-content-primary px-1">
-                                                {item.msg} - Volume: {item.volume}
+                                                {item.msg} - {t('volume')}: {item.volume}
                                             </span>
                                         </span>
                                     ))}
@@ -378,7 +380,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 title={
                     <div className="flex items-center justify-between">
                         <span className="text-lg font-semibold">
-                            Import Trade History - {accountId}
+                            {t('ImportTradeHistory')} - {accountId}
                         </span>
                     </div>
                 }
@@ -421,7 +423,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             tradeHistoryImport();
                         }}
                     >
-                        <span>Import Data</span>
+                        <span>{t('ImportData')}</span>
                         {isImport && <svg className="w-7 h-7 absolute" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><linearGradient id="a11"><stop offset="0" stop-color="#000000" stop-opacity="0"></stop><stop offset="1" stop-color="#000000"></stop></linearGradient><circle fill="none" stroke="url(#a11)" stroke-width="15" stroke-linecap="round" stroke-dasharray="0 44 0 44 0 44 0 44 0 360" cx="100" cy="100" r="70" transform-origin="center"><animateTransform type="rotate" attributeName="transform" calcMode="discrete" dur="1" values="360;324;288;252;216;180;144;108;72;36" repeatCount="indefinite"></animateTransform></circle></svg>}
                     </Button>,
                 ]}
@@ -429,7 +431,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 <div className="flex flex-col overflow-y-auto max-h-[620px]">
 
                     <p className="text-sm font-semibold mb-1">
-                        Select Trading Platform
+                        {t('SelectTradingPlatform')}
                     </p>
                     <Select
                         className="w-full mb-3 custom-select-2"
@@ -464,12 +466,12 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <span className="flex flex-row gap-2 items-center mb-3">
                             <DownloadOutlined size={18} />
                             <p className="font-medium m-0 ">
-                                Tải Template Excel
+                                {t('DownloadTemplate')} Excel
                             </p>
                         </span>
 
                         <p className="text-sm font-light mb-2">
-                            Tải template Excel phù hợp với sàn trading để đảm bảo định dạng đúng
+                            {t('DonwloadTemplateText')}
                         </p>
                         <div className="flex flex-row flex-wrap gap-3 items-center">
                             <Button
@@ -497,7 +499,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                     </div>
 
                     <p className="text-sm  mb-1">
-                        Select the Excel file
+                        {t('SelecttheExcelfile')}
                     </p>
                     <Dragger {...props}
                         maxCount={1}
@@ -519,7 +521,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <p className="ant-upload-drag-icon">
                             <CloudUploadOutlined />
                         </p>
-                        <p className="ant-upload-text font-normal">Click or drag file to this area to upload</p>
+                        <p className="ant-upload-text font-normal">{t('uploadText')}</p>
                     </Dragger>
                     <div className="mt-[20px] bg-orange-50 border border-orange-200 rounded-md p-4 text-sm text-orange-900">
                         <div className="flex items-center gap-2 font-semibold mb-2">
@@ -534,19 +536,19 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     clipRule="evenodd"
                                 />
                             </svg>
-                            <span>Import Guide</span>
+                            <span>{t('importGuild')}</span>
                         </div>
                         <ol className="list-decimal pl-5 space-y-1">
-                            <li>Select the trading platform that matches your Excel file</li>
-                            <li>Download the corresponding Excel template for format reference</li>
+                            <li>{t('importGuildText1')}</li>
+                            <li>{t('importGuildText2')}</li>
                             <li>
-                                Make sure the Excel file includes the required columns:{" "}
+                                {t('importGuildText3')}:{" "}
                                 <span className="font-medium text-orange-700">
-                                    Ticket, Symbol, Type, Lots, Open Time, Close Time, Open Price, Close Price, Profit
+                                   {t('importGuildText4')}
                                 </span>
                             </li>
-                            <li>Select the Excel file and click "Import Data"</li>
-                            <li>The system will automatically read and import the trade orders into your account</li>
+                            <li>{t('importGuildText6')}</li>
+                            <li>{t('importGuildText7')}</li>
                         </ol>
                     </div>
                 </div>
@@ -566,7 +568,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 {user.userName}
                                             </span>
                                         ) : (
-                                            <span className="text-content-primary text-headings-h6">Unknown User</span>
+                                            <span className="text-content-primary text-headings-h6">{t('UnknownUser')}</span>
                                         )}
                                         <span className="text-content-secondary text-body-medium"> | </span>
                                         <span className="text-content-secondary text-body-medium">#{platform?.toUpperCase()}</span>
@@ -583,7 +585,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         </div>
                         <div className=" flex flex-col pr-2 justify-start items-center">
                             <div className="flex" onClick={() => setVisible(!visible)}>
-                                <span className="mr-3 text-body-large text-content-tertiary max-sm:hidden">Visible</span>
+                                <span className="mr-3 text-body-large text-content-tertiary max-sm:hidden">{t('Visible')}</span>
                                 <button
                                     type="button"
                                     role="switch"
@@ -640,7 +642,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         }}
                                     />
                                 </Modal>
-                                <Tooltip title={`Edit Account: ${accountId}`}>
+                                <Tooltip title={`${t('EditAccount')}: ${accountId}`}>
                                     <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#002aff" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
                                     </button>
@@ -654,7 +656,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     okText="Yes"
                                     cancelText="No"
                                 >
-                                    <Tooltip title={`Delete Account: ${accountId}`}>
+                                    <Tooltip title={`${t('DeleteAccount')}: ${accountId}`}>
                                         <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
                                             <DeleteOutlined size={32} />
                                         </button>
@@ -670,9 +672,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <div className="mt-3">
                             <div className="flex flex-wrap items-center gap-3 text-body-medium sm:gap-8">
                                 <div className="flex">
-                                    <span className="text-content-tertiary">Balance:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
+                                    <span className="text-content-tertiary">{t("Balance")}:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
-                                <div className="flex"><span className="text-content-tertiary">Start:</span>
+                                <div className="flex"><span className="text-content-tertiary">{t('Start')}:</span>
                                     {listData2 && (
                                         <span className="ml-1 text-content-primary">
                                             {listData2?.start_time
@@ -689,7 +691,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 : 'N/A'}
                                         </span>
                                     )}
-                                </div><div className="flex"><span className="text-content-tertiary">Status:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
+                                </div><div className="flex"><span className="text-content-tertiary">{t("Status")}:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                             </div>
                             <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
                                 <div className="grid grid-cols-2 gap-3 xl:flex xl:gap-10 2xl:mr-7 2xl:flex-grow 2xl:justify-between 2xl:gap-4">
@@ -733,7 +735,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Behavioral Performance</span>
+                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">{t('BehavioralPerformance')}</span>
                                     </Link>
                                     <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
@@ -782,7 +784,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 +
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Import Data</span>
+                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">{t('ImportData')}</span>
                                     </a>
                                 </div>
                             </div>
@@ -799,7 +801,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             <div className="mt-3 flex flex-wrap gap-3 md:grid md:grid-cols-3">
                                 <div data-testid="today-profit-card" className="flex-grow max-md:order-2 max-md:w-full">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">Today's profit</span>
+                                        <span className="truncate text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
                                         <Tooltip title="Today's profit is calculated based on the current balance and the previous day's balance.">
                                             <span className="text-content-secondary" data-state="closed">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -864,7 +866,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
                                                 return listData2.sum_net_profit ? 
                                                     <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span> :
-                                                    <span>No result</span>;
+                                                    <span>{t('Noresult')}</span>;
                                             }
                                             
                                             const today = new Date().toISOString().split('T')[0];
@@ -887,7 +889,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">Equity</span>
+                                        <span className="truncate text-labels-medium text-content-secondary">{t('Equity')}</span>
                                         <Tooltip title="Equity is the total value of your account, including both realized and unrealized profits and losses.">
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -927,12 +929,12 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2 && <span>No result</span>}
+                                        {listData2 && <span>{t('Noresult')}</span>}
                                     </div>}
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">Unrealized PnL</span>
+                                        <span className="truncate text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
                                         <Tooltip title="Unrealized PnL (Profit and Loss) represents the potential profit or loss of your open positions. It is calculated based on the current market price of your assets compared to their purchase price.">
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -974,7 +976,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         )}
 
-                                        {!listData2?.equity_analysis?.final_balance && <span>No result</span>}
+                                        {!listData2?.equity_analysis?.final_balance && <span>{t('Noresult')}</span>}
                                     </div>}
                                 </div>
                             </div>

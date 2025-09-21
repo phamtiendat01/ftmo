@@ -131,7 +131,7 @@ const App: React.FC = () => {
             <Route path='/profile/teams/:team' element={<TeamDetails />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/test" element={<TestHelmet />} />
-            <Route path="/numerology" element={<Numerology />} />
+            <Route path="/TBI" element={<Numerology />} />
             <Route path="/detail-numerology/:slug/:id" element={<DetailStar />} />
             <Route path="/numerologist" element={<Numerologist />} />
             <Route path="/numerologist-products" element={<NumberlogistProduct />} />

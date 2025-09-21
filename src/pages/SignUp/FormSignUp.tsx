@@ -16,6 +16,8 @@ import { Link } from "lucide-react";
 import { Typography } from "antd";
 import { Flex } from 'antd';
 import type { GetProps } from 'antd';
+import { GoogleLogin } from '../Login/LoginByGG';
+
 dayjs.extend(customParseFormat);
 type OTPProps = GetProps<typeof Input.OTP>;
 
@@ -336,14 +338,15 @@ function FormSignUp(props: FormSignUpProp) {
               <div className="flex-grow border-t border-gray-300"></div>
             </div>
             <div className="flex flex-col md:flex-row gap-2 mb-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={handleLoginGoogle}
                 className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
               >
                 <FcGoogle className="w-5 h-5" />
                 Continue with Google
-              </button>
+              </button> */}
+              <GoogleLogin />
               <button
                 type="button"
                 onClick={handleLoginTwitter}

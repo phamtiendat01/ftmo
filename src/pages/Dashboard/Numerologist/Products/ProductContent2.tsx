@@ -6,6 +6,7 @@ import { CloseOutlined } from '@ant-design/icons';
 import { Link } from "react-router-dom";
 
 import './styles.scss'
+import { useTranslation } from "react-i18next";
 
 // const Slider = SliderOrig as unknown as React.ComponentType<any>;
 
@@ -18,6 +19,7 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [birtday, setBirthday] = useState<string>('')
 	const [phone, setPhone] = useState<string>('')
 	const [tag, setTag] = useState<string>('overview')
+	const { t } = useTranslation();
 
 	function formatDate(dateStr: string): string {
 		const date = new Date(dateStr);
@@ -131,19 +133,19 @@ const ProductContent = ({ data, typeC }: any) => {
 						</div>
 					))}
 				</Slider>}
-				{data.length === 0 && typeC === 1 && <p>No product you choice</p>}
-				{data.length === 0 && typeC === 2 && <p>Please provide your birthday</p>}
+				{data.length === 0 && typeC === 1 && <p>{t('NoProductChoice')}</p>}
+				{data.length === 0 && typeC === 2 && <p>{t('provideDateOfBirth')}</p>}
 				{/* <TestSlider data={data} handleShow={handleShow} currentIndex={currentIndex} /> */}
 			</div>
 			<div className="main-container">
 				<div className={`header-content flex justify-between px-3 product-header  py-2  ${currentIndex === -1 ? 'hidden' : ''}`}>
 					<div className="flex flex-row justify-start items-center px-3 py-2 gap-4">
 						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'overview' ? 'active' : ''}`} onClick={() => setTag('overview')
-						}> Overview </div>
+						}> {t('Overview')} </div>
 						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'bonuses' ? 'active' : ''}`} onClick={() => setTag('bonuses')
-						}> Bonuses </div>
+						}> {t('Bonuses')} </div>
 						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'detail' ? 'active' : ''}`} onClick={() => setTag('detail')
-						}> Detail </div>
+						}> {t('Detail')} </div>
 					</div>
 					<div className="items-center  px-3 py-2" onClick={() => setCurrentIndex(-1)}>
 						<CloseOutlined
@@ -186,10 +188,10 @@ const ProductContent = ({ data, typeC }: any) => {
 										{/* <div className='contentv1'>{item.subtitle}</div> */}
 										{JSON.parse(item.description)[0] ?
 											<button className="!py-2 !px-4 !text-[12px] rounded-lg">
-												<Link to={`/numerologist-products/${item.id}`}>View Free Reading</Link>
+												<Link to={`/numerologist-products/${item.id}`}>{t('viewFreeReading')}</Link>
 											</button>
 											:
-											<button disabled className="!py-2 !px-4 !text-[12px] rounded-lg btn-disabled">Coming soon</button>
+											<button disabled className="!py-2 !px-4 !text-[12px] rounded-lg btn-disabled">{t('CommingSoon')}</button>
 										}
 
 									</div>
@@ -206,7 +208,7 @@ const ProductContent = ({ data, typeC }: any) => {
 				{
 					tag === 'bonuses' && detailData && (
 						<div className="h-32 flex justify-center items-center">
-							No Bonuses available right now
+							{t('NoBonusesAvailable')}
 						</div>
 					)
 				}

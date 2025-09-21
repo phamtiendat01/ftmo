@@ -6,12 +6,15 @@ import { timeZones } from './timezoneList';
 import { API_URL } from 'env';
 import { error } from 'console';
 import { toast } from 'react-toastify';
+import { mixPostV1 } from "services/mixin";
 
 const AccountInfoPage: React.FC = () => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const languageUser = user.language || 'en';
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [userId, setUserId] = useState(0);
-    const [language, setLanguage] = useState('en');
+    const [language, setLanguage] = useState(languageUser);
     const [timeZone, setTimeZone] = useState('');
 
     useEffect(() => {
@@ -26,50 +29,18 @@ const AccountInfoPage: React.FC = () => {
 
 
     async function handleSubmit() {
-        // Handle form submission logic here
-        try {
-            const token = localStorage.getItem('token');
-            if (language) {
-                localStorage.setItem('language', language)
-            }
-
-            if (timeZone) {
-                localStorage.setItem('timezone', timeZone)
-            }
-
-            const response = await fetch(`${API_URL}/api/v1/be/user/${userId}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ first_name: firstName, last_name: lastName })
-            })
-            if (!response) {
-                toast.error('Updated account information failed', {
-                    position: "top-right",
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: false,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "light",
-                });
-            } else {
-                toast.success('Updated account information successfully', {
-                    position: "top-right",
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: false,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "light",
-                });
-            }
-        } catch (error) {
-            console.error(error)
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const res = await mixPostV1(`/api/v1/be/user/${user.id}`, {
+            language,
+            first_name: firstName,
+            last_name: lastName,
+            _method: 'PUT'
+        });
+        if (res.status) {
+            localStorage.setItem('user', JSON.stringify(res.data));
+            window.location.reload();
+        } else {
+            toast.error(res.message || 'Update failed');
         }
     }
     return (
