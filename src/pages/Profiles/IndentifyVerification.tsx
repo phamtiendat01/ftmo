@@ -87,7 +87,6 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
         const user = JSON.parse(userData);
 
         const updatedUser = {
-          ...user,
           cccd_front_image: frontPreviewUrl,
           cccd_back_image: backPreviewUrl,
           verification_status: newStatus,
