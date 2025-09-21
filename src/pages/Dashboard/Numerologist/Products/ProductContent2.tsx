@@ -117,7 +117,7 @@ const ProductContent = ({ data, typeC }: any) => {
 								onClick={() => handleShow(item.id, item.introduction)}
 								className={`slider-container ${currentIndex === item.id ? 'selected' : ''} ${currentIndex !== -1 ? 'height-154' : ''}`}
 								style={{
-									backgroundImage: `url(${item.image_url})`,
+									backgroundImage: `url(${item.image})`,
 								}}
 							>
 								<div className={`bg-content ${currentIndex === item.id ? 'selected' : ''}`}>
@@ -165,7 +165,7 @@ const ProductContent = ({ data, typeC }: any) => {
 
 								<div
 									className="bg-main py-3"
-									style={{ backgroundImage: `url(${item.banner_image_url})` }}
+									style={{ backgroundImage: `url(${item.banner_image})` }}
 								>
 
 									{/* <div className="product-content-header">
@@ -197,7 +197,7 @@ const ProductContent = ({ data, typeC }: any) => {
 									</div>
 
 									<div className="wrap-img">
-										<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
+										<img src={`${item.image}`} loading="lazy" alt="avatar" />
 									</div>
 								</div>
 							</div>
@@ -222,7 +222,7 @@ const ProductContent = ({ data, typeC }: any) => {
 
 							<div
 								className="bg-main py-3"
-								style={{ backgroundImage: `url(${item.banner_image_url})` }}
+								style={{ backgroundImage: `url(${item.banner_image})` }}
 							>
 
 								{/* <div className="product-content-header">
@@ -247,7 +247,7 @@ const ProductContent = ({ data, typeC }: any) => {
 								</div>
 
 								<div className="wrap-img">
-									<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
+									<img src={`${item.image}`} loading="lazy" alt="avatar" />
 								</div>
 							</div>
 						</div>

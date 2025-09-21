@@ -776,7 +776,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Live MetriX</span>
+                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Trading Insights Hub</span>
                                     </a>
                                     <a className="group flex items-center border-none bg-transparent p-0 no-underline cursor-pointer" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">

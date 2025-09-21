@@ -132,7 +132,7 @@
     "Active": "Active",
     "Start": "Start",
     "Pips": "Pips",
-    "BehavioralPerformance": "Behavioral Performance",
+    "BehavioralPerformance": "Trading Compliance",
     "Pips_tooltip": "Pips are displayed for FX pairs. For non-FX symbols, the value shows the change in price in its default denotation. For example, if the price of Gold changed from 1800.00 to 1801.50 and the position was a buy, the value will display 1.50. More on the link.",
     "Inyourtimezone": "In your timezone",
     "AccountSize": "Account Size",
