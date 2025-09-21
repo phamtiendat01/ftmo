@@ -711,7 +711,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives && (
                     <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>{t('trading_days_tooltip')} <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">{t('readmore')}</a></p>
+                        <p>{t('trading_days_tooltip')} <a href="https://lumir.finance" target="_blank" rel="noreferrer">{t('readmore')}</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -742,7 +742,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives1 && (
                     <tr >
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>{t('max_loss_tooltip')} <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('max_loss_tooltip')} <a href="https://lumir.finance" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -776,7 +776,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives2 && (
                     <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>{t('max_loss_tooltip')} <a href="https://www.ftmo.com/en/welcome/#maximum-loss" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('max_loss_tooltip')} <a href="https://lumir.finance" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -810,7 +810,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives3 && (
                     <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>{t('profit_tooltip')} <a href="https://www.ftmo.com/en/welcome/#profit-target" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('profit_tooltip')} <a href="https://lumir.finance" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -1774,7 +1774,7 @@ const AccountMetriX: React.FC = () => {
                             </defs>
                           </svg>
                         </span>
-                        <a className="text-body-small text-content-primary" href="https://mt5demo.ftmo.com/" target="_blank" rel="noopener noreferrer">{t('Open')} Web</a>
+                        <a className="text-body-small text-content-primary" href="https://lumir.finance" target="_blank" rel="noopener noreferrer">{t('Open')} Web</a>
                       </div>
                     </div>
                   </div>
