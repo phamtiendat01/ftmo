@@ -34,7 +34,7 @@ const Numerology = () => {
 
     const newDate = getBirth.replaceAll("-", "/");
 
-    const res = await mixPostV1('/api/v1/numerology/calculate', {
+    const res = await mixPostV1('/api/v1/be/numerology/calculate', {
       full_name: getName,
       date_of_birth: newDate,
       current_date: today,
