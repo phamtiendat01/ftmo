@@ -3,8 +3,8 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './locales/en.json';
 import vi from './locales/vi.json';
-
-const lng = localStorage.getItem('language') || 'en';
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+const lng = user.language || 'en';
 
 i18n
   .use(LanguageDetector)
