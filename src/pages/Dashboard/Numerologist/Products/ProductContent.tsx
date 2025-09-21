@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { mixGetV1 } from "services/mixin";
 
 import './styles.scss'
+import { useTranslation } from "react-i18next";
 
 const Slider = SliderOrig as unknown as React.ComponentType<any>;
 
@@ -19,6 +20,7 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [birtday, setBirthday] = useState<string>('')
 	const [phone, setPhone] = useState<string>('')
 	const [tag, setTag] = useState<string>('overview')
+	const { t } = useTranslation();
 
 	function formatDate(dateStr: string): string {
 		const date = new Date(dateStr);
@@ -149,17 +151,17 @@ const ProductContent = ({ data, typeC }: any) => {
 						</div>
 					))}
 				</Slider>}
-				{data.length === 0 && typeC === 1 && <p>No product you choice</p>}
-				{data.length === 0 && typeC === 2 && <p>Please provide your birthday</p>}
+				{data.length === 0 && typeC === 1 && <p>{t('NoProductChoice')}</p>}
+				{data.length === 0 && typeC === 2 && <p>{t('provideDateOfBirth')}</p>}
 				{/* <TestSlider data={data} handleShow={handleShow} currentIndex={currentIndex} /> */}
 			</div>
 			<div className="main-container">
 				<div className={`header-content flex justify-between px-3 product-header  py-2  ${currentIndex === -1 ? 'hidden' : ''}`}>
 					<div className="flex flex-row justify-start items-center px-3 py-2 gap-4">
 						<div className={ `cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'overview' ? 'active' : ''}`} onClick={() => setTag('overview')
-						}> Overview </div>
+						}> {t('Overview')} </div>
 						<div className={`cursor-pointer border-yellow-500 text-[var(--primary-color)] ${tag === 'detail' ? 'active' : ''}`} onClick={() => setTag('detail')
-						}> Detail </div>
+						}> {t('Detail')} </div>
 					</div>
 					<div className="items-center  px-3 py-2" onClick={() => setCurrentIndex(-1)}>
 						<CloseOutlined
@@ -173,8 +175,6 @@ const ProductContent = ({ data, typeC }: any) => {
 						key={item.id}
 						className={`main-content ${currentIndex === item.id ? 'selected' : ''}`}
 					>
-						
-						
 						<div
 							className="bg-main py-3"
 							style={{ backgroundImage: `url(${item.banner_image_url})` }}
@@ -199,7 +199,7 @@ const ProductContent = ({ data, typeC }: any) => {
 								})}
 								{/* <div className='contentv1'>{item.subtitle}</div> */}
 								<button className="!py-2 !px-4 !text-[12px] rounded-lg">
-									<a target="_blank" download href={obProductDisplay[item.id]?.pdf_url || '#'}>Download file</a>
+									<a target="_blank" download href={obProductDisplay[item.id]?.pdf_url || '#'}>{t('Downloadfile')}</a>
 								</button>
 							</div>
 

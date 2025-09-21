@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import FormSignUp from './FormSignUp';
 import './SignUp.scss'
 import LoginPage from 'pages/Login';
-import { useEffect, useState } from 'react';
-import { ToastContainer, toast } from "react-toastify";
+import { useState } from 'react';
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function SignUp() {

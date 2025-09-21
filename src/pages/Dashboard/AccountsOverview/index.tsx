@@ -8,7 +8,7 @@ import CredentialsModal, {
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
 import { mixGetV1, mixPostV1, mixPostV2 } from "services/mixin";
-import { API_URL } from "env";
+import { API_URL } from "../../../env";
 import { Helmet } from "react-helmet-async";
 import { useAccount } from "components/Provider/account";
 import TelegramButton from "components/Account/TelegramButton";
@@ -16,6 +16,7 @@ import Dragger from "antd/es/upload/Dragger";
 import { CloudUploadOutlined } from '@ant-design/icons';
 import axios from "axios";
 import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getUnreadCount } from "pages/Notifications/function";
 const CheckboxGroup = Checkbox.Group;
 const { Option } = Select;
@@ -42,6 +43,7 @@ const Dashboard: React.FC = () => {
   const [totalPage, setTotalPage] = useState<number>(1);
   const [userId, setUserId] = useState<string>('')
   const [notificationUnreadLength, setNotificationUnreadLength] = useState(0)
+  const { t } = useTranslation();
   const { notVisibleList, setNotVisibleList } = useAccount();
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
@@ -421,9 +423,9 @@ const Dashboard: React.FC = () => {
           ></div>
           <ul className="breadcrumb" data-breadcrumb-scroll-container="">
             <li className="breadcrumb-item">
-              <a href="/accounts-overview">Trader</a>
+              <a href="/accounts-overview">{t('Trader')}</a>
             </li>
-            <li className="breadcrumb-item active">Accounts Overview</li>
+            <li className="breadcrumb-item active">{t('AccsOverview')}</li>
           </ul>
           <div
             className="breadcrumb__gradient breadcrumb__gradient--right"
@@ -446,14 +448,14 @@ const Dashboard: React.FC = () => {
                     <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
                   </div>
                   <h6 className="_itemTitle_1aplf_17 text-headings-h6 md:!text-sm !text-[10px] m-0">
-                    Active accounts
+                    {t('Activeaccounts')}
                   </h6>
                   <div
                     className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
                     onClick={() => setNewAccountModal(!newAccountModal)}
                   >
                     <p className="flex items-center gap-2 text-blue-500 md:!text-sm !text-[9px] m-0 font-medium">
-                      + Add new account
+                      + {t('Addnewaccount')}
                     </p>
                   </div>
                 </div>
@@ -467,7 +469,7 @@ const Dashboard: React.FC = () => {
                   htmlFor="custom-checkbox"
                   onClick={handleToggle} // Click vào label cũng toggle luôn
                 >
-                  Show only visible
+                  {t('Showonlyvisible')}
                 </label>
                 <button
                   type="button"
@@ -586,7 +588,7 @@ const Dashboard: React.FC = () => {
           ) : (
             <div className="flex items-center justify-center h-64">
               <p className="text-content-primary text-headings-h6">
-                Loading accounts...
+                {t('Loadingaccounts')}
               </p>
             </div>
           )}
@@ -641,7 +643,7 @@ export default Dashboard;
 const Footer = (props: any) => {
 
   const { data } = props
-
+  const { t } = useTranslation();
   const [options, setOptions] = useState<any>()
 
   useEffect(() => {
@@ -705,7 +707,7 @@ const Footer = (props: any) => {
 
     try {
       const response = await axios.post(
-        'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+        `${API_URL}/api/v1/be/trade-history/import`,
         formData,
         {
           headers: {
@@ -793,11 +795,10 @@ const Footer = (props: any) => {
     <>
       <div className="mt-6" id="recommendation">
         <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
-          Connect To Your Trader Account
+          {t('ConnectToYourTraderAccount')}
         </h3>
         <p>
-          Complete 2 steps to unlock personalized reports
-          & earn extra bonus points!
+          {t('ConnectToYourTraderAccountDesc')}
         </p>
         <div
           className="grid grid-cols-1 gap-6 md:grid-cols-2"
@@ -881,11 +882,10 @@ const Footer = (props: any) => {
                 </span>
               </div>
               <h3 className="mx-8 mb-2 text-headings-h4 text-content-primary">
-                Install LUMIR BOT (Recommend)
+                {t('installBot')}
               </h3>
               <div className="mx-8 mb-2 text-headings-headline text-functional-active">
-                Download and install the LUMIR BOT to
-                connect your MT5 of cTrader account.
+                {t('installBotDesc')}
               </div>
               {/* <div className="mx-5 mb-3 text-body-small text-content-tertiary">
                 Complete to unlock personalized reports 
@@ -916,8 +916,7 @@ const Footer = (props: any) => {
                     />
                   </svg>
                 </div>
-                Install the official LUMIR BOT to
-                automatically sync your MT5/cTrader account
+                {t('installBotDesc2')}
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -941,7 +940,7 @@ const Footer = (props: any) => {
                     />
                   </svg>
                 </div>
-                Two-Factor Authentication, real-time data updates
+                {t('installBotDesc3')}
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -963,7 +962,7 @@ const Footer = (props: any) => {
                     ></path>
                   </svg>
                 </div>
-                + 100 points for successful connection
+                {t('installBotDesc4')}
               </li>
             </ul>
             {/* <a
@@ -976,7 +975,7 @@ const Footer = (props: any) => {
               className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-[#e9b460] text-black outline outline-2 outline-[#e9b460] outline-offset-0 _fullWidth_rcmwj_278"
               onClick={showModal}
             >
-              Install LUMIR BOT now
+              {t('installBotNow')}
             </button>
           </div>
 
@@ -986,12 +985,12 @@ const Footer = (props: any) => {
             onCancel={handleCancel}
             footer={[
               <Button key="close" onClick={handleCancel}>
-                Close
+                {t("Close")}
               </Button>,
             ]}
           >
             <p className="mb-3 text-gray-600">
-              Let's select what bot you want to download
+              {t('selectBotDownload')}
             </p>
             <Select
               placeholder="Choose a platform"
@@ -1004,7 +1003,7 @@ const Footer = (props: any) => {
             </Select>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <Button style={{ marginTop: '16px', backgroundColor: '#E9B460', cursor: isDownload ? 'not-allowed' : 'pointer', pointerEvents: isDownload ? 'none' : 'all', opacity: isDownload ? '0.3' : '1' }} onClick={downloadBot}>
-                <span style={{ color: 'white' }}>Download</span>
+                <span style={{ color: 'white' }}>{t("Download")}</span>
               </Button>
             </div>
           </Modal>
@@ -1069,10 +1068,10 @@ const Footer = (props: any) => {
                 </span>
               </div>
               <h3 className="m-0 mb-2 text-headings-h4 text-content-primary">
-                Upload Trading History (CSV/Excel)
+                {t('UploadTradeHistory')}
               </h3>
               <div className="mx-8 mb-2 text-headings-headline text-functional-active">
-                Upload your trade history as an Excel (xlsx) file from your broker.
+                {t('UploadTradeHistoryDesc')}
               </div>
             </div>
             <ul className="mb-0 list-none p-6">
@@ -1096,8 +1095,7 @@ const Footer = (props: any) => {
                     ></path>
                   </svg>
                 </div>
-                If you are not ready to install BOT,
-                you can download the transaction history file.
+                {t('uploadMessage1')}
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -1119,7 +1117,7 @@ const Footer = (props: any) => {
                     ></path>
                   </svg>
                 </div>
-                Get transaction reports within 24 hours
+                {t('uploadMessage2')}
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -1141,7 +1139,7 @@ const Footer = (props: any) => {
                     ></path>
                   </svg>
                 </div>
-                + 50 points for successful upload
+                {t('uploadMessage3')}
               </li>
               <li className="align-center mb-4 flex items-center gap-3 text-left text-buttons-large text-content-secondary last:mb-0">
                 <div
@@ -1165,12 +1163,12 @@ const Footer = (props: any) => {
                   </svg>
 
                 </div>
-                Note: you can do both ways to get maximum points and multiple reporting modes
+                {t('uploadMessage4')}
               </li>
             </ul>
             <div className="flex gap-2">
               <Button className="px-2 py-2 no-underline sm:text-[10px] md:text-[12px] text-[14px] rounded-md relative z-0 mt-3 bg-white text-black outline outline-2 outline-gray-400 outline-offset-0 _fullWidth_rcmwj_278" onClick={showUpload}>
-                Upload file Excel
+                {t('uploadFile')} Excel
               </Button>
             </div>
             <Modal
@@ -1178,14 +1176,14 @@ const Footer = (props: any) => {
               open={showUploadExcel}
               onCancel={cancelShowUpload}
               footer={[
-                <Button className="checkbox-upload-btn" onClick={tradeHistoryImport} style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}>Upload</Button>,
+                <Button className="checkbox-upload-btn" onClick={tradeHistoryImport} style={{ cursor: isImport ? 'not-allowed' : 'pointer', pointerEvents: isImport ? 'none' : 'all', opacity: isImport ? '0.3' : '1' }}>{t('Upload')}</Button>,
                 <Button key="close" onClick={cancelShowUpload}>
-                  Close
+                  {t("Close")}
                 </Button>,
               ]}
             >
               <p className="text-sm  mb-1">
-                Select the Excel file
+                {t('SelecttheExcelfile')}
               </p>
               <Dragger {...props}
                 maxCount={1}
@@ -1207,10 +1205,10 @@ const Footer = (props: any) => {
                 <p className="ant-upload-drag-icon">
                   <CloudUploadOutlined />
                 </p>
-                <p className="ant-upload-text font-normal">Click or drag file to this area to upload</p>
+                <p className="ant-upload-text font-normal">{t('uploadText')}</p>
               </Dragger>
               <p className="mb-3 text-gray-600 mt-3">
-                Let's select account to upload file
+                {t('uploadText2')}
               </p>
               {options && <div className="wrap-checkbox-upload flex flex-col gap-2">
                 <Radio.Group
@@ -1230,7 +1228,7 @@ const Footer = (props: any) => {
           <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
             <a href="#" id="ftmo-cookie-settings" className="">
               {" "}
-              Cookie settings{" "}
+              {t('CookieSettings')}{" "}
             </a>
             &nbsp;
             <a
@@ -1239,29 +1237,20 @@ const Footer = (props: any) => {
               data-bs-target="#modal_privacy_policy"
             >
               {" "}
-              Privacy policy{" "}
+              {t('PrivacyPolicy')}
+              {" "}
             </a>
             &nbsp;
             <a href="#" id="footer__link-terms-conditions">
               {" "}
-              Terms &amp; Conditions{" "}
+              {t('TermsConditions')}
+              {" "}
             </a>
           </div>
 
           <div className="col-12 small">
             <p>
-              All information provided on this site is intended solely for
-              educational purposes related to trading on financial markets and
-              does not serve in any way as a specific investment recommendation,
-              business recommendation, investment opportunity analysis or
-              similar general recommendation regarding the trading of investment
-              instruments. LUMIR only provides services of simulated trading and
-              educational tools for traders. The information on this site is not
-              directed at residents in any country or jurisdiction where such
-              distribution or use would be contrary to local laws or
-              regulations. LUMIR companies do not act as a broker and do not
-              accept any deposits. The offered technical solution for the LUMIR
-              platforms and data feed is powered by liquidity providers.
+              {t('disclaimerFull')}
             </p>
           </div>
           {/* <div className="col-12 small text-left">

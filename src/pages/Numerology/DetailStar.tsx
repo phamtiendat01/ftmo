@@ -1,7 +1,7 @@
 import Layout from 'Layout'
 import './style.scss'
 import { mixGetV1 } from 'services/mixin';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 const DetailStar = () => {

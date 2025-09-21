@@ -148,10 +148,6 @@ const StepVerification: React.FC<StepVerificationProps> = ({
     setBackPreviewUrl("");
   };
 
-  const handleSkip = () => {
-    setCurrentStep(2);
-  };
-
   const uploadData = async () => {
     function convertDate(input: string): string {
       const [day, month, year] = input.split("/");
@@ -180,8 +176,6 @@ const StepVerification: React.FC<StepVerificationProps> = ({
       })
 
       const res = await mixPutV1(`/api/v1/be/user/${idUser}`, payload)
-
-      console.log(res)
 
       if (res.status) {
         const res2 = await mixGetV1(`/api/v1/be/user/${idUser}`)

@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from "react";
-import { Layout, Menu, Tooltip } from "antd";
+import { changeLanguage } from "i18next";
+import React, { useState } from "react";
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from "react-router-dom";
-
-const { Sider } = Layout;
+import { mixPostV1 } from "services/mixin";
 
 const Sidebar: React.FC = () => {
+  const { t } = useTranslation();
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const lng = user.language || 'en';
   const location = useLocation();
 
   const toggleTheme = () => {
@@ -38,6 +41,15 @@ const Sidebar: React.FC = () => {
     setisOpenNum((prev) => !prev);
   };
 
+  const changeLanguage = async (lng: string) => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const res = await mixPostV1(`/api/v1/be/user/${user.id}`, { language: lng, _method: 'PUT' });
+    if (res.status) {
+      localStorage.setItem('user', JSON.stringify(res.data));
+      window.location.reload();
+    }
+  }
+
   return (
     <div id="sidebar-main" className="sidebar sidebar--expand-lg">
       <div className="sidebar__content">
@@ -52,7 +64,7 @@ const Sidebar: React.FC = () => {
           <ul className="sidebar__links">
             <li className="sidebar__item">
               <div className="sidebar__heading ">
-                Main menu
+                {t('Main menu')}
               </div>
             </li>
             <li className="sidebar__item">
@@ -62,10 +74,10 @@ const Sidebar: React.FC = () => {
             <li className="sidebar__item">
               <a
                 className={`sidebar__link${location.pathname === "/accounts-overview" ||
-                    location.pathname.includes("mt5") ||
-                    location.pathname.includes("ctrader")
-                    ? " active"
-                    : ""
+                  location.pathname.includes("mt5") ||
+                  location.pathname.includes("ctrader")
+                  ? " active"
+                  : ""
                   }`}
                 data-testid="navAccountsOverview"
                 id="menuAccountsOverview"
@@ -73,7 +85,7 @@ const Sidebar: React.FC = () => {
               >
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--home"></i>
-                  <span className="icon-link__text">Accounts Overview</span>
+                  <span className="icon-link__text">{t('Accounts Overview')}</span>
                 </div>
               </a>
             </li>
@@ -93,7 +105,7 @@ const Sidebar: React.FC = () => {
                 onClick={toggleCollapseNum}
                 data-bs-toggle="collapse"
               >
-                <div className="sidebar__collapse-heading">Trader Identity Blueprint</div>
+                <div className="sidebar__collapse-heading">{t('Trader Identity Blueprint')}</div>
               </div>
               <div className={`sidebar__collapse ${isOpenNum ? "show" : ""}`}>
                 <ul className="collapse__links">
@@ -101,19 +113,19 @@ const Sidebar: React.FC = () => {
                     <Link className={`sidebar__link${useLocation().pathname === "/numerologist" ? " active" : ""}`} data-testid="navNumerologist" id="menuNumerologist" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" to="/numerologist">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ecal"></i>
-                        <span className="icon-link__text">My Daily Readings </span>
+                        <span className="icon-link__text">{t('My Daily Readings')}</span>
                       </div>
                     </Link>
-                    <Link className={`sidebar__link${useLocation().pathname === "/numerology" ? " active" : ""}`} data-testid="navTicker" id="menuTicker" to="/numerology">
+                    <Link className={`sidebar__link${useLocation().pathname === "/TBI" ? " active" : ""}`} data-testid="navTicker" id="menuTicker" to="/TBI">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ticker"></i>
-                        <span className="icon-link__text">Trader DNA Profile</span>
+                        <span className="icon-link__text">{t('Trader DNA Profile')}</span>
                       </div>
                     </Link>
                     <Link className={`sidebar__link${useLocation().pathname === "/numerologist-products" ? " active" : ""}`} data-testid="navNumerologistproduct" id="menuNumerologistproduct" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" to="/numerologist-products">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--list-reload"></i>
-                        <span className="icon-link__text">Your Recommendations</span>
+                        <span className="icon-link__text">{t('Your Recommendations')}</span>
                       </div>
                     </Link>
                   </li>
@@ -121,7 +133,7 @@ const Sidebar: React.FC = () => {
               </div>
             </li>
 
-            
+
 
 
             {/* <li className="sidebar__item"><a className={`sidebar__link`} data-testid="navPremium" id="menuPremium" href="/numerologist">
@@ -147,7 +159,7 @@ const Sidebar: React.FC = () => {
               <a className={`sidebar__link${useLocation().pathname === "/equity-simulator" ? " active" : ""}`} data-testid="navEquitySimulator" id="menuEquitySimulator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="/equity-simulator">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--stats-laptop"></i>
-                  <span className="icon-link__text">Equity Simulator</span>
+                  <span className="icon-link__text">{t('Equity Simulator')}</span>
                 </div>
                 <i className="link-tooltip link-tooltip--locked"></i>
               </a>
@@ -156,50 +168,50 @@ const Sidebar: React.FC = () => {
               <Link className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" to="/profile">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--user"></i>
-                  <span className="icon-link__text">Profile</span>
+                  <span className="icon-link__text">{t('Profile')}</span>
                 </div>
               </Link>
             </li>
             <li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--user-duo"></i>
-                <span className="icon-link__text">LUMIR Traders</span>
+                <span className="icon-link__text">{t('LUMIR Traders')}</span>
               </div>
 
             </a></li><li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--tutor"></i>
-                <span className="icon-link__text">LUMIR Academy</span>
+                <span className="icon-link__text">{t('LUMIR Academy')}</span>
               </div>
 
             </a></li><li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navBilling" data-notification-target="4" id="menuBilling" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--price-tag"></i>
-                <span className="icon-link__text">Billing</span>
+                <span className="icon-link__text">{t('Billing')}</span>
               </div>
 
               <span data-notification-badge="" className="badge badge--sm badge--primary badge--outlined">3</span></a></li><li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navLeaderboard" id="menuLeaderboard" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--trophy"></i>
-                  <span className="icon-link__text">Leaderboard</span>
+                  <span className="icon-link__text">{t('Leaderboard')}</span>
                 </div>
 
               </a></li><li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navCertificates" id="menuCertificates" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--achievement-filled"></i>
-                  <span className="icon-link__text">Certificates</span>
+                  <span className="icon-link__text">{t('Certificates')}</span>
                 </div>
 
               </a></li><li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navDownloads" id="menuDownloads" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--download"></i>
-                  <span className="icon-link__text">Downloads</span>
+                  <span className="icon-link__text">{t('Downloads')}</span>
                 </div>
 
               </a></li><li className="sidebar__item !opacity-[15%] pointer-events-none"><a className="sidebar__link " data-testid="navSocialMedia" id="menuSocialMedia" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--social-media"></i>
-                  <span className="icon-link__text">Social Media</span>
+                  <span className="icon-link__text">{t('Social Media')}</span>
                 </div>
 
               </a></li>
@@ -212,7 +224,7 @@ const Sidebar: React.FC = () => {
                 onClick={toggleCollapse}
                 data-bs-toggle="collapse"
               >
-                <div className="sidebar__collapse-heading">Tools & Services</div>
+                <div className="sidebar__collapse-heading">{t('Tools & Services')}</div>
               </div>
               <div className={`sidebar__collapse ${isOpen ? "show" : ""}`}>
                 <ul className="collapse__links">
@@ -220,13 +232,13 @@ const Sidebar: React.FC = () => {
                     <a className="sidebar__link !opacity-[15%] pointer-events-none" data-testid="navEconomicCalendar" id="menuEconomicCalendar" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--ecal"></i>
-                        <span className="icon-link__text">Economic Calendar</span>
+                        <span className="icon-link__text">{t('Economic Calendar')}</span>
                       </div>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navSymbolsUpdates" id="menuSymbolsUpdated" href="#" target="_blank">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--list-reload"></i>
-                        <span className="icon-link__text">Symbols & Updates</span>
+                        <span className="icon-link__text">{t('Symbols & Updates')}</span>
                       </div>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navTicker" id="menuTicker" href="#">
@@ -238,47 +250,47 @@ const Sidebar: React.FC = () => {
                     <a className="sidebar__link locked" data-testid="navClientAnalysis" id="menuClientAnalysis" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--person-in-loupe"></i>
-                        <span className="icon-link__text">Trader's Analysis</span>
+                        <span className="icon-link__text">{t("Trader's Analysis")}</span>
                       </div>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" id="menuTimezoneConverter" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--map-pointer"></i>
-                        <span className="icon-link__text">Timezone Converter</span>
+                        <span className="icon-link__text">{t('Timezone Converter')}</span>
                       </div>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navPartnershipDeals" id="menuPartnershipDeals" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--deal"></i>
-                        <span className="icon-link__text">Partnership Deals</span>
+                        <span className="icon-link__text">{t('Partnership Deals')}</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navStatisticalApp" id="menuStatisticalApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--stats-bordered"></i>
-                        <span className="icon-link__text">Statistical App</span>
+                        <span className="icon-link__text">{t('Statistical App')}</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navSizePositionCalculator" id="menuSizePositionCalculator" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--calc"></i>
-                        <span className="icon-link__text">Calculators</span>
+                        <span className="icon-link__text">{t('Statistical App')}</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navMentorApp" id="menuMentorApp" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--presentation-checked"></i>
-                        <span className="icon-link__text">Mentor App</span>
+                        <span className="icon-link__text">{t('Mentor App')}</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
                     <a className="sidebar__link locked pointer-events-none" data-testid="navPerformanceCoach" id="menuPerformanceCoach" data-bs-toggle="tooltip" data-bs-custom-class="tooltip--sidebar-item" data-bs-placement="right" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--performance-coaching"></i>
-                        <span className="icon-link__text">Performance Coaching</span>
+                        <span className="icon-link__text">{t('Performance Coaching')}</span>
                       </div>
                       <i className="link-tooltip link-tooltip--locked"></i>
                     </a>
@@ -292,7 +304,7 @@ const Sidebar: React.FC = () => {
                 onClick={toggleCollapseSP}
                 data-bs-toggle="collapse"
               >
-                <div className="sidebar__collapse-heading">Support</div>
+                <div className="sidebar__collapse-heading">{t('Support')}</div>
 
               </div>
               <div className={`sidebar__collapse ${isOpenSP ? "show" : ""}`}>
@@ -301,19 +313,19 @@ const Sidebar: React.FC = () => {
                     <a className="sidebar__link locked pointer-events-none" data-testid="navCustomerSupport" data-notification-target="2" id="menuCustomerSupport" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--message"></i>
-                        <span className="icon-link__text">Send message</span>
+                        <span className="icon-link__text">{t('Send message')}</span>
                       </div>
 
                     </a><a className="sidebar__link locked pointer-events-none" data-testid="navLiveChat" id="openLiveChat" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--chat"></i>
-                        <span className="icon-link__text">Live Chat </span>
+                        <span className="icon-link__text">{t('Live Chat')}</span>
                       </div>
 
                     </a><a className="sidebar__link locked pointer-events-none" data-testid="navDiscord" href="#" target="_blank">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--discord"></i>
-                        <span className="icon-link__text">Discord</span>
+                        <span className="icon-link__text">{t('Discord')}</span>
                       </div>
 
                     </a>
@@ -327,7 +339,7 @@ const Sidebar: React.FC = () => {
                 data-bs-toggle="collapse"
               >
 
-                <div className="sidebar__collapse-heading">Mobile app</div>
+                <div className="sidebar__collapse-heading">{t('Mobile app')}</div>
 
               </div>
               <div className={`sidebar__collapse ${isOpenUD ? "show" : ""}`}>
@@ -336,14 +348,14 @@ const Sidebar: React.FC = () => {
                     <a className="sidebar__link locked pointer-events-none" href="#">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--apple"></i>
-                        <span className="icon-link__text">Download on App Store</span>
+                        <span className="icon-link__text">{t('Download on App Store')}</span>
                       </div>
 
                     </a>
                     <a href="#" className="sidebar__link locked pointer-events-none">
                       <div className="icon-link">
                         <i className="icon-link__icon fi fi--google-play"></i>
-                        <span className="icon-link__text">Download on Google Play</span>
+                        <span className="icon-link__text">{t('Download on Google Play')}</span>
                       </div>
                     </a>
                   </li>
@@ -357,44 +369,42 @@ const Sidebar: React.FC = () => {
               <a className="sidebar__link" href="#">
                 <div className="icon-link">
                   <i className="icon-link__icon illustration illustration__daylight"></i>
-                  <span className="icon-link__text dark-mode-text">Dark mode</span>
-                  <span className="icon-link__text light-mode-text">Light mode</span>
+                  <span className="icon-link__text dark-mode-text">{t('Dark mode')}</span>
+                  <span className="icon-link__text light-mode-text">{t('Light mode')}</span>
                 </div>
               </a>
             </li>
             <li className="sidebar__item"><a className="sidebar__link " data-testid="navBackToWebsite" id="menuBackToWebsite" href="#">
               <div className="icon-link">
                 <i className="icon-link__icon fi fi--exit"></i>
-                <span className="icon-link__text">Back to website</span>
+                <span className="icon-link__text">{t('Back to website')}</span>
               </div>
 
             </a>
             </li>
-            <li className="sidebar__item !opacity-[15%] pointer-events-none">
-              <form className="" method="post" action="/profile/change_language">
-                <input type="hidden" id="language-select" name="language" value="" className="" />
-                <div
-                  className={`select select--animated select--lang-switcher ${isOpenLang ? "select--open" : ""}`} data-for="language-select"
-                  onClick={toggleCollapseLang}
-                >
-                  <div className='select__input sidebar__link'>
-                    <div className="lang-switcher__icon lang-switcher__icon--en"></div>English
-                  </div>
-                  <div className="select__options">
-                    {/* <div className="select__option " data-value="de">
+            <li className="sidebar__item">
+              <div
+                className={`select select--animated select--lang-switcher ${isOpenLang ? "select--open" : ""}`} data-for="language-select"
+                onClick={toggleCollapseLang}
+              >
+                <div className='select__input sidebar__link'>
+                  <div className={`lang-switcher__icon lang-switcher__icon--${lng}`}></div>{lng === 'en' ? 'English' : 'Tiếng Việt'}
+                </div>
+                <div className="select__options">
+                  {/* <div className="select__option " data-value="de">
                       <div className="lang-switcher__icon lang-switcher__icon--de"></div>Deutsch
                     </div>
                     <div className="select__option " data-value="cs">
                       <div className="lang-switcher__icon lang-switcher__icon--cs"></div>Čeština
                     </div> */}
-                    <div className="select__option select__option--disabled select__option--selected" data-value="vi">
-                      <div className="lang-switcher__icon lang-switcher__icon--vi"></div>Tiếng Việt
-                    </div>
-                    <div className="select__option " data-value="en">
-                      <div className="lang-switcher__icon lang-switcher__icon--en"></div>English
-                    </div>
-                    
-                    {/* <div className="select__option " data-value="fr">
+                  <div className="select__option" onClick={() => changeLanguage('vi')}>
+                    <div className="lang-switcher__icon lang-switcher__icon--vi"></div>Tiếng Việt
+                  </div>
+                  <div className="select__option" onClick={() => changeLanguage('en')}>
+                    <div className="lang-switcher__icon lang-switcher__icon--en"></div>English
+                  </div>
+
+                  {/* <div className="select__option " data-value="fr">
                       <div className="lang-switcher__icon lang-switcher__icon--fr"></div>Français
                     </div>
                     <div className="select__option " data-value="es">
@@ -406,9 +416,9 @@ const Sidebar: React.FC = () => {
                     <div className="select__option " data-value="pt">
                       <div className="lang-switcher__icon lang-switcher__icon--pt"></div>Português
                     </div> */}
-                  </div>
                 </div>
-              </form></li>
+              </div>
+            </li>
           </ul>
         </div>
       </div>

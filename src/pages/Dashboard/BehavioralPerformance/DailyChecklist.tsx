@@ -646,7 +646,7 @@ export default function DailyChecklistHistory() {
         return;
       }
 
-      const response = await fetch(`https://ftmo-real-api.buso.asia/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
+      const response = await fetch(`${API_URL}/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -859,7 +859,7 @@ export default function DailyChecklistHistory() {
             </div>
           </HeaderStat>
           <HeaderStat label="Trades today">
-            <span className="text-gray-800 font-medium">{daily.trades}</span>
+            <span className="text-gray-800 font-medium">{currentDay?.tradesCount || 0}</span>
           </HeaderStat>
           <div
             className="rounded-xl border border-gray-200 bg-white p-3 cursor-pointer hover:shadow-sm transition-shadow"
@@ -1086,51 +1086,126 @@ export default function DailyChecklistHistory() {
               }}
             />
             {preTradePlan && preTradePlan.length > 0 && (
-              <div>
-                <strong className="whitespace-nowrap">Pre-Trade Plan Save History</strong>
-                <div className="flex flex-col">
-                  {preTradePlan.slice(0, 4).map((item: any) => (
-                    <DetailsPlans key={item.id} item={item} />
-                  ))}
+              <div className="mt-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="text-[#E9B460]"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14,2 14,8 20,8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                      <polyline points="10,9 9,9 8,9"></polyline>
+                    </svg>
+                    Pre-Trade Plan History
+                  </h4>
+                  {preTradePlan.length > 4 && (
+                    <button
+                      onClick={() => setIsDialogOpen(true)}
+                      className="text-xs text-[#E9B460] hover:text-[#d1a154] font-medium transition-colors"
+                    >
+                      View All ({preTradePlan.length})
+                    </button>
+                  )}
                 </div>
-                {preTradePlan.length > 4 && (
-                  <button
-                    onClick={() => setIsDialogOpen(true)}
-                    style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
-                  >
-                    See All
-                  </button>
-                )}
-                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
-                  <h2>All Pre-Trade Plans</h2>
-                  {preTradePlan.map((item: any) => (
-                    <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-                        <p className="m-0 h-[20px] whitespace-nowrap">.</p>
-                        <p className="m-0 h-[20px] whitespace-nowrap">RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+                <div className="space-y-3">
+                  {preTradePlan.slice(0, 4).map((item: any) => (
+                    <div 
+                      key={item.id} 
+                      className="bg-gray-50 rounded-lg p-3 border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors"
+                      onClick={() => {
+                        setSelectedEntry(item);
+                        setIsDetailDialogOpen(true);
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-gray-600">
+                            {formatTo12Hour(item.condition.submittedAt || item.created_at)}
+                          </span>
+                          <span className="text-xs text-gray-400">•</span>
+                          <span className="text-xs font-medium text-[#E9B460]">
+                            RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}
+                          </span>
+                        </div>
+                        <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                          {item.condition.mood}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-1.5 content">
-                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
-                          Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
-                        </p>
-                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
-                        <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
+                      <div className="text-xs text-gray-600 mb-1">
+                        <span className="font-medium">Trades:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
                       </div>
-                      <div className="flex items-center gap-1.5 content">
-                        <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
-                          <span>Windows:</span>
-                          <p className="flex flex-col whitespace-nowrap">
+                      {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
+                        <div className="text-xs text-gray-600">
+                          <span className="font-medium">Windows:</span>
+                          <div className="flex flex-wrap gap-1 mt-1">
                             {item.condition.plannedWindows.map((window: any, index: number) => (
-                              <span key={index} className="whitespace-nowrap">
+                              <span key={index} className="px-2 py-1 bg-white rounded border text-gray-700">
                                 {window.label} {window.start}-{window.end}
                               </span>
                             ))}
-                          </p>
-                        </p>
-                      </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
+                </div>
+                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+                  <div className="p-6">
+                    <h2 className="text-lg font-semibold text-gray-900 mb-4">All Pre-Trade Plans</h2>
+                    <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+                      {preTradePlan.map((item: any) => (
+                        <div 
+                          key={item.id} 
+                          className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                          onClick={() => {
+                            setSelectedEntry(item);
+                            setIsDetailDialogOpen(true);
+                          }}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-gray-700">
+                                {formatTo12Hour(item.condition.submittedAt || item.created_at)}
+                              </span>
+                              <span className="text-sm text-gray-400">•</span>
+                              <span className="text-sm font-medium text-[#E9B460]">
+                                RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}
+                              </span>
+                            </div>
+                            <span className="text-sm px-3 py-1 bg-blue-100 text-blue-700 rounded-full">
+                              {item.condition.mood}
+                            </span>
+                          </div>
+                          <div className="text-sm text-gray-600 mb-2">
+                            <span className="font-medium">Trades:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                          </div>
+                          {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
+                            <div className="text-sm text-gray-600">
+                              <span className="font-medium">Windows:</span>
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                {item.condition.plannedWindows.map((window: any, index: number) => (
+                                  <span key={index} className="px-3 py-1 bg-white rounded border text-gray-700">
+                                    {window.label} {window.start}-{window.end}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </Dialog>
               </div>
             )}
@@ -1198,226 +1273,336 @@ export default function DailyChecklistHistory() {
                 }}
               />
               {preEntry.length > 0 && (
-                <div className="mt-3">
-                  <h4 className="text-sm font-semibold text-gray-900 mb-2">
-                    History
-                  </h4>
-                  <div className="space-y-2">
+                <div className="mt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="text-[#E9B460]"
+                      >
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                      </svg>
+                      Journal History
+                    </h4>
+                    {preEntry.length > 4 && (
+                      <button
+                        onClick={() => setIsDialogOpen(true)}
+                        className="text-xs text-[#E9B460] hover:text-[#d1a154] font-medium transition-colors"
+                      >
+                        View All ({preEntry.length})
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-3">
                     {preEntry.slice(0, 4).map((j) => (
-                      <Card
+                      <div
                         key={j.id}
-                        className="border border-gray-200 cursor-pointer"
+                        className="bg-gray-50 rounded-lg p-4 border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors"
                         onClick={() => {
                           setSelectedEntry(j);
                           setIsDetailDialogOpen(true);
                         }}
                       >
-                        <CardContent>
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="text-sm text-gray-700">
-                                <span className="font-medium whitespace-nowrap">
-                                  {new Date(j.createdAt).toLocaleTimeString()} •
-                                  Mood:
-                                </span>{" "}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-xs font-medium text-gray-600">
+                                {new Date(j.createdAt).toLocaleTimeString()}
+                              </span>
+                              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
                                 {j.mood}
+                              </span>
+                            </div>
+                            <div className="text-xs text-gray-600 mb-2">
+                              {j.conditions}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className="space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">Entry:</span>
+                                  <span className="font-mono font-medium">{j.entry}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">SL:</span>
+                                  <span className="font-mono font-medium">{j.sl}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">Lots:</span>
+                                  <span className="font-mono font-medium">{j.lots}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">RR:</span>
+                                  <span className="font-mono font-medium">{j.rr}</span>
+                                </div>
                               </div>
-                              <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
-                                {j.conditions}
-                              </div>
-                              <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
-                                Entry <span className="font-mono whitespace-nowrap">{j.entry}</span>{" "}
-                                • SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
-                                Lots <span className="font-mono whitespace-nowrap">{j.lots}</span> •
-                                RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
-                              </div>
-                              <div className="text-xs text-gray-700 whitespace-nowrap">
-                                Risk≈{" "}
-                                <span className="font-mono whitespace-nowrap">
-                                  {(j.riskCash ?? 0).toFixed(2)}
-                                </span>{" "}
-                                ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
-                                <span className="font-mono whitespace-nowrap">
-                                  {(j.profitAtTP ?? 0).toFixed(2)}
-                                </span>{" "}
-                                • SL P/L≈{" "}
-                                <span className="font-mono whitespace-nowrap">
-                                  {(j.lossAtSL ?? 0).toFixed(2)}
-                                </span>
+                              <div className="space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">Risk:</span>
+                                  <span className="font-mono font-medium">{(j.riskCash ?? 0).toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">Risk%:</span>
+                                  <span className="font-mono font-medium">{(j.riskPct ?? 0).toFixed(2)}%</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">TP P/L:</span>
+                                  <span className="font-mono font-medium text-green-600">{(j.profitAtTP ?? 0).toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">SL P/L:</span>
+                                  <span className="font-mono font-medium text-red-600">{(j.lossAtSL ?? 0).toFixed(2)}</span>
+                                </div>
                               </div>
                             </div>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation(); // Prevent card click from opening detail dialog
-                                removeJournalEntry(j.id);
-                              }}
-                              className="flex items-center gap-1 sm:gap-2 px-3 py-2 !text-red-600 hover:bg-red-50 !rounded-lg transition-colors duration-200 text-sm"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                              Delete
-                            </button>
                           </div>
-                        </CardContent>
-                      </Card>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeJournalEntry(j.id);
+                            }}
+                            className="flex items-center gap-1 px-2 py-1 text-red-600 hover:bg-red-50 rounded transition-colors text-xs"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            Delete
+                          </button>
+                        </div>
+                      </div>
                     ))}
                   </div>
-                  {preEntry.length > 4 && (
-                    <button
-                      onClick={() => setIsDialogOpen(true)}
-                      style={{
-                        marginTop: "10px",
-                        padding: "8px 16px",
-                        cursor: "pointer",
-                      }}
-                    >
-                      See All
-                    </button>
-                  )}
                   <Dialog
                     open={isDialogOpen}
                     onClose={() => setIsDialogOpen(false)}
                   >
-                    <h2>All Journal Entries</h2>
-                    <div className="space-y-2">
-                      {preEntry.map((j) => (
-                        <Card
-                          key={j.id}
-                          className="border border-gray-200 cursor-pointer"
-                          onClick={() => {
-                            setSelectedEntry(j);
-                            setIsDetailDialogOpen(true);
-                          }}
-                        >
-                          <CardContent>
+                    <div className="p-6">
+                      <h2 className="text-lg font-semibold text-gray-900 mb-4">All Journal Entries</h2>
+                      <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+                        {preEntry.map((j) => (
+                          <div
+                            key={j.id}
+                            className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => {
+                              setSelectedEntry(j);
+                              setIsDetailDialogOpen(true);
+                            }}
+                          >
                             <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <div className="text-sm text-gray-700 whitespace-nowrap">
-                                  <span className="font-medium whitespace-nowrap">
-                                    {new Date(j.createdAt).toLocaleTimeString()} •
-                                    Mood:
-                                  </span>{" "}
-                                  {j.mood}
-                                </div>
-                                <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
-                                  {j.conditions}
-                                </div>
-                                <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
-                                  Entry{" "}
-                                  <span className="font-mono whitespace-nowrap">{j.entry}</span> •
-                                  SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
-                                  Lots <span className="font-mono whitespace-nowrap">{j.lots}</span>{" "}
-                                  • RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
-                                </div>
-                                <div className="text-xs text-gray-700 whitespace-nowrap">
-                                  Risk≈{" "}
-                                  <span className="font-mono whitespace-nowrap">
-                                    {(j.riskCash ?? 0).toFixed(2)}
-                                  </span>{" "}
-                                  ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
-                                  <span className="font-mono whitespace-nowrap">
-                                    {(j.profitAtTP ?? 0).toFixed(2)}
-                                  </span>{" "}
-                                  • SL P/L≈{" "}
-                                  <span className="font-mono whitespace-nowrap">
-                                    {(j.lossAtSL ?? 0).toFixed(2)}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <span className="text-sm font-medium text-gray-700">
+                                    {new Date(j.createdAt).toLocaleTimeString()}
+                                  </span>
+                                  <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                    {j.mood}
                                   </span>
                                 </div>
+                                <div className="text-sm text-gray-600 mb-3">
+                                  {j.conditions}
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 text-sm">
+                                  <div className="space-y-1">
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">Entry:</span>
+                                      <span className="font-mono font-medium">{j.entry}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">SL:</span>
+                                      <span className="font-mono font-medium">{j.sl}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">Lots:</span>
+                                      <span className="font-mono font-medium">{j.lots}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">RR:</span>
+                                      <span className="font-mono font-medium">{j.rr}</span>
+                                    </div>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">Risk:</span>
+                                      <span className="font-mono font-medium">{(j.riskCash ?? 0).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">Risk%:</span>
+                                      <span className="font-mono font-medium">{(j.riskPct ?? 0).toFixed(2)}%</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">TP P/L:</span>
+                                      <span className="font-mono font-medium text-green-600">{(j.profitAtTP ?? 0).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">SL P/L:</span>
+                                      <span className="font-mono font-medium text-red-600">{(j.lossAtSL ?? 0).toFixed(2)}</span>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
-                              <Button
+                              <button
                                 onClick={(e) => {
-                                  e.stopPropagation(); // Prevent card click from opening detail dialog
+                                  e.stopPropagation();
                                   removeJournalEntry(j.id);
                                 }}
-                                className="text-rose-600 hover:text-rose-700"
+                                className="flex items-center gap-1 px-3 py-1 text-red-600 hover:bg-red-50 rounded transition-colors text-sm"
                               >
                                 <Trash2 className="w-4 h-4" />
                                 Delete
-                              </Button>
+                              </button>
                             </div>
-                          </CardContent>
-                        </Card>
-                      ))}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </Dialog>
                   <Dialog
                     open={isDetailDialogOpen}
                     onClose={() => setIsDetailDialogOpen(false)}
                   >
-                    <h2>Journal Entry Details</h2>
-                    {selectedEntry && (
-                      <div className="space-y-2">
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Created At: </span>
-                          {new Date(selectedEntry.createdAt).toLocaleString()}
+                    <div className="p-6">
+                      <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                        {(selectedEntry as any)?.condition ? 'Pre-Trade Plan Details' : 'Journal Entry Details'}
+                      </h2>
+                      {selectedEntry && (
+                        <div className="space-y-4">
+                          {(selectedEntry as any).condition ? (
+                            // Pre-Trade Plan Details
+                            <div className="bg-gray-50 rounded-lg p-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Created At:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {formatTo12Hour((selectedEntry as any).condition.submittedAt || (selectedEntry as any).created_at)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Mood:</span>
+                                    <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                      {(selectedEntry as any).condition.mood}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">RR Target:</span>
+                                    <span className="text-sm text-[#E9B460] font-mono font-medium">
+                                      ≥ {(selectedEntry as any).condition.rrTarget || (selectedEntry as any).condition.rr || 'N/A'}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Planned Trades:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {(selectedEntry as any).condition.plannedTrades || (selectedEntry as any).condition.lots || 'N/A'}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="space-y-3">
+                                  {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
+                                    <div>
+                                      <span className="text-sm font-medium text-gray-600 block mb-2">Trading Windows:</span>
+                                      <div className="space-y-2">
+                                        {(selectedEntry as any).condition.plannedWindows.map((window: any, index: number) => (
+                                          <div key={index} className="flex justify-between items-center bg-white p-2 rounded border">
+                                            <span className="text-sm text-gray-700">{window.label}</span>
+                                            <span className="text-sm font-mono text-gray-900">{window.start} - {window.end}</span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            // Journal Entry Details
+                            <div className="bg-gray-50 rounded-lg p-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Created At:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {new Date(selectedEntry.createdAt).toLocaleString()}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Mood:</span>
+                                    <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                      {selectedEntry.mood}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Entry:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.entry}</span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Stop Loss:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.sl}</span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Lots:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.lots}</span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">RR Ratio:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.rr}</span>
+                                  </div>
+                                </div>
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Risk (Cash):</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {(selectedEntry.riskCash ?? 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Risk (%):</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {(selectedEntry.riskPct ?? 0).toFixed(2)}%
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">TP P/L:</span>
+                                    <span className="text-sm text-green-600 font-mono">
+                                      {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">SL P/L:</span>
+                                    <span className="text-sm text-red-600 font-mono">
+                                      {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Value Per Point:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {selectedEntry.valuePerPoint}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">Equity at Entry:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {selectedEntry.equityAtEntry ?? "N/A"}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              {selectedEntry.conditions && (
+                                <div className="mt-4 pt-4 border-t border-gray-200">
+                                  <span className="text-sm font-medium text-gray-600 block mb-2">Conditions:</span>
+                                  <p className="text-sm text-gray-700">{selectedEntry.conditions}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Mood: </span>
-                          {selectedEntry.mood}
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Conditions: </span>
-                          {selectedEntry.conditions}
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Entry: </span>
-                          <span className="font-mono">{selectedEntry.entry}</span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Stop Loss (SL): </span>
-                          <span className="font-mono">{selectedEntry.sl}</span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Lots: </span>
-                          <span className="font-mono">{selectedEntry.lots}</span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">
-                            Risk/Reward Ratio (RR):{" "}
-                          </span>
-                          <span className="font-mono">{selectedEntry.rr}</span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Value Per Point: </span>
-                          <span className="font-mono">
-                            {selectedEntry.valuePerPoint}
-                          </span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Equity at Entry: </span>
-                          <span className="font-mono">
-                            {selectedEntry.equityAtEntry ?? "N/A"}
-                          </span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Risk (Cash): </span>
-                          <span className="font-mono">
-                            {(selectedEntry.riskCash ?? 0).toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Risk (%): </span>
-                          <span className="font-mono">
-                            {(selectedEntry.riskPct ?? 0).toFixed(2)}%
-                          </span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">
-                            Profit at Take Profit (TP):{" "}
-                          </span>
-                          <span className="font-mono">
-                            {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">
-                            Loss at Stop Loss (SL):{" "}
-                          </span>
-                          <span className="font-mono">
-                            {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </Dialog>
                 </div>
               )}
@@ -1426,7 +1611,7 @@ export default function DailyChecklistHistory() {
         </div>
         </div>
         {/* CURRENT DAY */}
-        <div className="space-y-3">
+        {/* <div className="space-y-3">
           {settings.requireFirstTradeGoal && !planForFocus && (
             <Card>
               <CardContent>
@@ -1438,7 +1623,7 @@ export default function DailyChecklistHistory() {
               </CardContent>
             </Card>
           )}
-          </div>
+          </div> */}
         {/* OVERVIEW TABLE */}
         {/* Controls */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
@@ -1546,9 +1731,9 @@ export default function DailyChecklistHistory() {
                 </button>
                 <button
                   onClick={() => setFocusDate(ymd(new Date()))}
-                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm"
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-blue-700 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700"
                 >
-                  <span className="text-sm font-medium  inline">Today</span>
+                  <span className="text-sm font-medium inline">Today</span>
                 </button>
               </div>
             </div>
