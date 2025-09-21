@@ -140,20 +140,20 @@ const Dialog: React.FC<{
 const RULE_COLUMNS = [
   { key: "max_risk_percent", label: "Max Risk" },
   { key: "no_overtrade", label: "No Overtrade" },
-  { key: "stop_loss_required", label: "SL Required" },
+  { key: "require_stop_loss", label: "SL Required" },
   { key: "max_sl_percent", label: "Max SL" },
-  { key: "max_daily_dd", label: "Max Daily DD" },
+  { key: "max_dd_percent", label: "Max Daily DD" },
   { key: "pre_trade_journal", label: "Pre-Trade Journal" },
-  { key: "rr_target_declared", label: "RR Declared" },
+  { key: "require_rr_declared", label: "RR Declared" },
   { key: "session_allowed", label: "Sessions" },
-  { key: "first_trade_goal", label: "First Trade Goal" },
-  { key: "max_sl_tp_change_percent", label: "SL/TP Change" },
+  { key: "require_first_trade_goal", label: "First Trade Goal" },
+  { key: "max_sl_tp_change_percent", label: "Max SL/TP Change" },
 ];
 
 const RULE_COLUMNS_KEYS = [
-  "max_risk_percent", "no_overtrade", "stop_loss_required",
-  "max_sl_percent", "max_daily_dd", "pre_trade_journal", "rr_target_declared",
-  "session_allowed", "first_trade_goal", "max_sl_tp_change_percent"
+  "max_risk_percent", "no_overtrade", "require_stop_loss",
+  "max_sl_percent", "max_dd_percent", "pre_trade_journal", "require_rr_declared",
+  "session_allowed", "require_first_trade_goal", "max_sl_tp_change_percent"
 ];
 
 // Utility functions
@@ -177,15 +177,16 @@ const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
 const normalizeApiRuleKey = (name: string): string => {
   const n = name.trim().toLowerCase();
   if (n.includes("pre-trade journal")) return "pre_trade_journal";
-  if (n.includes("rr target declared")) return "rr_target_declared";
+  if (n.includes("rr target declared")) return "require_rr_declared";
   if (n.includes("max risk")) return "max_risk_percent";
   if (n.includes("no overtrade")) return "no_overtrade";
-  if (n.includes("stop loss required")) return "stop_loss_required";
+  if (n.includes("stop loss required") || n.includes("require stop loss")) return "require_stop_loss";
+  if (n.includes("max sl/tp change percent")) return "max_sl_tp_change_percent";
+  if (n.includes("max sl/tp change") || n.includes("max sl tp change") || n.includes("sl/tp change")) return "max_sl_tp_change_percent";
   if (/\bmax\s*sl\b/.test(n)) return "max_sl_percent";
-  if (n.includes("max daily dd")) return "max_daily_dd";
-  if (n.includes("allowed trading sessions")) return "session_allowed";
-  if (n.includes("first trade must have goal")) return "first_trade_goal";
-  if (n.includes("max sl/tp change")) return "max_sl_tp_change_percent";
+  if (n.includes("max daily dd")) return "max_dd_percent";
+  if (n.includes("allowed trading sessions") || n.includes("allowed sessions")) return "session_allowed";
+  if (n.includes("first trade must have goal")) return "require_first_trade_goal";
   return n.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 };
 
@@ -198,12 +199,13 @@ const buildRuleCheckFromApi = (r: APIRule): RuleCheck => {
     switch (key) {
       case "max_risk_percent": return `${r.condition?.max_risk_percent}%`;
       case "max_sl_percent": return `${r.condition?.max_sl_percent}%`;
-      case "max_daily_dd": return `${r.condition?.max_dd_percent}%`;
+      case "max_dd_percent": return `${r.condition?.max_dd_percent}%`;
       case "no_overtrade":
         return `${r.condition?.max_positions} positions${r.condition?.max_lots_per_trade ? `, ${r.condition.max_lots_per_trade} lot/trade` : ""}`;
-      case "rr_target_declared": return r.condition?.min_rr_allowed != null ? `${r.condition.min_rr_allowed} RR` : (r.condition?.require_rr_declared ?? null);
+      case "require_rr_declared": return r.condition?.min_rr_allowed != null ? `${r.condition.min_rr_allowed} RR` : (r.condition?.require_rr_declared ?? null);
       case "require_first_trade_goal": return r.condition?.require_first_trade_goal ?? null;
       case "max_sl_tp_change_percent": return `${r.condition?.max_sl_tp_change_percent}%`;
+      case "require_stop_loss": return r.condition?.require_stop_loss ?? null;
       default: return null;
     }
   })();
@@ -231,7 +233,8 @@ const buildDayFromAPI = (
   trader: string,
   settings: RuleSettings,
   apiRuleByDate: Record<string, Record<string, RuleCheck>>,
-  apiRuleDefaults: Record<string, RuleCheck>
+  apiRuleDefaults: Record<string, RuleCheck>,
+  tradesCountByDate: Record<string, number> = {}
 ): ChecklistDay => {
   const dayRules = apiRuleByDate[dateISO] || {};
 
@@ -255,7 +258,10 @@ const buildDayFromAPI = (
     };
   });
 
-  const tradesCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
+  // Sử dụng số lượng trades thực tế từ state
+  const tradesCount = tradesCountByDate[dateISO] || 0;
+  
+  console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
 
   return {
     date: dateISO,
@@ -275,7 +281,8 @@ const loadChecklistRange = async (
   endISO: string,
   settings: RuleSettings,
   apiRuleByDate: Record<string, Record<string, RuleCheck>> = {},
-  apiRuleDefaults: Record<string, RuleCheck> = {}
+  apiRuleDefaults: Record<string, RuleCheck> = {},
+  tradesCountByDate: Record<string, number> = {}
 ): Promise<ChecklistDay[]> => {
   await delay(150);
   const days: string[] = [];
@@ -284,7 +291,7 @@ const loadChecklistRange = async (
   for (; d <= end; d = new Date(d.getTime() + 86400000)) {
     days.push(d.toISOString().slice(0, 10));
   }
-  return days.map(iso => buildDayFromAPI(iso, trader, settings, apiRuleByDate, apiRuleDefaults));
+  return days.map(iso => buildDayFromAPI(iso, trader, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate));
 };
 
 // API Functions
@@ -383,6 +390,7 @@ export default function DailyChecklistHistory() {
   const [showToast, setShowToast] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState<boolean>(false);
   const [selectedEntry, setSelectedEntry] = useState<TradeJournalEntry | null>(null);
+  const [tradesCountByDate, setTradesCountByDate] = useState<Record<string, number>>({});
   const [isDown, setIsDown] = useState<boolean>(false);
 
   const printRef = useRef<HTMLDivElement>(null);
@@ -405,13 +413,15 @@ export default function DailyChecklistHistory() {
   }, [list]);
 
   // API Functions with useCallback
-  const fetchApiStatuses = useCallback(async () => {
+  const fetchApiStatuses = useCallback(async (startDate?: string, endDate?: string) => {
     try {
       const base = `/api/v1/trade-rules?account_number=${id}`;
+      const dateFilter = startDate && endDate ? `&date_from=${startDate}&date_to=${endDate}` : '';
+      const limitParam = `&limit=0`;
 
       await getPreTradePlan();
 
-      const notExecRes = await mixGetV1(`${base}&status=not_executed`);
+      const notExecRes = await mixGetV1(`${base}&status=not_executed${dateFilter}${limitParam}`);
       const notExecArr: APIRule[] = (notExecRes?.data ?? []) as APIRule[];
 
       const defaults: Record<string, RuleCheck> = {};
@@ -420,8 +430,24 @@ export default function DailyChecklistHistory() {
         defaults[rc.key] = rc;
       });
 
-      const executedRes = await mixGetV1(`${base}&status_not=not_executed`);
-      const executedArr: APIRule[] = (executedRes?.data ?? []) as APIRule[];
+      // Fetch all pages for executed rules
+      let executedArr: APIRule[] = [];
+      let page = 1;
+      let hasMore = true;
+      
+      while (hasMore) {
+        const executedRes = await mixGetV1(`${base}&status_not=not_executed${dateFilter}&limit=0`);
+        const pageData: APIRule[] = (executedRes?.data ?? []) as APIRule[];
+        executedArr = [...executedArr, ...pageData];
+        
+        hasMore = pageData.length === 100;
+        page++;
+        
+        if (page > 50) {
+          console.warn('Reached maximum page limit (50) for trade rules');
+          break;
+        }
+      }
 
       const toLocalDay = (timestamp?: string) => {
         if (!timestamp) return "";
@@ -430,15 +456,20 @@ export default function DailyChecklistHistory() {
       };
 
       const recordsByDateAndRule: Record<string, Record<string, APIRule[]>> = {};
+      const recordCountByDate: Record<string, number> = {};
+      
       executedArr.forEach((record) => {
         const day = toLocalDay(record.updated_at || record.created_at);
         if (!day) return;
 
+        recordCountByDate[day] = (recordCountByDate[day] || 0) + 1;
+        
         const ruleKey = normalizeApiRuleKey(record.name);
         if (!recordsByDateAndRule[day]) recordsByDateAndRule[day] = {};
         if (!recordsByDateAndRule[day][ruleKey]) recordsByDateAndRule[day][ruleKey] = [];
         recordsByDateAndRule[day][ruleKey].push(record);
       });
+      
 
       const aggregatedByDate: Record<string, Record<string, RuleCheck>> = {};
       Object.entries(recordsByDateAndRule).forEach(([date, rulesForDate]) => {
@@ -450,6 +481,7 @@ export default function DailyChecklistHistory() {
           if (passedCount + failedCount === 0) return;
 
           const finalStatus: ApiRuleStatus = passedCount >= failedCount ? "passed" : "failed";
+          
           const latestRecord = records.sort((a, b) => {
             const timeA = new Date(a.updated_at || a.created_at || "").getTime();
             const timeB = new Date(b.updated_at || b.created_at || "").getTime();
@@ -471,8 +503,10 @@ export default function DailyChecklistHistory() {
         });
       });
 
+      
       setApiRuleDefaults(defaults);
       setApiRuleByDate(aggregatedByDate);
+      setTradesCountByDate(recordCountByDate);
     } catch (err) {
       console.error("fetchApiStatuses error:", err);
     }
@@ -612,7 +646,7 @@ export default function DailyChecklistHistory() {
         return;
       }
 
-      const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
+      const response = await fetch(`https://ftmo-real-api.buso.asia/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -656,11 +690,11 @@ export default function DailyChecklistHistory() {
     try {
       await saveJournalToBackend(accountNumber, e);
       await getPreEntryData();
-      await fetchApiStatuses();
+      await fetchApiStatuses(startISO, endISO);
     } catch (error) {
       console.error('Error saving journal entry:', error);
     }
-  }, [accountNumber, getPreEntryData, fetchApiStatuses]);
+  }, [accountNumber, getPreEntryData, fetchApiStatuses, startISO, endISO]);
 
   const removeJournalEntry = useCallback(async (id: string) => {
     try {
@@ -686,11 +720,11 @@ export default function DailyChecklistHistory() {
 
   // Effects
   useEffect(() => {
-    fetchApiStatuses();
+    fetchApiStatuses(startISO, endISO);
     getPreEntryData();
     getTradeRules();
     fetchPersonalNumbers();
-  }, [fetchApiStatuses, getPreEntryData, getTradeRules, fetchPersonalNumbers]);
+  }, [fetchApiStatuses, getPreEntryData, getTradeRules, fetchPersonalNumbers, startISO, endISO]);
 
   useEffect(() => {
     handleLoadRules();
@@ -698,10 +732,10 @@ export default function DailyChecklistHistory() {
 
   useEffect(() => {
     setLoading(true);
-    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
+    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate)
       .then(setList)
       .finally(() => setLoading(false));
-  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
+  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults, tradesCountByDate]);
 
   // Computed data
   const listWithApiStatus: ChecklistDay[] = useMemo(() => {
@@ -720,8 +754,8 @@ export default function DailyChecklistHistory() {
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
           return { ...r, key: "max_sl_percent", title: `Max SL ${limit}%`, limit: `${limit}%`, pass };
         }
-        if (r.key === "max_daily_dd") {
-          const limit = getLimitNum("max_daily_dd");
+        if (r.key === "max_dd_percent") {
+          const limit = getLimitNum("max_dd_percent");
           const v = parseNum(r.value);
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
           return { ...r, title: `Max Daily DD ${limit}%`, limit: `${limit}%`, pass };
@@ -734,7 +768,7 @@ export default function DailyChecklistHistory() {
         if (!meta?.limit) return ({
           max_risk_percent: 5,
           max_sl_percent: 2,
-          max_daily_dd: 5,
+          max_dd_percent: 5,
         } as any)[key] ?? null;
         if (typeof meta.limit === "string" && meta.limit.endsWith("%")) return Number(meta.limit.slice(0, -1));
         return Number(meta.limit);
@@ -763,7 +797,7 @@ export default function DailyChecklistHistory() {
         };
       });
 
-      const rrKey = "rr_target_declared";
+      const rrKey = "require_rr_declared";
       if (!rules.some(r => r.key === rrKey)) {
         rules.push(apiRuleDefaults[rrKey] ?? {
           key: rrKey,
@@ -789,7 +823,7 @@ export default function DailyChecklistHistory() {
   );
 
   return (
-    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl px-1 space-y-4 overflow-x-hidden max-w-full">
+    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl px-1 space-y-4 max-w-full">
       {/* HEADER */}
       <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
@@ -1046,8 +1080,8 @@ export default function DailyChecklistHistory() {
               value={planForFocus}
               onSave={async (p) => {
                 setPlans((prev) => ({ ...prev, [focusDate]: p }));
-                await fetchApiStatuses();
-                const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
+                await fetchApiStatuses(startISO, endISO);
+                const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate);
                 setList(newList);
               }}
             />
@@ -1390,7 +1424,7 @@ export default function DailyChecklistHistory() {
             </div>
           )}
         </div>
-
+        </div>
         {/* CURRENT DAY */}
         <div className="space-y-3">
           {settings.requireFirstTradeGoal && !planForFocus && (
@@ -1404,10 +1438,11 @@ export default function DailyChecklistHistory() {
               </CardContent>
             </Card>
           )}
-        </div>
-
+          </div>
         {/* OVERVIEW TABLE */}
         {/* Controls */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+
         <div className="rounded-xl border border-gray-200">
           <div className="p-4 sm:p-6 border-b border-gray-200">
             <div className="flex items-center justify-between">
@@ -1624,19 +1659,21 @@ export default function DailyChecklistHistory() {
             </div>
           )}
         </div>
+        </div>
         {/* Overview table (status text thay vì ✓/✗) */}
+
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="font-medium">Overview</div>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="max-w-full overflow-x-auto rounded-lg">
-              <table className="min-w-max w-full text-sm whitespace-nowrap">
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm whitespace-nowrap" style={{ minWidth: '1000px' }}>
                 <thead>
                   <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
-                    <th className="sticky left-0 z-10 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100">
+                    <th className="sticky left-0 z-30 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100 shadow-sm">
                       Date
                     </th>
                     <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
@@ -1660,7 +1697,14 @@ export default function DailyChecklistHistory() {
                     const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
                     const { pct } = calcStatusPassRate(d.rules);
 
-                    const get = (k: string) => d.rules.find((x) => x.key === k);
+                    const get = (k: string) => {
+                      const rule = d.rules.find((x) => x.key === k);
+                      if (k === 'max_sl_tp_change_percent') {
+                        console.log(`Looking for rule ${k} on ${d.date}:`, rule);
+                        console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
+                      }
+                      return rule;
+                    };
 
                     return (
                       <tr
@@ -1668,7 +1712,7 @@ export default function DailyChecklistHistory() {
                         className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
                         onClick={() => setFocusDate(d.date)}
                       >
-                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-10 bg-white !border-r !border-gray-100">
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-20 bg-white !border-r !border-gray-100 shadow-sm">
                           {fmt(new Date(d.date + "T00:00:00Z"))}
                         </td>
                         {/* Trades (mới) */}
@@ -1721,7 +1765,6 @@ export default function DailyChecklistHistory() {
             </div>
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }
