@@ -11,6 +11,7 @@ import Galaxy from './components/Galaxy';
 import { mixPostV1 } from 'services/mixin';
 import { Row, Col, Input, DatePicker, Button, Typography, Card } from "antd";
 import ScrollUnlocker from 'components/FixScroll/ScrollUnlocker';
+import { useTranslation } from 'react-i18next';
 const { Title, Paragraph } = Typography;
 
 const Dashboard: React.FC = () => {
@@ -39,6 +40,7 @@ const Dashboard: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'main' | 'core'>('main')
     const [getBirth, setGetBirth] = useState<string>('11/02/2005')
     const [listData, setListData] = useState<any>()
+    const { t } = useTranslation();
 
     const handleBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let input = e.target.value.replace(/\D/g, '').slice(0, 8);
@@ -181,9 +183,9 @@ const Dashboard: React.FC = () => {
                         <Col xs={24} md={14}>
                             <Card style={{ borderRadius: 6 }}>
                                 <Title level={4} style={{ marginBottom: 16 }}>
-                                    Discover Your Secrets through Numerology
+                                    {t('DYSthroughNum')}
                                 </Title>
-                                <div style={{ marginBottom: 8, fontWeight: 500 }}>Last Name</div>
+                                <div style={{ marginBottom: 8, fontWeight: 500 }}>{t('LastName')}</div>
                                 <Input
                                     placeholder="Last Name"
                                     style={{ marginBottom: 16, height: 40 }}
@@ -191,7 +193,7 @@ const Dashboard: React.FC = () => {
                                     onChange={(e) => setLastName(e.target.value)}
                                 />
 
-                                <div style={{ marginBottom: 8, fontWeight: 500 }}>Date of Birth</div>
+                                <div style={{ marginBottom: 8, fontWeight: 500 }}> {t('DateOfBirth')}</div>
                                 <DatePicker
                                     placeholder="Select Date"
                                     format="DD/MM/YYYY"
@@ -207,7 +209,7 @@ const Dashboard: React.FC = () => {
                                         style={{ height: 44, maxWidth: 250, margin: "0 auto" }}
                                         onClick={handleSubmit}
                                     >
-                                        DECODE MY PERSONAL YEAR
+                                        {t('DecodeMPersonalYear')}
                                     </Button>
                                 </div>
                             </Card>
@@ -216,12 +218,10 @@ const Dashboard: React.FC = () => {
                         {/* Thông tin bên phải */}
                         <Col xs={24} md={10} className="mt-767-16px">
                             <Title level={4} style={{ marginTop: 0 }}>
-                                Numerology – Your Destiny Blueprint
+                                {t('NumberologyTitle')}
                             </Title>
                             <Paragraph style={{ fontSize: 14, color: "#555" }}>
-                                Enter your full name and date of birth to uncover your life roadmap, hidden potential, and
-                                key turning points in this year. This free tool from tracuutuanso.com helps you understand
-                                yourself deeply and make wiser decisions in career, love, and life.
+                                {t('NumberologyDesc')}
                             </Paragraph>
                             <Galaxy />
                         </Col>
@@ -248,7 +248,7 @@ const Dashboard: React.FC = () => {
                             <div
                                 className={`tab ${activeTab === 'main' ? 'active' : ''}`}
                                 onClick={() => handleClickTab('main')}
-                            >My Daily Reading</div>
+                            >{t('MyDailyReadings')}</div>
                             {/* <div
                             className={`tab ${activeTab === 'core' ? 'active' : ''}`}
                             onClick={() => handleClickTab('core')}
