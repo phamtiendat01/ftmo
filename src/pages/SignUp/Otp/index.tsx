@@ -36,6 +36,7 @@ const OTPPage = () => {
                     user_id: uid,
                     otp: otp
                 });
+
                 if (res.status) {
                     message.success('OTP verified successfully!');
                     navigate('/sign-up/step/personal-information');
