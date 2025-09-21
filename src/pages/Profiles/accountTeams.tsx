@@ -2,6 +2,8 @@ import Layout from "Layout";
 import { Activity, DollarSign, TrendingUp, Users, Plus, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { use } from "i18next";
+import { useTranslation } from "react-i18next";
 
 const AccountTeams: React.FC = () => {
     const stats = [
@@ -58,7 +60,7 @@ const AccountTeams: React.FC = () => {
             isLeader: false
         },
     ];
-
+    const {t} = useTranslation();
     const navigate = useNavigate();
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [formData, setFormData] = useState({ teamName: '', description: '' });
@@ -88,13 +90,13 @@ const AccountTeams: React.FC = () => {
                 <nav className="breadcrumb__container mb-3">
                     <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>
                     <ul className="breadcrumb" data-breadcrumb-scroll-container="">
-                        <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
+                        <li className="breadcrumb-item"><a href="/accounts-overview">{t('Trader')}</a></li>
                         <li className="breadcrumb-item ">
                             <a href="/profile">
-                                Profile
+                                {t('Profile')}
                             </a>
                         </li>
-                        <li className="breadcrumb-item active">Personal Information</li>
+                        <li className="breadcrumb-item active">{t('PersonalInformation')}</li>
                     </ul>
                     <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
                 </nav>
@@ -105,49 +107,49 @@ const AccountTeams: React.FC = () => {
                             <div className="section-title__icon">
                                 <i className="fi fi--user fi--themed"></i>
                             </div>
-                            <div className="section-title--main">Profile</div>
+                            <div className="section-title--main">{t("Profile")}</div>
                         </div>
                     </div>
                     <div className="section-header__tabs">
                         <ul className="nav nav-tabs">
                             <li className="nav-item">
                                 <a href="/profile" className="nav-link ">
-                                    <span className="nav-link__label">Personal Information</span>
+                                    <span className="nav-link__label">{t('PersonalInformation')}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
-                                <a href="/profile/account" className="nav-link ">
-                                    <span className="nav-link__label">Account Information</span>
+                                <a href="/profile/account" className="nav-link">
+                                    <span className="nav-link__label">{t('AccountInformation')}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
-                                <a href="/profile/security" className="nav-link">
-                                    <span className="nav-link__label">Security</span>
+                                <a href="/profile/security" className="nav-link ">
+                                    <span className="nav-link__label">{t('Security')}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
                                 <a href="/profile/teams" className="nav-link active">
-                                    <span className="nav-link__label">Teams</span>
+                                    <span className="nav-link__label">{t("Teams")}</span>
                                 </a>
                             </li>
                             <li className="nav-item">
                                 <a href="/profile/affiliate" className="nav-link ">
-                                    <span className="nav-link__label">Affiliate</span>
+                                    <span className="nav-link__label">{t('Affiliates')}</span>
                                 </a>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                    <span className="nav-link__label">LUMIR Identity</span>
+                                    <span className="nav-link__label">{t('LUMIRIdentity')}</span>
                                 </a>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                    <span className="nav-link__label">Email Newsletters</span>
+                                    <span className="nav-link__label">{t('EmailNewsletters')}</span>
                                 </a>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                                    <span className="nav-link__label">LUMIR Points</span>
+                                    <span className="nav-link__label">{t('LUMIRPoints')}</span>
                                 </a>
                             </li>
                         </ul>
@@ -172,7 +174,7 @@ const AccountTeams: React.FC = () => {
 
                 <div className="grid lg:grid-cols-2 grid-cols-1 gap-4 mt-4 w-full">
                     <div className="bg-white p-4 rounded-lg shadow-lg">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Recent Teams</h3>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('RecentTeams')}</h3>
                         {recentTeams.map((team, index) => (
                             <div
                                 key={index}
@@ -185,7 +187,7 @@ const AccountTeams: React.FC = () => {
                                     </div>
                                     <div className="flex flex-col">
                                         <p className="text-sm text-gray-900 m-0">{team.name}</p>
-                                        <p className="text-xs text-gray-500 m-0">{team.members} members</p>
+                                        <p className="text-xs text-gray-500 m-0">{team.members} {t('members')}</p>
                                     </div>
                                 </div>
                                 <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">{team.status}</span>
@@ -193,7 +195,7 @@ const AccountTeams: React.FC = () => {
                         ))}
                     </div>
                     <div className="bg-white p-4 rounded-lg shadow-lg">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Pending Actions</h3>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('PendingActions')}</h3>
                         {pendingActions.map((action, index) => (
                             <div key={index} className="flex items-center justify-between mb-2 p-2 bg-yellow-50 rounded-md transition-all duration-300 hover:!shadow-2xl hover:!-translate-y-2">
                                 <div className="flex items-center gap-3">
@@ -213,24 +215,24 @@ const AccountTeams: React.FC = () => {
                 <div className="mt-6 bg-white rounded-lg shadow-lg">
                     <div className="flex justify-between items-center p-4 border-b border-gray-200">
                         <div>
-                            <h2 className="text-xl font-bold text-gray-900">Teams List</h2>
-                            <p className="text-sm text-gray-500">Manage and track your trading teams</p>
+                            <h2 className="text-xl font-bold text-gray-900">{t('TeamsList')}</h2>
+                            <p className="text-sm text-gray-500">{t('ManageYourTeams')}</p>
                         </div>
                         <button
                             className="bg-[#e9b460] text-white px-4 py-2 rounded-md hover:opacity-[0.85] transition duration-300 flex items-center gap-2"
                             onClick={handleCreateClick}
                         >
                             <Plus size={16} />
-                            Create New Team
+                            {t('CreateNewTeam')}
                         </button>
                     </div>
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Team Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Members</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created Date</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('TeamName')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('Members')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t('CreatedDate')}</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
@@ -267,7 +269,7 @@ const AccountTeams: React.FC = () => {
                         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                             <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl">
                                 <div className="flex justify-between items-center mb-4">
-                                    <h3 className="text-lg font-semibold text-gray-900">Create New Team</h3>
+                                    <h3 className="text-lg font-semibold text-gray-900">{t('CreateNewTeam')}</h3>
                                     <button
                                         className="text-gray-500 hover:text-gray-700"
                                         onClick={handleCloseDialog}
@@ -277,7 +279,7 @@ const AccountTeams: React.FC = () => {
                                 </div>
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Team Name</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('TeamName')}</label>
                                         <input
                                             type="text"
                                             name="teamName"
@@ -288,7 +290,7 @@ const AccountTeams: React.FC = () => {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Team Description</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('TeamDescription')}</label>
                                         <textarea
                                             name="description"
                                             value={formData.description}
@@ -305,8 +307,8 @@ const AccountTeams: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="flex flex-col">
-                                        <span className="text-sm text-black font-medium">Team Leader Information</span>
-                                        <span className="text-sm text-[#1d4edf] font-normal">You will be the team leader and can invite other members to join the team</span>
+                                        <span className="text-sm text-black font-medium">{t('TeamLeaderInformation')}</span>
+                                        <span className="text-sm text-[#1d4edf] font-normal">{t('TeamLeaderDesc')}</span>
                                     </div>
                                 </div>
                                 <div className="mt-6 flex justify-between w-full">
@@ -314,13 +316,13 @@ const AccountTeams: React.FC = () => {
                                         className="flex w-[49%] justify-center px-4 py-2 text-gray-600 hover:text-gray-900 border-1 border-gray-300 !rounded-md"
                                         onClick={handleCloseDialog}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </button>
                                     <button
                                         className="flex w-[49%] justify-center px-4 py-2 text-white hover:text-gray-900 border-1 border-gray-300 !rounded-md bg-[#9ca3af]"
                                         onClick={handleCloseDialog}
                                     >
-                                        Create Team
+                                        {t('CreateTeam')}
                                     </button>
                                 </div>
                             </div>

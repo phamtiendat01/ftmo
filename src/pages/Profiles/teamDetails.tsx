@@ -1,8 +1,10 @@
 import Layout from "Layout";
 import { CircleX, Eye, Mail, Send, Share2, Users } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const TeamDetails: React.FC = () => {
+    const {t} = useTranslation();
     const stats = [
         { title: 'Total Members', value: 3, icon: <Users color="#2563eb" />, textColor: '#2563eb' },
         { title: 'Pending Invites', value: 1, icon: <Mail color="#ca8a04" />, textColor: '#ca8a04' },
@@ -94,19 +96,19 @@ const TeamDetails: React.FC = () => {
                                 className={`pb-1 ${activeTab === 'Members' ? '!text-[#e9b460] border-b-2 border-[#e9b460]' : 'text-gray-600 hover:text-gray-900'}`}
                                 onClick={() => handleTabClick('Members')}
                             >
-                                Members (3)
+                                {t('Members')} (3)
                             </button>
                             <button
                                 className={`pb-1 ${activeTab === 'Invitations' ? '!text-[#e9b460] border-b-2 border-[#e9b460]' : 'text-gray-600 hover:text-gray-900'}`}
                                 onClick={() => handleTabClick('Invitations')}
                             >
-                                Invitations (1)
+                                {t("Invitations")} (1)
                             </button>
                             <button
                                 className={`pb-1 ${activeTab === 'Trading Accounts' ? '!text-[#e9b460] border-b-2 border-[#e9b460]' : 'text-gray-600 hover:text-gray-900'}`}
                                 onClick={() => handleTabClick('Trading Accounts')}
                             >
-                                Trading Accounts (2)
+                                {t('TradingAccounts')} (2)
                             </button>
                         </div>
 
@@ -115,11 +117,11 @@ const TeamDetails: React.FC = () => {
                     {activeTab === 'Members' && (
                         <>
                             <div className="flex justify-between mb-2">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Team Members</h3><button
+                                <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('TeamMembers')}</h3><button
                                     className="bg-[#e9b460] text-white px-4 py-2 rounded-md hover:[opacity:0.85] transition duration-300"
                                     onClick={() => alert('Invite Member functionality to be implemented')}
                                 >
-                                    + Invite Member
+                                    + {t('InviteMember')}
                                 </button>
                             </div>
                             {teamMembers.map((member, index) => (
@@ -150,13 +152,13 @@ const TeamDetails: React.FC = () => {
                     {activeTab === 'Invitations' && (
                         <>
                             <div className="flex justify-between mb-2 items-center">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Pending Invitations</h3>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('PendingInvitations')}</h3>
                                 <button
                                     className="bg-[#e9b460] text-white px-4 py-2 rounded-md hover:[opacity:0.85] transition duration-300 flex gap-2"
                                     onClick={() => alert('Invite Member functionality to be implemented')}
                                 >
                                     <Send />
-                                    Send invitation
+                                    {t('Sendinvitation')}
                                 </button>
                             </div>
                             {invitations.map((invitation, index) => (
@@ -171,9 +173,9 @@ const TeamDetails: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="flex items-center space-x-2 gap-3">
-                                        <span className="px-2 py-1 bg-yellow-100 text-yellow-600 text-sm rounded-full">pending</span>
-                                        <button className="text-white bg-[#16a34a] px-3 py-1 !rounded-sm !text-sm transition-all duration-300 hover:!-translate-y-0.5">Accept</button>
-                                        <button className="text-white bg-red-600 px-3 py-1 !rounded-sm !text-sm transition-all duration-300 hover:!-translate-y-0.5">Reject</button>
+                                        <span className="px-2 py-1 bg-yellow-100 text-yellow-600 text-sm rounded-full">{t('pending')}</span>
+                                        <button className="text-white bg-[#16a34a] px-3 py-1 !rounded-sm !text-sm transition-all duration-300 hover:!-translate-y-0.5">{t("Accept")}</button>
+                                        <button className="text-white bg-red-600 px-3 py-1 !rounded-sm !text-sm transition-all duration-300 hover:!-translate-y-0.5">{t("Reject")}</button>
                                     </div>
                                 </div>
                             ))}
@@ -183,12 +185,12 @@ const TeamDetails: React.FC = () => {
                     {activeTab === 'Trading Accounts' && (
                         <>
                             <div className="flex justify-between mb-2 items-center">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Trading Accounts</h3>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-3">{t('TradingAccounts')}</h3>
                                 <button
                                     className="bg-[#e9b460] text-white px-4 py-2 rounded-md hover:[opacity:0.85] transition duration-300"
                                     onClick={handleShareClick}
                                 >
-                                    + Share Account
+                                    + {t('ShareAccount')}
                                 </button>
                             </div>
                             <div className="grid lg:grid-cols-2 grid-cols-1 gap-4">
@@ -203,7 +205,7 @@ const TeamDetails: React.FC = () => {
                                         </div>
                                         <p className="text-sm font-normal text-gray-600 mb-2">{account.platform}</p>
                                         <div className="flex items-center justify-between mb-2 relative">
-                                            <span className="text-xs text-gray-500 font-normal">Balance:</span>
+                                            <span className="text-xs text-gray-500 font-normal">{t('Balance')}:</span>
                                             <div className="flex items-center space-x-1 gap-1 ">
                                                 <span className="text-xs text-gray-500 ">{account.balance}</span>
                                                 {account.eyeIcon && (
@@ -213,11 +215,11 @@ const TeamDetails: React.FC = () => {
                                             </div>
                                         </div>
                                         <div className="flex items-center justify-between mt-4 mb-1">
-                                            <span className="text-xs text-gray-500 font-normal">Shared by:</span>
+                                            <span className="text-xs text-gray-500 font-normal">{t('Sharedby')}:</span>
                                             <span className="text-xs text-gray-500 font-normal">{account.sharedBy}</span>
                                         </div>
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs text-gray-500 font-normal">Date:</span>
+                                            <span className="text-xs text-gray-500 font-normal">{t("Date")}:</span>
                                             <span className="text-xs text-gray-500 font-normal">{account.date}</span>
                                         </div>
                                     </div>
@@ -229,7 +231,7 @@ const TeamDetails: React.FC = () => {
                 {isShareDialogOpen && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                         <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
-                            <div className="flex justify-between items-center mb-4"><h3 className="text-lg font-semibold text-gray-900">Share Account</h3>
+                            <div className="flex justify-between items-center mb-4"><h3 className="text-lg font-semibold text-gray-900">{t('ShareAccount')}</h3>
                                 <button
                                     className="text-gray-500 hover:text-gray-700"
                                     onClick={handleCloseDialog}
@@ -239,7 +241,7 @@ const TeamDetails: React.FC = () => {
                             </div>
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-normal text-gray-700 mb-1">Account Name *</label>
+                                    <label className="block text-sm font-normal text-gray-700 mb-1">{t('AccountName')} *</label>
                                     <input
                                         type="text"
                                         name="text"
@@ -250,21 +252,21 @@ const TeamDetails: React.FC = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-normal text-gray-700 mb-1">Platform *</label>
+                                    <label className="block text-sm font-normal text-gray-700 mb-1">{t("Platform")} *</label>
                                     <select
                                         name="accountName"
                                         value={formData.platform}
                                         onChange={handleInputChange}
                                         className="w-full p-2 border border-gray-300 rounded-md text-sm font-normal"
                                     >
-                                        <option value="" disabled>Select phatform...</option>
+                                        <option value="" disabled>{t('Selectphatform')}...</option>
                                         <option key={formData.platform} value={formData.platform}>
                                             {formData.platform}
                                         </option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-normal text-gray-700 mb-1">Account Type *</label>
+                                    <label className="block text-sm font-normal text-gray-700 mb-1">{t('AccountType')} *</label>
                                     <select
                                         name="accountName"
                                         value={formData.account_type}
@@ -276,7 +278,7 @@ const TeamDetails: React.FC = () => {
                                 </div>
                                 <div className="flex justify-between">
                                     <div>
-                                        <label className="block text-sm font-normal text-gray-700 mb-1">Balance *</label>
+                                        <label className="block text-sm font-normal text-gray-700 mb-1">{t('Balance')} *</label>
                                         <input
                                             type="text"
                                             name="text"
@@ -287,7 +289,7 @@ const TeamDetails: React.FC = () => {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-normal text-gray-700 mb-1">Currency</label>
+                                        <label className="block text-sm font-normal text-gray-700 mb-1">{t("Currency")}</label>
                                         <select
                                             name="role"
                                             value={formData.currency}
@@ -304,13 +306,13 @@ const TeamDetails: React.FC = () => {
                                     className="flex w-[49%] justify-center px-4 py-2 text-gray-600 hover:text-gray-900 border-1 border-gray-300 !rounded-md"
                                     onClick={handleCloseDialog}
                                 >
-                                    Cancel
+                                    {t('Cancel')}
                                 </button>
                                 <button
                                     className="flex w-[49%] justify-center px-4 py-2 text-white hover:text-gray-900 border-1 border-gray-300 !rounded-md bg-[#9ca3af]"
                                     onClick={handleCloseDialog}
                                 >
-                                    Share Account
+                                    {t('ShareAccount')}
                                 </button>
                             </div>
                         </div>

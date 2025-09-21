@@ -39,6 +39,7 @@ import TeamDetails from 'pages/Profiles/teamDetails';
 import ChatWidget from 'components/ChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 import OTPPage from 'pages/SignUp/Otp';
+import Academy from 'pages/Academy';
 
 declare global {
   interface Window {
@@ -117,6 +118,7 @@ const App: React.FC = () => {
             <Route path='/forget-password' element={<ForgetPassword />} />
             <Route path='/reset-password' element={<NewPassword />} />
             <Route path='/verify-otp' element={<OTPPage />} />
+            <Route path='/academy' element={<Academy />} />
 
             <Route path='/profile' element={<Profiles />} />
             <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />

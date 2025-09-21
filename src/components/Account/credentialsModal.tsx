@@ -366,7 +366,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                             </defs>
                                         </svg>
                                     </span>
-                                    <a className="text-body-small text-content-primary" href="https://mt5demo.ftmo.com/" target="_blank" rel="noopener noreferrer">Open Web</a>
+                                    <a className="text-body-small text-content-primary" href="https://lumir.finance" target="_blank" rel="noopener noreferrer">Open Web</a>
                                 </div>
                             </div>
                         </div>

@@ -78,7 +78,7 @@ const Dashboard: React.FC = () => {
                   <div className="text-body-medium text-content-tertiary mt-[4px]">
                     <div>
                       You currently have an active Free Trial (Login: 1510971109). To start a new one, please end your current trial first.
-                      <div className="_link_1iyjb_7" data-sentry-component="LimitedHTML" data-sentry-source-file="LimitedHTML.tsx">Learn more about managing Free Trial settings <a href="https://ftmo.com/en/ftmo-free-trial/">here</a>.</div>
+                      <div className="_link_1iyjb_7" data-sentry-component="LimitedHTML" data-sentry-source-file="LimitedHTML.tsx">Learn more about managing Free Trial settings <a href="https://lumir.finance">here</a>.</div>
                     </div>
                   </div>
                 </div>

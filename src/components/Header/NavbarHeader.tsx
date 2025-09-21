@@ -22,6 +22,17 @@ const NavbarHeader: React.FC = () => {
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
+    const [avatar, setAvatar] = useState('')
+
+    useEffect(() => {
+        const userData = localStorage.getItem('user');
+
+        if (userData) {
+            const user = JSON.parse(userData);
+
+            setAvatar(user.avatar_url)
+        }
+    }, [])
     const toggleActions = () => {
         setShowActions((prev) => !prev);
     };
@@ -160,7 +171,7 @@ const NavbarHeader: React.FC = () => {
                     >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
-                    <a href="/accounts-overview" className="absolute top-[-15px] left-[25px] !max-md:hidden w-38 h-12 md:w-48 md:h-22">
+                    <a href="/accounts-overview" className="logo-image-head">
                         {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
                         <img src="/images/logo2.png" className="max-md:hidden" alt="logo" />
                     </a>
@@ -171,8 +182,8 @@ const NavbarHeader: React.FC = () => {
                             onClick={toggleActions}
                         >{username}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
-                            <img src="" alt="" className="avatar__img d-none" />
-                            <div className="avatar__badge">{avatarLetter}</div>
+                            <img src={avatar} alt="" className="avatar__img" />
+                            {/* <div className="avatar__badge">{avatarLetter}</div> */}
                         </div>
                         <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
                             <div

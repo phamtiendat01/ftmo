@@ -15,10 +15,19 @@ const DetailStar = () => {
       )
 
       if (res.status) {
-        setData({
-          title: res.data.items[0].title ?? "",
-          content: res.data.items[0].description ?? ""
-        })
+        const userData = localStorage.getItem('user');
+
+        if (userData) {
+          const user = JSON.parse(userData);
+
+          const handledTitle = user.language === 'en' ? JSON.parse(res.data.items[0].title).en : JSON.parse(res.data.items[0].title).vi
+          const handledContent = user.language === 'en' ? JSON.parse(res.data.items[0].description).en : JSON.parse(res.data.items[0].description).vi
+
+          setData({
+            title: handledTitle,
+            content: handledContent
+          })
+        }
       }
     } catch (err) {
       console.error("Lỗi khi lấy dữ liệu:", err)
@@ -27,7 +36,6 @@ const DetailStar = () => {
 
   useEffect(() => {
     getData()
-    console.log(data)
   }, [slug, id])
 
   return (

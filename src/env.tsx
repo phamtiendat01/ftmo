@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 export const API_URL = 'https://ftmo-real-api.buso.asia'
+=======
+export const API_URL = 'https://ftmo-api-dev.buso.asia'
+// export const API_URL = 'https://ftmo-real-api.buso.asia'
+>>>>>>> 3b5f015c04ee07aee2b0acfa16547a876ca465fd
 export const API_URL_3 = 'https://78534d12e343.ngrok-free.app';
 
 export const DOMAIN_API = 'beq.busodevelopers.com'
