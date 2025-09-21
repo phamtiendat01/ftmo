@@ -45,8 +45,7 @@ const Sidebar: React.FC = () => {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     const res = await mixPostV1(`/api/v1/be/user/${user.id}`, { language: lng, _method: 'PUT' });
     if (res.status) {
-      user.language = lng;
-      localStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('user', JSON.stringify(res.data));
       window.location.reload();
     }
   }
