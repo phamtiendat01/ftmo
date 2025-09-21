@@ -89,7 +89,7 @@ const Dashboard: React.FC = () => {
       if (userData) {
         const user = JSON.parse(userData);
 
-        setAvatarPreview(user.avatar)
+        setAvatarPreview(user.avatar_url)
       }
   }, [])
 
