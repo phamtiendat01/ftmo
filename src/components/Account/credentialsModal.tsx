@@ -1,6 +1,7 @@
 import { ConfigProvider, Select } from "antd";
 import { userData } from "pages/Dashboard/AccountsOverview";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { mixGetV2 } from "services/mixin";
 
 const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
@@ -14,6 +15,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
         setShowPassworldChanger(true);
         setTypeSelected(type);
     }
+    const { t } = useTranslation();
     async function onBack() {
         setShowPassworldChanger(false);
     }
@@ -82,7 +84,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                 style={{ pointerEvents: 'auto' }}
             >
                 <div className="flex items-baseline justify-between px-4 pt-3">
-                    <h2 id="radix-«rb»" className="m-0 break-words text-headings-h5 text-content-primary">Login Credentials</h2>
+                    <h2 id="radix-«rb»" className="m-0 break-words text-headings-h5 text-content-primary">{t('LoginCredentials')}</h2>
                     <div className="flex-grow"></div>
                     <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                         <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary" onClick={() => setIsShowModalCredentials(false)}>
@@ -116,7 +118,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">{userInfo.accountId}</span></div>
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
-                                    <span className="text-labels-small text-content-tertiary">Copy</span>
+                                    <span className="text-labels-small text-content-tertiary">{t('Copy')}</span>
                                     {userInfo && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard(userInfo.accountId)}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -139,7 +141,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                 </div>
                             </div>
                             <div className="md:flex inline items-center text-body-small text-content-tertiary md:text-body-large">
-                                Master password:
+                                {t('Masterpassword')}:
                                 <span className="relative ml-1">
                                     <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -196,7 +198,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             </div>
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
-                                    <span className="text-labels-small text-content-tertiary">Copy</span>
+                                    <span className="text-labels-small text-content-tertiary">{t('Copy')}</span>
                                     {userInfo && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard(userInfo.masterPassword)}>
                                         <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -218,7 +220,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                     </div>}
                                 </div>
                                 <div className="flex items-baseline justify-end gap-[8px]">
-                                    <span className="text-labels-small text-content-tertiary">Change</span>
+                                    <span className="text-labels-small text-content-tertiary">{t('change')}</span>
                                     <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => handleShowModalChangePassword('master')}>
                                         <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -241,7 +243,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                 </div>
                             </div>
                             <div className="md:flex inline items-center text-body-small text-content-tertiary md:text-body-large">
-                                Read-only password:
+                                {t('Read-onlypassword')}:
                                 <span className="relative ml-1">
                                     <span data-state="closed" data-sentry-element="HoverCard.Trigger" data-sentry-source-file="Tooltip.tsx">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -266,7 +268,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">{userInfo.readOnlyPassword}</span></div>
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
-                                    <span className="text-labels-small text-content-tertiary">Copy</span>
+                                    <span className="text-labels-small text-content-tertiary">{t('Copy')}</span>
                                     {userInfo && <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard(userInfo.readOnlyPassword)}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -288,7 +290,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                                     </div>}
                                 </div>
                                 <div className="flex items-baseline justify-end gap-[8px]">
-                                    <span className="text-labels-small text-content-tertiary">Change</span>
+                                    <span className="text-labels-small text-content-tertiary">{t('change')}</span>
                                     <div
                                         className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary"
                                         onClick={() => handleShowModalChangePassword('read-only')}
@@ -317,7 +319,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
                             <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">LUMIR-Demo</span></div>
                             <div className="grid min-h-[68px] items-center gap-1">
                                 <div className="flex items-center justify-end gap-[8px]">
-                                    <span className="text-labels-small text-content-tertiary">Copy</span>
+                                    <span className="text-labels-small text-content-tertiary">{t('Copy')}</span>
                                     <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => copyToClipboard('LUMIR-Demo')}>
                                         <button type="button" aria-label="copy-password" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -501,6 +503,7 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
 export default CredentialsModal;
 
 const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string, type: 'read-only' | 'master', onBack: () => void, onSave: (value: string) => void }) => {
+    const { t } = useTranslation();
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     return (
@@ -514,7 +517,7 @@ const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string
             style={{ pointerEvents: 'auto' }}
         >
             <div className="flex items-baseline justify-between px-4 pt-3">
-                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">{type.charAt(0).toUpperCase() + type.slice(1)}  password change</h2>
+                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">{type.charAt(0).toUpperCase() + type.slice(1)}  {t('passwordchange')}</h2>
                 <div className="flex-grow"></div>
                 <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                     <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary"
@@ -544,7 +547,7 @@ const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string
                 </span>
                 <div className="grid gap-2">
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{type.charAt(0).toUpperCase() + type.slice(1)}  password</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{type.charAt(0).toUpperCase() + type.slice(1)}  {t('Passwords')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="password"
@@ -557,7 +560,7 @@ const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string
                         </div>
                     </div>
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Verify password</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('Verifypassword')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="password"
@@ -574,8 +577,8 @@ const PassWordChange = ({ accountId, type, onBack, onSave }: { accountId: string
             <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex flex-col items-stretch justify-end gap-2 pb-4 pt-3 sm:flex-row">
                 <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onBack()}>Back</button>
-                    <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onSave(password)}>Save</button>
+                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onBack()}>{t("Back")}</button>
+                    <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onSave(password)}>{t("Save")}</button>
                 </div>
             </div>
         </form>
@@ -593,6 +596,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
     const [balanceSize, setBalanceSize] = useState('');
     const [platform, setPlatform] = useState('');
     const [broker, setBroker] = useState('');
+    const { t } = useTranslation();
     const [eror, setError] = useState([
         { field: 'accountId', message: '', error: false },
         { field: 'nickname', message: '', error: false },
@@ -668,7 +672,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
             style={{ pointerEvents: 'auto' }}
         >
             <div className="flex items-baseline justify-between px-4 pt-3">
-                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">New Account</h2>
+                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">{t('NewAccount')}</h2>
                 <div className="flex-grow"></div>
                 <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                     <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary" onClick={() => onClose()}>
@@ -682,7 +686,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex-basis-0 flex h-min min-h-0 flex-shrink flex-grow flex-col overflow-auto pb-4 pt-3">
                 <div className="grid gap-2">
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Number</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('AccountNumber')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="text"
@@ -702,7 +706,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                         }
                     </div>
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">NickName</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('NickName')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="text"
@@ -753,7 +757,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                         }
                     </div> */}
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Platform</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('Platform')}</span></div>
                         <ConfigProvider
                             theme={{
                                 components: {
@@ -846,6 +850,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
     onSave: (value: { accountId: string, nickName: string, balanceSize: number, platform: string, broker: string }) => void,
     account: { accountId: string, nickName: string, balanceSize: number, platform: string, broker: string }
 }) => {
+    const { t } = useTranslation();
     const [nickname, setNickname] = useState(account.nickName || '');
     const [accountId, setAccountId] = useState(account.accountId || '');
     const [balanceSize, setBalanceSize] = useState(account.balanceSize.toString() || '');
@@ -923,7 +928,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex-basis-0 flex h-min min-h-0 flex-shrink flex-grow flex-col overflow-auto pb-4 pt-3">
                 <div className="grid gap-2">
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Account Number</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('AccountNumber')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="text"
@@ -945,7 +950,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                         }
                     </div>
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">NickName</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('NickName')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
                                 type="text"
@@ -996,7 +1001,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                         }
                     </div> */}
                     <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Platform</span></div>
+                        <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('Platform')}</span></div>
                         <ConfigProvider
                             theme={{
                                 components: {
@@ -1076,7 +1081,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
                                 });
                             }
                         });
-                    }}>Save</button>
+                    }}>{t('Save')}</button>
                 </div>
             </div>
         </div>

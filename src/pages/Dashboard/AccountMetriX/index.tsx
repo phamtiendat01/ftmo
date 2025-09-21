@@ -16,6 +16,7 @@ import dayjs from 'dayjs';
 import { BaselineChartHandle } from '../AccountMetriXFree/HightChart';
 import { API_URL } from 'env';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 
 const { RangePicker } = DatePicker;
 interface dailySummaryProps {
@@ -93,6 +94,7 @@ const options: SelectProps['options'] = [];
 
 const AccountMetriX: React.FC = () => {
   const { tradePlatform, id } = useParams()
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const shareId = searchParams.get("shareId");
 
@@ -411,12 +413,12 @@ const AccountMetriX: React.FC = () => {
         <nav className="breadcrumb__container mb-3">
           <div className="breadcrumb__gradient breadcrumb__gradient--left" data-gradient="left" style={{ display: 'none' }}></div>
           <ul className="breadcrumb" data-breadcrumb-scroll-container="">
-            <li className="breadcrumb-item"><a href="/accounts-overview">Trader</a></li>
+            <li className="breadcrumb-item"><a href="/accounts-overview">{t('Trader')}</a></li>
             <li className="breadcrumb-item">
-              <a href="/accounts-overview"> Accounts Overview </a>
+              <a href="/accounts-overview"> {t('AccOverview')} </a>
             </li>
             <li className="breadcrumb-item active">
-              Account MetriX {id}
+              {t('AccMetriX')} {id}
             </li>
           </ul>
           <div className="breadcrumb__gradient breadcrumb__gradient--right" data-gradient="right" style={{ display: 'none' }}></div>
@@ -425,12 +427,12 @@ const AccountMetriX: React.FC = () => {
         <div className="portlet portlet--section-header justify-between">
           <div className="inline-flex align-items-center gap-4">
             <i className="fi fi--line-chart fi--themed"></i>
-            <h5 className="mb-0">Account MetriX {id}</h5>
+            <h5 className="mb-0">{t('AccMetriX')} {id}</h5>
           </div>
 
           <div className="inline-flex items-center gap-2 w-[40%] float-end">
             <p className="text-labels-small text-content-secondary m-0">
-              Time Fillter:
+              {t('Time_filter')}:
             </p>
             <DatePicker
               placeholder='Start date'
@@ -461,19 +463,19 @@ const AccountMetriX: React.FC = () => {
         <div className="actions-bar">
           <a className="actions-bar__link" href="#" onClick={() => setIsShowModalCredentials(true)}>
             <i className="fi fi--credentials fi--themed actions-bar__icon"></i>
-            <span className="actions-bar__label"> Credentials </span>
+            <span className="actions-bar__label"> {t('credentials')} </span>
           </a>
 
           <a className="actions-bar__link" href="#" onClick={() => setOpen(true)}>
             <i className="fi fi--contact actions-bar__icon"></i>
             <span className="actions-bar__label">
-              Contact us
+              {t('contractUs')}
             </span>
           </a>
 
           <button className="actions-bar__link metrix-refresh-button" onClick={refreshData}>
             <i className="fi fi--refresh actions-bar__icon"></i>
-            <span className="actions-bar__label"> Refresh </span>
+            <span className="actions-bar__label"> {t('refresh')} </span>
           </button>
 
           <a id="btnOpenShareModal" className="btn_open_share_modal actions-bar__link" href="#"
@@ -495,18 +497,18 @@ const AccountMetriX: React.FC = () => {
               style={{ backgroundColor: 'transparent' }}
               className="live-metrix-chart-animation actions-bar__icon"
             />
-            <span className="actions-bar__label">Live MetriX</span>
+            <span className="actions-bar__label">{t('LiveMitrix')}</span>
           </a>
 
           <Link className="actions-bar__link" to='/'>
             <i className="fi fi--dashed-x-square actions-bar__icon"></i>
-            <span className="actions-bar__label"> Close account </span>
+            <span className="actions-bar__label"> {t('Close')} {t('account')} </span>
           </Link>
         </div>
 
         <div className="row">
           <div id="current-results" className="col-12 col-xl-8">
-            <h6>Current Results</h6>
+            <h6>{t("currentResults")}</h6>
             <div className="portlet portlet--no-gutter" style={{ height: 'calc(100% - 60px)' }}>
               <div className="portlet__body p-4" style={{ position: 'relative' }}>
                 {/* <ChartLine /> */}
@@ -520,26 +522,26 @@ const AccountMetriX: React.FC = () => {
           </div>
 
           <div className="col-lg-12 col-xl-4 d-flex align-items-stretch flex-column">
-            <h6 id="metrix-summary-heading">Account {id}</h6>
+            <h6 id="metrix-summary-heading">{t('Account')} {id}</h6>
             <div className="portlet portlet--no-gutter pb-0 pt-0 w-100">
               <div className="portlet__body pt-0 h-100">
                 <table className="ftmo-table w-100 table--stretched metrix__table-account">
                   <tbody>
                     <tr>
-                      <td>Status</td>
+                      <td>{t('Status')}</td>
                       <td className="text-end">
-                        Active
+                        {t('Active')}
                       </td>
                     </tr>
                     <tr>
-                      <td>Start</td>
+                      <td>{t('Start')}</td>
                       <td className="text-end">
 
                         {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
                         <Tooltip
                           title={
                             <span>
-                              In your timezone:<br />
+                              {t('Inyourtimezone')}:<br />
                               GMT {dayjs().format('Z')}<br />
                               {listData?.start_time
                                 ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
@@ -565,27 +567,27 @@ const AccountMetriX: React.FC = () => {
 
 
                     <tr>
-                      <td>Account Size</td>
+                      <td>{t('AccountSize')}</td>
                       <td className="text-end text-nowrap">
                         ${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                       </td>
                     </tr>
                     <tr>
-                      <td>Account Type</td>
+                      <td>{t('AccountType')}</td>
                       <td className="text-end">
                         LUMIR
                       </td>
                     </tr>
 
                     <tr>
-                      <td>Platform ({tradePlatform?.toLocaleUpperCase() || 'N/A'})</td>
+                      <td>{t('Platform')} ({tradePlatform?.toLocaleUpperCase() || 'N/A'})</td>
                       <td className="text-end platform">
-                        <a href="#platformsModal" className="choose-platform" role="button" data-bs-toggle="modal" data-bs-target="#platformsModal"> Download </a>
+                        <a href="#platformsModal" className="choose-platform" role="button" data-bs-toggle="modal" data-bs-target="#platformsModal"> {t('Download')} </a>
                       </td>
                     </tr>
 
                     <tr>
-                      <td>Last updated</td>
+                      <td>{t('LastUpdated')}</td>
                       {listData2 &&
                         <td className="text-end !pl-0">
                           {listData2.time
@@ -594,7 +596,7 @@ const AccountMetriX: React.FC = () => {
                           <Tooltip
                             title={
                               <span>
-                                In your timezone:<br />
+                                {t('Inyourtimezone')}:<br />
                                 GMT {dayjs().format('Z')}<br />
                                 {listData2.time
                                   ? dayjs(listData2.time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
@@ -631,10 +633,10 @@ const AccountMetriX: React.FC = () => {
             <div className="col-12" id="consistency_heading">
               <h6>
                 <a href="#" target="_blank" rel="noreferrer">
-                  <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="This value calculates the consistency of your trading based on the result of each trading day. A high value indicates more consistent trading.">
-                    Consistency Score
+                  <span data-bs-toggle="tooltip" data-bs-placement="right" >
+                    {t('consistency_score')}
                     <Tooltip
-                      title={<span>This value calculates the consistency of your trading based on the result of each trading day. A high value indicates more consistent trading.</span>}
+                      title={<span>{t('consistency_score_tooltip')}</span>}
                       placement="top"
                       overlayInnerStyle={{ whiteSpace: 'pre-line' }}
                     >
@@ -674,7 +676,7 @@ const AccountMetriX: React.FC = () => {
         <div className="my-4">
           <div className="row">
             <div className="col-12" id="objectives_heading">
-              <h6>Objectives</h6>
+              <h6>{t('objectives')}</h6>
             </div>
           </div>
           <div className="trading-objectives portlet portlet--no-gutter py-0 w-100">
@@ -683,10 +685,10 @@ const AccountMetriX: React.FC = () => {
                 <thead>
                   <tr>
                     <td className="text--semi-bold">
-                      Trading Objectives
+                      {t('trading_objectives')}
                     </td>
                     <td className="text--semi-bold">
-                      <span> Results </span>
+                      <span> {t('Results')} </span>
                     </td>
                   </tr>
                 </thead>
@@ -697,7 +699,7 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives ? '-' : '+'}</span>
                       </strong>
                       <Tooltip title="Info" >
-                        <span>Trading Days </span>
+                        <span>{t('trading_days')} </span>
                       </Tooltip>
                     </td>
                     <td>
@@ -709,7 +711,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives && (
                     <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>This value represents the number of your active trading days as measured in the CE(S)T timezone. <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('trading_days_tooltip')} <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">{t('readmore')}</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -729,7 +731,7 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
                       <Tooltip title="Info" >
-                        <span> Max Daily Loss  </span>
+                        <span> {t('max_daily_loss')}  </span>
                       </Tooltip>
                     </td>
                     <td>
@@ -740,7 +742,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives1 && (
                     <tr >
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>This value represents the number of your active trading days as measured in the CE(S)T timezone. <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('max_loss_tooltip')} <a href="https://www.ftmo.com/en/welcome/#minimum-trading-days" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -761,7 +763,7 @@ const AccountMetriX: React.FC = () => {
                       </strong>
 
                       <Tooltip title="Info" >
-                        <span> Max Loss </span>
+                        <span> {t('max_loss')} </span>
                       </Tooltip>
                     </td>
                     {listData && <td>
@@ -774,7 +776,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives2 && (
                     <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>This value represents the lowest recorded equity of your account from the time it is traded. <a href="https://www.ftmo.com/en/welcome/#maximum-loss" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('max_loss_tooltip')} <a href="https://www.ftmo.com/en/welcome/#maximum-loss" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -796,7 +798,7 @@ const AccountMetriX: React.FC = () => {
                       </strong>
 
                       <Tooltip title="Info" >
-                        <span> Profit </span>
+                        <span> {t('profit')} </span>
                       </Tooltip>
                     </td>
                     {
@@ -808,7 +810,7 @@ const AccountMetriX: React.FC = () => {
                   {isShowObjectives3 && (
                     <tr>
                       <td colSpan={3} style={{ textAlign: 'center' }}>
-                        <p>This value represents your profit in equity. <a href="https://www.ftmo.com/en/welcome/#profit-target" target="_blank" rel="noreferrer">Read more</a></p>
+                        <p>{t('profit_tooltip')} <a href="https://www.ftmo.com/en/welcome/#profit-target" target="_blank" rel="noreferrer">Read more</a></p>
                         <div className="embed-responsive embed-responsive-16by9" style={{ display: 'flex', justifyContent: 'center' }}>
                           <iframe
                             className="embed-responsive-item"
@@ -830,22 +832,22 @@ const AccountMetriX: React.FC = () => {
 
         <div id="metrix-tools" className="row my-4">
           <div className="col-6 col-md-3 mt-2 mt-md-auto">
-            <a href="#trading_journal" className="btn btn--fluid btn--metrix"> Trading Journal </a>
+            <a href="#trading_journal" className="btn btn--fluid btn--metrix"> {t('TradingJournal')} </a>
           </div>
           <div className="col-6 col-md-3 mt-2 mt-md-auto">
             <Tooltip title="To utilize our Mentor App, it is necessary to have an active LUMIR Challenge, Verification, or an LUMIR Account.">
               <span data-bs-toggle="tooltip" data-bs-placement="right" >
                 <a className="btn btn--fluid btn--metrix disabled">
-                  <span> Mentor App <i className="bi bi-info-circle ms-2"></i> </span>
+                  <span> {t('MentorApp')} <i className="bi bi-info-circle ms-2"></i> </span>
                 </a>
               </span>
             </Tooltip>
           </div>
           <div className="col-6 col-md-3 mt-2 mt-md-auto">
-            <a onClick={handleShowModalCalendar} id="economicCalendarModalToggleButton" href="#economic-calendar-modal" data-original-title="Economic Calendar" data-bs-toggle="modal" className="btn btn--fluid btn--metrix"> Economic Calendar </a>
+            <a onClick={handleShowModalCalendar} id="economicCalendarModalToggleButton" href="#economic-calendar-modal" data-original-title="Economic Calendar" data-bs-toggle="modal" className="btn btn--fluid btn--metrix"> {t('EconomicCalendar')} </a>
           </div>
           <div className="col-6 col-md-3 mt-2 mt-md-auto">
-            <div onClick={() => setShowModalLink(true)} id="kt_useful_links_modal_toggle" data-bs-toggle="modal" title="" className="btn btn--fluid btn--metrix" data-bs-target="#kt_useful_links_modal" data-original-title="Useful links"> Useful Links </div>
+            <div onClick={() => setShowModalLink(true)} id="kt_useful_links_modal_toggle" data-bs-toggle="modal" title="" className="btn btn--fluid btn--metrix" data-bs-target="#kt_useful_links_modal" data-original-title="Useful links"> {t('UsefulLinks')} </div>
           </div>
         </div>
 
@@ -853,7 +855,7 @@ const AccountMetriX: React.FC = () => {
           <div className="col-12 col-md-6">
             <div className="row">
               <div className="col-12">
-                <h6 id="statistics_title">Statistics</h6>
+                <h6 id="statistics_title">{t('Statistics')}</h6>
               </div>
             </div>
             <div className="portlet p-0">
@@ -861,11 +863,11 @@ const AccountMetriX: React.FC = () => {
                 <div className="statistic-summary-table">
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
-                      <div className="fw-bold text-muted">Equity</div>
+                      <div className="fw-bold text-muted">{t('Equity')}</div>
                       ${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="statistic-summary-table__cell">
-                      <div className="fw-bold text-muted">Average profit</div>
+                      <div className="fw-bold text-muted">{t('Averageprofit')}</div>
                       {listData && <div className={`${Number(listData.mean_profitable) < 0 ? 'text-danger' : 'text-success'}`}>
                         {Number(listData.mean_profitable) < 0 && '-'}${Number(listData.mean_profitable) < 0 ? (Number(listData.mean_profitable) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_profitable).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>}
@@ -873,11 +875,11 @@ const AccountMetriX: React.FC = () => {
                   </div>
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
-                      <div className="fw-bold text-muted">Balance</div>
+                      <div className="fw-bold text-muted">{t('Balance')}</div>
                       <div>${Number(listData2?.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                     </div>
                     <div className="statistic-summary-table__cell">
-                      <div className="fw-bold text-muted">Average loss</div>
+                      <div className="fw-bold text-muted">{t('Averageloss')}</div>
                       {listData && <div className={`${Number(listData.mean_loss) < 0 ? 'text-danger' : 'text-success'}`}>
                         {Number(listData.mean_loss) < 0 && '-'}${Number(listData.mean_loss) < 0 ? (Number(listData.mean_loss) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(listData.mean_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </div>}
@@ -885,14 +887,14 @@ const AccountMetriX: React.FC = () => {
                   </div>
                   <div id="row_no_of_trades" className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
-                      <div className="fw-bold text-muted">No. of trades</div>
+                      <div className="fw-bold text-muted">{t('No.oftrades')}</div>
                       {listData && <div>{listData.total_trades}</div>}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div
                         className="d-flex align-items-center"
                       >
-                        <div className="fw-bold text-muted">Average RRR</div>
+                        <div className="fw-bold text-muted">{t('AverageRRR')}</div>
                         <Tooltip title="RRR (Reward-Risk-Ratio) is the ratio between the average profit and average loss of your account positions. RRR alone does not necessarily signify a profitable trading system if not considered together with Win rate. ">
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
@@ -909,8 +911,8 @@ const AccountMetriX: React.FC = () => {
                       <div
                         className="d-flex align-items-center"
                       >
-                        <span className="fw-bold text-muted">Expectancy</span>
-                        <Tooltip title="Expectancy projects the hypothetical value of any future single trade, based on the ratio of your account win ratio, loss ratio and RRR. ">
+                        <span className="fw-bold text-muted">{t('Expectancy')}</span>
+                        <Tooltip title={t('expectancy_tooltip')}>
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
@@ -919,15 +921,15 @@ const AccountMetriX: React.FC = () => {
                   </div>
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
-                      <div className="fw-bold text-muted">Win rate</div>
+                      <div className="fw-bold text-muted">{t('winrate')}</div>
                       {listData && <div>{(Number(listData.win_rate) * 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</div>}
                     </div>
                     <div className="statistic-summary-table__cell">
                       <div
                         className="d-flex align-items-center"
                       >
-                        <span className="fw-bold text-muted">Profit factor </span>
-                        <Tooltip title="Profit factor is the ratio of gross profits divided by gross losses. If the Profit factor is above 1, the trading system indicates profitability. The higher the Profit factor, the better.">
+                        <span className="fw-bold text-muted">{t('profitfactor')} </span>
+                        <Tooltip title={t('profitfactor_tooltip')}>
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
@@ -938,8 +940,8 @@ const AccountMetriX: React.FC = () => {
                   <div className="statistic-summary-table__row">
                     <div className="statistic-summary-table__cell">
                       <div className="d-flex align-items-center">
-                        <span className="fw-bold text-muted">Sharpe Ratio </span>
-                        <Tooltip title="Risk-adjusted returns based on daily results.">
+                        <span className="fw-bold text-muted">{t('Sharpe Ratio')} </span>
+                        <Tooltip title={t('Sharpe Ratio_tooltip')}>
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
@@ -955,7 +957,7 @@ const AccountMetriX: React.FC = () => {
             <div className="row">
               <div className="col-12">
                 <h6>
-                  <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Summary of daily results is calculated in CE(S)T time"> Daily Summary
+                  <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Summary of daily results is calculated in CE(S)T time"> {t('daily_summary')}
                     <Tooltip title="Summary of daily results is calculated in CE(S)T time"><i className="bi bi-info-circle journal__tooltip-icon"></i></Tooltip>
                   </span>
 
@@ -971,10 +973,10 @@ const AccountMetriX: React.FC = () => {
                   <table className="ftmo-table w-100">
                     <tbody>
                       <tr>
-                        <th className="text-primary">Date</th>
-                        <th className="text-primary">Trades</th>
-                        <th className="text-primary">Lots</th>
-                        <th className="text-primary text-end">Result</th>
+                        <th className="text-primary">{t('Date')}</th>
+                        <th className="text-primary">{t('Trades')}</th>
+                        <th className="text-primary">{t('Lots')}</th>
+                        <th className="text-primary text-end">{t('ResultsText')}</th>
                       </tr>
 
                       {dailySummary?.map((item, index) => (<tr key={index} className="danger">
@@ -998,8 +1000,8 @@ const AccountMetriX: React.FC = () => {
         <div id="journal_wrap" className="mt-4 mb-4">
           <h6 className="">
             <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="The trades are in the platform time which might differ from CE(S)T">
-              Trading Journal
-              <Tooltip title="To utilize our Mentor App, it is necessary to have an active LUMIR Challenge, Verification, or an LUMIR Account.">
+              {t('TradingJournal')}
+              <Tooltip title={t('TradingJournal_tooltip_tooltip')}>
                 <i className="bi bi-info-circle journal__tooltip-icon"></i>
               </Tooltip>
             </span>
@@ -1010,26 +1012,26 @@ const AccountMetriX: React.FC = () => {
               <div className="row trading-journal__top-filters" id="journal_controls">
                 <div className="col-12 col-sm-6 col-md-4 mb-2 mb-md-0">
                   <div className="form-group">
-                    <label htmlFor="journal_order" id="journal_order_label" className="form-label trading-journal__top-filters--label"> Order </label>
+                    <label htmlFor="journal_order" id="journal_order_label" className="form-label trading-journal__top-filters--label"> {t('Order')} </label>
                     <select id="journal_order" className="form-control form-select">
-                      <option value="open_datetime" data-order="ASC">Open Time ↑</option>
-                      <option value="open_datetime" data-order="DESC">Open Time ↓</option>
-                      <option value="order_type" data-order="ASC">Order Type ↑</option>
-                      <option value="order_type" data-order="DESC">Order Type ↓</option>
-                      <option value="symbol" data-order="ASC">Symbol ↑</option>
-                      <option value="symbol" data-order="DESC">Symbol ↓</option>
-                      <option value="volume" data-order="ASC">Volume ↑</option>
-                      <option value="volume" data-order="DESC">Volume ↓</option>
-                      <option value="close_datetime" data-order="ASC">Close Time ↑</option>
-                      <option value="close_datetime" data-order="DESC" selected={true}>Close Time ↓</option>
+                      <option value="open_datetime" data-order="ASC">{t('Open_time')} ↑</option>
+                      <option value="open_datetime" data-order="DESC">{t('Open_time')} ↓</option>
+                      <option value="order_type" data-order="ASC">{t('order_type')} ↑</option>
+                      <option value="order_type" data-order="DESC">{t('order_type')} ↓</option>
+                      <option value="symbol" data-order="ASC">{t('symbol')} ↑</option>
+                      <option value="symbol" data-order="DESC">{t('symbol')} ↓</option>
+                      <option value="volume" data-order="ASC">{t('volume')} ↑</option>
+                      <option value="volume" data-order="DESC">{t('volume')} ↓</option>
+                      <option value="close_datetime" data-order="ASC">{t('close_time')} ↑</option>
+                      <option value="close_datetime" data-order="DESC" selected={true}>{t('close_time')} ↓</option>
                       <option value="ticket" data-order="ASC">Ticket ↑</option>
                       <option value="ticket" data-order="DESC">Ticket ↓</option>
-                      <option value="profit_target" data-order="ASC">Profit Target ↑</option>
-                      <option value="profit_target" data-order="DESC">Profit Target ↓</option>
-                      <option value="profit" data-order="ASC">Profit ↑</option>
-                      <option value="profit" data-order="DESC">Profit ↓</option>
-                      <option value="duration" data-order="ASC">Duration ↑</option>
-                      <option value="duration" data-order="DESC">Duration ↓</option>
+                      <option value="profit_target" data-order="ASC">{t('profit_target')} ↑</option>
+                      <option value="profit_target" data-order="DESC">{t('profit_target')} ↓</option>
+                      <option value="profit" data-order="ASC">{t('profit')} ↑</option>
+                      <option value="profit" data-order="DESC">{t('profit')}  ↓</option>
+                      <option value="duration" data-order="ASC">{t('duration')} ↑</option>
+                      <option value="duration" data-order="DESC">{t('duration')} ↓</option>
                     </select>
                   </div>
                 </div>
@@ -1040,9 +1042,9 @@ const AccountMetriX: React.FC = () => {
                       id="journal_search_label"
                       className="form-label trading-journal__top-filters--label"
                     >
-                      Search tickets or tags
+                      {t('search_ticket_or_tag')}
                       <Tooltip
-                        title={<span>To display specific position(s), you can either enter individual trade ID (Ticket) or multiple trade IDs separated by a comma and space.<br /><br />example1: 24056453<br />example2: 24056453, 24056454, 24056455</span>}
+                        title={t('search_ticket_or_tag_tooltip')}
                         placement="top"
                         overlayInnerStyle={{ whiteSpace: 'pre-line' }}
                       >
@@ -1066,7 +1068,7 @@ const AccountMetriX: React.FC = () => {
                 </div>
                 <div className="col-12 col-sm-6 col-md-4 mt-3 d-flex justify-content-end align-items-end">
                   <div className="dropdown trading-journal__export-btn">
-                    <a href="#" role="button" id="csv-export-button" className="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"> Export </a>
+                    <a href="#" role="button" id="csv-export-button" className="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"> {t('export')} </a>
                     <ul className="dropdown-menu" aria-labelledby="csv-export-button">
                       <li><a className="dropdown-item" href="/journal/generate_csv/1510971109">CSV</a></li>
                       <li className="has-tooltip">
@@ -1092,7 +1094,7 @@ const AccountMetriX: React.FC = () => {
                   <thead id="journal_th">
                     <tr id="column_names">
                       <th>Ticket</th>
-                      <th>Open</th>
+                      <th>{t('Open')}</th>
                       <th className="text-nowrap" title="Type">
                         &nbsp;
                         <span onClick={() => setShowType(!isShowType)} className="btn--filter"> Type &nbsp;<i className="bi bi-caret-down-fill"></i> </span>
@@ -1107,7 +1109,7 @@ const AccountMetriX: React.FC = () => {
                                 onChange={() => handleChange('buy')}
                               />
                               <label htmlFor="filter_orderType_buy" className="form-check-label">
-                                Buy
+                                {t('Buy')}
                               </label>
                             </div>
 
@@ -1120,19 +1122,19 @@ const AccountMetriX: React.FC = () => {
                                 onChange={() => handleChange('sell')}
                               />
                               <label htmlFor="filter_orderType_sell" className="form-check-label">
-                                Sell
+                                {t('Sell')}
                               </label>
                             </div>
                           </div>
                           <div className="filter-menu__btn-group">
-                            <button className="w-100 check_all btn btn-sm btn-secondary">Check all</button><button className="w-100 uncheck_all btn btn-sm btn-secondary my-2">Uncheck all</button>
+                            <button className="w-100 check_all btn btn-sm btn-secondary">{t('Checkall')}</button><button className="w-100 uncheck_all btn btn-sm btn-secondary my-2">{t('Uncheckall')}</button>
                             <button type="button" className="w-100 confirm_filter btn btn-sm btn-primary" onClick={() => setShowType(false)}>OK</button>
                           </div>
                         </div>
                       </th>
                       <th className="text-nowrap" title="Volume">
                         &nbsp;
-                        <span onClick={() => setShowVolume(!isShowVolume)} className="btn--filter"> Volume &nbsp;<i className="bi bi-caret-down-fill"></i> </span>
+                        <span onClick={() => setShowVolume(!isShowVolume)} className="btn--filter"> {t('volume')} &nbsp;<i className="bi bi-caret-down-fill"></i> </span>
                         <div className={`filter-menu ${isShowVolume ? 'd-block' : ''}`} ref={volumeRef}>
                           <div className="filter-menu__scroll" data-range_column="orderType">
                             <div className="form-check">
@@ -1162,14 +1164,14 @@ const AccountMetriX: React.FC = () => {
                             </div>
                           </div>
                           <div className="filter-menu__btn-group">
-                            <button className="w-100 check_all btn btn-sm btn-secondary">Check all</button><button className="w-100 uncheck_all btn btn-sm btn-secondary my-2">Uncheck all</button>
+                            <button className="w-100 check_all btn btn-sm btn-secondary">{t('Checkall')}</button><button className="w-100 uncheck_all btn btn-sm btn-secondary my-2">{t('Uncheckall')}</button>
                             <button type="button" className="w-100 confirm_filter btn btn-sm btn-primary" onClick={() => setShowVolume(false)}>OK</button>
                           </div>
                         </div>
                       </th>
                       <th className="text-nowrap" title="Symbol">
                         &nbsp;
-                        <span onClick={() => setShowSymbol(!isShowSymbol)} className="btn--filter"> Symbol &nbsp;<i className="bi bi-caret-down-fill"></i> </span>
+                        <span onClick={() => setShowSymbol(!isShowSymbol)} className="btn--filter"> {t('symbol')} &nbsp;<i className="bi bi-caret-down-fill"></i> </span>
                         <div className={`filter-menu ${isShowSymbol ? 'd-block' : ''}`} ref={symbolRef}>
                           <div className="filter-menu__scroll" data-range_column="orderType">
                             <div className="form-check">
@@ -1238,38 +1240,38 @@ const AccountMetriX: React.FC = () => {
                             </div>
                           </div>
                           <div className="filter-menu__btn-group">
-                            <button className="w-100 check_all btn btn-sm btn-secondary">Check all</button><button className="w-100 uncheck_all btn btn-sm btn-secondary my-2">Uncheck all</button>
+                            <button className="w-100 check_all btn btn-sm btn-secondary">{t('Checkall')}</button><button className="w-100 uncheck_all btn btn-sm btn-secondary my-2">{t('Uncheckall')}</button>
                             <button type="button" className="w-100 confirm_filter btn btn-sm btn-primary" onClick={() => setShowSymbol(false)}>OK</button>
                           </div>
                         </div>
                       </th>
-                      <th>Price</th>
+                      <th>{t('Price')}</th>
                       <th>SL</th>
                       <th>TP</th>
-                      <th>Close</th>
-                      <th>Price</th>
-                      <th>Swap</th>
-                      <th title="Commissions">Comm.</th>
-                      <th>Profit</th>
+                      <th>{t('Close')}</th>
+                      <th>{t('Price')}</th>
+                      <th>{t('Swap')}</th>
+                      <th title={t('Commissions')}>Comm.</th>
+                      <th>{t('profit')}</th>
                       <th
                       >
-                        <Tooltip title="Pips are displayed for FX pairs. For non-FX symbols, the value shows the change in price in its default denotation. For example, if the price of Gold changed from 1800.00 to 1801.50 and the position was a buy, the value will display 1.50. More on the link.">
-                          <a href="#" className="text-primary text-nowrap" target="_blank" rel="noopener">Pips <i className="bi bi-info-circle tooltip-icon"></i></a>
+                        <Tooltip title={t('Pips_tooltip')}>
+                          <a href="#" className="text-primary text-nowrap" target="_blank" rel="noopener">{t('Pips')} <i className="bi bi-info-circle tooltip-icon"></i></a>
                         </Tooltip>
                       </th>
-                      <th className="text-center">Duration</th>
-                      <th>Log</th>
+                      <th className="text-center">{t('duration')}</th>
+                      <th>{t('Log')}</th>
                     </tr>
                   </thead>
                   <tbody id="journal_tbody" style={{ maxHeight: '750px', overflowY: 'scroll' }}>
-                    <tr className="paggination">
+                    {/* <tr className="paggination">
                       <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
-                    </tr>
+                    </tr> */}
 
                     {listData?.journal_closed_trades?.map(item => (<TradingJournalItem data={item} />))}
 
                     <tr className="paggination">
-                      <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>Page 1 of 1</span></th>
+                      <th colSpan={16} className="text-right border-bottom-0"><span style={{ float: 'left' }}>{t('Page')} 1 {t('of')} 1</span></th>
                     </tr>
                   </tbody>
                 </table>
@@ -1282,20 +1284,19 @@ const AccountMetriX: React.FC = () => {
 
         <div className="portlet bg-primary text-light mt-4">
           <div className="portlet__body pt-0">
-            THE DISPLAYED RESULTS ARE AUTOMATICALLY UPDATED EVERY 10 MINUTES WHENEVER YOU HAVE ACTIVE TRADE(S). IN CASE OF ANY ERRORS, PLEASE CONTACT US AT SUPPORT@LUMIR.COM. TRADING RESULTS IN THIS METRIX ARE INFORMATIVE ONLY. REAL-TIME TRADING
-            VALUES CAN BE SEEN IN THE TRADING PLATFORM. <br />
-            YOU CAN ALSO REFRESH THE ACCOUNT METRIX VALUES BY <a className="metrix-refresh-button cursor-pointer text-light">CLICKING THIS LINK</a>.
+            {t('suport1')} <br />
+            {t('suport2')} <a className="metrix-refresh-button cursor-pointer text-light">{t('suport3')}</a>.
           </div>
         </div>
 
         <div className="footer mb-5 mb-md-auto">
           <div className="row my-4 small">
             <div className="col-12 small text-center text-md-end mb-md-1 mb-2 fw-bold">
-              <a href="#" id="ftmo-cookie-settings" className=""> Cookie settings </a>
+              <a href="#" id="ftmo-cookie-settings" className=""> {t('CookieSettings')} </a>
               &nbsp;
-              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> Privacy policy </a>
+              <a href="#" data-bs-toggle="modal" data-bs-target="#modal_privacy_policy"> {t('PrivacyPolicy')} </a>
               &nbsp;
-              <a href="#" id="footer__link-terms-conditions"> Terms &amp; Conditions </a>
+              <a href="#" id="footer__link-terms-conditions"> {t('TermsConditions')} </a>
             </div>
 
             <div className="col-12 small">
@@ -1328,7 +1329,7 @@ const AccountMetriX: React.FC = () => {
           <div className="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Economic Calendar</h5>
+                <h5 className="modal-title">{t('EconomicCalendar')}</h5>
                 <button onClick={handleShowModalCalendar} type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div className="modal-body">
@@ -1339,7 +1340,7 @@ const AccountMetriX: React.FC = () => {
                         <div className="economic-calendar__description">
                           <div className="impact-circle" style={{ borderColor: '#ffc700' }}></div>
                           <div className="description-column-container">
-                            <span>UBS Economic Expectations</span>
+                            <span>{t('UBSEconomicExpectations')}</span>
                             <div className="description-column-video-restricted"></div>
                           </div>
                         </div>
@@ -1359,7 +1360,7 @@ const AccountMetriX: React.FC = () => {
                         <div className="economic-calendar__description">
                           <div className="impact-circle" style={{ borderColor: '#ffc700' }}></div>
                           <div className="description-column-container">
-                            <span>MPC Member Lombardelli Speaks</span>
+                            <span>{t('MPCMemberLombardelliSpeaks')}</span>
                             <div className="description-column-video-restricted"></div>
                           </div>
                         </div>
@@ -1396,7 +1397,7 @@ const AccountMetriX: React.FC = () => {
                             <div className="row">
                               <div className="col-10">
                                 <div className="description-column-container">
-                                  <span>UBS Economic Expectations</span>
+                                  <span>{t('UBSEconomicExpectations')}</span>
                                   <div className="description-column-video-restricted"></div>
                                 </div>
                               </div>
@@ -1428,7 +1429,7 @@ const AccountMetriX: React.FC = () => {
                             <div className="row">
                               <div className="col-10">
                                 <div className="description-column-container">
-                                  <span>MPC Member Lombardelli Speaks</span>
+                                  <span>{t('MPCMemberLombardelliSpeaks')}</span>
                                   <div className="description-column-video-restricted"></div>
                                 </div>
                               </div>
@@ -1454,13 +1455,13 @@ const AccountMetriX: React.FC = () => {
                       </div>
                     </div>
                     <div className="alert__content-body">
-                      <div>No upcoming events in the next 5 hours.</div>
+                      <div>{t('NoEvent5hours')}</div>
                     </div>
                   </div>
                 </div>
               </div>
               <div className="modal-footer">
-                <a href="/economic-calendar" className="btn btn-secondary modal-footer__button"> Show this week economic calendar </a>
+                <a href="/economic-calendar" className="btn btn-secondary modal-footer__button"> {t('showweekEcoCalendar')} </a>
               </div>
             </div>
           </div>
@@ -1470,28 +1471,28 @@ const AccountMetriX: React.FC = () => {
           <div className="modal-dialog modal-sm" role="document">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title" id="usefulLinksModalLabel">Useful Links</h5>
+                <h5 className="modal-title" id="usefulLinksModalLabel">{t('UsefulLinks')}</h5>
                 <button onClick={() => setShowModalLink(false)} type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div className="modal-body align-self-center my-3">
                 <div className="row">
                   <div className="col-12 my-3 py-2 text-center text-primary">
-                    <a href="#" title="Open Losses" target="_blank">Open Losses</a>
+                    <a href="#" title="Open Losses" target="_blank">{t('OpenLosses')}</a>
                   </div>
                 </div>
                 <div className="row">
                   <div className="col-12 my-3 py-2 text-center text-primary">
-                    <a href="#" title="Scaling Plan" target="_blank">Scaling Plan</a>
+                    <a href="#" title="Scaling Plan" target="_blank">{t('ScalingPlan')}</a>
                   </div>
                 </div>
                 <div className="row">
                   <div className="col-12 my-3 py-2 text-center text-primary">
-                    <a href="#" title="Real Market Conditions" target="_blank">Real Market Conditions</a>
+                    <a href="#" title="Real Market Conditions" target="_blank">{t('Real Market Conditions')}</a>
                   </div>
                 </div>
                 <div className="row">
                   <div className="col-12 my-3 py-2 text-center text-primary">
-                    <a href="#" title="Trading Objectives" target="_blank">Trading Objectives</a>
+                    <a href="#" title="Trading Objectives" target="_blank">{t('TradingObjectives')}</a>
                   </div>
                 </div>
               </div>
@@ -1531,7 +1532,7 @@ const AccountMetriX: React.FC = () => {
               style={{ pointerEvents: 'auto' }}
             >
               <div className="flex items-baseline justify-between px-4 pt-3">
-                <h2 id="radix-«rb»" className="m-0 break-words text-headings-h5 text-content-primary">Login Credentials</h2>
+                <h2 id="radix-«rb»" className="m-0 break-words text-headings-h5 text-content-primary">{t('LoginCredentials')}</h2>
                 <div className="flex-grow"></div>
                 <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                   <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary" onClick={() => setIsShowModalCredentials(false)}>
@@ -1588,7 +1589,7 @@ const AccountMetriX: React.FC = () => {
                       </div>
                     </div>
                     <div className="md:flex inline items-center text-body-small text-content-tertiary md:text-body-large">
-                      Master password:
+                      {t('Masterpassword')}:
                     </div>
                     <div className="flex items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large">
                       <div className="contents text-right md:text-start">
@@ -1647,7 +1648,7 @@ const AccountMetriX: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-baseline justify-end gap-[8px]">
-                        <span className="text-labels-small text-content-tertiary">Change</span>
+                        <span className="text-labels-small text-content-tertiary">{t('change')}</span>
                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary" onClick={() => handleShowModalChangePassword()}>
                           <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-with-border_4x09j_71">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1670,7 +1671,7 @@ const AccountMetriX: React.FC = () => {
                       </div>
                     </div>
                     <div className="md:flex inline items-center text-body-small text-content-tertiary md:text-body-large">
-                      Read-only password:
+                      {t('Read-onlypassword')}:
                     </div>
                     <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">s73frD8R!c*22$</span></div>
                     <div className="grid min-h-[68px] items-center gap-1">
@@ -1697,7 +1698,7 @@ const AccountMetriX: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-baseline justify-end gap-[8px]">
-                        <span className="text-labels-small text-content-tertiary">Change</span>
+                        <span className="text-labels-small text-content-tertiary">{t('change')}</span>
                         <div
                           className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary"
                           onClick={() => handleShowModalReadOnlyPasswordChange()}
@@ -1722,7 +1723,7 @@ const AccountMetriX: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="inline items-center text-body-small text-content-tertiary md:text-body-large">Server:</div>
+                    <div className="inline items-center text-body-small text-content-tertiary md:text-body-large">{t('Server')}:</div>
                     <div className="items-center justify-end text-right text-body-small text-content-primary md:justify-start md:text-start md:text-body-large grid"><span className="_passwordText_193hu_3">LUMIR-Demo</span></div>
                     <div className="grid min-h-[68px] items-center gap-1">
                       <div className="flex items-center justify-end gap-[8px]">
@@ -1750,7 +1751,7 @@ const AccountMetriX: React.FC = () => {
                     </div>
                   </div>
                   <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
-                  <h6 className="m-0 text-headings-h6 text-content-primary">Platform: MT5</h6>
+                  <h6 className="m-0 text-headings-h6 text-content-primary">{t('Platform')}: MT5</h6>
                   <div>
                     <div className="mb-4 text-headings-headline text-content-tertiary md:mb-2">Web</div>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1773,7 +1774,7 @@ const AccountMetriX: React.FC = () => {
                             </defs>
                           </svg>
                         </span>
-                        <a className="text-body-small text-content-primary" href="https://mt5demo.ftmo.com/" target="_blank" rel="noopener noreferrer">Open Web</a>
+                        <a className="text-body-small text-content-primary" href="https://mt5demo.ftmo.com/" target="_blank" rel="noopener noreferrer">{t('Open')} Web</a>
                       </div>
                     </div>
                   </div>
@@ -1796,7 +1797,7 @@ const AccountMetriX: React.FC = () => {
                             </defs>
                           </svg>
                         </span>
-                        <a className="text-body-small text-content-primary" href="https://download.mql5.com/cdn/web/ftmo.global.markets/mt5/ftmo5setup.exe" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+                        <a className="text-body-small text-content-primary" href="https://download.mql5.com/cdn/web/ftmo.global.markets/mt5/ftmo5setup.exe" target="_blank" rel="noopener noreferrer">{t('Downloadfor')} Windows</a>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center' }}>
                         <span className="mr-[8px] text-content-tertiary">
@@ -1807,7 +1808,7 @@ const AccountMetriX: React.FC = () => {
                             ></path>
                           </svg>
                         </span>
-                        <a className="text-body-small text-content-primary" href="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/MetaTrader5.pkg.zip" target="_blank" rel="noopener noreferrer">Download for MacOS</a>
+                        <a className="text-body-small text-content-primary" href="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/MetaTrader5.pkg.zip" target="_blank" rel="noopener noreferrer">{t('Downloadfor')} MacOS</a>
                       </div>
                     </div>
                   </div>
@@ -1841,7 +1842,7 @@ const AccountMetriX: React.FC = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Download for Android
+                          {t('Downloadfor')} Android
                         </a>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -1859,7 +1860,7 @@ const AccountMetriX: React.FC = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Download for iOS
+                          {t('Downloadfor')} iOS
                         </a>
                       </div>
                     </div>
@@ -1903,7 +1904,7 @@ const AccountMetriX: React.FC = () => {
               style={{ pointerEvents: 'auto' }}
             >
               <div className="flex items-baseline justify-between px-4 pt-3">
-                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">Master password change</h2>
+                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">{t('MasterpasswordChange')}</h2>
                 <div className="flex-grow"></div>
                 <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                   <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary">
@@ -1931,7 +1932,7 @@ const AccountMetriX: React.FC = () => {
                 </span>
                 <div className="grid gap-2">
                   <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                    <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Master password</span></div>
+                    <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('Masterpassword')}</span></div>
                     <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                       <input
                         type="password"
@@ -1944,7 +1945,7 @@ const AccountMetriX: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                    <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">Verify password</span></div>
+                    <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('Verifypassword')}</span></div>
                     <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                       <input
                         type="password"
@@ -1961,8 +1962,8 @@ const AccountMetriX: React.FC = () => {
               <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
               <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex flex-col items-stretch justify-end gap-2 pb-4 pt-3 sm:flex-row">
                 <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
-                  <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>Back</button>
-                  <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>Save</button>
+                  <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>{t("Back")}</button>
+                  <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>{t("Save")}</button>
                 </div>
               </div>
             </form>
@@ -1979,7 +1980,7 @@ const AccountMetriX: React.FC = () => {
               style={{ pointerEvents: 'auto' }}
             >
               <div className="flex items-baseline justify-between px-4 pt-3">
-                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">Investor password change</h2>
+                <h2 id="radix-«rd»" className="m-0 break-words text-headings-h5 text-content-primary">{t('Investorpasswordchange')}</h2>
                 <div className="flex-grow"></div>
                 <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                   <button type="button" className="_button_4x09j_27 _size-large_4x09j_57 _kind-without-border_4x09j_75 text-content-tertiary">
@@ -2007,7 +2008,7 @@ const AccountMetriX: React.FC = () => {
                 </span>
                 <div className="grid gap-2">
                   <div className="flex flex-col gap-[8px]" data-sentry-component="FieldContainer" data-sentry-source-file="FieldContainer.tsx">
-                    <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">New investor password</span></div>
+                    <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('Newinvestorpassword')}</span></div>
                     <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                       <input
                         type="password"
@@ -2037,8 +2038,8 @@ const AccountMetriX: React.FC = () => {
               <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
               <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex flex-col items-stretch justify-end gap-2 pb-4 pt-3 sm:flex-row">
                 <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
-                  <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>Back</button>
-                  <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>Save</button>
+                  <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>{t("Back")}</button>
+                  <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => handleShowModalCredentials()}>{t("Save")}</button>
                 </div>
               </div>
             </form>
@@ -2049,13 +2050,13 @@ const AccountMetriX: React.FC = () => {
             <div className="modal-dialog z-1111" role="document">
               <div className="modal-content">
                 <div className="modal-header">
-                  <h5 className="modal-title">Sharing</h5>
+                  <h5 className="modal-title">{t("Sharing")}</h5>
                   <button type="button" className="btn-close" onClick={() => setShowModalShare(false)}></button>
                 </div>
                 <div className="modal-body">
                   <div id="modal_share_loaded_body" className="pb-3">
                     <div>
-                      <p>This page is private. You can publicly share it with other traders using link below.</p>
+                      <p>{t('share_tooltip')}</p>
 
                       <form id="toggle-share-form">
                         <input type="hidden" name="type" value="1" />
@@ -2081,7 +2082,7 @@ const AccountMetriX: React.FC = () => {
                             Copy URL
                           </button>
                           <button className="btn btn-danger" onClick={() => setShowModalShare(false)}>
-                            Stop sharing
+                            {t("Stop sharing")}
                           </button>
                         </div>
                       </form>
@@ -2090,7 +2091,7 @@ const AccountMetriX: React.FC = () => {
                     <hr className="share-modal__separator" />
 
                     <div className="share-modal__label mb-3">
-                      Or share via:
+                      {t("Or share via")}:
                     </div>
 
                     <div id="modal_share_icons" className="d-flex gap-2">
