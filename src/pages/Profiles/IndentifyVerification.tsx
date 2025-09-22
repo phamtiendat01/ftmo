@@ -29,8 +29,8 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
       try {
         const user = JSON.parse(userData);
         setVerificationStatus(user.verification_status || 'not_verified');
-        setFrontPreviewUrl(user.cccd_front_image || '');
-        setBackPreviewUrl(user.cccd_back_image || '');
+        setFrontPreviewUrl(user.cccd_front_image_url || '');
+        setBackPreviewUrl(user.cccd_back_image_url || '');
         setSelectedCountry(user.country || 'VN');
       } catch (error) {
         console.error('Error parsing user data:', error);
@@ -50,31 +50,49 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
   // Hàm xử lý khi upload
   const handleFileUpload = async (file: File, isBack: boolean) => {
     try {
-      // Convert sang base64
+      // Lấy dữ liệu user từ localStorage
       const userData = localStorage.getItem('user');
+      if (!userData) {
+        throw new Error("Không tìm thấy thông tin user trong localStorage");
+      }
 
-      if (userData) {
-        const user = JSON.parse(userData);
-        const base64String = await fileToBase64(file);
-        const res = await mixPutV1(`/api/v1/be/user/${user.id}`, {
-          cccd_front_image: base64String
-        })
+      const user = JSON.parse(userData);
+      const base64String = await fileToBase64(file);
 
-        if (res.status) {
-          const res2 = await mixGetV1(`/api/v1/be/user/${user.id}`)
-          if (isBack) {
-            setBackPreviewUrl(res.data.cccd_back_image_url);
-          } else {
-            setFrontPreviewUrl(res.data.cccd_front_image_url);
-          }
+      const payload = isBack
+        ? { cccd_back_image: base64String }
+        : { cccd_front_image: base64String };
+
+      const res = await mixPutV1(`/api/v1/be/user/${user.id}`, payload);
+
+      if (res.status) {
+        // Cập nhật trạng thái upload trong localStorage
+        const uploadStatus = JSON.parse(localStorage.getItem('uploadStatus') || '{}');
+        if (isBack) {
+          uploadStatus.backUploaded = true;
+        } else {
+          uploadStatus.frontUploaded = true;
+        }
+        localStorage.setItem('uploadStatus', JSON.stringify(uploadStatus));
+
+        // Cập nhật preview URL
+        if (isBack) {
+          setBackPreviewUrl(res.data.cccd_back_image_url);
+        } else {
+          setFrontPreviewUrl(res.data.cccd_front_image_url);
+        }
+
+        if (uploadStatus.frontUploaded && uploadStatus.backUploaded) {
+          // Lấy lại thông tin user sau khi cả hai hình được upload
+          const res2 = await mixGetV1(`/api/v1/be/user/${user.id}`);
           if (res2.status) {
-            localStorage.setItem('user', JSON.stringify(res2.data))
-            window.location.reload()
+            localStorage.setItem('user', JSON.stringify(res2.data));
+            localStorage.removeItem('uploadStatus');
           }
         }
       }
     } catch (err) {
-      console.error("Error converting file:", err);
+      console.error("Lỗi khi upload file:", err);
     }
   };
 
