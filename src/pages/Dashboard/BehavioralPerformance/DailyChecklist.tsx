@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import type { PropsWithChildren, ButtonHTMLAttributes, HTMLAttributes } from "react";
-import { Minus, XCircle, ChevronLeft, ChevronRight, Download, SlidersHorizontal, RefreshCw, Trash2, CheckCircle } from "lucide-react";
+import { Minus, XCircle, Download, Trash2, CheckCircle } from "lucide-react";
 import { Modal } from 'antd'
 import domToPdf from "dom-to-pdf";
 import { mixGetV1 } from "services/mixin";
@@ -10,7 +10,6 @@ import './style.scss'
 import Sparkline from "./components/Sparkline";
 import Badge from "./components/Badge";
 import HeaderStat from "./components/HeaderStat";
-import LegacyCard from "./components/LegacyCard";
 import RuleSettingsForm from "./components/RuleSettingsForm";
 import PreTradePlanForm, { DetailsPlans } from "./components/PreTradePlanForm";
 import PreEntryJournalForm from "./components/PreEntryJournalForm";
@@ -20,34 +19,9 @@ import saveSettingsToBackend from "./components/SaveSettingsToBackend";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 
+// Types
 type WithClassName = { className?: string };
-const Button: React.FC<PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & WithClassName>> = ({ className = "", children, ...props }) => (
-  <button className={`inline-flex items-center gap-2 px-4 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:border-gray-300 font-medium ${className}`} {...props}>
-    {children}
-  </button>
-);
-const Card: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
-  <div {...rest} className={`bg-white rounded-2xl shadow-sm border border-gray-100 ${className}`}>{children}</div>
-);
-const CardHeader: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
-  <div {...rest} className={`p-3 border-b border-gray-100 ${className}`}>{children}</div>
-);
-const CardContent: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
-  <div {...rest} className={`p-3 ${className}`}>{children}</div>
-);
-
 type ApiRuleStatus = 'passed' | 'failed' | 'not_executed';
-
-type RuleParams = {
-  max_risk_percent?: number;
-  max_sl_percent?: number;
-  max_daily_dd?: number;
-  no_overtrade?: { max_positions?: number; max_lots_per_trade?: number };
-  min_rr_allowed?: number;
-  sessions?: RuleSession[];
-  violate_outside_session?: boolean;
-  max_sl_tp_change_percent?: number;
-};
 
 type RuleCheck = {
   key: string;
@@ -58,7 +32,6 @@ type RuleCheck = {
   value?: number | string | null;
   limit?: number | string | null;
   notes?: string;
-  /** NEW: trạng thái hiển thị theo API */
   status?: ApiRuleStatus;
 };
 
@@ -73,6 +46,7 @@ export type APIRule = {
 };
 
 export type RuleSession = { start: string; end: string; tz: string; label?: string };
+
 export type RuleSettings = {
   maxRiskPercent: number;
   maxPositions: number;
@@ -88,7 +62,7 @@ export type RuleSettings = {
 };
 
 type ChecklistDay = {
-  date: string; // YYYY-MM-DD
+  date: string;
   trader: string;
   equityOpen?: number;
   equityClose?: number;
@@ -97,19 +71,6 @@ type ChecklistDay = {
   rules: RuleCheck[];
   tradesCount: number;
 };
-
-type TradeRule = {
-  id: number;
-  account_number: number;
-  name: string;
-  description: string;
-  condition: {
-    status: string;
-    [key: string]: any;
-  };
-  created_at: string;
-  updated_at: string;
-}
 
 export type PreTradePlan = {
   mood: string;
@@ -139,218 +100,117 @@ export type TradeJournalEntry = {
   lossAtSL?: number;
 };
 
-/* ---------------- Utils ---------------- */
-function countTradesOn(dateISO: string, journalMap: Record<string, TradeJournalEntry[]>): number {
-  return journalMap?.[dateISO]?.length ?? 0;
-}
+// Components
+const Button: React.FC<PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & WithClassName>> = ({ className = "", children, ...props }) => (
+  <button className={`inline-flex items-center gap-2 px-4 py-3 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 bg-white border border-gray-200 text-gray-800 hover:bg-gray-50 hover:border-gray-300 font-medium ${className}`} {...props}>
+    {children}
+  </button>
+);
 
-function countExecutedTradesOnDate(dateISO: string, apiRuleByDate: Record<string, Record<string, RuleCheck>>): number {
-  const dayRules = apiRuleByDate[dateISO] || {};
-  // Đếm records có status KHÔNG PHẢI not_executed (tức là passed hoặc failed)
-  const executedCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
+const Card: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
+  <div {...rest} className={`bg-white rounded-2xl shadow-sm border border-gray-100 ${className}`}>{children}</div>
+);
 
-  // Debug log để kiểm tra dữ liệu
-  console.log(`Date: ${dateISO}, DayRules:`, dayRules);
-  console.log(`Executed count (status_not=not_executed) for ${dateISO}:`, executedCount);
+const CardHeader: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
+  <div {...rest} className={`p-3 border-b border-gray-100 ${className}`}>{children}</div>
+);
 
-  return executedCount;
-}
+const CardContent: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
+  <div {...rest} className={`p-3 ${className}`}>{children}</div>
+);
 
-function calcStatusPassRate(rules: RuleCheck[]): { pct: number; passed: number; total: number } {
+const Dialog: React.FC<{
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}> = ({ open, onClose, children }) => {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+      <div className="bg-white p-5 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+        <button onClick={onClose} className="float-right cursor-pointer">
+          Close
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+// Constants
+const RULE_COLUMNS = [
+  { key: "max_risk_percent", label: "Max Risk" },
+  { key: "no_overtrade", label: "No Overtrade" },
+  { key: "require_stop_loss", label: "SL Required" },
+  { key: "max_sl_percent", label: "Max SL" },
+  { key: "max_dd_percent", label: "Max Daily DD" },
+  { key: "pre_trade_journal", label: "Pre-Trade Journal" },
+  { key: "require_rr_declared", label: "RR Declared" },
+  { key: "session_allowed", label: "Sessions" },
+  { key: "require_first_trade_goal", label: "First Trade Goal" },
+  { key: "max_sl_tp_change_percent", label: "Max SL/TP Change" },
+];
+
+const RULE_COLUMNS_KEYS = [
+  "max_risk_percent", "no_overtrade", "require_stop_loss",
+  "max_sl_percent", "max_dd_percent", "pre_trade_journal", "require_rr_declared",
+  "session_allowed", "require_first_trade_goal", "max_sl_tp_change_percent"
+];
+
+// Utility functions
+const calcStatusPassRate = (rules: RuleCheck[]): { pct: number; passed: number; total: number } => {
   const relevant = rules.filter(r => r.status === "passed" || r.status === "failed");
   const passed = relevant.filter(r => r.status === "passed").length;
   const total = relevant.length;
   const pct = total ? Math.round((passed / total) * 100) : 0;
   return { pct, passed, total };
-}
+};
 
-function fmt(date: Date) {
-  return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
-}
-function ymd(d: Date) { return d.toISOString().slice(0, 10); }
-function addDays(iso: string, n: number) { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return ymd(d); }
+const fmt = (date: Date) => date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (iso: string, n: number) => {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return ymd(d);
+};
 const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
-/* ---------------- Fake data builder (giữ nguyên tính năng cũ) ---------------- */
-function rng(seed: number) { let x = seed || 123456789; return () => { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
-
-function buildDayFromAPI(
-  dateISO: string,
-  trader: string,
-  settings: RuleSettings,
-  apiRuleByDate: Record<string, Record<string, RuleCheck>>,
-  apiRuleDefaults: Record<string, RuleCheck>
-): ChecklistDay {
-  // Lấy rules cho ngày cụ thể từ API
-  const dayRules = apiRuleByDate[dateISO] || {};
-
-  // Tạo rules array chỉ với những rule có trong RULE_COLUMNS
-  const RULE_COLUMNS_KEYS = [
-    "max_risk_percent", "no_overtrade", "stop_loss_required",
-    "max_sl_percent", "max_daily_dd", "rr_target_declared",
-    "session_allowed", "first_trade_goal", "max_sl_tp_change_percent"
-  ];
-
-  const rules: RuleCheck[] = RULE_COLUMNS_KEYS.map(key => {
-    // Ưu tiên rule từ ngày cụ thể, fallback về default
-    const rule = dayRules[key] || apiRuleDefaults[key];
-
-    if (rule) {
-      return {
-        ...rule,
-        key,
-        // Đảm bảo có status
-        status: rule.status || 'not_executed'
-      };
-    }
-
-    // Fallback rule nếu không có trong API
-    return {
-      key,
-      title: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-      pass: false,
-      status: 'not_executed' as ApiRuleStatus,
-      level: 'warning' as const
-    };
-  });
-
-  // Tính trades count từ API data
-  const tradesCount = Object.values(dayRules).filter(rule => rule.status !== 'not_executed').length;
-
-  return {
-    date: dateISO,
-    trader,
-    equityOpen: 10000, // Default value
-    equityClose: 10000, // Default value
-    ddPercent: 0, // Default value
-    journalUrl: null,
-    rules,
-    tradesCount,
-  };
-}
-function riskyToStr(n: number) { return `${n}%`; }
-
-async function saveJournalToBackend(accountNumber: number, journal: TradeJournalEntry) {
-  try {
-    const payload = {
-      account_number: accountNumber.toString(),
-      condition: {
-        mood: journal.mood,
-        conditions: journal.conditions,
-        entry: journal.entry,
-        lots: journal.lots,
-        sl: journal.sl,
-        rr: journal.rr,
-        valuePerPoint: journal.valuePerPoint,
-        equityAtEntry: journal.equityAtEntry,
-        riskCash: journal.riskCash,
-        riskPct: journal.riskPct,
-        profitAtTP: journal.profitAtTP,
-        lossAtSL: journal.lossAtSL
-      },
-      type: "pre_entry"
-    };
-
-    const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to save journal: ${response.status}`);
-    }
-
-    console.log('Pre-entry journal saved successfully');
-  } catch (e) {
-    console.error('Save journal failed', e);
-    throw e;
-  }
-}
-
-async function deleteJournalFromBackend(journalId: string) {
-  try {
-    const response = await fetch(
-      `${API_URL}/api/v1/daily_behavioral_checklist/${journalId}`,
-      {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to delete journal: ${response.status}`);
-    }
-
-    console.log('Journal deleted successfully');
-  } catch (e) {
-    console.error('Delete journal failed', e);
-    throw e;
-  }
-}
-
-async function loadChecklistRange(
-  trader: string,
-  startISO: string,
-  endISO: string,
-  settings: RuleSettings,
-  apiRuleByDate: Record<string, Record<string, RuleCheck>> = {},
-  apiRuleDefaults: Record<string, RuleCheck> = {}
-): Promise<ChecklistDay[]> {
-  await delay(150);
-  const days: string[] = [];
-  let d = new Date(startISO + "T00:00:00Z");
-  const end = new Date(endISO + "T00:00:00Z");
-  for (; d <= end; d = new Date(d.getTime() + 86400000)) {
-    days.push(d.toISOString().slice(0, 10));
-  }
-  return days.map(iso => buildDayFromAPI(iso, trader, settings, apiRuleByDate, apiRuleDefaults));
-}
-
-function normalizeApiRuleKey(name: string): string {
+const normalizeApiRuleKey = (name: string): string => {
   const n = name.trim().toLowerCase();
+  if (n.includes("pre-trade journal")) return "pre_trade_journal";
+  if (n.includes("rr target declared")) return "require_rr_declared";
   if (n.includes("max risk")) return "max_risk_percent";
   if (n.includes("no overtrade")) return "no_overtrade";
-  if (n.includes("stop loss required")) return "stop_loss_required";
+  if (n.includes("stop loss required") || n.includes("require stop loss")) return "require_stop_loss";
+  if (n.includes("max sl/tp change percent")) return "max_sl_tp_change_percent";
+  if (n.includes("max sl/tp change") || n.includes("max sl tp change") || n.includes("sl/tp change")) return "max_sl_tp_change_percent";
   if (/\bmax\s*sl\b/.test(n)) return "max_sl_percent";
-  if (n.includes("max daily dd")) return "max_daily_dd";
-  if (n.includes("rr target declared") || n.includes("pre-trade journal")) return "rr_target_declared";
-  if (n.includes("allowed trading sessions")) return "session_allowed";
-  if (n.includes("first trade must have goal")) return "first_trade_goal";
-  if (n.includes("max sl/tp change")) return "max_sl_tp_change_percent";
-  // fallback: biến mọi ký tự không phải a-z0-9 thành _
+  if (n.includes("max daily dd")) return "max_dd_percent";
+  if (n.includes("allowed trading sessions") || n.includes("allowed sessions")) return "session_allowed";
+  if (n.includes("first trade must have goal")) return "require_first_trade_goal";
   return n.replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-}
+};
 
-// Pure builder to help testing
-function buildCsv(rows: any[]): string {
-  if (!rows?.length) return "";
-  const headers = Object.keys(rows[0]);
-  const esc = (v: any) => {
-    const s = String(v ?? "");
-    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  };
-  const lines = [headers.join(","), ...rows.map(r => headers.map(h => esc(r[h])).join(","))];
-  return lines.join("\n");
-}
-
-function buildRuleCheckFromApi(r: APIRule): RuleCheck {
+const buildRuleCheckFromApi = (r: APIRule): RuleCheck => {
   const key = normalizeApiRuleKey(r.name);
   const status = (r.condition?.status ?? "not_executed") as ApiRuleStatus;
   const level: RuleCheck["level"] = status === "failed" ? "error" : status === "passed" ? "info" : "warning";
+
   const limit: RuleCheck["limit"] = (() => {
     switch (key) {
       case "max_risk_percent": return `${r.condition?.max_risk_percent}%`;
       case "max_sl_percent": return `${r.condition?.max_sl_percent}%`;
-      case "max_daily_dd": return `${r.condition?.max_dd_percent}%`;
+      case "max_dd_percent": return `${r.condition?.max_dd_percent}%`;
       case "no_overtrade":
         return `${r.condition?.max_positions} positions${r.condition?.max_lots_per_trade ? `, ${r.condition.max_lots_per_trade} lot/trade` : ""}`;
-      case "rr_target_declared": return r.condition?.require_rr_declared;
+      case "require_rr_declared": return r.condition?.min_rr_allowed != null ? `${r.condition.min_rr_allowed} RR` : (r.condition?.require_rr_declared ?? null);
+      case "require_first_trade_goal": return r.condition?.require_first_trade_goal ?? null;
       case "max_sl_tp_change_percent": return `${r.condition?.max_sl_tp_change_percent}%`;
+      case "require_stop_loss": return r.condition?.require_stop_loss ?? null;
       default: return null;
     }
   })();
+
   const notes = key === "session_allowed"
     ? (r.condition?.allowed_sessions || [])
       .map((s: any) => `${s.label || ""} ${s.start}-${s.end} (${s.tz})`)
@@ -367,53 +227,120 @@ function buildRuleCheckFromApi(r: APIRule): RuleCheck {
     notes,
     status,
   };
-}
+};
 
-function StatusIcon({ status }: { status?: ApiRuleStatus | "not_excuted" }) {
-  const s: ApiRuleStatus =
-    (status ?? "not_executed") === "not_excuted"
-      ? "not_executed"
-      : ((status ?? "not_executed") as ApiRuleStatus);
+const buildDayFromAPI = (
+  dateISO: string,
+  trader: string,
+  settings: RuleSettings,
+  apiRuleByDate: Record<string, Record<string, RuleCheck>>,
+  apiRuleDefaults: Record<string, RuleCheck>,
+  tradesCountByDate: Record<string, number> = {}
+): ChecklistDay => {
+  const dayRules = apiRuleByDate[dateISO] || {};
 
-  const map = {
-    passed: {
-      Icon: CheckCircle,
-      ring: "ring-emerald-200",
-      bg: "bg-emerald-50",
-      iconCls: "text-emerald-700",
-      title: "passed",
+  const rules: RuleCheck[] = RULE_COLUMNS_KEYS.map(key => {
+    const rule = dayRules[key] || apiRuleDefaults[key];
+
+    if (rule) {
+      return {
+        ...rule,
+        key,
+        status: rule.status || 'not_executed'
+      };
+    }
+
+    return {
+      key,
+      title: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      pass: false,
+      status: 'not_executed' as ApiRuleStatus,
+      level: 'warning' as const
+    };
+  });
+
+  // Sử dụng số lượng trades thực tế từ state
+  const tradesCount = tradesCountByDate[dateISO] || 0;
+  
+  console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
+
+  return {
+    date: dateISO,
+    trader,
+    equityOpen: 10000,
+    equityClose: 10000,
+    ddPercent: 0,
+    journalUrl: null,
+    rules,
+    tradesCount,
+  };
+};
+
+const loadChecklistRange = async (
+  trader: string,
+  startISO: string,
+  endISO: string,
+  settings: RuleSettings,
+  apiRuleByDate: Record<string, Record<string, RuleCheck>> = {},
+  apiRuleDefaults: Record<string, RuleCheck> = {},
+  tradesCountByDate: Record<string, number> = {}
+): Promise<ChecklistDay[]> => {
+  await delay(150);
+  const days: string[] = [];
+  let d = new Date(startISO + "T00:00:00Z");
+  const end = new Date(endISO + "T00:00:00Z");
+  for (; d <= end; d = new Date(d.getTime() + 86400000)) {
+    days.push(d.toISOString().slice(0, 10));
+  }
+  return days.map(iso => buildDayFromAPI(iso, trader, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate));
+};
+
+// API Functions
+const saveJournalToBackend = async (accountNumber: number, journal: TradeJournalEntry) => {
+  const payload = {
+    account_number: accountNumber.toString(),
+    condition: {
+      mood: journal.mood,
+      conditions: journal.conditions,
+      entry: journal.entry,
+      lots: journal.lots,
+      sl: journal.sl,
+      rr: journal.rr,
+      valuePerPoint: journal.valuePerPoint,
+      equityAtEntry: journal.equityAtEntry,
+      riskCash: journal.riskCash,
+      riskPct: journal.riskPct,
+      profitAtTP: journal.profitAtTP,
+      lossAtSL: journal.lossAtSL
     },
-    failed: {
-      Icon: XCircle,
-      ring: "ring-rose-200",
-      bg: "bg-rose-50",
-      iconCls: "text-rose-700",
-      title: "failed",
-    },
-    not_executed: {
-      Icon: Minus,
-      ring: "ring-gray-200",
-      bg: "bg-gray-50",
-      iconCls: "text-gray-500",
-      title: "not_executed",
-    },
-  } as const;
+    type: "pre_entry"
+  };
 
-  const { Icon, ring, bg, iconCls, title } = map[s];
+  const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
 
-  return (
-    <span
-      className={`inline-flex items-center justify-center w-6 h-6 rounded-full ring-1 ${bg} ${ring}`}
-      title={title}
-      aria-label={title}
-    >
-      <Icon className={`w-3.5 h-3.5 ${iconCls}`} strokeWidth={3} />
-    </span>
-  );
-}
+  if (!response.ok) {
+    throw new Error(`Failed to save journal: ${response.status}`);
+  }
+};
 
-/* ---------------- Main ---------------- */
+const deleteJournalFromBackend = async (journalId: string) => {
+  const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist/${journalId}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to delete journal: ${response.status}`);
+  }
+};
+
+// Main Component
 export default function DailyChecklistHistory() {
+  // State
   const [settings, setSettings] = useState<RuleSettings>({
     maxRiskPercent: 5,
     maxPositions: 5,
@@ -430,26 +357,17 @@ export default function DailyChecklistHistory() {
     requireFirstTradeGoal: true,
     requireJournalBeforeNewTrade: true,
   });
-
   const { t } = useTranslation();
-  const [trader, setTrader] = useState("trader_01");
+  const [trader] = useState("trader_01");
   const [focusDate, setFocusDate] = useState(ymd(new Date()));
   const [rangeDays, setRangeDays] = useState(7);
   const [list, setList] = useState<ChecklistDay[]>([]);
   const [serverRules, setServerRules] = useState<APIRule[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const printRef = useRef<HTMLDivElement>(null);
-
   const [plans, setPlans] = useState<Record<string, PreTradePlan | undefined>>({});
-  const planForFocus = plans[focusDate];
   const [preTradePlan, setPreTradePlan] = useState<any[]>([]);
-
   const [apiRuleDefaults, setApiRuleDefaults] = useState<Record<string, RuleCheck>>({});
   const [apiRuleByDate, setApiRuleByDate] = useState<Record<string, Record<string, RuleCheck>>>({});
-  const { id } = useParams();
-  const accountNumber = Number(id);
-  const startISO = addDays(focusDate, -(rangeDays - 1));
-  const endISO = focusDate;
   const [fullname, setFullName] = useState<string>('');
   const [passRate, setPassRate] = useState<number>(0);
   const [passRate7, setPassRate7] = useState<number[]>([]);
@@ -467,354 +385,199 @@ export default function DailyChecklistHistory() {
     month: '',
     day: ''
   });
-
   const [showRuleSetting, setShowRuleSetting] = useState<boolean>(true);
   const [showPreTradePlan, setShowPreTradePlan] = useState<boolean>(true);
   const [showPreEntryJournal, setShowPreEntryJournal] = useState<boolean>(true);
-
-
   const [showToast, setShowToast] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState<boolean>(false);
   const [selectedEntry, setSelectedEntry] = useState<TradeJournalEntry | null>(null);
+  const [tradesCountByDate, setTradesCountByDate] = useState<Record<string, number>>({});
+  const [isDown, setIsDown] = useState<boolean>(false);
 
-  const Dialog: React.FC<{
-    open: boolean;
-    onClose: () => void;
-    children: React.ReactNode;
-  }> = ({ open, onClose, children }) => {
-    if (!open) return null;
-    return (
-      <div style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(0, 0, 0, 0.5)',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 1000,
-      }}>
-        <div style={{
-          background: 'white',
-          padding: '20px',
-          borderRadius: '8px',
-          maxWidth: '600px',
-          width: '100%',
-          maxHeight: '80vh',
-          overflowY: 'auto',
-        }}>
-          <button onClick={onClose} style={{ float: 'right', cursor: 'pointer' }}>
-            Close
-          </button>
-          {children}
-        </div>
-      </div>
-    );
-  };
+  const printRef = useRef<HTMLDivElement>(null);
+  const { id } = useParams();
+  const accountNumber = Number(id);
 
-  const RULE_COLUMNS: { key: string; label: string }[] = [
-    { key: "max_risk_percent", label: "Max Risk" },
-    { key: "no_overtrade", label: "No Overtrade" },
-    { key: "stop_loss_required", label: "SL Required" },
-    { key: "max_sl_percent", label: "Max SL" },
-    { key: "max_daily_dd", label: "Max Daily DD" },
-    { key: "rr_target_declared", label: "Pre-Trade Journal" },
-    { key: "session_allowed", label: "Sessions" },
-    { key: "first_trade_goal", label: "First Trade Goal" },
-    { key: "max_sl_tp_change_percent", label: "SL/TP Change" }
-  ];
+  // Computed values
+  const startISO = useMemo(() => addDays(focusDate, -(rangeDays - 1)), [focusDate, rangeDays]);
+  const endISO = useMemo(() => focusDate, [focusDate]);
+  const planForFocus = useMemo(() => plans[focusDate], [plans, focusDate]);
+  const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
+  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const daily = useMemo(() => ({ compliance: 0.72, trades: todayTrade }), [todayTrade]);
 
-  /* ---------- Data loaders ---------- */
-  useEffect(() => {
-    setLoading(true);
+  const summary = useMemo(() => {
+    if (!list.length) return { passRate: 0, days: 0 };
+    const rates = list.map(d => d.rules.filter(r => r.pass).length / d.rules.length);
+    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+    return { passRate: avg, days: list.length };
+  }, [list]);
 
-    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
-      .then(setList)
-      .finally(() => setLoading(false));
-  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
-
-  useEffect(() => { void fetchApiStatuses(); }, [id]);
-
-  async function reloadChecklist() {
-    setLoading(true);
+  // API Functions with useCallback
+  const fetchApiStatuses = useCallback(async (startDate?: string, endDate?: string) => {
     try {
-      await fetchApiStatuses();
+      const base = `/api/v1/trade-rules?account_number=${id}`;
+      const dateFilter = startDate && endDate ? `&date_from=${startDate}&date_to=${endDate}` : '';
+      const limitParam = `&limit=0`;
 
-      const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
-      setList(newList);
-    } catch (e) {
-      console.warn(e);
-    } finally {
-      setLoading(false);
+      await getPreTradePlan();
+
+      const notExecRes = await mixGetV1(`${base}&status=not_executed${dateFilter}${limitParam}`);
+      const notExecArr: APIRule[] = (notExecRes?.data ?? []) as APIRule[];
+
+      const defaults: Record<string, RuleCheck> = {};
+      notExecArr.forEach((r) => {
+        const rc = buildRuleCheckFromApi({ ...r, condition: { ...r.condition, status: "not_executed" } });
+        defaults[rc.key] = rc;
+      });
+
+      // Fetch all pages for executed rules
+      let executedArr: APIRule[] = [];
+      let page = 1;
+      let hasMore = true;
+      
+      while (hasMore) {
+        const executedRes = await mixGetV1(`${base}&status_not=not_executed${dateFilter}&limit=0`);
+        const pageData: APIRule[] = (executedRes?.data ?? []) as APIRule[];
+        executedArr = [...executedArr, ...pageData];
+        
+        hasMore = pageData.length === 100;
+        page++;
+        
+        if (page > 50) {
+          console.warn('Reached maximum page limit (50) for trade rules');
+          break;
+        }
+      }
+
+      const toLocalDay = (timestamp?: string) => {
+        if (!timestamp) return "";
+        const date = new Date(timestamp);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      };
+
+      const recordsByDateAndRule: Record<string, Record<string, APIRule[]>> = {};
+      const recordCountByDate: Record<string, number> = {};
+      
+      executedArr.forEach((record) => {
+        const day = toLocalDay(record.updated_at || record.created_at);
+        if (!day) return;
+
+        recordCountByDate[day] = (recordCountByDate[day] || 0) + 1;
+        
+        const ruleKey = normalizeApiRuleKey(record.name);
+        if (!recordsByDateAndRule[day]) recordsByDateAndRule[day] = {};
+        if (!recordsByDateAndRule[day][ruleKey]) recordsByDateAndRule[day][ruleKey] = [];
+        recordsByDateAndRule[day][ruleKey].push(record);
+      });
+      
+
+      const aggregatedByDate: Record<string, Record<string, RuleCheck>> = {};
+      Object.entries(recordsByDateAndRule).forEach(([date, rulesForDate]) => {
+        aggregatedByDate[date] = {};
+        Object.entries(rulesForDate).forEach(([ruleKey, records]) => {
+          const passedCount = records.filter(r => (r.condition?.status ?? "not_executed") === "passed").length;
+          const failedCount = records.filter(r => (r.condition?.status ?? "not_executed") === "failed").length;
+
+          if (passedCount + failedCount === 0) return;
+
+          const finalStatus: ApiRuleStatus = passedCount >= failedCount ? "passed" : "failed";
+          
+          const latestRecord = records.sort((a, b) => {
+            const timeA = new Date(a.updated_at || a.created_at || "").getTime();
+            const timeB = new Date(b.updated_at || b.created_at || "").getTime();
+            return timeB - timeA;
+          })[0];
+
+          const mergedRecord: APIRule = {
+            ...latestRecord,
+            condition: { ...latestRecord.condition, status: finalStatus }
+          };
+
+          const ruleCheck = buildRuleCheckFromApi(mergedRecord);
+          const countNote = `✓ ${passedCount} • ✗ ${failedCount}`;
+
+          aggregatedByDate[date][ruleKey] = {
+            ...ruleCheck,
+            notes: ruleCheck.notes ? `${ruleCheck.notes} | ${countNote}` : countNote
+          };
+        });
+      });
+
+      
+      setApiRuleDefaults(defaults);
+      setApiRuleByDate(aggregatedByDate);
+      setTradesCountByDate(recordCountByDate);
+    } catch (err) {
+      console.error("fetchApiStatuses error:", err);
     }
-  }
+  }, [id]);
 
-  function formatTo12Hour(timeString: string): string {
-    return dayjs(timeString).format("h:mm:ss A");
-  }
-
-  const getPreTradePlan = async () => {
+  const getPreTradePlan = useCallback(async () => {
     try {
-      const response = await fetch(
-        `${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=10&page=1`
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
+      const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=10&page=1`);
+      if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
       const responseData = await response.json();
-
-      let preTradePlanData: PreTradePlan[] = [];
-      if (responseData && typeof responseData === 'object' && Array.isArray(responseData.data?.data)) {
-        preTradePlanData = responseData.data.data;
-      } else {
-        console.warn('Dữ liệu pre-trade plan từ API không phải mảng:', responseData);
-        setPreTradePlan([]);
-        return;
-      }
-
+      const preTradePlanData = responseData?.data?.data || [];
       setPreTradePlan(preTradePlanData);
     } catch (error) {
       console.error('Error fetching pre-trade plan:', error);
       setPreTradePlan([]);
     }
-  };
+  }, [id]);
 
-  function getUserDob() {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      const userObject = JSON.parse(userData);
-      const dob = userObject.birthday;
-      if (!dob) return null;
-      const date = new Date(dob);
-      if (isNaN(date.getTime())) return dob;
-      const day = String(date.getDate()).padStart(2, '0');
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const year = date.getFullYear();
-      return `${day}/${month}/${year}`;
-    } else {
-      console.log('Not found user from localStorage');
-      return null;
-    }
-  }
-
-  const fetchPersonalNumbers = async () => {
-    try {
-      const dob = getUserDob();
-      if (!dob) return;
-
-      const token = localStorage.getItem('token');
-      if (!token) {
-        console.error('No token found in localStorage');
-        return;
-      }
-
-      const response = await fetch(`https://ftmo-api-dev.buso.asia/api/v1/be/coaching-daily-personal?birthday=${dob}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      const data = await response.json();
-      console.log(data)
-      setPersonalNumbers({
-        personalYearNumber: data.data.personal_year.number,
-        personalMonthNumber: data.data.personal_month.number,
-        personalDayNumber: data.data.personal_day.number
-      });
-      setPersonalNumberMessage({
-        year: data.data.personal_year.items[0].description,
-        month: data.data.personal_month.items[0].description,
-        day: data.data.personal_day.items[0].description
-      });
-    } catch (error) {
-      console.error('Error fetching personal numbers:', error);
-    }
-  };
-
-  async function handleLoadRules() {
-    try {
-      const rules = await fetchRulesFromBackend(accountNumber);
-      setServerRules(rules);
-      setSettings(prev => parseRulesToSettings(rules, prev));
-    } catch (e) { console.warn(e); }
-  }
-
-  async function handleSaveSettings(setShowToast: any) {
-    try {
-      await saveSettingsToBackend(settings, serverRules);
-      setShowToast(true);
-      setTimeout(() => setShowToast(false), 3000); // Hide toast after 3 seconds
-    } catch (e) {
-      console.warn(e);
-    }
-  }
-
-  async function fetchApiStatuses() {
-    try {
-      const base = `/api/v1/trade-rules?account_number=${id}`;
-      await getPreTradePlan();
-      // 1) Mặc định not_executed
-      const notExecRes = await mixGetV1(`${base}&status=not_executed`);
-      const notExecArr: APIRule[] = (notExecRes?.data ?? []) as APIRule[];
-      const defaults: Record<string, RuleCheck> = {};
-      notExecArr.forEach((r) => {
-        defaults[buildRuleCheckFromApi(r).key] = buildRuleCheckFromApi(r);
-      });
-
-      // 2) Executed theo ngày
-      const executedRes = await mixGetV1(`${base}&status_not=not_executed`);
-      const executedArr: APIRule[] = (executedRes?.data ?? []) as APIRule[];
-      const byDate: Record<string, Record<string, RuleCheck>> = {};
-      const toDay = (s?: string) => (s ? new Date(s).toISOString().slice(0, 10) : "");
-
-      executedArr.forEach((r) => {
-        const day = toDay(r.created_at);
-        if (!day) return;
-        if (!byDate[day]) byDate[day] = {};
-        const rc = buildRuleCheckFromApi(r); // rc.status: 'passed' | 'failed'
-        byDate[day][rc.key] = rc;
-      });
-
-      // 3) Thêm not_executed records vào byDate theo ngày created_at
-      notExecArr.forEach((r) => {
-        const day = toDay(r.created_at);
-        if (!day) return;
-        if (!byDate[day]) byDate[day] = {};
-        const rc = buildRuleCheckFromApi(r); // rc.status: 'not_executed'
-        byDate[day][rc.key] = rc;
-      });
-
-      setApiRuleDefaults(defaults);
-      setApiRuleByDate(byDate);
-    } catch (err) {
-      console.warn("fetchApiStatuses error", err);
-    }
-  }
-
-  const getDataListWithExtras = async () => {
-    const base = `/api/v1/trade-rules?account_number=${id}`;
-    const [passed, failed, notExec] = await Promise.all([
-      mixGetV1(`${base}&status=passed`),
-      mixGetV1(`${base}&status=failed`),
-      mixGetV1(`${base}&status=not_executed`),
-    ]);
-
-    const all: APIRule[] = [
-      ...(passed?.data ?? []),
-      ...(failed?.data ?? []),
-      ...(notExec?.data ?? []),
-    ];
-
-    const checks: Record<string, RuleCheck> = {};
-    const params: RuleParams = {};
-
-    all.forEach((r) => {
-      const key = normalizeApiRuleKey(r.name);
-      checks[key] = buildRuleCheckFromApi(r);
-      switch (key) {
-        case 'max_risk_percent':
-          params.max_risk_percent = Number(r.condition?.max_risk_percent);
-          break;
-        case 'max_sl_percent':
-          params.max_sl_percent = Number(r.condition?.max_sl_percent);
-          break;
-        case 'max_daily_dd':
-          params.max_daily_dd = Number(r.condition?.max_dd_percent);
-          break;
-        case 'no_overtrade':
-          params.no_overtrade = {
-            max_positions: Number(r.condition?.max_positions),
-            max_lots_per_trade: Number(r.condition?.max_lots_per_trade),
-          };
-          break;
-        case 'rr_target_declared':
-          params.min_rr_allowed = Number(r.condition?.min_rr_allowed);
-          break;
-        case 'session_allowed':
-          params.sessions = r.condition?.allowed_sessions;
-          params.violate_outside_session = !!r.condition?.violate_outside_session;
-          break;
-        case 'max_sl_tp_change_percent':
-          params.max_sl_tp_change_percent = Number(r.condition?.max_sl_tp_change_percent);
-          break;
-      }
-    });
-  };
-
-  const getPreEntryData = async () => {
+  const getPreEntryData = useCallback(async () => {
     try {
       const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=10&page=1`);
-      if (responseData && typeof responseData === 'object' && Array.isArray(responseData.data?.data)) {
-        const mappedEntries = responseData.data.data.map((item: any) => ({
-          id: item.id,
-          createdAt: item.created_at || item.createdAt,
-          mood: item.condition.mood,
-          conditions: item.condition.conditions,
-          entry: Number(item.condition.entry),
-          lots: Number(item.condition.lots),
-          sl: Number(item.condition.sl),
-          rr: Number(item.condition.rr),
-          valuePerPoint: Number(item.condition.valuePerPoint),
-          equityAtEntry: Number(item.condition.equityAtEntry) || undefined,
-          riskCash: Number(item.condition.riskCash) || undefined,
-          riskPct: Number(item.condition.riskPct) || undefined,
-          profitAtTP: Number(item.condition.profitAtTP) || undefined,
-          lossAtSL: Number(item.condition.lossAtSL) || undefined,
-        }));
-        setPreEntry(mappedEntries);
-      } else {
-        setPreEntry([]);
-      }
+      const data = responseData?.data?.data || [];
+
+      const mappedEntries = data.map((item: any) => ({
+        id: item.id,
+        createdAt: item.created_at || item.createdAt,
+        mood: item.condition.mood,
+        conditions: item.condition.conditions,
+        entry: Number(item.condition.entry),
+        lots: Number(item.condition.lots),
+        sl: Number(item.condition.sl),
+        rr: Number(item.condition.rr),
+        valuePerPoint: Number(item.condition.valuePerPoint),
+        equityAtEntry: Number(item.condition.equityAtEntry) || undefined,
+        riskCash: Number(item.condition.riskCash) || undefined,
+        riskPct: Number(item.condition.riskPct) || undefined,
+        profitAtTP: Number(item.condition.profitAtTP) || undefined,
+        lossAtSL: Number(item.condition.lossAtSL) || undefined,
+      }));
+      setPreEntry(mappedEntries);
     } catch (error) {
       console.error('Error fetching pre-entry data:', error);
       setPreEntry([]);
     }
-  };
+  }, [id]);
 
-  useEffect(() => {
-    getDataListWithExtras();
-    getTradeRules();
-    getPreEntryData();
-    fetchPersonalNumbers();
-  }, []);
-
-  // ---- Set user data for legacy interface ----
-  const user = { name: fullname, level: "Disciplined" };
-  const today = new Date().toISOString().slice(0, 10);
-
-  const getTradeRules = async () => {
+  const getTradeRules = useCallback(async () => {
     try {
       const today = new Date();
       const sevenDaysAgo = new Date(today);
       sevenDaysAgo.setDate(today.getDate() - 7);
+
       const userData = localStorage.getItem('user');
       if (userData) {
         const userObject = JSON.parse(userData);
         setFullName(userObject.fullname);
-      } else {
-        console.log('Not found user from localStorage');
       }
 
       const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`);
       const data = await response.json();
 
-      let tradeRulesData: TradeRule[] = [];
-      if (Array.isArray(data)) {
-        tradeRulesData = data;
-      } else if (data && typeof data === 'object' && Array.isArray(data.data)) {
-        // Trường hợp API trả về object với trường data là mảng
-        tradeRulesData = data.data;
-      }
+      let tradeRulesData: any[] = Array.isArray(data) ? data : (data?.data || []);
 
-      // Lọc và đếm bản ghi có status là "passed" hoặc "failed" trong ngày hôm nay
       const todayStr = today.toISOString().split('T')[0];
-      const todayTrades = tradeRulesData.filter((rule: TradeRule) => {
+      const todayTrades = tradeRulesData.filter((rule: any) => {
         const updatedAtDate = new Date(rule.updated_at).toISOString().split('T')[0];
         return updatedAtDate === todayStr && ['passed', 'failed'].includes(rule.condition.status);
       });
 
-      // Tính pass rate trung bình trong 7 ngày
       const dailyStats: { [date: string]: { passed: number; failed: number } } = {};
       for (let i = 0; i < 7; i++) {
         const date = new Date(today);
@@ -823,7 +586,7 @@ export default function DailyChecklistHistory() {
         dailyStats[dateStr] = { passed: 0, failed: 0 };
       }
 
-      tradeRulesData.forEach((rule: TradeRule) => {
+      tradeRulesData.forEach((rule: any) => {
         const updatedAtDate = new Date(rule.updated_at).toISOString().split('T')[0];
         if (dailyStats[updatedAtDate]) {
           if (rule.condition.status === 'passed') {
@@ -843,9 +606,8 @@ export default function DailyChecklistHistory() {
 
       const avgPassRate = totalTrades > 0 ? (totalPassed / totalTrades) * 100 : 0;
       setPassRate(Number(avgPassRate.toFixed(2)));
-      setTodayTrade(Number(totalTrades));
+      setTodayTrade(todayTrades.length);
 
-      // Tính pass rate cho mỗi ngày (cho Sparkline)
       const passRate7Data = Object.keys(dailyStats)
         .sort()
         .map((date) => {
@@ -857,36 +619,85 @@ export default function DailyChecklistHistory() {
     } catch (error) {
       console.error('Error fetching trade rules:', error);
     }
-  };
+  }, [accountNumber]);
 
-  const daily = {
-    compliance: 0.72,
-    trades: todayTrade,
-  };
+  const fetchPersonalNumbers = useCallback(async () => {
+    try {
+      const userData = localStorage.getItem('user');
+      if (!userData) return;
 
-  // ---- Enhanced interface logic ----
-  useEffect(() => {
-    setLoading(true);
-    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults)
-      .then(setList)
-      .finally(() => setLoading(false));
-  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults]);
+      const userObject = JSON.parse(userData);
+      const dob = userObject.birthday;
+      if (!dob) return;
 
-  /* ---------- Journal (giữ chức năng cũ) ---------- */
-  async function saveJournalEntry(e: TradeJournalEntry) {
+      let formattedDob: string;
+      const date = new Date(dob);
+      if (isNaN(date.getTime())) {
+        formattedDob = dob;
+      } else {
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        formattedDob = `${day}/${month}/${year}`;
+      }
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        console.error('No token found in localStorage');
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await response.json();
+
+      setPersonalNumbers({
+        personalYearNumber: data.data.personal_year.number,
+        personalMonthNumber: data.data.personal_month.number,
+        personalDayNumber: data.data.personal_day.number
+      });
+      setPersonalNumberMessage({
+        year: data.data.personal_year.items[0].description,
+        month: data.data.personal_month.items[0].description,
+        day: data.data.personal_day.items[0].description
+      });
+    } catch (error) {
+      console.error('Error fetching personal numbers:', error);
+    }
+  }, []);
+
+  const handleLoadRules = useCallback(async () => {
+    try {
+      const rules = await fetchRulesFromBackend(accountNumber);
+      setServerRules(rules);
+      setSettings(prev => parseRulesToSettings(rules, prev));
+    } catch (e) {
+      console.warn(e);
+    }
+  }, [accountNumber]);
+
+  const handleSaveSettings = useCallback(async () => {
+    try {
+      await saveSettingsToBackend(settings, serverRules);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (e) {
+      console.warn(e);
+    }
+  }, [settings, serverRules]);
+
+  const saveJournalEntry = useCallback(async (e: TradeJournalEntry) => {
     try {
       await saveJournalToBackend(accountNumber, e);
-      setPreEntry((prev) => [...prev, e]);
       await getPreEntryData();
-      await fetchApiStatuses();
-      const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
-      setList(newList);
+      await fetchApiStatuses(startISO, endISO);
     } catch (error) {
       console.error('Error saving journal entry:', error);
     }
-  }
+  }, [accountNumber, getPreEntryData, fetchApiStatuses, startISO, endISO]);
 
-  async function removeJournalEntry(id: string) {
+  const removeJournalEntry = useCallback(async (id: string) => {
     try {
       setPreEntry((prev) => prev.filter((entry) => entry.id !== id));
       await deleteJournalFromBackend(id);
@@ -894,51 +705,42 @@ export default function DailyChecklistHistory() {
     } catch (error) {
       console.error('Error removing journal entry:', error);
     }
-  }
+  }, [getPreEntryData]);
 
-  const summary = useMemo(() => {
-    if (!list.length) return { passRate: 0, days: 0 };
-    const rates = list.map(d => d.rules.filter(r => r.pass).length / d.rules.length);
-    const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
-    return { passRate: avg, days: list.length };
-  }, [list]);
-
-  // ========== Lightweight runtime tests (never block UI) ==========
-  useEffect(() => {
-    try {
-      const csv = buildCsv([
-        { a: "plain", b: "x" },
-        { a: "has,comma", b: "multi\nline" },
-        { a: 'quote "q"', b: "ok" },
-      ]);
-      console.assert(csv.split("\n").length === 4, "CSV should have header + 3 rows");
-      console.assert(csv.includes('"has,comma"'), "Comma field must be quoted");
-      console.assert(csv.includes('"quote ""q"""'), "Quotes must be doubled when quoted");
-    } catch (e) {
-      console.warn("CSV self-test failed", e);
-    }
-  }, []);
-
-  /* ---------- Export PDF ---------- */
-  const [isDown, setIsDown] = useState<boolean>(false);
-
-  useEffect(() => {
-    handleLoadRules();
-  }, []);
-
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = useCallback(() => {
     setIsDown(true);
     const element = printRef.current;
     const options = { filename: "checklist-history.pdf", overrideWidth: 1500 };
     if (!element) return;
     domToPdf(element, options, () => setIsDown(false));
-  };
+  }, []);
 
-  /* ---------- Merge API status → từng ngày ---------- */
+  const formatTo12Hour = useCallback((timeString: string): string => {
+    return dayjs(timeString).format("h:mm:ss A");
+  }, []);
+
+  // Effects
+  useEffect(() => {
+    fetchApiStatuses(startISO, endISO);
+    getPreEntryData();
+    getTradeRules();
+    fetchPersonalNumbers();
+  }, [fetchApiStatuses, getPreEntryData, getTradeRules, fetchPersonalNumbers, startISO, endISO]);
+
+  useEffect(() => {
+    handleLoadRules();
+  }, [handleLoadRules]);
+
+  useEffect(() => {
+    setLoading(true);
+    loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate)
+      .then(setList)
+      .finally(() => setLoading(false));
+  }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults, tradesCountByDate]);
+
+  // Computed data
   const listWithApiStatus: ChecklistDay[] = useMemo(() => {
     return list.map((d) => {
-      // Dữ liệu đã được build từ API, không cần override
-      // chuẩn hoá 3 rule mock có limit cố định để hiển thị đúng tiêu đề/limit
       const normalizeLimit = (r: RuleCheck): RuleCheck => {
         const parseNum = (v: any) => (typeof v === "string" ? parseFloat(v.replace("%", "")) : Number(v));
         if (r.key === "max_risk_2_percent") {
@@ -953,8 +755,8 @@ export default function DailyChecklistHistory() {
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
           return { ...r, key: "max_sl_percent", title: `Max SL ${limit}%`, limit: `${limit}%`, pass };
         }
-        if (r.key === "max_daily_dd") {
-          const limit = getLimitNum("max_daily_dd");
+        if (r.key === "max_dd_percent") {
+          const limit = getLimitNum("max_dd_percent");
           const v = parseNum(r.value);
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
           return { ...r, title: `Max Daily DD ${limit}%`, limit: `${limit}%`, pass };
@@ -967,29 +769,24 @@ export default function DailyChecklistHistory() {
         if (!meta?.limit) return ({
           max_risk_percent: 5,
           max_sl_percent: 2,
-          max_daily_dd: 5,
+          max_dd_percent: 5,
         } as any)[key] ?? null;
         if (typeof meta.limit === "string" && meta.limit.endsWith("%")) return Number(meta.limit.slice(0, -1));
         return Number(meta.limit);
       };
 
-      // a) chuẩn hoá bộ rule của ngày
       let rules = d.rules.map(normalizeLimit);
 
-      // b) thêm các rule có trong API nhưng chưa có trong mock
       Object.keys(apiRuleDefaults).forEach((key) => {
         if (!rules.some((r) => r.key === key)) {
           rules.push(apiRuleDefaults[key]);
         }
       });
 
-      // c) gắn status theo API cho TỪNG RULE của ngày:
-      // - nếu ngày trùng với created_at trong executed → dùng status (passed/failed)
-      // - nếu không có → mặc định not_executed
       rules = rules.map((r) => {
-        const metaForDay = apiRuleByDate[d.date]?.[r.key]; // executed tại ngày đó
+        const metaForDay = apiRuleByDate[d.date]?.[r.key];
         const defaultMeta = apiRuleDefaults[r.key];
-        const showMeta = metaForDay || defaultMeta; // lấy title/desc/limit/notes từ meta
+        const showMeta = metaForDay || defaultMeta;
         const status: ApiRuleStatus = metaForDay?.status || "not_executed";
         return {
           ...r,
@@ -997,14 +794,11 @@ export default function DailyChecklistHistory() {
           description: showMeta?.description || r.description,
           limit: showMeta?.limit ?? r.limit,
           notes: showMeta?.notes ?? r.notes,
-          status, // <-- hiển thị text
-          // pass vẫn giữ để tính compliance nội bộ; có thể tách nếu muốn
+          status,
         };
       });
 
-      // d) Rule "Pre-Trade Journal" lấy status từ API nếu có key rr_target_declared trong ngày
-      //    nếu không có -> not_executed (chỉ hiển thị text)
-      const rrKey = "rr_target_declared";
+      const rrKey = "require_rr_declared";
       if (!rules.some(r => r.key === rrKey)) {
         rules.push(apiRuleDefaults[rrKey] ?? {
           key: rrKey,
@@ -1013,7 +807,7 @@ export default function DailyChecklistHistory() {
           status: "not_executed",
         });
       }
-      // sau đó mới override trạng thái theo ngày:
+
       rules = rules.map(r =>
         r.key === rrKey
           ? { ...r, status: (apiRuleByDate[d.date]?.[rrKey]?.status as ApiRuleStatus) || "not_executed" }
@@ -1024,27 +818,24 @@ export default function DailyChecklistHistory() {
     });
   }, [list, apiRuleDefaults, apiRuleByDate, settings.minRRAllowed]);
 
-  const currentDay = useMemo(() => listWithApiStatus.find((d) => d.date === focusDate) || null, [listWithApiStatus, focusDate]);
+  const currentDay = useMemo(() =>
+    listWithApiStatus.find((d) => d.date === focusDate) || null,
+    [listWithApiStatus, focusDate]
+  );
 
-  /* ---------- UI ---------- */
   return (
-    <div
-      id="printArea"
-      ref={printRef}
-      className="mx-auto max-w-6xl px-1 space-y-4 overflow-x-hidden max-w-full"
-    >
+    <div id="printArea" ref={printRef} className="mx-auto max-w-6xl px-1 space-y-4 max-w-full">
       {/* HEADER */}
       <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
             <p className="text-gray-600 text-sm">
-              {t('Trader')}: <span className="font-medium">{user.name}</span> | {t("Date")}:{" "}
-              {today}
+              {t("Trader")}: <span className="font-medium">{user.name}</span> | Date: {today}
             </p>
           </div>
           <div className="flex items-center gap-3 whitespace-nowrap">
-            <Badge tone="neutral"  >
-              {t('ComplianceToday')}: {(daily.compliance * 100).toFixed(0)}%
+            <Badge tone="neutral">
+              {t("ComplianceToday")}: {(daily.compliance * 100).toFixed(0)}%
             </Badge>
             <button
               onClick={handleDownloadPdf}
@@ -1053,32 +844,32 @@ export default function DailyChecklistHistory() {
                 pointerEvents: isDown ? "none" : "all",
                 cursor: isDown ? "not-allowed" : "pointer",
               }}
-              className="flex items-center gap-1 gap-2 px-4 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200"
+              className="flex items-center gap-1 gap-2 px-4 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200"
             >
               <Download className="w-4 h-4" />
-              <span className="inline">{t("ExportPDF")}</span>
+              <span className="inline">Export PDF</span>
               <span className="hidden">PDF</span>
             </button>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-           <HeaderStat label={t("Passratedays", { days: "(7D)" })}>
+          <HeaderStat label={t("Passratedays", { days: "(7D)" })}>
             <div className="flex items-end gap-3">
               <span className="text-emerald-600 font-medium">{passRate}%</span>
               <Sparkline data={passRate7} height={36} />
             </div>
           </HeaderStat>
-          <HeaderStat label={t('Tradestoday')}>
-            <span className="text-gray-800 font-medium">{daily.trades}</span>
+          <HeaderStat label={t("Tradestoday")}>
+            <span className="text-gray-800 font-medium">{currentDay?.tradesCount || 0}</span>
           </HeaderStat>
           <div
             className="rounded-xl border border-gray-200 bg-white p-3 cursor-pointer hover:shadow-sm transition-shadow"
             onClick={() => setShowPersonalInfo((prev) => !prev)}
           >
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
-              {t("BehaviourSection1Title")}
+              {t('BehaviourSection1Title')}
             </div>
-            <div className="flex justify-between items-center gap-2 w-full  ">
+            <div className="flex justify-between items-center gap-2 w-full">
               <span className="text-gray-800 font-medium">
                 {(personalNumbers.personalYearNumber !== null || personalNumbers.personalMonthNumber !== null || personalNumbers.personalDayNumber !== null)
                   ? `AMI ${personalNumbers.personalYearNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • DAI ${personalNumbers.personalDayNumber ?? '-'}`
@@ -1104,19 +895,14 @@ export default function DailyChecklistHistory() {
           </div>
           <Modal
             open={showPersonalInfo}
-            title={t('YourTimingAlignmentIndex')}
+            title={t('BehaviourSection1Title')}
             onCancel={() => setShowPersonalInfo(false)}
             footer={null}
           >
-            <div
-              className="space-y-4 overflow-y-auto max-h-[70vh]"
-              style={{ scrollbarWidth: "none" }}
-            >
+            <div className="space-y-4 overflow-y-auto max-h-[70vh]" style={{ scrollbarWidth: "none" }}>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">
-                    AMI
-                  </h3>
+                  <h3 className="text-lg font-semibold">AMI</h3>
                   <span className="text-2xl font-bold text-blue-600">
                     {personalNumbers.personalYearNumber ?? "-"}
                   </span>
@@ -1125,9 +911,7 @@ export default function DailyChecklistHistory() {
               </div>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">
-                    MRI
-                  </h3>
+                  <h3 className="text-lg font-semibold">MRI</h3>
                   <span className="text-2xl font-bold text-blue-600">
                     {personalNumbers.personalMonthNumber ?? "-"}
                   </span>
@@ -1148,7 +932,7 @@ export default function DailyChecklistHistory() {
         </div>
       </header>
 
-      {/* PRE‑TRADE PLAN + SETTINGS */}
+      {/* RULE SETTINGS */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
@@ -1171,12 +955,8 @@ export default function DailyChecklistHistory() {
                 </svg>
               </div>
               <div>
-                <h2 className="!text-lg font-semibold text-gray-900 mb-0">
-                  {t("RuleSettings")}
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
-                  {t("RuleSettings_desc")}
-                </p>
+                <h2 className="!text-lg font-semibold text-gray-900 mb-0">{t('RuleSettings')}</h2>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">{t('RuleSettings_desc')}</p>
               </div>
             </div>
             <button
@@ -1200,31 +980,31 @@ export default function DailyChecklistHistory() {
                 <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
                 <line x1="2" x2="22" y1="2" y2="22"></line>
               </svg>
-              <span className="hidden sm:inline">{t('Hide')}</span>
+              <span className="hidden sm:inline">{t("Hide")}</span>
             </button>
           </div>
         </div>
-        {showRuleSetting ? (
+        {showRuleSetting && (
           <div className="p-4 sm:p-6">
             <RuleSettingsForm value={settings} onChange={setSettings} />
             <div className="mt-3 flex gap-2">
               <button
-                onClick={() => handleSaveSettings(setShowToast)}
+                onClick={handleSaveSettings}
                 className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base"
               >
-                {t("Save")}
+                Save
               </button>
-
               {showToast && (
                 <div className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg animate-fade-in">
-                  {t('SettingSaveSuccess')}
+                  Settings saved successfully!
                 </div>
               )}
             </div>
           </div>
-        ) : null}
+        )}
       </div>
-      {/* Pre-Trade Plan */}
+
+      {/* PRE-TRADE PLAN */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
@@ -1237,9 +1017,9 @@ export default function DailyChecklistHistory() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   className="lucide lucide-book-open w-5 h-5 text-white"
                 >
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -1248,9 +1028,7 @@ export default function DailyChecklistHistory() {
               </div>
               <div className="max-w-xs">
                 <div className="flex items-center gap-2 w-fit">
-                  <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">
-                    {t('Pre-TradePlan')}
-                  </h2>
+                  <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">{t('Pre-TradePlan')}</h2>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="24"
@@ -1268,9 +1046,7 @@ export default function DailyChecklistHistory() {
                     <path d="M12 17h.01"></path>
                   </svg>
                 </div>
-                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
-                  {t('Pre-TradePlan_desc')}
-                </p>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">{t('Pre-TradePlan_desc')}</p>
               </div>
             </div>
             <button
@@ -1284,9 +1060,9 @@ export default function DailyChecklistHistory() {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 className="lucide lucide-eye-off w-4 h-4"
               >
                 <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
@@ -1294,74 +1070,151 @@ export default function DailyChecklistHistory() {
                 <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
                 <line x1="2" x2="22" y1="2" y2="22"></line>
               </svg>
-              <span className="hidden sm:inline">{t("Hide")}</span>
+              <span className="hidden sm:inline">Hide</span>
             </button>
           </div>
         </div>
-        {showPreTradePlan ? (
+        {showPreTradePlan && (
           <div className="p-4 sm:p-6">
             <PreTradePlanForm
               settings={settings}
               value={planForFocus}
               onSave={async (p) => {
                 setPlans((prev) => ({ ...prev, [focusDate]: p }));
-                await fetchApiStatuses();
-                const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults);
+                await fetchApiStatuses(startISO, endISO);
+                const newList = await loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate);
                 setList(newList);
               }}
             />
-            {preTradePlan && preTradePlan.length > 0 && <div>
-              <strong className="whitespace-nowrap">{t('Pre-TranePlanSaveHistory')}</strong>
-              <div className="flex flex-col ">
-                {preTradePlan.slice(0, 4).map((item: any) => (
-                  <DetailsPlans key={item.id} item={item} />
-                ))}
-              </div>
-
-              {preTradePlan.length > 4 && (
-                <button
-                  onClick={() => setIsDialogOpen(true)}
-                  style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
-                >
-                  {t('See all')}
-                </button>
-              )}
-              <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
-                <h2>{t('AllPre-TradePlan')}</h2>
-                {preTradePlan.map((item: any) => (
-                  <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-                      <p className="m-0 h-[20px] whitespace-nowrap">.</p>
-                      <p className="m-0 h-[20px] whitespace-nowrap">RR &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+            {preTradePlan && preTradePlan.length > 0 && (
+              <div className="mt-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="text-[#E9B460]"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14,2 14,8 20,8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                      <polyline points="10,9 9,9 8,9"></polyline>
+                    </svg>
+                    {t('Pre-TradePlanHistory')}
+                  </h4>
+                  {preTradePlan.length > 4 && (
+                    <button
+                      onClick={() => setIsDialogOpen(true)}
+                      className="text-xs text-[#E9B460] hover:text-[#d1a154] font-medium transition-colors"
+                    >
+                      {t('ViewAll')} ({preTradePlan.length})
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  {preTradePlan.slice(0, 4).map((item: any) => (
+                    <div 
+                      key={item.id} 
+                      className="bg-gray-50 rounded-lg p-3 border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors"
+                      onClick={() => {
+                        setSelectedEntry(item);
+                        setIsDetailDialogOpen(true);
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-gray-600">
+                            {formatTo12Hour(item.condition.submittedAt || item.created_at)}
+                          </span>
+                          <span className="text-xs text-gray-400">•</span>
+                          <span className="text-xs font-medium text-[#E9B460]">
+                            RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}
+                          </span>
+                        </div>
+                        <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                          {item.condition.mood}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-600 mb-1">
+                        <span className="font-medium">{t("Trades")}:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                      </div>
+                      {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
+                        <div className="text-xs text-gray-600">
+                          <span className="font-medium">{t("Windows")}:</span>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {item.condition.plannedWindows.map((window: any, index: number) => (
+                              <span key={index} className="px-2 py-1 bg-white rounded border text-gray-700">
+                                {window.label} {window.start}-{window.end}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1.5 content">
-                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
-                        {t("Trade")}: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
-                      </p>
-                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
-                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">{t("Mood")}: {item.condition.mood}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5 content">
-                      <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
-                        <span>{t("Windows")}:</span>
-                        <p className="flex flex-col whitespace-nowrap">
-                          {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
-                            <span key={index} className="whitespace-nowrap">
-                              {window.label} {window.start}-{window.end}
+                  ))}
+                </div>
+                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+                  <div className="p-6">
+                    <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('AllPre-TradePlan')}</h2>
+                    <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+                      {preTradePlan.map((item: any) => (
+                        <div 
+                          key={item.id} 
+                          className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                          onClick={() => {
+                            setSelectedEntry(item);
+                            setIsDetailDialogOpen(true);
+                          }}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-gray-700">
+                                {formatTo12Hour(item.condition.submittedAt || item.created_at)}
+                              </span>
+                              <span className="text-sm text-gray-400">•</span>
+                              <span className="text-sm font-medium text-[#E9B460]">
+                                RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}
+                              </span>
+                            </div>
+                            <span className="text-sm px-3 py-1 bg-blue-100 text-blue-700 rounded-full">
+                              {item.condition.mood}
                             </span>
-                          ))}
-                        </p>
-                      </p>
+                          </div>
+                          <div className="text-sm text-gray-600 mb-2">
+                            <span className="font-medium">{t("Trades")}:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                          </div>
+                          {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
+                            <div className="text-sm text-gray-600">
+                              <span className="font-medium">{t("Windows")}:</span>
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                {item.condition.plannedWindows.map((window: any, index: number) => (
+                                  <span key={index} className="px-3 py-1 bg-white rounded border text-gray-700">
+                                    {window.label} {window.start}-{window.end}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ))}
-              </Dialog>
-            </div>}
+                </Dialog>
+              </div>
+            )}
           </div>
-        ) : null}
+        )}
       </div>
-      {/* Pre-Entry Journal */}
+
+      {/* PRE-ENTRY JOURNAL */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center gap-3">
@@ -1373,9 +1226,9 @@ export default function DailyChecklistHistory() {
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 className="lucide lucide-pen-line w-5 h-5 text-white"
               >
                 <path d="M12 20h9"></path>
@@ -1383,10 +1236,8 @@ export default function DailyChecklistHistory() {
               </svg>
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
-                  {t('Pre-EntryJournal')}
-                </h2>
+              <div className="flex items-center gap-2 w-fit">
+                <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">{t('Pre-EntryJournal')}</h2>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1394,9 +1245,9 @@ export default function DailyChecklistHistory() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   className="lucide lucide-help-circle w-4 h-4 text-gray-400"
                 >
                   <circle cx="12" cy="12" r="10"></circle>
@@ -1404,607 +1255,702 @@ export default function DailyChecklistHistory() {
                   <path d="M12 17h.01"></path>
                 </svg>
               </div>
-              <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
-                {t('Pre-EntryJournal_desc')}
-              </p>
+              <div>
+                <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
+                  {t('Pre-EntryJournal_desc')}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-        {showPreEntryJournal && (
-          <div className="p-4 sm:p-6">
-            <PreEntryJournalForm
-              dateISO={focusDate}
-              equity={currentDay?.equityOpen || 10000}
-              settings={settings}
-              onSave={async (e) => {
-                saveJournalEntry(e);
+          {showPreEntryJournal && (
+            <div className="">
+              <PreEntryJournalForm
+                dateISO={focusDate}
+                equity={currentDay?.equityOpen || 10000}
+                settings={settings}
+                onSave={async (e) => {
+                  saveJournalEntry(e);
 
-              }}
-            />
-            {preEntry.length > 0 && (
-              <div className="mt-3">
-                <h4 className="text-sm font-semibold text-gray-900 mb-2">
-                  {t("History")}
-                </h4>
-                <div className="space-y-2">
-                  {preEntry.slice(0, 4).map((j) => (
-                    <Card
-                      key={j.id}
-                      className="border border-gray-200 cursor-pointer"
-                      onClick={() => {
-                        setSelectedEntry(j);
-                        setIsDetailDialogOpen(true);
-                      }}
-                    >
-                      <CardContent>
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-sm text-gray-700">
-                              <span className="font-medium whitespace-nowrap">
-                                {new Date(j.createdAt).toLocaleTimeString()} •
-                                {t("Mood")}:
-                              </span>{" "}
-                              {j.mood}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
-                              {j.conditions}
-                            </div>
-                            <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
-                              {t('Entry')} <span className="font-mono whitespace-nowrap">{j.entry}</span>{" "}
-                              • SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
-                              {t("Lots")} <span className="font-mono whitespace-nowrap">{j.lots}</span> •
-                              RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
-                            </div>
-                            <div className="text-xs text-gray-700 whitespace-nowrap">
-                              {t('Risk')}≈{" "}
-                              <span className="font-mono whitespace-nowrap">
-                                {(j.riskCash ?? 0).toFixed(2)}
-                              </span>{" "}
-                              ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
-                              <span className="font-mono whitespace-nowrap">
-                                {(j.profitAtTP ?? 0).toFixed(2)}
-                              </span>{" "}
-                              • SL P/L≈{" "}
-                              <span className="font-mono whitespace-nowrap">
-                                {(j.lossAtSL ?? 0).toFixed(2)}
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation(); // Prevent card click from opening detail dialog
-                              removeJournalEntry(j.id);
-                            }}
-                            className="flex items-center gap-1 sm:gap-2 px-3 py-2 !text-red-600 hover:bg-red-50 !rounded-lg transition-colors duration-200 text-sm"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            {t("Delete")}
-                          </button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-                {preEntry.length > 4 && (
-                  <button
-                    onClick={() => setIsDialogOpen(true)}
-                    style={{
-                      marginTop: "10px",
-                      padding: "8px 16px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {t('See all')}
-                  </button>
-                )}
-                <Dialog
-                  open={isDialogOpen}
-                  onClose={() => setIsDialogOpen(false)}
-                >
-                  <h2>{t('AllJournalEntries')}</h2>
-                  <div className="space-y-2">
-                    {preEntry.map((j) => (
-                      <Card
+                }}
+              />
+              {preEntry.length > 0 && (
+                <div className="mt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="text-[#E9B460]"
+                      >
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                      </svg>
+                      {t("JournalHistory")}
+                    </h4>
+                    {preEntry.length > 4 && (
+                      <button
+                        onClick={() => setIsDialogOpen(true)}
+                        className="text-xs text-[#E9B460] hover:text-[#d1a154] font-medium transition-colors"
+                      >
+                        {t('ViewAll')} ({preEntry.length})
+                      </button>
+                    )}
+                  </div>
+                  <div className="space-y-3">
+                    {preEntry.slice(0, 4).map((j) => (
+                      <div
                         key={j.id}
-                        className="border border-gray-200 cursor-pointer"
+                        className="bg-gray-50 rounded-lg p-4 border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors"
                         onClick={() => {
                           setSelectedEntry(j);
                           setIsDetailDialogOpen(true);
                         }}
                       >
-                        <CardContent>
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="text-sm text-gray-700 whitespace-nowrap">
-                                <span className="font-medium whitespace-nowrap">
-                                  {new Date(j.createdAt).toLocaleTimeString()} •
-                                  {t("Mood")}:
-                                </span>{" "}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-xs font-medium text-gray-600">
+                                {new Date(j.createdAt).toLocaleTimeString()}
+                              </span>
+                              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
                                 {j.mood}
+                              </span>
+                            </div>
+                            <div className="text-xs text-gray-600 mb-2">
+                              {j.conditions}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className="space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">{t("Entry")}:</span>
+                                  <span className="font-mono font-medium">{j.entry}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">SL:</span>
+                                  <span className="font-mono font-medium">{j.sl}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">{t("Lots")}:</span>
+                                  <span className="font-mono font-medium">{j.lots}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">RR:</span>
+                                  <span className="font-mono font-medium">{j.rr}</span>
+                                </div>
                               </div>
-                              <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">
-                                {j.conditions}
-                              </div>
-                              <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
-                                {t('Entry')}{" "}
-                                <span className="font-mono whitespace-nowrap">{j.entry}</span> •
-                                SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
-                                {t('Lots')} <span className="font-mono whitespace-nowrap">{j.lots}</span>{" "}
-                                • RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
-                              </div>
-                              <div className="text-xs text-gray-700 whitespace-nowrap">
-                                {t("Risk")}≈{" "}
-                                <span className="font-mono whitespace-nowrap">
-                                  {(j.riskCash ?? 0).toFixed(2)}
-                                </span>{" "}
-                                ({(j.riskPct ?? 0).toFixed(2)}%) • TP P/L≈{" "}
-                                <span className="font-mono whitespace-nowrap">
-                                  {(j.profitAtTP ?? 0).toFixed(2)}
-                                </span>{" "}
-                                • SL P/L≈{" "}
-                                <span className="font-mono whitespace-nowrap">
-                                  {(j.lossAtSL ?? 0).toFixed(2)}
-                                </span>
+                              <div className="space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">{t("Risk")}:</span>
+                                  <span className="font-mono font-medium">{(j.riskCash ?? 0).toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">{t("Risk")}%:</span>
+                                  <span className="font-mono font-medium">{(j.riskPct ?? 0).toFixed(2)}%</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">TP P/L:</span>
+                                  <span className="font-mono font-medium text-green-600">{(j.profitAtTP ?? 0).toFixed(2)}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-500">SL P/L:</span>
+                                  <span className="font-mono font-medium text-red-600">{(j.lossAtSL ?? 0).toFixed(2)}</span>
+                                </div>
                               </div>
                             </div>
-                            <Button
-                              onClick={(e) => {
-                                e.stopPropagation(); // Prevent card click from opening detail dialog
-                                removeJournalEntry(j.id);
-                              }}
-                              className="text-rose-600 hover:text-rose-700"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                              {t('Delete')}
-                            </Button>
                           </div>
-                        </CardContent>
-                      </Card>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeJournalEntry(j.id);
+                            }}
+                            className="flex items-center gap-1 px-2 py-1 text-red-600 hover:bg-red-50 rounded transition-colors text-xs"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            {t("Delete")}
+                          </button>
+                        </div>
+                      </div>
                     ))}
                   </div>
-                </Dialog>
-                <Dialog
-                  open={isDetailDialogOpen}
-                  onClose={() => setIsDetailDialogOpen(false)}
-                >
-                  <h2>{t('JournalEntryDetails')}</h2>
-                  {selectedEntry && (
-                    <div className="space-y-2">
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t('CreatedAt')}: </span>
-                        {new Date(selectedEntry.createdAt).toLocaleString()}
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t("Mood")}: </span>
-                        {selectedEntry.mood}
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t("Conditions")}: </span>
-                        {selectedEntry.conditions}
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t("Entry")}: </span>
-                        <span className="font-mono">{selectedEntry.entry}</span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t("Stop Loss")} (SL): </span>
-                        <span className="font-mono">{selectedEntry.sl}</span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t("Lots")}: </span>
-                        <span className="font-mono">{selectedEntry.lots}</span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">
-                          {t("Risk/RewardRatio")} (RR):{" "}
-                        </span>
-                        <span className="font-mono">{selectedEntry.rr}</span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t('ValuePerPoint')}: </span>
-                        <span className="font-mono">
-                          {selectedEntry.valuePerPoint}
-                        </span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t('EquityatEntry')}: </span>
-                        <span className="font-mono">
-                          {selectedEntry.equityAtEntry ?? "N/A"}
-                        </span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t('Risk_Cash')}: </span>
-                        <span className="font-mono">
-                          {(selectedEntry.riskCash ?? 0).toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">{t("Risk")} (%): </span>
-                        <span className="font-mono">
-                          {(selectedEntry.riskPct ?? 0).toFixed(2)}%
-                        </span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">
-                          {t('ProfitatTakeProfit')} (TP):{" "}
-                        </span>
-                        <span className="font-mono">
-                          {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        <span className="font-medium">
-                          {t('LossatStopLoss')} (SL):{" "}
-                        </span>
-                        <span className="font-mono">
-                          {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </Dialog>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* CURRENT DAY */}
-      <div className="space-y-3">
-        {settings.requireFirstTradeGoal && !planForFocus && (
-          <Card>
-            <CardContent>
-              <div className="text-sm text-amber-700">
-                ⚠️ {t('Warning_declaredRRTarget')} {" "}
-                {fmt(new Date(focusDate + "T00:00:00Z"))}. {t('CompleteFormRRPlan')}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-
-      {/* OVERVIEW TABLE */}
-      {/* Controls */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 sm:p-6 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  className="lucide lucide-user w-5 h-5 text-white"
-                >
-                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-              </div>
-              <div>
-                <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
-                  {t("Trader")}
-                </h2>
-                <p className="text-sm  text-gray-600 !mb-0">{trader}</p>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4">
-              <div className="flex items-center gap-2 text-xs sm:text-sm">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  className="lucide lucide-calendar w-4 h-4 text-gray-500"
-                >
-                  <path d="M8 2v4"></path>
-                  <path d="M16 2v4"></path>
-                  <rect width="18" height="18" x="3" y="4" rx="2"></rect>
-                  <path d="M3 10h18"></path>
-                </svg>
-                <span className="text-gray-600">{t('Focusdate')}: {focusDate}</span>
-              </div>
-              <select
-                value={rangeDays}
-                onChange={(e) =>
-                  setRangeDays(parseInt((e.target as HTMLSelectElement).value))
-                }
-                className="px-2 py-1 h-10 border border-gray-300 rounded-lg !text-sm"
-              >
-                <option value={7}>{t('LastNDays', { days: 7 })}</option>
-                <option value={14}>{t('LastNDays', { days: 14 })}</option>
-                <option value={30}>{t('LastNDays', { days: 30 })}</option>
-                <option value={60}>{t('LastNDays', { days: 60 })}</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200">
-          <div className="flex items-center justify-between mb-6">
-            <div className="text-xs sm:text-sm text-gray-600">
-              {loading
-                ? t('loading')
-                : `${summary.days} ${t('daysavgpassrate')} ${Math.round(
-                  summary.passRate * 100
-                )}%`}
-            </div>
-            <div className="flex items-center gap-1 sm:gap-2">
-              <button
-                onClick={() => setFocusDate(addDays(focusDate, -1))}
-                className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  className="lucide lucide-chevron-left w-4 h-4"
-                >
-                  <path d="m15 18-6-6 6-6"></path>
-                </svg>
-                <span className="text-sm font-medium  inline">{t("Prev")}</span>
-              </button>
-
-              <button
-                onClick={() => setFocusDate(addDays(focusDate, +1))}
-                className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
-              >
-                <span className="text-sm font-medium  inline">{t("Next")}</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  className="lucide lucide-chevron-right w-4 h-4"
-                >
-                  <path d="m9 18 6-6-6-6"></path>
-                </svg>
-              </button>
-              <button
-                onClick={() => setFocusDate(ymd(new Date()))}
-                className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm"
-              >
-                <span className="text-sm font-medium  inline">{t('Today')}</span>
-              </button>
-              <button
-                onClick={handleDownloadPdf}
-                style={{
-                  opacity: isDown ? 0.5 : 1,
-                  pointerEvents: isDown ? "none" : "auto",
-                }}
-                className="p-2 border border-gray-300 !h-10 !rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
-              >
-                <Download className="w-4 h-4" /> {t('ExportPDF')}
-              </button>
-            </div>
-          </div>
-        </div>
-        {currentDay ? (
-          <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200 space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
-              <div>
-                <h3 className="!text-base  font-semibold text-gray-900 mb-4">
-                  {t('Compliance')}
-                </h3>
-                <div className="space-y-4">
-                  {(() => {
-                    const { pct, passed, total } = calcStatusPassRate(
-                      currentDay.rules
-                    );
-                    return (
-                      <>
-                        <div
-                          className={`flex items-center justify-between p-3 ${pct > 50 ? "bg-green-50 " : "bg-red-50"
-                            } rounded-lg`}
-                        >
-                          <span
-                            className={`text-xl sm:text-2xl font-bold ${pct > 50 ? "text-green-800 " : "text-red-800"
-                              } `}
+                  <Dialog
+                    open={isDialogOpen}
+                    onClose={() => setIsDialogOpen(false)}
+                  >
+                    <div className="p-6">
+                      <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('AllJournalEntries')}</h2>
+                      <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+                        {preEntry.map((j) => (
+                          <div
+                            key={j.id}
+                            className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => {
+                              setSelectedEntry(j);
+                              setIsDetailDialogOpen(true);
+                            }}
                           >
-                            {pct}%
-                          </span>
-                          <span className="text-sm font-medium">
-                            {passed}/{total} {t('rulespassed')}
-                          </span>
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-              </div>
-              <div>
-                <h3 className="!text-base font-semibold text-gray-900 mb-4">
-                  {t('Score')}
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <span className="text-xs sm:text-sm font-medium">
-                      {t('Trades')}
-                    </span>
-                    <span className="text-base sm:text-lg font-bold text-blue-800">
-                      {currentDay.tradesCount || 0}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2 pb-6">
-              {currentDay.rules.map((rc) => (
-                <div
-                  key={rc.key}
-                  className={`flex items-start justify-between gap-3 py-2 !rounded-md  px-3
-                  ${rc.status === "passed"
-                      ? "bg-green-50"
-                      : rc.status === "failed"
-                        ? "bg-rose-50"
-                        : "bg-gray-50"
-                    }
-                    `}
-                >
-                  <div className="min-w-0">
-                    <div className="font-medium text-gray-900 whitespace-nowrap">
-                      {rc.title}
-                    </div>
-                    {rc.notes && (
-                      <div className="text-xs text-gray-500 mt-0.5">
-                        {rc.notes}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {rc.value != null && (
-                      <span className="text-xs text-gray-600">
-                        {String(rc.value)}
-                        {rc.limit ? ` / ${rc.limit}` : ``}
-                      </span>
-                    )}
-                    {/* Custom status pill */}
-                    <span
-                      className={
-                        rc.status === "passed"
-                          ? "px-2 py-1 whitespace-nowrap bg-green-100 text-green-800 text-xs sm:text-xs font-medium rounded-full"
-                          : rc.status === "failed"
-                            ? "px-2 py-1 whitespace-nowrap bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
-                            : "px-2 py-1 whitespace-nowrap bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
-                      }
-                    >
-                      {rc.status === "passed"
-                        ? t('PASS')
-                        : rc.status === "failed"
-                          ? t("FAIL")
-                          : t("NOTEXECUTED")}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="px-4 sm:px-6 text-center text-gray-500">
-            {t('Nodatafor')} {fmt(new Date(focusDate + "T00:00:00Z"))}
-          </div>
-        )}
-      </div>
-
-      {/* Overview table (status text thay vì ✓/✗) */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="font-medium">{t('Overview')}</div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="max-w-full overflow-x-auto rounded-lg">
-            <table className="min-w-max w-full text-sm whitespace-nowrap">
-              <thead>
-                <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
-                  <th className="sticky left-0 z-10 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100">
-                    {t('Date')}
-                  </th>
-                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    {t("Trades")}
-                  </th>
-                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    {t('Passrate')}
-                  </th>
-                  {RULE_COLUMNS.map((col) => (
-                    <th
-                      key={col.key}
-                      className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
-                    >
-                      {col.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {listWithApiStatus.map((d) => {
-                  const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
-                  const { pct } = calcStatusPassRate(d.rules);
-
-                  const get = (k: string) => d.rules.find((x) => x.key === k);
-
-                  return (
-                    <tr
-                      key={d.date}
-                      className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
-                      onClick={() => setFocusDate(d.date)}
-                    >
-                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-10 bg-white !border-r !border-gray-100">
-                        {fmt(new Date(d.date + "T00:00:00Z"))}
-                      </td>
-                      {/* Trades (mới) */}
-                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
-                        {trades}
-                      </td>
-                      {/* Pass rate (mới, theo status) */}
-                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
-                        {pct}%
-                      </td>
-                      {RULE_COLUMNS.map((col) => (
-                        <td
-                          key={col.key}
-                          className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center"
-                        >
-                          {(() => {
-                            const rc = get(col.key);
-                            return (
-                              <div className="flex items-center justify-center">
-                                {!rc && "-"}
-                                {rc && rc.status === "passed" && (
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="24"
-                                    height="24"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    className="lucide lucide-check-circle w-4 h-4 !text-green-600"
-                                  >
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                    <path d="m9 11 3 3L22 4"></path>
-                                  </svg>
-                                )}
-                                {rc && rc.status === "failed" && (
-                                  <span className="w-4 h-4 text-red-600 flex items-center justify-center">✗</span>
-                                )}
-                                {rc && rc.status !== "passed" && rc.status !== "failed" && "-"}
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <span className="text-sm font-medium text-gray-700">
+                                    {new Date(j.createdAt).toLocaleTimeString()}
+                                  </span>
+                                  <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                    {j.mood}
+                                  </span>
+                                </div>
+                                <div className="text-sm text-gray-600 mb-3">
+                                  {j.conditions}
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 text-sm">
+                                  <div className="space-y-1">
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">{t("Entry")}:</span>
+                                      <span className="font-mono font-medium">{j.entry}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">SL:</span>
+                                      <span className="font-mono font-medium">{j.sl}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">{t("Lots")}:</span>
+                                      <span className="font-mono font-medium">{j.lots}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">RR:</span>
+                                      <span className="font-mono font-medium">{j.rr}</span>
+                                    </div>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">{t("Risk")}:</span>
+                                      <span className="font-mono font-medium">{(j.riskCash ?? 0).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">{t("Risk")}%:</span>
+                                      <span className="font-mono font-medium">{(j.riskPct ?? 0).toFixed(2)}%</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">TP P/L:</span>
+                                      <span className="font-mono font-medium text-green-600">{(j.profitAtTP ?? 0).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-gray-500">SL P/L:</span>
+                                      <span className="font-mono font-medium text-red-600">{(j.lossAtSL ?? 0).toFixed(2)}</span>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
-                            );
-                          })()}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeJournalEntry(j.id);
+                                }}
+                                className="flex items-center gap-1 px-3 py-1 text-red-600 hover:bg-red-50 rounded transition-colors text-sm"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                {t("Delete")}
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </Dialog>
+                  <Dialog
+                    open={isDetailDialogOpen}
+                    onClose={() => setIsDetailDialogOpen(false)}
+                  >
+                    <div className="p-6">
+                      <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                        {(selectedEntry as any)?.condition ? 'Pre-Trade Plan Details' : 'Journal Entry Details'}
+                      </h2>
+                      {selectedEntry && (
+                        <div className="space-y-4">
+                          {(selectedEntry as any).condition ? (
+                            // Pre-Trade Plan Details
+                            <div className="bg-gray-50 rounded-lg p-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('CreatedAt')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {formatTo12Hour((selectedEntry as any).condition.submittedAt || (selectedEntry as any).created_at)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('Mood')}:</span>
+                                    <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                      {(selectedEntry as any).condition.mood}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('RRTarget')}:</span>
+                                    <span className="text-sm text-[#E9B460] font-mono font-medium">
+                                      ≥ {(selectedEntry as any).condition.rrTarget || (selectedEntry as any).condition.rr || 'N/A'}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('PlannedTrades')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {(selectedEntry as any).condition.plannedTrades || (selectedEntry as any).condition.lots || 'N/A'}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="space-y-3">
+                                  {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
+                                    <div>
+                                      <span className="text-sm font-medium text-gray-600 block mb-2">{t('TradingWindows')}:</span>
+                                      <div className="space-y-2">
+                                        {(selectedEntry as any).condition.plannedWindows.map((window: any, index: number) => (
+                                          <div key={index} className="flex justify-between items-center bg-white p-2 rounded border">
+                                            <span className="text-sm text-gray-700">{window.label}</span>
+                                            <span className="text-sm font-mono text-gray-900">{window.start} - {window.end}</span>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            // Journal Entry Details
+                            <div className="bg-gray-50 rounded-lg p-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('CreatedAt')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {new Date(selectedEntry.createdAt).toLocaleString()}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('Mood')}:</span>
+                                    <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                      {selectedEntry.mood}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t("Entry")}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.entry}</span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('StopLoss')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.sl}</span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t("Lots")}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.lots}</span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t("RRRatio")}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.rr}</span>
+                                  </div>
+                                </div>
+                                <div className="space-y-3">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('Risk_Cash')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {(selectedEntry.riskCash ?? 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t("Risk")} (%):</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {(selectedEntry.riskPct ?? 0).toFixed(2)}%
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">TP P/L:</span>
+                                    <span className="text-sm text-green-600 font-mono">
+                                      {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">SL P/L:</span>
+                                    <span className="text-sm text-red-600 font-mono">
+                                      {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('ValuePerPoint')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {selectedEntry.valuePerPoint}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-sm font-medium text-gray-600">{t('EquityatEntry')}:</span>
+                                    <span className="text-sm text-gray-900 font-mono">
+                                      {selectedEntry.equityAtEntry ?? "N/A"}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              {selectedEntry.conditions && (
+                                <div className="mt-4 pt-4 border-t border-gray-200">
+                                  <span className="text-sm font-medium text-gray-600 block mb-2">{t('Conditions')}:</span>
+                                  <p className="text-sm text-gray-700">{selectedEntry.conditions}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </Dialog>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        </div>
+        {/* CURRENT DAY */}
+        {/* <div className="space-y-3">
+          {settings.requireFirstTradeGoal && !planForFocus && (
+            <Card>
+              <CardContent>
+                <div className="text-sm text-amber-700">
+                  ⚠️ You haven't declared RR target/plan for{" "}
+                  {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form
+                  above before your first trade.
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          </div> */}
+        {/* OVERVIEW TABLE */}
+        {/* Controls */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+
+        <div className="rounded-xl border border-gray-200">
+          <div className="p-4 sm:p-6 border-b border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-user w-5 h-5 text-white"
+                  >
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-4">
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-calendar w-4 h-4 text-gray-500"
+                  >
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                    <path d="M3 10h18"></path>
+                  </svg>
+                  <span className="text-gray-600">{t('Focusdate')}: {focusDate}</span>
+                </div>
+                <select
+                  value={rangeDays}
+                  onChange={(e) =>
+                    setRangeDays(parseInt((e.target as HTMLSelectElement).value))
+                  }
+                  className="px-2 py-1 h-10 border border-gray-300 rounded-lg !text-sm"
+                >
+                    <option value={7}>{t("LastNDays", { days: 7 })}</option>
+                    <option value={14}>{t("LastNDays", { days: 14 })}</option>
+                    <option value={30}>{t("LastNDays", { days: 30 })}</option>
+                    <option value={60}>{t("LastNDays", { days: 60 })}</option>
+                </select>
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+          <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200">
+            <div className="flex items-center justify-between mb-6">
+              <div className="text-xs sm:text-sm text-gray-600">
+                {loading
+                  ? "Loading…"
+                  : `${summary.days} days, avg pass rate ${Math.round(
+                    summary.passRate * 100
+                  )}%`}
+              </div>
+              <div className="flex items-center gap-1 sm:gap-2">
+                <button
+                  onClick={() => setFocusDate(addDays(focusDate, -1))}
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-chevron-left w-4 h-4"
+                  >
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                  <span className="text-sm font-medium  inline">{t("Prev")}</span>
+                </button>
+
+                <button
+                  onClick={() => setFocusDate(addDays(focusDate, +1))}
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
+                >
+                  <span className="text-sm font-medium  inline">{t("Next")}</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                    className="lucide lucide-chevron-right w-4 h-4"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+                <button
+                  onClick={() => setFocusDate(ymd(new Date()))}
+                  className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-blue-700 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700"
+                >
+                  <span className="text-sm font-medium inline">{t("Today")}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          {currentDay ? (
+            <div className="px-4 sm:px-6 sm:pt-4 border-b border-gray-200 space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
+                <div>
+                  <h3 className="!text-base  font-semibold text-gray-900 mb-4">
+                    {t("Compliance")}
+                  </h3>
+                  <div className="space-y-4">
+                    {(() => {
+                      const { pct, passed, total } = calcStatusPassRate(
+                        currentDay.rules
+                      );
+                      return (
+                        <>
+                          <div
+                            className={`flex items-center justify-between p-3 ${pct > 50 ? "bg-green-50 " : "bg-red-50"
+                              } rounded-lg`}
+                          >
+                            <span
+                              className={`text-xl sm:text-2xl font-bold ${pct > 50 ? "text-green-800 " : "text-red-800"
+                                } `}
+                            >
+                              {pct}%
+                            </span>
+                            <span className="text-sm font-medium">
+                              {passed}/{total} {t('rulespassed')}
+                            </span>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="!text-base font-semibold text-gray-900 mb-4">
+                    {t("Score")}
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-xs sm:text-sm font-medium">
+                        {t("Trades")}
+                      </span>
+                      <span className="text-base sm:text-lg font-bold text-blue-800">
+                        {currentDay.tradesCount || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 pb-6">
+                {currentDay.rules.map((rc) => (
+                  <div
+                    key={rc.key}
+                    className={`flex items-start justify-between gap-3 py-2 !rounded-md  px-3
+                  ${rc.status === "passed"
+                        ? "bg-green-50"
+                        : rc.status === "failed"
+                          ? "bg-rose-50"
+                          : "bg-gray-50"
+                      }
+                    `}
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium text-gray-900 whitespace-nowrap">
+                        {rc.title}
+                      </div>
+                      {rc.notes && (
+                        <div className="text-xs text-gray-500 mt-0.5">
+                          {rc.notes}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {rc.value != null && (
+                        <span className="text-xs text-gray-600">
+                          {String(rc.value)}
+                          {rc.limit ? ` / ${rc.limit}` : ``}
+                        </span>
+                      )}
+                      {/* Custom status pill */}
+                      <span
+                        className={
+                          rc.status === "passed"
+                            ? "px-2 py-1 whitespace-nowrap bg-green-100 text-green-800 text-xs sm:text-xs font-medium rounded-full"
+                            : rc.status === "failed"
+                              ? "px-2 py-1 whitespace-nowrap bg-rose-100 text-rose-800 text-xs sm:text-xs font-medium rounded-full"
+                              : "px-2 py-1 whitespace-nowrap bg-gray-100 text-gray-700 text-xs sm:text-xs font-medium rounded-full"
+                        }
+                      >
+                        {rc.status === "passed"
+                          ? t("PASS")
+                          : rc.status === "failed"
+                            ? t("FAIL")
+                            : t("NOTEXECUTED")}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="px-4 sm:px-6 text-center text-gray-500">
+              {t('Nodatafor')} {fmt(new Date(focusDate + "T00:00:00Z"))}
+            </div>
+          )}
+        </div>
+        </div>
+        {/* Overview table (status text thay vì ✓/✗) */}
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="font-medium">{t("Overview")}</div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm whitespace-nowrap" style={{ minWidth: '1000px' }}>
+                <thead>
+                  <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
+                    <th className="sticky left-0 z-30 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100 shadow-sm">
+                      {t("Date")}
+                    </th>
+                    <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                      {t("Trades")}
+                    </th>
+                    <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                      {t('Passrate')}
+                    </th>
+                    {RULE_COLUMNS.map((col) => (
+                      <th
+                        key={col.key}
+                        className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                      >
+                        {col.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {listWithApiStatus.map((d) => {
+                    const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
+                    const { pct } = calcStatusPassRate(d.rules);
+
+                    const get = (k: string) => {
+                      const rule = d.rules.find((x) => x.key === k);
+                      if (k === 'max_sl_tp_change_percent') {
+                        console.log(`Looking for rule ${k} on ${d.date}:`, rule);
+                        console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
+                      }
+                      return rule;
+                    };
+
+                    return (
+                      <tr
+                        key={d.date}
+                        className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
+                        onClick={() => setFocusDate(d.date)}
+                      >
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-20 bg-white !border-r !border-gray-100 shadow-sm">
+                          {fmt(new Date(d.date + "T00:00:00Z"))}
+                        </td>
+                        {/* Trades (mới) */}
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
+                          {trades}
+                        </td>
+                        {/* Pass rate (mới, theo status) */}
+                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
+                          {pct}%
+                        </td>
+                        {RULE_COLUMNS.map((col) => (
+                          <td key={col.key} className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center">
+                            {(() => {
+                              const rc = get(col.key);
+                              return (
+                                <div className="flex items-center justify-center" title={rc?.notes || rc?.description || ""}>
+                                  {!rc && "-"}
+                                  {rc && rc.status === "passed" && (
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      width="24"
+                                      height="24"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      className="lucide lucide-check-circle w-4 h-4 !text-green-600"
+                                    >
+                                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                      <path d="m9 11 3 3L22 4"></path>
+                                    </svg>
+
+                                  )}
+                                  {rc && rc.status === "failed" && (
+                                    <span className="w-4 h-4 text-red-600 flex items-center justify-center">✗</span>
+                                  )}
+                                  {rc && rc.status !== "passed" && rc.status !== "failed" && "-"}
+                                </div>
+                              );
+                            })()}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
     </div>
   );
 }
