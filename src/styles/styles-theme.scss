@@ -1204,7 +1204,7 @@ progress {
     .container-md,
     .container-sm,
     .container {
-        max-width: 960px
+        max-width: 1100px
     }
 }
 
@@ -1215,7 +1215,7 @@ progress {
     .container-md,
     .container-sm,
     .container {
-        max-width: 1140px
+        max-width: 1220px
     }
 }
 
@@ -23792,7 +23792,201 @@ select:disabled {
 .layout-wrapper {
     display: flex;
     flex-flow: row;
-    flex-wrap: nowrap
+    flex-wrap: nowrap;
+    position: relative;
+}
+
+/* Sidebar styles - chỉ áp dụng trên desktop */
+@media (min-width: 1024px) {
+    .sidebar {
+        transition: width 0.3s ease;
+        width: 270px;
+        overflow: hidden;
+    }
+
+    /* Sidebar collapsed state - chỉ trên desktop */
+    .sidebar.sidebar--collapsed {
+        width: 80px; /* Tăng từ 70px lên 80px để có breathing room */
+        
+        .sidebar__header-content {
+            justify-content: center;
+            
+            .sidebar__heading {
+                display: none;
+            }
+        }
+        
+        .icon-link__text {
+            display: none;
+        }
+        
+        .icon-link {
+            justify-content: center;
+            padding: 0.75rem; /* Thêm padding để icon không bị dính */
+        }
+        
+        /* Bỏ margin-right cho tất cả icon để căn giữa hoàn hảo */
+        .icon-link__icon {
+            margin-right: 0 !important;
+        }
+        
+        .sidebar__collapse-heading {
+            display: none;
+        }
+        
+        .sidebar__separator {
+            margin: 0.5rem auto; /* Center separator và giảm margin */
+            width: 60%;
+        }
+        
+        /* Language selector khi collapsed */
+        .select--lang-switcher {
+            .select__input {
+                justify-content: center;
+                
+                /* Chỉ hiển thị icon flag, ẩn text */
+                .lang-switcher__icon {
+                    margin-right: 0 !important;
+                }
+                
+                /* Ẩn text language */
+                .lang-switcher__text {
+                    display: none;
+                }
+                
+                /* Ẩn mũi tên dropdown */
+                &:before {
+                    display: none !important;
+                }
+            }
+            
+            /* Dropdown options vẫn hiển thị đầy đủ khi click */
+            .select__options {
+                left: 80px; /* Đẩy dropdown ra ngoài sidebar */
+                width: 200px;
+                
+                .select__option {
+                    display: flex;
+                    align-items: center;
+                    
+                    .lang-switcher__icon {
+                        margin-right: 0.5rem;
+                    }
+                    
+                    /* Ẩn text trong dropdown options khi sidebar collapsed */
+                    .lang-switcher__option-text {
+                        display: none;
+                    }
+                }
+            }
+        }
+    }
+
+    /* Sidebar header styles */
+    .sidebar__header {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color, #e0e6ed);
+    }
+
+    .sidebar__header-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sidebar__toggle-btn {
+        background: transparent;
+        border: 1px solid #e0e6ed;
+        border-radius: 6px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+        }
+        
+        svg {
+            color: #555b6c;
+            transition: color 0.3s ease;
+        }
+        
+        &:hover svg {
+            color: #007bff;
+        }
+    }
+
+    /* Page content styling cho desktop */
+    .page {
+        margin-left: 270px;
+        transition: margin-left 0.3s ease;
+        width: calc(100% - 270px);
+        min-height: 100vh;
+        padding-left: 1.5rem; /* Thêm padding để tránh content dính sidebar */
+    }
+
+    /* Khi sidebar collapsed trên desktop */
+    .app.sidebar-collapsed {
+        .page {
+            margin-left: 80px !important;
+            width: calc(100% - 80px) !important;
+            padding-left: 2rem; /* Tăng padding khi collapsed để có space hơn */
+        }
+    }
+}
+
+/* Dark theme support - chỉ trên desktop */
+@media (min-width: 1024px) {
+    .theme-dark {
+        .sidebar__header {
+            border-bottom-color: #3a3f54;
+        }
+        
+        .sidebar__toggle-btn {
+            border-color: #3a3f54;
+            
+            &:hover {
+                background: #363b50;
+                border-color: #007bff;
+            }
+            
+            svg {
+                color: #a0a7b8;
+            }
+            
+            &:hover svg {
+                color: #007bff;
+            }
+        }
+    }
+}
+
+/* Mobile/Tablet - giữ nguyên behavior cũ, ẩn toggle button */
+@media (max-width: 1023px) {
+    .sidebar__toggle-btn {
+        display: none !important;
+    }
+    
+    .sidebar__header-content {
+        justify-content: flex-start;
+    }
+    
+    /* Giữ nguyên responsive behavior có sẵn cho mobile */
+    .page {
+        margin-left: 0;
+        width: 100%;
+        padding-left: 1rem;
+    }
+    
+    .app.sidebar-collapsed .page {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
 }
 
 .portfolio {

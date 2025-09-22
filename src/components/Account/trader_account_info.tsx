@@ -1,6 +1,5 @@
 import { Alert, Button, Flex, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
-import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
 import { mixDelV2, mixGetV1, mixGetV2, mixPostV1 } from "services/mixin";
 import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
@@ -556,7 +555,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
             <div className="relative overflow-hidden bg-background-secondary p-3 sm:p-6">
                 <div className="relative">
                     <div className="flex justify-between w-full">
-                        <div className="w-[80%]">
+                        <div className="w-[50%]">
                             <div className="flex gap-2">
                                 <div className="flex flex-row gap-2 w-full">
                                     <div className="flex w-fit items-center gap-2">
@@ -571,38 +570,36 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             <span className="text-content-primary text-headings-h6">{t('UnknownUser')}</span>
                                         )}
                                         <span className="text-content-secondary text-body-medium"> | </span>
-                                        <span className="text-content-secondary text-body-medium">#{platform?.toUpperCase()}</span>
+                                        <span className="text-content-secondary text-body-medium bg-[#56d9cd] !text-[#01544c] !py-0.5 !px-1 !rounded-md">#{platform?.toUpperCase()}</span>
                                     </div>
-
-
 
                                 </div>
                             </div>
-                            <div className="mt-1 flex">
-                                <span className="text-body-large text-content-secondary">Login:</span>
-                                <h6 className="mb-0 ml-2.5 text-headings-h6 text-content-primary cursor-pointer" onClick={() => setIsShowModalCredentials(true, accountId)}>{accountId}</h6>
+                            <div className="mt-1 flex items-center">
+                                <span className="xl:!text-[13px] text-body-medium text-content-secondary">Login:</span>
+                                <h6 className="mb-0 ml-2 xl:!text-[13px] text-body-medium text-content-primary cursor-pointer" onClick={() => setIsShowModalCredentials(true, accountId)}>{accountId}</h6>
                             </div>
                         </div>
-                        <div className=" flex flex-col pr-2 justify-start items-center">
+                        <div className=" flex flex-row justify-start items-center">
                             <div className="flex" onClick={() => setVisible(!visible)}>
-                                <span className="mr-3 text-body-large text-content-tertiary max-sm:hidden">{t('Visible')}</span>
+                                <span className="mr-3 text-body-small text-content-tertiary max-sm:hidden">{t('Visible')}</span>
                                 <button
                                     type="button"
                                     role="switch"
                                     aria-checked={visible}
                                     data-state={visible ? 'checked' : 'unchecked'}
                                     value="on"
-                                    className="w-[48px] h-[24px] group relative m-0 flex rounded-full border border-solid border-border-secondary bg-background-primary px-[6px] py-[1px] data-[disabled]:pointer-events-none data-[disabled]:opacity-25"
+                                    className="w-[40px] h-[20px] group relative m-0 flex rounded-full border border-solid border-border-secondary bg-background-primary px-[6px] py-[1px] data-[disabled]:pointer-events-none data-[disabled]:opacity-25"
                                 >
                                     <span
                                         data-state={visible ? 'checked' : 'unchecked'}
-                                        className="flex translate-x-[-7px] translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[24px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
+                                        className="flex translate-x-[-7px] translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[20px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
                                         data-sentry-element="Switch.Thumb"
                                         data-sentry-source-file="Toggle.tsx"
                                     >
                                         <div>
                                             <div className="sm:hidden">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3 text-content-white">
+                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3 text-content-white">
                                                     <path
                                                         fill-rule="evenodd"
                                                         clip-rule="evenodd"
@@ -643,7 +640,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     />
                                 </Modal>
                                 <Tooltip title={`${t('EditAccount')}: ${accountId}`}>
-                                    <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
+                                    <button className="px-2 py-1 border rounded text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#002aff" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
                                     </button>
                                 </Tooltip>
@@ -657,7 +654,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     cancelText="No"
                                 >
                                     <Tooltip title={`${t('DeleteAccount')}: ${accountId}`}>
-                                        <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
+                                        <button className="px-2 py-1 border rounded text-sm ml-3 border-red-500 text-red-500" type="button">
                                             <DeleteOutlined size={32} />
                                         </button>
                                     </Tooltip>
@@ -668,9 +665,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 </div>
                 {visible && (
                     <div className="relative mt-3">
-                        <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
                         <div className="mt-3">
-                            <div className="flex flex-wrap items-center gap-3 text-body-medium sm:gap-8">
+                            <div className="flex flex-wrap items-center gap-3 xl:!text-[13px] text-body-medium sm:gap-4">
                                 <div className="flex">
                                     <span className="text-content-tertiary">{t("Balance")}:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
@@ -693,115 +689,98 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     )}
                                 </div><div className="flex"><span className="text-content-tertiary">{t("Status")}:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                             </div>
-                            <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
-                                <div className="grid grid-cols-2 gap-3 xl:flex xl:gap-10 2xl:mr-7 2xl:flex-grow 2xl:justify-between 2xl:gap-4">
-                                    <div style={{
-                                        display: 'flex',
-                                        alignItems: 'center'
-                                    }}>
-                                        <div
-                                            className="tv-lightweight-charts"
-                                            style={{
-                                                overflow: 'hidden',
-                                                direction: 'ltr',
-                                                width: '88px',
-                                                height: '48px',
-                                                userSelect: 'none',
-                                                WebkitTapHighlightColor: 'transparent',
-                                                display: 'flex',
-                                                alignItems: 'center'
-                                            }}
-                                        >
-                                            <MiniLineChart />
-                                        </div>
+                            <div className="h-px bg-separators-primary !mt-4" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
+
+                            <div className="mt-3 flex flex-col justify-between items-center gap-4">
+                                {/* Main row: Left group (3 buttons) + Right group (Import Data) */}
+                                <div className="flex flex-col md:flex-row md:justify-between w-full gap-3">
+                                    {/* Left group: Trading Compliance, MetriX, Live MetriX */}
+                                    <div className="flex flex-col md:!flex-row md:!gap-2 gap-3">
+                                        <Link to={`/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                            <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                                <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <g clip-path="url(#clip0_17_334)">
+                                                            <path
+                                                                d="M9.23676 12.6854L7.70405 7.23988C7.57944 6.80374 7.70405 6.34268 8.02804 6.0187L13.6978 0.348915C14.1713 -0.124606 14.9938 -0.124606 15.4548 0.348915L23.3302 8.2243C23.567 8.46106 23.6916 8.77259 23.6916 9.10904C23.6916 9.43303 23.5545 9.75702 23.3302 9.99378L17.6604 15.6636C17.4237 15.9003 17.0997 16.0249 16.7757 16.0249C16.6636 16.0249 16.5514 16.0125 16.4393 15.9751L11.0062 14.4424L7.00623 18.4424L8.3271 19.7632L6.57009 21.5203L5.23676 20.1994L4.52648 20.9097L5.84735 22.2305L4.09034 23.9875L1 20.9221L9.23676 12.6854ZM16.4143 13.3832L20.6885 9.10904L14.5826 2.99066L10.2959 7.2648L11.6417 12.0249L16.4143 13.3832Z"
+                                                                fill="currentColor"
+                                                            ></path>
+                                                            <path
+                                                                d="M15.3551 4.99689L18.6822 8.32399C19.0435 8.68536 19.0435 9.28349 18.6822 9.64486C18.4952 9.83178 18.2585 9.91901 18.0217 9.91901C17.785 9.91901 17.5482 9.83178 17.3613 9.64486L14.0342 6.31776C13.6728 5.95639 13.6728 5.35826 14.0342 4.99689C14.3956 4.63552 14.9937 4.62306 15.3551 4.99689Z"
+                                                                fill="currentColor"
+                                                            ></path>
+                                                        </g>
+                                                        <defs>
+                                                            <clipPath id="clip0_17_334"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                                                        </defs>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">{t('BehavioralPerformance')}</span>
+                                        </Link>
+                                        <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                            <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                                <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <g clip-path="url(#clip0_6_2798)">
+                                                            <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
+                                                            <path
+                                                                d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
+                                                                fill="currentColor"
+                                                            ></path>
+                                                        </g>
+                                                        <defs>
+                                                            <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                                                        </defs>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">MetriX</span>
+                                        </a>
+                                        <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-live-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                            <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
+                                                <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
+                                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <g clip-path="url(#clip0_17_335)">
+                                                            <path
+                                                                d="M20.2205 2.31902H15.1056L14.1985 0.650307C13.9843 0.257669 13.5559 0 13.0898 0H10.9103C10.4441 0 10.0158 0.257669 9.78901 0.650307L8.89451 2.31902H3.77954C1.70079 2.31902 0 3.97546 0 6V20.319C0 22.3436 1.70079 24 3.77954 24H20.2205C22.2993 24 24.0001 22.3436 24.0001 20.319V6C24.0001 3.97546 22.2993 2.31902 20.2205 2.31902ZM21.4804 20.3313C21.4804 21.0061 20.9134 21.5583 20.2205 21.5583H3.77954C3.08662 21.5583 2.51969 21.0061 2.51969 20.3313V6C2.51969 5.32515 3.08662 4.77301 3.77954 4.77301H20.2205C20.9134 4.77301 21.4804 5.32515 21.4804 6V20.3313Z"
+                                                                fill="currentColor"
+                                                            ></path>
+                                                            <path d="M6.62686 10.1596H7.59695V15.313H9.19695V16.1719H6.62686V10.1596Z" fill="currentColor"></path>
+                                                            <path d="M9.66309 10.1596H10.6332V16.1719H9.66309V10.1596Z" fill="currentColor"></path>
+                                                            <path d="M12.7254 14.8222H12.7128L12.0829 10.1596H11.1002L12.0325 16.1719H13.3176L14.2624 10.1596H13.368L12.7254 14.8222Z" fill="currentColor"></path>
+                                                            <path d="M17.3734 16.1719H14.7277V10.1596H17.3734V11.0185H15.6978V12.6014H17.0206V13.4603H15.6978V15.313H17.3734V16.1719Z" fill="currentColor"></path>
+                                                        </g>
+                                                        <defs>
+                                                            <clipPath id="clip0_17_335"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                                                        </defs>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">Live MetriX</span>
+                                        </a>
                                     </div>
-                                    <Link to={`/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
-                                        <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <g clip-path="url(#clip0_17_334)">
-                                                        <path
-                                                            d="M9.23676 12.6854L7.70405 7.23988C7.57944 6.80374 7.70405 6.34268 8.02804 6.0187L13.6978 0.348915C14.1713 -0.124606 14.9938 -0.124606 15.4548 0.348915L23.3302 8.2243C23.567 8.46106 23.6916 8.77259 23.6916 9.10904C23.6916 9.43303 23.5545 9.75702 23.3302 9.99378L17.6604 15.6636C17.4237 15.9003 17.0997 16.0249 16.7757 16.0249C16.6636 16.0249 16.5514 16.0125 16.4393 15.9751L11.0062 14.4424L7.00623 18.4424L8.3271 19.7632L6.57009 21.5203L5.23676 20.1994L4.52648 20.9097L5.84735 22.2305L4.09034 23.9875L1 20.9221L9.23676 12.6854ZM16.4143 13.3832L20.6885 9.10904L14.5826 2.99066L10.2959 7.2648L11.6417 12.0249L16.4143 13.3832Z"
-                                                            fill="currentColor"
-                                                        ></path>
-                                                        <path
-                                                            d="M15.3551 4.99689L18.6822 8.32399C19.0435 8.68536 19.0435 9.28349 18.6822 9.64486C18.4952 9.83178 18.2585 9.91901 18.0217 9.91901C17.785 9.91901 17.5482 9.83178 17.3613 9.64486L14.0342 6.31776C13.6728 5.95639 13.6728 5.35826 14.0342 4.99689C14.3956 4.63552 14.9937 4.62306 15.3551 4.99689Z"
-                                                            fill="currentColor"
-                                                        ></path>
-                                                    </g>
-                                                    <defs>
-                                                        <clipPath id="clip0_17_334"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                                    </defs>
-                                                </svg>
+
+                                    {/* Right group: Import Data */}
+                                    <div className="flex md:justify-end">
+                                        <button className="flex items-center justify-center !px-2 !py-0.5 border rounded text-sm border-blue-500 text-blue-500 cursor-pointer hover:bg-blue-50 transition-colors" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                            <div className="mr-2">
+                                                <img src="/images/xlsx.svg" alt="icon import" className="w-3 h-3" />
                                             </div>
-                                        </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">{t('BehavioralPerformance')}</span>
-                                    </Link>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
-                                        <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <g clip-path="url(#clip0_6_2798)">
-                                                        <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
-                                                        <path
-                                                            d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
-                                                            fill="currentColor"
-                                                        ></path>
-                                                    </g>
-                                                    <defs>
-                                                        <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                                    </defs>
-                                                </svg>
-                                            </div>
-                                        </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">MetriX</span>
-                                    </a>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-live-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
-                                        <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <g clip-path="url(#clip0_17_335)">
-                                                        <path
-                                                            d="M20.2205 2.31902H15.1056L14.1985 0.650307C13.9843 0.257669 13.5559 0 13.0898 0H10.9103C10.4441 0 10.0158 0.257669 9.78901 0.650307L8.89451 2.31902H3.77954C1.70079 2.31902 0 3.97546 0 6V20.319C0 22.3436 1.70079 24 3.77954 24H20.2205C22.2993 24 24.0001 22.3436 24.0001 20.319V6C24.0001 3.97546 22.2993 2.31902 20.2205 2.31902ZM21.4804 20.3313C21.4804 21.0061 20.9134 21.5583 20.2205 21.5583H3.77954C3.08662 21.5583 2.51969 21.0061 2.51969 20.3313V6C2.51969 5.32515 3.08662 4.77301 3.77954 4.77301H20.2205C20.9134 4.77301 21.4804 5.32515 21.4804 6V20.3313Z"
-                                                            fill="currentColor"
-                                                        ></path>
-                                                        <path d="M6.62686 10.1596H7.59695V15.313H9.19695V16.1719H6.62686V10.1596Z" fill="currentColor"></path>
-                                                        <path d="M9.66309 10.1596H10.6332V16.1719H9.66309V10.1596Z" fill="currentColor"></path>
-                                                        <path d="M12.7254 14.8222H12.7128L12.0829 10.1596H11.1002L12.0325 16.1719H13.3176L14.2624 10.1596H13.368L12.7254 14.8222Z" fill="currentColor"></path>
-                                                        <path d="M17.3734 16.1719H14.7277V10.1596H17.3734V11.0185H15.6978V12.6014H17.0206V13.4603H15.6978V15.313H17.3734V16.1719Z" fill="currentColor"></path>
-                                                    </g>
-                                                    <defs>
-                                                        <clipPath id="clip0_17_335"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                                                    </defs>
-                                                </svg>
-                                            </div>
-                                        </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Live MetriX</span>
-                                    </a>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline cursor-pointer" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
-                                        <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
-                                                +
-                                            </div>
-                                        </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">{t('ImportData')}</span>
-                                    </a>
+                                            <span className="xl:!text-[11px] text-body-medium">{t('ImportData')}</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="flex flex-col mt-3">
-                                <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-full">
-                                    <a href={platform + "/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
-                                        Detail
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3">
-                                            <path d="M12.9039 12.0001L5.5 3.95122L8.21474 1L18.3334 12.0001L8.21484 23.0001L5.5001 20.0488L12.9039 12.0001Z" fill="currentColor"></path>
-                                        </svg>
-                                    </a>
-                                </div>
-                            </div>
+                            
+                            {/* Separator line */}
+                            <div className="h-px bg-separators-primary !mt-6" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
+
+                            {/* More info */}
                             <div className="mt-3 flex flex-wrap gap-3 md:grid md:grid-cols-3">
                                 <div data-testid="today-profit-card" className="flex-grow max-md:order-2 max-md:w-full">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
+                                        <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
                                         <Tooltip title="Today's profit is calculated based on the current balance and the previous day's balance.">
                                             <span className="text-content-secondary" data-state="closed">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -824,7 +803,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </Tooltip>
                                     </div>
                                     <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${(() => {
                                                     if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
                                                         return Number(listData2?.sum_net_profit) > 0
@@ -889,7 +868,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">{t('Equity')}</span>
+                                        <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Equity')}</span>
                                         <Tooltip title="Equity is the total value of your account, including both realized and unrealized profits and losses.">
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -912,7 +891,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </Tooltip>
                                     </div>
                                     {listData2 && listData2?.today_balance && <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${listData2?.today_balance ? Number(listData2?.today_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
                                                 : Number(listData2?.today_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
@@ -925,7 +904,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>}
 
                                     {listData2 && !listData2?.today_balance && <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[12px] text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
@@ -934,7 +913,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
+                                        <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
                                         <Tooltip title="Unrealized PnL (Profit and Loss) represents the potential profit or loss of your open positions. It is calculated based on the current market price of your assets compared to their purchase price.">
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -957,7 +936,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </Tooltip>
                                     </div>
                                     {listData2 && <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${Number(listData2?.equity_analysis?.final_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
                                                 : Number(listData2?.equity_analysis?.final_balance) < 0

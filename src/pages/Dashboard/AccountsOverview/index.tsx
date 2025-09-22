@@ -546,7 +546,7 @@ const Dashboard: React.FC = () => {
         {/* Danh sách tài khoản con */}
 
         <div
-          className="flex flex-col gap-4 mt-6"
+          className="grid grid-cols-1 xl:!grid-cols-2 gap-4 mt-6"
           data-sentry-component="AccountList"
           data-sentry-source-file="AccountList.tsx"
         >

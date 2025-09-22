@@ -6,6 +6,7 @@ import { RuleSettings } from '../types';
 import { mixGetV1, mixPostV1 } from 'services/mixin';
 import { Plus, Trash2 } from 'lucide-react';
 import { API_URL } from "env";
+import { useTranslation } from 'react-i18next';
 
 type getPreEntryProp = any;
 type PreTradePlan = any;
@@ -28,7 +29,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
   const [preTradePlan, setPreTradePlan] = useState<PreTradePlan[]>([])
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(value?.symbol || "US30");
-
+  const { t } = useTranslation();
   const Dialog: React.FC<{
     open: boolean;
     onClose: () => void;
@@ -149,31 +150,31 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
     <div className="grid grid-cols-1 gap-3 text-sm">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
-          <span className="text-gray-700">Today's Mood</span>
-          <select className="rounded-md border border-gray-300 px-3 py-2 w-24" value={mood} onChange={e => setMood(e.target.value)}>
-            {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{m}</option>)}
+          <span className="text-gray-700">{t('TodayMood')}</span>
+          <select className="rounded-md border border-gray-300 px-3 py-2 w-fit" value={mood} onChange={e => setMood(e.target.value)}>
+            {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{t(m)}</option>)}
           </select>
         </label>
         <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
-          <span className="text-gray-700">Symbol</span>
+          <span className="text-gray-700">{t("Symbol")}</span>
           <select className="rounded-md border border-gray-300 px-3 py-2 w-27" value={selectedSymbol} onChange={e => setSelectedSymbol(e.target.value)}>
             {['US30', 'S&P500', 'XAUUSD', 'BTCUSD'].map(s => <option key={s}>{s}</option>)}
           </select>
         </label>
         <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
-          <span className="text-gray-700">Expected Trades Today</span>
+          <span className="text-gray-700">{t('ExpectedTradesToday')}</span>
           <input type="number" className="rounded-md border border-gray-300 px-3 py-2 w-24" min={0} value={plannedTrades} onChange={e => setPlannedTrades(parseInt(e.target.value || '0'))} />
         </label>
         <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
-          <span className="text-gray-700">Minimum RR Target</span>
+          <span className="text-gray-700">{t('MinimumRRTarget')}</span>
           <input type="number" step="0.1" className="rounded-md border border-gray-300 px-3 py-2 w-24" value={rrTarget} onChange={e => setRrTarget(parseFloat(e.target.value || '0'))} />
-          <span className="text-xs text-gray-500">Requires ≥ {settings.minRRAllowed}</span>
+          <span className="text-xs text-gray-500">{t("Requires")} ≥ {settings.minRRAllowed}</span>
         </label>
       </div>
 
       <div className="grid md:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-gray-700">Expected HIGH Price of Day</span>
+          <span className="text-gray-700">{t('ExpectedHIGHPriceofDay')}</span>
           <input
             type="number"
             min="0"
@@ -184,7 +185,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-gray-700">Expected LOW Price of Day</span>
+          <span className="text-gray-700">{t('ExpectedLOWPriceofDay')}</span>
           <input
             type="number"
             min="0"
@@ -198,8 +199,8 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <span className="text-gray-700">Expected Market Entry Times</span>
-          <Button className='bg-[#E9B460] hover:bg-[#d1a154] !rounded-lg text-white' onClick={addWindow}><Plus className="w-4 h-4" />Add Window</Button>
+          <span className="text-gray-700">{t('ExpectedMarketEntryTimes')}</span>
+          <Button className='bg-[#E9B460] hover:bg-[#d1a154] !rounded-lg text-white' onClick={addWindow}><Plus className="w-4 h-4" />{t("AddWindow")}</Button>
         </div>
         <div className="space-y-2 mt-3">
           {plannedWindows.map((w, idx) => (
@@ -207,20 +208,20 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
               <input placeholder="Label" className="rounded-md border border-gray-300 px-3 py-2" value={w.label || ''} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, label: e.target.value } : it))} />
               <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={w.start} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, start: e.target.value } : it))} />
               <input type="time" className="rounded-md border border-gray-300 px-3 py-2" value={w.end} onChange={e => setPlannedWindows(ws => ws.map((it, i) => i === idx ? { ...it, end: e.target.value } : it))} />
-              <Button className="justify-center" onClick={() => removeWindow(idx)}><Trash2 className="w-4 h-4" />Remove</Button>
+              <Button className="justify-center" onClick={() => removeWindow(idx)}><Trash2 className="w-4 h-4" />{t("Remove")}</Button>
             </div>
           ))}
         </div>
       </div>
 
       <label className="flex flex-col gap-1" style={{ display: 'flex' }}>
-        <span className="text-gray-700">Notes</span>
+        <span className="text-gray-700">{t('Notes')}</span>
         <textarea className="rounded-md border border-gray-300 px-3 py-2" rows={3} value={notes} onChange={e => setNotes(e.target.value)} />
       </label>
 
       <div className="flex items-center gap-3">
-        <button onClick={handlePreEntry} className="px-6 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200 font-medium text-base">Save</button>
-        {value && <span className="text-xs text-gray-500 whitespace-nowrap">Saved at {new Date(value.submittedAt).toLocaleTimeString()}</span>}
+        <button onClick={handlePreEntry} className="px-6 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200 font-medium text-base">{t("Save")}</button>
+        {value && <span className="text-xs text-gray-500 whitespace-nowrap">{t("Savedat")} {new Date(value.submittedAt).toLocaleTimeString()}</span>}
       </div>
 
       
@@ -230,7 +231,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
 const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const { t } = useTranslation();
   function formatTo12Hour(timeString: string): string {
     return dayjs(timeString).format("h:mm:ss A");
   }
@@ -255,16 +256,16 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
       >
         <div className="flex flex-col gap-2">
           <div className='w-full flex flex-row justify-center items-center  whitespace-nowrap'>
-            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>Submitted At:</strong> {formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>Mood:</strong> {item.condition.mood}</p>
+            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t('SubmittedAt')}:</strong> {formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t("Mood")}:</strong> {item.condition.mood}</p>
           </div>
           <div className='w-full flex flex-row justify-center items-center whitespace-nowrap'>
-            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>Planned Trades:</strong> {item.condition.plannedTrades || item.condition.lots || 'N/A'}</p>
-            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>RR Target:</strong> {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t("PlannedTrades")}:</strong> {item.condition.plannedTrades || item.condition.lots || 'N/A'}</p>
+            <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t("RRTarget")}:</strong> {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
           </div>
           
           <div>
-            <strong>Planned Windows:</strong>
+            <strong>{t("PlannedWindows")}:</strong>
             <ul>
               {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
                 <li key={index} className="whitespace-nowrap">
@@ -273,24 +274,24 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
               ))}
             </ul>
           </div>
-          {item.condition.notes && <p className=' whitespace-nowrap'><strong>Notes:</strong> {item.condition.notes}</p>}
+          {item.condition.notes && <p className=' whitespace-nowrap'><strong>{t("Notes")}:</strong> {item.condition.notes}</p>}
         </div>
       </Modal>
       <div className="flex flex-row items-between gap-1.5 w-full">
           <div className="flex flex-col items-start gap-1.5 w-1/2">
             <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-            <p className="m-0 h-[20px] whitespace-nowrap">Minimum RR Target &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+            <p className="m-0 h-[20px] whitespace-nowrap">{t('MinimumRRTarget')} &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
           </div>
           <div className="flex flex-col items-end gap-1.5 w-1/2">
             <div className="flex flex-row items-center gap-1.5 content">
               <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
-                Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                {t("Trade")}: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
               </p>
-              <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
+              <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">{t("Mood")}: {item.condition.mood}</p>
             </div>
           <div className="flex items-center gap-1.5 content">
             <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
-              <span className=' whitespace-nowrap'>Windows:</span>
+              <span className=' whitespace-nowrap'>{t('Windows')}:</span>
               <p className="flex flex-col whitespace-nowrap">
                 {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
                   <span key={index} className="whitespace-nowrap">
