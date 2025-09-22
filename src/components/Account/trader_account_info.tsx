@@ -15,7 +15,7 @@ import TelegramButton from "./TelegramButton";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 const { Dragger } = Upload;
-interface AccountInfoProps {
+interface AccountInfoProps {        
     idAccount: number
     accountId: string;
     accountBalance: number;
@@ -307,7 +307,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
         try {
             const response = await axios.post(
-                'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+                `${API_URL}/api/v1/be/trade-history/import`,
                 formData,
                 {
                     headers: {

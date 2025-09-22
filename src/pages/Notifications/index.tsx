@@ -1,9 +1,8 @@
 import Layout from 'Layout'
 import { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { getNotificationPage, getNotificationPageUnread, getNotifications, getUnreadCount, markAsRead, NotificationData } from './function'
+import { getNotificationPage, getNotificationPageUnread, getUnreadCount, markAsRead, NotificationData } from './function'
 import NotificationItem from './notificationList'
-import { ArrowBigLeft, ArrowBigLeftDash, ArrowBigRight, ArrowBigRightDash } from 'lucide-react'
 import { Pagination , Select } from 'antd';
 
 // Main Notifications page component
@@ -180,7 +179,7 @@ const NotificationMainPage = () => {
                     </div>
                 </div>
             </div>
-            <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column'}}>
+            <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', width: '100%'}}>
                 {notifications.length === 0 ? (
                     <p>No notifications available.</p>
                 ) : (

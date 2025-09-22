@@ -41,7 +41,7 @@ function ProductDetail() {
 
     const PAYPAL_CLIENT_ID = REACT_APP_PAYPAL_MODE === 'live'
         ? 'AZFX-UaOLaMkQqwVbbt7w0cInOZ5uANZ6UMrh4OY0mL0eA3m_ZSpXt1ubhu6F_Jn9EDbVgKqUIom8ZYH'  // Live
-        : 'AdphNSOOqYVzVBFbvGgWqPm0z5296JAchw5hl9AiPguR-mGjsqIzxpI699FNbb_g6gWTUHJUMtJCOCVs'; // Sandbox
+        : 'Abn2V5kg80p1v6NyUR2OnP4cpJ23R1b9sjPmNHKFzQvkcV4yos94dr19y8lJHEsAisLSrXlQzSxQGdxL'; // Sandbox
 
     const initialOptions = {
         "client-id": PAYPAL_CLIENT_ID,

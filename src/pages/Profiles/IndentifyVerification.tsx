@@ -2,6 +2,7 @@ import { BanknoteX, FileUp, ShieldAlert, ShieldCheck, Upload, X } from 'lucide-r
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from "react-toastify";
+import { mixGetV1, mixPostV1, mixPutV1 } from 'services/mixin';
 
 interface IdentityVerificationProps {
   userId?: number | null;
@@ -18,6 +19,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragOverFront, setDragOverFront] = useState(false);
   const [dragOverBack, setDragOverBack] = useState(false);
+  const [frontBase64, setFrontBase64] = useState<string | null>(null);
   const { t } = useTranslation();
 
   // Load from localStorage on mount to check if user is verified
@@ -36,6 +38,34 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
     }
   }, []);
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  // Hàm xử lý khi upload
+  const handleFileUpload = async (file: File, isBack: boolean) => {
+    try {
+      // Convert sang base64
+      const base64String = await fileToBase64(file);
+
+      console.log("Base64 file:", base64String); // 👉 in ra base64
+      // bạn có thể lưu vào state tùy theo front/back
+      if (isBack) {
+        setBackPreviewUrl(base64String); // hiển thị luôn bằng base64
+      } else {
+        setFrontPreviewUrl(base64String);
+      }
+
+    } catch (err) {
+      console.error("Error converting file:", err);
+    }
+  };
+
   // Simulate API call
   const submitVerification = async () => {
     if (!userId) {
@@ -44,31 +74,42 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
     }
 
     setIsSubmitting(true);
-    
+
     try {
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
       const isSuccess = Math.random() > 0.2;
       const newStatus = isSuccess ? 'verified' : 'rejected';
-      
+
       const userData = localStorage.getItem('user');
       if (userData) {
         const user = JSON.parse(userData);
+
         const updatedUser = {
-          ...user,
           cccd_front_image: frontPreviewUrl,
           cccd_back_image: backPreviewUrl,
           verification_status: newStatus,
           doc_type: selectedDocType,
           doc_country: selectedCountry
         };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+
+        const res = await mixPutV1(`/api/v1/be/user/${user.id}`, updatedUser)
+
+        if (res.status) {
+          const res2 = await mixGetV1(`/api/v1/be/user/${user.id}`)
+          
+          if (res2.status) {
+            localStorage.setItem('user', JSON.stringify(res2.data))
+            window.location.reload()
+          }
+        }
+        // localStorage.setItem('user', JSON.stringify(updatedUser));
       }
 
       setVerificationStatus(newStatus);
       setShowVerification(false);
-      
+
       if (isSuccess) {
         toast.success('Identity verified successfully!', {
           position: "top-right",
@@ -82,7 +123,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
       }
 
       if (onUpdate) onUpdate();
-      
+
     } catch (error) {
       console.error('Verification failed:', error);
       toast.error('Failed to submit verification. Please try again!', {
@@ -94,19 +135,19 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
     }
   };
 
-  const handleFileUpload = (file: File, isBack = false) => {
-    if (file.size > 20 * 1024 * 1024) {
-      toast.error('File too large! Maximum size is 20MB');
-      return;
-    }
-    
-    const previewUrl = URL.createObjectURL(file);
-    if (isBack) {
-      setBackPreviewUrl(previewUrl);
-    } else {
-      setFrontPreviewUrl(previewUrl);
-    }
-  };
+  // const handleFileUpload = (file: File, isBack = false) => {
+  //   if (file.size > 20 * 1024 * 1024) {
+  //     toast.error('File too large! Maximum size is 20MB');
+  //     return;
+  //   }
+
+  //   const previewUrl = URL.createObjectURL(file);
+  //   if (isBack) {
+  //     setBackPreviewUrl(previewUrl);
+  //   } else {
+  //     setFrontPreviewUrl(previewUrl);
+  //   }
+  // };
 
   const handleDragOver = (e: React.DragEvent, isBack = false) => {
     e.preventDefault();
@@ -133,7 +174,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
     } else {
       setDragOverFront(false);
     }
-    
+
     const files = e.dataTransfer.files;
     if (files && files[0]) {
       handleFileUpload(files[0], isBack);
@@ -150,28 +191,28 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
 
   const canProceed = frontPreviewUrl && (selectedDocType === 'passport' || backPreviewUrl);
 
-  const UploadArea = ({ 
-    title, 
-    isBack = false, 
-    previewUrl, 
-    dragOver 
-  }: { 
-    title: string; 
-    isBack?: boolean; 
-    previewUrl: string; 
+  const UploadArea = ({
+    title,
+    isBack = false,
+    previewUrl,
+    dragOver
+  }: {
+    title: string;
+    isBack?: boolean;
+    previewUrl: string;
     dragOver: boolean;
   }) => (
     <div className="mb-4">
       <label className="form-label fw-semibold mb-3">{title}</label>
-      
+
       {previewUrl ? (
         <div className="position-relative">
-          <img 
-            src={previewUrl} 
-            alt={`${title} Preview`} 
+          <img
+            src={previewUrl}
+            alt={`${title} Preview`}
             className="img-thumbnail w-100 rounded-3"
-            style={{ 
-              height: '260px', 
+            style={{
+              height: '260px',
               objectFit: 'cover',
               border: '2px solid #e9ecef'
             }}
@@ -187,10 +228,9 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
         </div>
       ) : (
         <div
-          className={`border-2 border-dashed rounded-3 p-5 text-center cursor-pointer transition-all ${
-            dragOver ? 'border-primary bg-light' : 'border-secondary'
-          }`}
-          style={{ 
+          className={`border-2 border-dashed rounded-3 p-5 text-center cursor-pointer transition-all ${dragOver ? 'border-primary bg-light' : 'border-secondary'
+            }`}
+          style={{
             minHeight: '260px',
             display: 'flex',
             flexDirection: 'column',
@@ -272,21 +312,21 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 <div className="row !my-6">
                   {frontPreviewUrl && (
                     <div className="col-6">
-                      <small className="text-muted !text-[0.875rem] !text-black text-primary d-block mb-1">{t('CurrentFront')}</small>
-                      <img 
-                        src={frontPreviewUrl} 
-                        alt="Front Document" 
-                        className="img-thumbnail w-100" 
+                      <small className="text-muted !text-[0.875rem] !text-black text-primary d-block mb-1">Current Front</small>
+                      <img
+                        src={frontPreviewUrl}
+                        alt="Front Document"
+                        className="img-thumbnail w-100"
                         style={{ height: '260px', objectFit: 'cover' }}
                       />
                     </div>
                   )}
                   {backPreviewUrl && (
                     <div className="col-6">
-                      <small className="text-muted !text-[0.875rem] !text-black d-block mb-1">{t("CurrentBack")}</small>
-                      <img 
-                        src={backPreviewUrl} 
-                        alt="Back Document" 
+                      <small className="text-muted !text-[0.875rem] !text-black d-block mb-1">Current Back</small>
+                      <img
+                        src={backPreviewUrl}
+                        alt="Back Document"
                         className="img-thumbnail w-100"
                         style={{ height: '260px', objectFit: 'cover' }}
                       />

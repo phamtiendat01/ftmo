@@ -39,12 +39,22 @@ const Dashboard: React.FC = () => {
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [avatarPreview, setAvatarPreview] = useState('/images/avatar.png');
+  const [avatarPreview, setAvatarPreview] = useState('');
   const [dragOver, setDragOver] = useState(false);
 
   const handleClickDropzone = () => {
     fileInputRef.current?.click();
   };
+
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -76,11 +86,44 @@ const Dashboard: React.FC = () => {
     setDragOver(false);
   };
 
-  const handleUpload = (file: File) => {
-    const previewURL = URL.createObjectURL(file);
-    setAvatarPreview(previewURL);
-    setShowFormEdit(false); // ✅ ẩn form chỉnh sửa
-    // 👉 Nếu cần gửi lên server thì xử lý fetch tại đây
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+
+      if (userData) {
+        const user = JSON.parse(userData);
+
+        setAvatarPreview(user.avatar_url)
+      }
+  }, [])
+
+  const handleUpload = async (file: File) => {
+    try {
+      const previewURL = URL.createObjectURL(file);
+      setAvatarPreview(previewURL);
+      setShowFormEdit(false);
+      const userData = localStorage.getItem('user');
+
+      if (userData) {
+        const user = JSON.parse(userData);
+        const base64String = await fileToBase64(file);
+
+        const res = await mixPutV1(`/api/v1/be/user/${user.id}`, {
+          avatar: base64String
+        })
+
+        if (res.status) {
+          const res2 = await mixGetV1(`/api/v1/be/user/${user.id}`)
+
+          if (res2.status) {
+            localStorage.setItem('user', JSON.stringify(res2.data))
+            window.location.reload()
+          }
+        }
+      }
+
+    } catch (err) {
+      console.error("Error converting file:", err);
+    }
   };
 
   function formatDate(input: string): string {

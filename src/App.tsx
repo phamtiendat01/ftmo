@@ -6,7 +6,8 @@ import 'App.scss'
 import Dashboard from 'pages/Dashboard'
 import Profiles from 'pages/Profiles'
 import AccountLiveMetriX from 'pages/Dashboard/AccountMetriXFree'
-import AccountMetriX from 'pages/Dashboard/AccountMetriX'
+//import AccountMetriX from 'pages/Dashboard/AccountMetriX'
+import AccountMetriXImport from 'pages/Dashboard/AccountMetrixImport'
 import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import MaTrixRiskReward from 'pages/Dashboard/AccountsOverview/MaTrixRiskReward'
@@ -39,6 +40,7 @@ import TeamDetails from 'pages/Profiles/teamDetails';
 import ChatWidget from 'components/ChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 import OTPPage from 'pages/SignUp/Otp';
+import Academy from 'pages/Academy';
 
 declare global {
   interface Window {
@@ -117,10 +119,11 @@ const App: React.FC = () => {
             <Route path='/forget-password' element={<ForgetPassword />} />
             <Route path='/reset-password' element={<NewPassword />} />
             <Route path='/verify-otp' element={<OTPPage />} />
+            <Route path='/academy' element={<Academy />} />
 
             <Route path='/profile' element={<Profiles />} />
             <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
-            <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriX />} />
+            <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriXImport />} />
             <Route path='/accounts-overview' element={<AccountsOverview />} />
             <Route path='/accounts-overview/matrix-risk-reward' element={<MaTrixRiskReward />} />
             <Route path='/free-trial' element={<FreeTrial />} />

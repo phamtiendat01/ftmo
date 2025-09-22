@@ -40,6 +40,7 @@ function FormSignUp(props: FormSignUpProp) {
   const [uid, setUid] = useState<string | null>(null);
   const [otpValue, setOtpValue] = useState('');
   const [reactive, setReactive] = useState<string | null>(null);
+  const [signupState, setSignupState] = useState<"signup" | "otp" | "profile">("signup");
 
   async function verifyOtp(otp: string, uid: string | null, values: { email: string; password: string }) {
     try {
@@ -56,10 +57,12 @@ function FormSignUp(props: FormSignUpProp) {
           user_id: uid,
           otp: otp
         });
+
         if (res.status) {
           message.success('OTP verified successfully!');
           navigate('/sign-up/step/personal-information');
         } else {
+          setSignupState("otp");
           message.error(res.message || 'OTP verification failed, please try again!');
         }
       }
@@ -76,34 +79,34 @@ function FormSignUp(props: FormSignUpProp) {
         }
       }
       // auto login
-      try {
-        const loginRes = await mixPostV1("/api/v1/be/login", {
-          email: values.email,
-          password: values.password,
-        });
-        if (loginRes.status) {
-          localStorage.setItem('token', loginRes.data.access_token);
-          localStorage.setItem('user', JSON.stringify(loginRes.data.info));
+      // try {
+      //   const loginRes = await mixPostV1("/api/v1/be/login", {
+      //     email: values.email,
+      //     password: values.password,
+      //   });
+      //   if (loginRes.status) {
+      //     localStorage.setItem('token', loginRes.data.access_token);
+      //     localStorage.setItem('user', JSON.stringify(loginRes.data.info));
 
-          localStorage.setItem(
-            "registrationData",
-            JSON.stringify({
-              email: values.email,
-              registeredAt: new Date().toISOString(),
-            })
-          );
+      //     localStorage.setItem(
+      //       "registrationData",
+      //       JSON.stringify({
+      //         email: values.email,
+      //         registeredAt: new Date().toISOString(),
+      //       })
+      //     );
 
-          message.success("Registration successful! Please complete your profile.");
-          navigate('/sign-up/step');
-        } else {
-          message.error(loginRes.message || "Login failed!");
-          setActiveIndex(0);
-        }
-      } catch (error) {
-        message.error("Login failed!");
-        setActiveIndex(0);
-      }
-      setRegisSuccess(regisSuccess + 1);
+      //     message.success("Registration successful! Please complete your profile.");
+      //     navigate('/sign-up/step');
+      //   } else {
+      //     message.error(loginRes.message || "Login failed!");
+      //     setActiveIndex(0);
+      //   }
+      // } catch (error) {
+      //   message.error("Login failed!");
+      //   setActiveIndex(0);
+      // }
+      // setRegisSuccess(regisSuccess + 1);
     }
     catch (error) {
       message.error('OTP verification failed, please try again!');
@@ -169,7 +172,6 @@ function FormSignUp(props: FormSignUpProp) {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const [signupState, setSignupState] = useState<"signup" | "otp" | "profile">("signup");
 
   // Lấy referral_code từ URL
   useEffect(() => {
@@ -215,7 +217,11 @@ function FormSignUp(props: FormSignUpProp) {
         setSignupState("otp");
 
       } else {
-        message.error(res.message || "Registration failed!");
+        const errors = res.errors
+        const allErrors = Object.values(errors).flat();
+        allErrors.forEach((err: any) => {
+          message.error(err);
+        });
       }
     } catch (error) {
       message.error("Registration failed!");
@@ -392,7 +398,7 @@ function FormSignUp(props: FormSignUpProp) {
             <Typography.Title level={2} className="text-center !text-3xl text-white !mb-8">
               OTP Verification
             </Typography.Title>
-            <div className='form'>
+            <div>
               <p className="text-center text-white mb-4">Please enter the OTP sent to your email.</p>
               <Flex justify="center" align="center" gap={16}>
                 <Input.OTP

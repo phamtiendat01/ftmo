@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { markAsRead } from "./function";
 
 interface NotificationItemProps {
@@ -11,6 +11,42 @@ interface NotificationItemProps {
 }
 // NotificationItem component to display individual notifications in the notification list page
 const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message, subtitle, isRead, createdAt }) => {
+    const [titleHandled, setTitleHandled] = useState<string>('')
+    let textPart = message;
+    let details: Record<string, any> | null = null;
+
+    const parseTitle = (rawTitle: string) => {
+        let title2 = rawTitle;
+
+        if (rawTitle.startsWith("[true]")) {
+            title2 = rawTitle.replace("[true]", "").trim();
+        } else if (rawTitle.startsWith("[WARNING]")) {
+            title2 = rawTitle.replace("[WARNING]", "").trim();
+        }
+
+        setTitleHandled(title2)
+    };
+
+    useEffect(() => {
+        parseTitle(title)
+    }, [title])
+
+    const match = message.match(/Details:\s*(\{.*\})/);
+    if (match) {
+        try {
+            details = JSON.parse(match[1]);
+            textPart = message.split("Details:")[0].trim();
+        } catch (e) {
+            details = null;
+        }
+    }
+
+
+    const formatKey = (key: string) => {
+        return key
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+    };
     return (
         <div
             onClick={
@@ -21,7 +57,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message,
             className={`notification-box ${isRead ? 'isread' : ''}`} style={{ width: '100%', wordBreak: 'break-word' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <p>
-                    <strong>{title}</strong>
+                    <strong>{titleHandled}</strong>
                 </p>
                 <span>
                     {!isRead && <span className="unread-indicator" style={{
@@ -38,9 +74,22 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message,
             <p>
                 <em>{subtitle}</em>
             </p>
-            <p style={{ margin: 0, wordBreak: 'break-word' }}>
-                {message}
-            </p>
+            <div style={{ margin: 0, wordBreak: 'break-word', width: '100%' }}>
+                {/* {message} */}
+                <p>{textPart}</p>
+                {details && (
+                    <>
+                        <p>Detail:</p>
+                        <ul>
+                            {Object.entries(details).map(([key, value]) => (
+                                <li key={key}>
+                                    - {formatKey(key)}: {value ?? "N/A"}
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+            </div>
             <p style={{ fontSize: '0.8em', color: '#888', marginTop: '5px' }}>{new Date(createdAt).toLocaleString()}</p>
         </div>
     );

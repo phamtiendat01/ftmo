@@ -174,7 +174,7 @@ const EconomicCalendar = () => {
                   </td>
                   <td style={{ width: 108, minWidth: 100, maxWidth: 108 }}>
                     <div className="flex items-center gap-[10px]">
-                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="GBP flag" loading="lazy" src="https://cdn.ftmo.com/static/react/prod/script/static/3af9/Dc1OSEFs/GBP.svg" /></div>
+                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="GBP flag" loading="lazy" src="" /></div>
                       <div className="text-labels-medium text-functional-success">GBP</div>
                     </div>
                   </td>
@@ -283,7 +283,7 @@ const EconomicCalendar = () => {
                   </td>
                   <td style={{ width: 108, minWidth: 100, maxWidth: 108 }}>
                     <div className="flex items-center gap-[10px]">
-                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="CAD flag" loading="lazy" src="https://cdn.ftmo.com/static/react/prod/script/static/3af9/CWIUrhyI/CAD.svg" /></div>
+                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="CAD flag" loading="lazy" src="" /></div>
                       <div className="text-labels-medium text-functional-success">CAD</div>
                     </div>
                   </td>
@@ -337,7 +337,7 @@ const EconomicCalendar = () => {
                   </td>
                   <td style={{ width: 108, minWidth: 100, maxWidth: 108 }}>
                     <div className="flex items-center gap-[10px]">
-                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="USD flag" loading="lazy" src="https://cdn.ftmo.com/static/react/prod/script/static/3af9/Cvs5erLL/USD.svg" /></div>
+                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="USD flag" loading="lazy" src="" /></div>
                       <div className="text-labels-medium text-functional-success">USD</div>
                     </div>
                   </td>
@@ -391,7 +391,7 @@ const EconomicCalendar = () => {
                   </td>
                   <td style={{ width: '108px', minWidth: '100px', maxWidth: '108px' }}>
                     <div className="flex items-center gap-[10px]">
-                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="USD flag" loading="lazy" src="https://cdn.ftmo.com/static/react/prod/script/static/3af9/Cvs5erLL/USD.svg" /></div>
+                      <div className="_tabActionDefaultFlag_1581y_16 relative flex"><img alt="USD flag" loading="lazy" src="" /></div>
                       <div className="text-labels-medium text-functional-success">USD</div>
                     </div>
                   </td>
