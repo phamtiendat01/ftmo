@@ -51,16 +51,28 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
   const handleFileUpload = async (file: File, isBack: boolean) => {
     try {
       // Convert sang base64
-      const base64String = await fileToBase64(file);
+      const userData = localStorage.getItem('user');
 
-      console.log("Base64 file:", base64String); // 👉 in ra base64
-      // bạn có thể lưu vào state tùy theo front/back
-      if (isBack) {
-        setBackPreviewUrl(base64String); // hiển thị luôn bằng base64
-      } else {
-        setFrontPreviewUrl(base64String);
+      if (userData) {
+        const user = JSON.parse(userData);
+        const base64String = await fileToBase64(file);
+        const res = await mixPutV1(`/api/v1/be/user/${user.id}`, {
+          cccd_front_image: base64String
+        })
+
+        if (res.status) {
+          const res2 = await mixGetV1(`/api/v1/be/user/${user.id}`)
+          if (isBack) {
+            setBackPreviewUrl(res.data.cccd_back_image_url);
+          } else {
+            setFrontPreviewUrl(res.data.cccd_front_image_url);
+          }
+          if (res2.status) {
+            localStorage.setItem('user', JSON.stringify(res2.data))
+            window.location.reload()
+          }
+        }
       }
-
     } catch (err) {
       console.error("Error converting file:", err);
     }
@@ -98,7 +110,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
 
         if (res.status) {
           const res2 = await mixGetV1(`/api/v1/be/user/${user.id}`)
-          
+
           if (res2.status) {
             localStorage.setItem('user', JSON.stringify(res2.data))
             window.location.reload()
@@ -248,6 +260,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
             input.accept = 'image/*,.pdf';
             input.onchange = (e) => {
               const file = (e.target as HTMLInputElement).files?.[0];
+              console.log(isBack)
               if (file) handleFileUpload(file, isBack);
             };
             input.click();
@@ -352,7 +365,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
               <div className="row mb-4">
                 <div className="col-12 col-md-6 mb-3">
                   <label className="form-label">{t('Country')}</label>
-                  <select 
+                  <select
                     className="form-select"
                     value={selectedCountry}
                     onChange={(e) => setSelectedCountry(e.target.value)}
@@ -366,7 +379,7 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
                 </div>
                 <div className="col-12 col-md-6 mb-3">
                   <label className="form-label">{t('DocumentType')}</label>
-                  <select 
+                  <select
                     className="form-select"
                     value={selectedDocType}
                     onChange={(e) => {
