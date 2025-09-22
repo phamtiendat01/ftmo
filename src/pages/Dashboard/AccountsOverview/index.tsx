@@ -8,7 +8,7 @@ import CredentialsModal, {
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
 import { mixGetV1, mixPostV1, mixPostV2 } from "services/mixin";
-import { API_URL } from "env";
+import { API_URL } from "../../../env";
 import { Helmet } from "react-helmet-async";
 import { useAccount } from "components/Provider/account";
 import TelegramButton from "components/Account/TelegramButton";
@@ -707,7 +707,7 @@ const Footer = (props: any) => {
 
     try {
       const response = await axios.post(
-        'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+        `${API_URL}/api/v1/be/trade-history/import`,
         formData,
         {
           headers: {

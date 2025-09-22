@@ -15,7 +15,7 @@ import TelegramButton from "./TelegramButton";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 const { Dragger } = Upload;
-interface AccountInfoProps {
+interface AccountInfoProps {        
     idAccount: number
     accountId: string;
     accountBalance: number;
@@ -307,7 +307,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
         try {
             const response = await axios.post(
-                'https://ftmo-api-dev.buso.asia/api/v1/be/trade-history/import',
+                `${API_URL}/api/v1/be/trade-history/import`,
                 formData,
                 {
                     headers: {
@@ -776,7 +776,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Trading Insights Hub</span>
+                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Live MetriX</span>
                                     </a>
                                     <a className="group flex items-center border-none bg-transparent p-0 no-underline cursor-pointer" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
