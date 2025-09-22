@@ -1,6 +1,5 @@
 import { Alert, Button, Flex, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
-import MiniLineChart from "./../../pages/Dashboard/AccountsOverview/MiniLineChart"
 import "./styles.scss";
 import { mixDelV2, mixGetV1, mixGetV2, mixPostV1 } from "services/mixin";
 import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
@@ -556,7 +555,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
             <div className="relative overflow-hidden bg-background-secondary p-3 sm:p-6">
                 <div className="relative">
                     <div className="flex justify-between w-full">
-                        <div className="w-[80%]">
+                        <div className="w-[50%]">
                             <div className="flex gap-2">
                                 <div className="flex flex-row gap-2 w-full">
                                     <div className="flex w-fit items-center gap-2">
@@ -571,38 +570,36 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             <span className="text-content-primary text-headings-h6">{t('UnknownUser')}</span>
                                         )}
                                         <span className="text-content-secondary text-body-medium"> | </span>
-                                        <span className="text-content-secondary text-body-medium">#{platform?.toUpperCase()}</span>
+                                        <span className="text-content-secondary text-body-medium bg-[#56d9cd] !text-[#01544c] !py-0.5 !px-1 !rounded-md">#{platform?.toUpperCase()}</span>
                                     </div>
-
-
 
                                 </div>
                             </div>
-                            <div className="mt-1 flex">
-                                <span className="text-body-large text-content-secondary">Login:</span>
-                                <h6 className="mb-0 ml-2.5 text-headings-h6 text-content-primary cursor-pointer" onClick={() => setIsShowModalCredentials(true, accountId)}>{accountId}</h6>
+                            <div className="mt-1 flex items-center">
+                                <span className="xl:!text-[13px] text-body-medium text-content-secondary">Login:</span>
+                                <h6 className="mb-0 ml-2 xl:!text-[13px] text-body-medium text-content-primary cursor-pointer" onClick={() => setIsShowModalCredentials(true, accountId)}>{accountId}</h6>
                             </div>
                         </div>
-                        <div className=" flex flex-col pr-2 justify-start items-center">
+                        <div className=" flex flex-row justify-start items-center">
                             <div className="flex" onClick={() => setVisible(!visible)}>
-                                <span className="mr-3 text-body-large text-content-tertiary max-sm:hidden">{t('Visible')}</span>
+                                <span className="mr-3 text-body-small text-content-tertiary max-sm:hidden">{t('Visible')}</span>
                                 <button
                                     type="button"
                                     role="switch"
                                     aria-checked={visible}
                                     data-state={visible ? 'checked' : 'unchecked'}
                                     value="on"
-                                    className="w-[48px] h-[24px] group relative m-0 flex rounded-full border border-solid border-border-secondary bg-background-primary px-[6px] py-[1px] data-[disabled]:pointer-events-none data-[disabled]:opacity-25"
+                                    className="w-[40px] h-[20px] group relative m-0 flex rounded-full border border-solid border-border-secondary bg-background-primary px-[6px] py-[1px] data-[disabled]:pointer-events-none data-[disabled]:opacity-25"
                                 >
                                     <span
                                         data-state={visible ? 'checked' : 'unchecked'}
-                                        className="flex translate-x-[-7px] translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[24px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
+                                        className="flex translate-x-[-7px] translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[20px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
                                         data-sentry-element="Switch.Thumb"
                                         data-sentry-source-file="Toggle.tsx"
                                     >
                                         <div>
                                             <div className="sm:hidden">
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3 text-content-white">
+                                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3 text-content-white">
                                                     <path
                                                         fill-rule="evenodd"
                                                         clip-rule="evenodd"
@@ -643,7 +640,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     />
                                 </Modal>
                                 <Tooltip title={`${t('EditAccount')}: ${accountId}`}>
-                                    <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
+                                    <button className="px-2 py-1 border rounded text-sm ml-3 border-blue-500 text-blue-500" type="button" onClick={() => setEditModal(true)}>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#002aff" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
                                     </button>
                                 </Tooltip>
@@ -657,7 +654,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     cancelText="No"
                                 >
                                     <Tooltip title={`${t('DeleteAccount')}: ${accountId}`}>
-                                        <button className="px-4 py-2 border rounded mt-3 text-sm ml-3 border-red-500 text-red-500" type="button">
+                                        <button className="px-2 py-1 border rounded text-sm ml-3 border-red-500 text-red-500" type="button">
                                             <DeleteOutlined size={32} />
                                         </button>
                                     </Tooltip>
@@ -668,9 +665,8 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                 </div>
                 {visible && (
                     <div className="relative mt-3">
-                        <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
                         <div className="mt-3">
-                            <div className="flex flex-wrap items-center gap-3 text-body-medium sm:gap-8">
+                            <div className="flex flex-wrap items-center gap-3 xl:!text-[13px] text-body-medium sm:gap-4">
                                 <div className="flex">
                                     <span className="text-content-tertiary">{t("Balance")}:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
                                 </div>
@@ -693,31 +689,14 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     )}
                                 </div><div className="flex"><span className="text-content-tertiary">{t("Status")}:</span><span className="ml-1 text-content-primary">{status.charAt(0).toUpperCase() + status.slice(1)}</span></div>
                             </div>
-                            <div className="mt-3 flex flex-col xl:flex-row xl:flex-wrap 2xl:flex-nowrap">
-                                <div className="grid grid-cols-2 gap-3 xl:flex xl:gap-10 2xl:mr-7 2xl:flex-grow 2xl:justify-between 2xl:gap-4">
-                                    <div style={{
-                                        display: 'flex',
-                                        alignItems: 'center'
-                                    }}>
-                                        <div
-                                            className="tv-lightweight-charts"
-                                            style={{
-                                                overflow: 'hidden',
-                                                direction: 'ltr',
-                                                width: '88px',
-                                                height: '48px',
-                                                userSelect: 'none',
-                                                WebkitTapHighlightColor: 'transparent',
-                                                display: 'flex',
-                                                alignItems: 'center'
-                                            }}
-                                        >
-                                            <MiniLineChart />
-                                        </div>
-                                    </div>
+                            <div className="h-px bg-separators-primary !mt-4" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
+
+                            <div className="mt-3 flex flex-col justify-between items-center gap-4">
+                                {/* Left group: Trading Compliance, MetriX, Live MetriX */}
+                                <div className="flex flex-col md:flex-row md:gap-6 gap-3 w-full justify-between">
                                     <Link to={`/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
+                                            <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_334)">
                                                         <path
@@ -735,11 +714,11 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">{t('BehavioralPerformance')}</span>
+                                        <span className="ml-[15px] text-left xl:!text-[11px] text-body-medium text-content-primary">{t('BehavioralPerformance')}</span>
                                     </Link>
                                     <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
+                                            <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_6_2798)">
                                                         <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor"></path>
@@ -754,11 +733,11 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">MetriX</span>
+                                        <span className="ml-[15px] text-left xl:!text-[11px] text-body-medium text-content-primary">MetriX</span>
                                     </a>
                                     <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-live-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                         <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
+                                            <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_335)">
                                                         <path
@@ -776,32 +755,29 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                 </svg>
                                             </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">Live MetriX</span>
+                                        <span className="ml-[15px] text-left xl:!text-[11px] text-body-medium text-content-primary">Live MetriX</span>
                                     </a>
-                                    <a className="group flex items-center border-none bg-transparent p-0 no-underline cursor-pointer" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
-                                        <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
-                                            <div className="_button_4x09j_27 _size-extra-large_4x09j_62 _kind-with-border_4x09j_71">
+                                </div>
+
+                                {/* Right group: Import Data */}
+                                <div className="w-full" >
+                                    <button className="flex items-center justify-center w-full px-2 py-1 border rounded text-sm border-blue-500 text-blue-500 cursor-pointer" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                        <div className="mr-2">
                                                 +
-                                            </div>
                                         </div>
-                                        <span className="ml-[15px] text-left text-body-medium text-content-primary">{t('ImportData')}</span>
-                                    </a>
+                                        <span className="xl:!text-[11px] text-body-medium">{t('ImportData')}</span>
+                                    </button>
                                 </div>
                             </div>
-                            <div className="flex flex-col mt-3">
-                                <div className="mt-3 xl:ml-auto xl:w-full 2xl:mt-0 2xl:w-full">
-                                    <a href={platform + "/account-live-metrix/" + accountId} className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 whitespace-nowrap _fullWidth_rcmwj_278">
-                                        Detail
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-3">
-                                            <path d="M12.9039 12.0001L5.5 3.95122L8.21474 1L18.3334 12.0001L8.21484 23.0001L5.5001 20.0488L12.9039 12.0001Z" fill="currentColor"></path>
-                                        </svg>
-                                    </a>
-                                </div>
-                            </div>
+                            
+                            {/* Separator line */}
+                            <div className="h-px bg-separators-primary !mt-6" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
+
+                            {/* More info */}
                             <div className="mt-3 flex flex-wrap gap-3 md:grid md:grid-cols-3">
                                 <div data-testid="today-profit-card" className="flex-grow max-md:order-2 max-md:w-full">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
+                                        <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
                                         <Tooltip title="Today's profit is calculated based on the current balance and the previous day's balance.">
                                             <span className="text-content-secondary" data-state="closed">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -824,7 +800,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </Tooltip>
                                     </div>
                                     <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${(() => {
                                                     if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
                                                         return Number(listData2?.sum_net_profit) > 0
@@ -889,7 +865,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">{t('Equity')}</span>
+                                        <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Equity')}</span>
                                         <Tooltip title="Equity is the total value of your account, including both realized and unrealized profits and losses.">
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -912,7 +888,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </Tooltip>
                                     </div>
                                     {listData2 && listData2?.today_balance && <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${listData2?.today_balance ? Number(listData2?.today_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
                                                 : Number(listData2?.today_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
@@ -925,7 +901,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     </div>}
 
                                     {listData2 && !listData2?.today_balance && <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[12px] text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
@@ -934,7 +910,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
-                                        <span className="truncate text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
+                                        <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
                                         <Tooltip title="Unrealized PnL (Profit and Loss) represents the potential profit or loss of your open positions. It is calculated based on the current market price of your assets compared to their purchase price.">
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -957,7 +933,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         </Tooltip>
                                     </div>
                                     {listData2 && <div
-                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center text-labels-medium min-h-14
+                                        className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${Number(listData2?.equity_analysis?.final_balance) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
                                                 : Number(listData2?.equity_analysis?.final_balance) < 0
