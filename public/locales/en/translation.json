@@ -297,7 +297,6 @@
 
     "DYSthroughNum": "Discover Your Secrets through Numerology",
     "LastName" : "Last Name",
-    "LastNameRequired": "Last name must be between 1 and 50 characters and must not include '.' or '@'.",
     "DateOfBirth" : "Date of Birth",
     "DecodeMPersonalYear" : "Decode My Personal Year",
     "NumberologyTitle": "Numerology – Your Destiny Blueprint",
@@ -484,6 +483,10 @@
     "RuleSettings_desc": "Configure your trading rules and risk parameters",
     "SettingSaveSuccess": "Settings saved successfully",
     "Pre-TradePlan": "Pre-Trade Plan",
+    "Pre-TradePlanHistory": "Pre-Trade Plan History",
+    "ViewAll": "View All",
+    "TradingWindows" : "Trading Windows",
+    "JournalHistory": "Journal History",
     "Pre-TradePlan_desc": "Plan your trading session before market open",
     "Pre-TranePlanSaveHistory": "Pre-Trade Plan Save History",
     "AllPre-TradePlan": "All Pre-Trade Plans",
