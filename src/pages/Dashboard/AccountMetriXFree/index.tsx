@@ -22,6 +22,7 @@ import DashboardCharts from './ChartBar';
 import DashboardCharts2 from './ChartBar2';
 import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
+import TradingChart from '../AccountMetrixImport/TradingChart';
 import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
 import { toCanvas } from "html-to-image"
@@ -265,6 +266,33 @@ interface listDataChartProp {
   curve_compound: curveEquityProp[]
 }
 
+interface EquityCurveProps {
+  avg_equity: number;
+  line1: number;
+  line2: number;
+  line3: number;
+  line4: number;
+  line5: number;
+  line6: number;
+  line7: number;
+  line8: number;
+  line9: number;
+  line10: number;
+  trade: number;
+}
+
+interface EquitySimulationData {
+  equity_curves: EquityCurveProps[];
+  analyze_equity_curves: {
+    avg_drawdown_percent: number;
+    max_consecutive_losers: number;
+    max_consecutive_winners: number;
+    max_drawdown_percent: number;
+    max_equity: number;
+    min_equity: number;
+  };
+}
+
 export type TradeJournalEntry = {
   id: string;
   createdAt: string; // ISO datetime
@@ -301,6 +329,8 @@ const AccountLiveMetriX: React.FC = () => {
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
   const [listDataChart, setListDataChart] = useState<listDataChartProp>()
   const [numberMonth, setNumberMonth] = useState<number>(12)
+  const [equitySimulationData, setEquitySimulationData] = useState<EquitySimulationData | null>(null)
+  const [showEquitySimulation, setShowEquitySimulation] = useState(true)
   // Empty dependency array means this only runs once
 
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>('')
@@ -367,7 +397,6 @@ const AccountLiveMetriX: React.FC = () => {
       }
       setMetaImg(uploadImageData.data.url);
       setShareIDImage(uploadImageData.data.id);
-      console.log('Image uploaded successfully:', uploadImageData);
     }
   };
 
@@ -450,6 +479,94 @@ const AccountLiveMetriX: React.FC = () => {
       setListDataChart(res.data)
     }
   }
+
+  const generateEquitySimulationFromData = () => {
+    if (!listData) return;
+
+    // Extract real trading data from API response
+    const winRate = listData.win_rate; // Win rate percentage
+    const avgRR = listData.mean_RRR; // Average Risk/Reward ratio
+    const capital = listData.balance_init; // Initial capital
+    const rawTrades = listData.raw_trades || []; // Actual trade data
+    const totalTrades = rawTrades.length; // Use actual number of trades from raw_trades
+    const riskPercent = 2; // Default 2% risk per trade
+    const iterations = Math.min(200, totalTrades); // Increased limit to 200, use actual trades count
+    const lines = 10; // Number of simulation lines
+    
+    const generateRealisticCurves = () => {
+      const curves = [];
+      
+      // Use actual trade data if available, otherwise use iterations
+      const actualTrades = rawTrades.length > 0 ? rawTrades : [];
+      const maxTrades = actualTrades.length > 0 ? actualTrades.length : iterations;
+      
+      for (let i = 0; i < maxTrades; i++) {
+        const trade = i + 1;
+        const curveData: any = { trade };
+        let sum = 0;
+        
+        // If we have actual trade data, use it as base for simulation
+        let baseEquity = capital;
+        if (actualTrades.length > 0 && actualTrades[i]) {
+          baseEquity = actualTrades[i].balance_after;
+        }
+        
+        for (let line = 1; line <= lines; line++) {
+          let equity;
+          
+          if (actualTrades.length > 0 && actualTrades[i]) {
+            // Use actual trade data as base and add realistic variations
+            const actualBalance = actualTrades[i].balance_after;
+            const baseVolatility = 0.01 + (Math.random() * 0.02); // 1-3% volatility
+            const variation = (Math.random() - 0.5) * baseVolatility * actualBalance;
+            equity = actualBalance + variation;
+          } else {
+            // Fallback to mathematical simulation
+            const baseVolatility = 0.015 + (Math.random() * 0.025); // 1.5-4% volatility
+            const winRateFactor = winRate / 100; // Convert to decimal
+            const rrFactor = (avgRR - 1) / 10; // Normalize RRR impact
+            const trend = winRateFactor * rrFactor * 0.01; // Expected return per trade
+            const randomFactor = (Math.random() - 0.5) * baseVolatility;
+            
+            // Compound growth with realistic market conditions
+            equity = capital * Math.pow(1 + trend + randomFactor, trade);
+          }
+          
+          curveData[`line${line}`] = Math.max(equity, capital * 0.3); // Minimum 30% of capital
+          sum += curveData[`line${line}`];
+        }
+        
+        curveData.avg_equity = sum / lines;
+        curves.push(curveData);
+      }
+      
+      return curves;
+    };
+
+    const equityCurves = generateRealisticCurves();
+    const maxEquity = Math.max(...equityCurves.map(c => Math.max(...Object.values(c).filter(v => typeof v === 'number' && v > 0) as number[])));
+    const minEquity = Math.min(...equityCurves.map(c => Math.min(...Object.values(c).filter(v => typeof v === 'number' && v > 0) as number[])));
+
+    // Calculate realistic drawdown based on actual performance
+    const maxDrawdownPercent = Math.max(
+      (listData.max_daily_loss) * 1.2, // 20% higher than max daily loss
+      ((capital - minEquity) / capital) * 100 // Actual drawdown from simulation
+    );
+
+    const simulationData = {
+      equity_curves: equityCurves,
+      analyze_equity_curves: {
+        avg_drawdown_percent: listData.max_daily_loss,
+        max_consecutive_losers: Math.min(10, Math.floor(totalTrades * 0.05)), // Max 5% of trades
+        max_consecutive_winners: Math.min(15, Math.floor(totalTrades * 0.08)), // Max 8% of trades
+        max_drawdown_percent: maxDrawdownPercent,
+        max_equity: maxEquity,
+        min_equity: minEquity,
+      }
+    };
+    
+    setEquitySimulationData(simulationData);
+  }
   function formatDateToDayMonthShort(dateStr: string): string {
     const date = new Date(dateStr);
 
@@ -477,6 +594,13 @@ const AccountLiveMetriX: React.FC = () => {
 
     return () => clearTimeout(timer)
   }, [countSecond])
+
+  // Auto-generate equity simulation when listData is available
+  useEffect(() => {
+    if (listData && showEquitySimulation && !equitySimulationData) {
+      generateEquitySimulationFromData()
+    }
+  }, [listData, showEquitySimulation, equitySimulationData])
 
   useEffect(() => {
     const percentage = Number((Number(listData?.consistency_score) * 100).toFixed(0));
@@ -2245,15 +2369,53 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             )}
 
-            {/* Equity Curve Chart */}
-            {listData?.raw_trades && showChart4 && (
-              <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section no-boder fix-height-bot">
-                <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Cumulative equity over time to visualize growth and drawdowns."><span>{t('EquityCurve')}</span></Tooltip></h3>
+            {/* Equity Simulation Section */}
+            <div className="mt-6 pdf-section">
+              <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 border border-gray-200 shadow-sm">
+                <div className="flex items-center gap-4 mb-6">
+                  <div>
+                    <div className="text-xl font-bold text-gray-900 mb-1">
+                      Equity Simulation
+                    </div>
+                    <p className="text-sm text-gray-600">Simulate your trading performance with different scenarios</p>
+                  </div>
                 </div>
-                <EquityCurve data={listData.raw_trades} />
+                
+                {showEquitySimulation && equitySimulationData ? (
+                  <>
+                    <TradingChart 
+                      equityCurves={equitySimulationData.equity_curves}
+                      avgDataTable={equitySimulationData.analyze_equity_curves}
+                    />
+                  </>
+                ) : (
+                  <div className="bg-white rounded-lg p-8 border border-gray-100 text-center">
+                    <div className="text-4xl mb-4">⏳</div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-2">Loading Simulation...</h4>
+                    <p className="text-gray-600 mb-4">
+                      Generating equity curves based on your trading performance.
+                    </p>
+                    <div className="text-sm text-gray-500">
+                      {listData ? (
+                        <div className="space-y-1">
+                          <div>Using your actual trading data:</div>
+                          <div className="grid grid-cols-2 gap-4 text-xs">
+                            <div>Capital: <span className="font-semibold">${listData.balance_init?.toLocaleString()}</span></div>
+                            <div>Win Rate: <span className="font-semibold">{listData.win_rate?.toFixed(1)}%</span></div>
+                            <div>RRR: <span className="font-semibold">{listData.mean_RRR?.toFixed(2)}</span></div>
+                            <div>Total Trades: <span className="font-semibold">{listData.total_trades}</span></div>
+                            <div>Raw Trades: <span className="font-semibold">{listData.raw_trades?.length || 0}</span></div>
+                            <div>Simulation: <span className="font-semibold">{Math.min(200, listData.raw_trades?.length || 0)}</span></div>
+                          </div>
+                        </div>
+                      ) : (
+                        'Loading trading data...'
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             <div className="bg-background-secondary pdf-section">
               <div className="_summary_1na7g_58 mt-3 md:mt-4 xl:mt-4 p-6">

@@ -6,7 +6,8 @@ import 'App.scss'
 import Dashboard from 'pages/Dashboard'
 import Profiles from 'pages/Profiles'
 import AccountLiveMetriX from 'pages/Dashboard/AccountMetriXFree'
-import AccountMetriX from 'pages/Dashboard/AccountMetriX'
+//import AccountMetriX from 'pages/Dashboard/AccountMetriX'
+import AccountMetriXImport from 'pages/Dashboard/AccountMetrixImport'
 import AccountsOverview from 'pages/Dashboard/AccountsOverview'
 import FreeTrial from 'pages/Dashboard/AccountsOverview/FreeTrial'
 import MaTrixRiskReward from 'pages/Dashboard/AccountsOverview/MaTrixRiskReward'
@@ -122,7 +123,7 @@ const App: React.FC = () => {
 
             <Route path='/profile' element={<Profiles />} />
             <Route path=':tradePlatform/account-live-metrix/:id' element={<AccountLiveMetriX />} />
-            <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriX />} />
+            <Route path=':tradePlatform/account-metrix/:id' element={<AccountMetriXImport />} />
             <Route path='/accounts-overview' element={<AccountsOverview />} />
             <Route path='/accounts-overview/matrix-risk-reward' element={<MaTrixRiskReward />} />
             <Route path='/free-trial' element={<FreeTrial />} />
