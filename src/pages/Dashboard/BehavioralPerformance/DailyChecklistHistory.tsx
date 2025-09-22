@@ -18,6 +18,7 @@ import fetchRulesFromBackend from "./components/FetchRulesFromBackend";
 import parseRulesToSettings from "./components/ParseRulesToSettings";
 import saveSettingsToBackend from "./components/SaveSettingsToBackend";
 import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 
 type WithClassName = { className?: string };
 const Button: React.FC<PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement> & WithClassName>> = ({ className = "", children, ...props }) => (
@@ -430,6 +431,7 @@ export default function DailyChecklistHistory() {
     requireJournalBeforeNewTrade: true,
   });
 
+  const { t } = useTranslation();
   const [trader, setTrader] = useState("trader_01");
   const [focusDate, setFocusDate] = useState(ymd(new Date()));
   const [rangeDays, setRangeDays] = useState(7);
@@ -1036,13 +1038,13 @@ export default function DailyChecklistHistory() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
             <p className="text-gray-600 text-sm">
-              Trader: <span className="font-medium">{user.name}</span> | Date:{" "}
+              {t('Trader')}: <span className="font-medium">{user.name}</span> | {t("Date")}:{" "}
               {today}
             </p>
           </div>
           <div className="flex items-center gap-3 whitespace-nowrap">
             <Badge tone="neutral"  >
-              Compliance Today: {(daily.compliance * 100).toFixed(0)}%
+              {t('ComplianceToday')}: {(daily.compliance * 100).toFixed(0)}%
             </Badge>
             <button
               onClick={handleDownloadPdf}
@@ -1054,19 +1056,19 @@ export default function DailyChecklistHistory() {
               className="flex items-center gap-1 gap-2 px-4 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200"
             >
               <Download className="w-4 h-4" />
-              <span className="inline">Export PDF</span>
+              <span className="inline">{t("ExportPDF")}</span>
               <span className="hidden">PDF</span>
             </button>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
-          <HeaderStat label="Pass rate (7d)">
+           <HeaderStat label={t("Passratedays", { days: "(7D)" })}>
             <div className="flex items-end gap-3">
               <span className="text-emerald-600 font-medium">{passRate}%</span>
               <Sparkline data={passRate7} height={36} />
             </div>
           </HeaderStat>
-          <HeaderStat label="Trades today">
+          <HeaderStat label={t('Tradestoday')}>
             <span className="text-gray-800 font-medium">{daily.trades}</span>
           </HeaderStat>
           <div
@@ -1074,7 +1076,7 @@ export default function DailyChecklistHistory() {
             onClick={() => setShowPersonalInfo((prev) => !prev)}
           >
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
-              Your Timing Alignment Index
+              {t("BehaviourSection1Title")}
             </div>
             <div className="flex justify-between items-center gap-2 w-full  ">
               <span className="text-gray-800 font-medium">
@@ -1102,7 +1104,7 @@ export default function DailyChecklistHistory() {
           </div>
           <Modal
             open={showPersonalInfo}
-            title="Your Timing Alignment Index"
+            title={t('YourTimingAlignmentIndex')}
             onCancel={() => setShowPersonalInfo(false)}
             footer={null}
           >
@@ -1170,10 +1172,10 @@ export default function DailyChecklistHistory() {
               </div>
               <div>
                 <h2 className="!text-lg font-semibold text-gray-900 mb-0">
-                  Rule Settings
+                  {t("RuleSettings")}
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
-                  Configure your trading rules and risk parameters
+                  {t("RuleSettings_desc")}
                 </p>
               </div>
             </div>
@@ -1198,7 +1200,7 @@ export default function DailyChecklistHistory() {
                 <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
                 <line x1="2" x2="22" y1="2" y2="22"></line>
               </svg>
-              <span className="hidden sm:inline">Hide</span>
+              <span className="hidden sm:inline">{t('Hide')}</span>
             </button>
           </div>
         </div>
@@ -1210,12 +1212,12 @@ export default function DailyChecklistHistory() {
                 onClick={() => handleSaveSettings(setShowToast)}
                 className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base"
               >
-                Save
+                {t("Save")}
               </button>
 
               {showToast && (
                 <div className="fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-md shadow-lg animate-fade-in">
-                  Settings saved successfully!
+                  {t('SettingSaveSuccess')}
                 </div>
               )}
             </div>
@@ -1247,7 +1249,7 @@ export default function DailyChecklistHistory() {
               <div className="max-w-xs">
                 <div className="flex items-center gap-2 w-fit">
                   <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">
-                    Pre-Trade Plan
+                    {t('Pre-TradePlan')}
                   </h2>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -1267,7 +1269,7 @@ export default function DailyChecklistHistory() {
                   </svg>
                 </div>
                 <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
-                  Plan your trading session before market open
+                  {t('Pre-TradePlan_desc')}
                 </p>
               </div>
             </div>
@@ -1292,7 +1294,7 @@ export default function DailyChecklistHistory() {
                 <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
                 <line x1="2" x2="22" y1="2" y2="22"></line>
               </svg>
-              <span className="hidden sm:inline">Hide</span>
+              <span className="hidden sm:inline">{t("Hide")}</span>
             </button>
           </div>
         </div>
@@ -1309,7 +1311,7 @@ export default function DailyChecklistHistory() {
               }}
             />
             {preTradePlan && preTradePlan.length > 0 && <div>
-              <strong className="whitespace-nowrap">Pre-Trade Plan Save History</strong>
+              <strong className="whitespace-nowrap">{t('Pre-TranePlanSaveHistory')}</strong>
               <div className="flex flex-col ">
                 {preTradePlan.slice(0, 4).map((item: any) => (
                   <DetailsPlans key={item.id} item={item} />
@@ -1321,11 +1323,11 @@ export default function DailyChecklistHistory() {
                   onClick={() => setIsDialogOpen(true)}
                   style={{ marginTop: '10px', padding: '8px 16px', cursor: 'pointer' }}
                 >
-                  See All
+                  {t('See all')}
                 </button>
               )}
               <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
-                <h2>All Pre-Trade Plans</h2>
+                <h2>{t('AllPre-TradePlan')}</h2>
                 {preTradePlan.map((item: any) => (
                   <div key={item.id} className="flex flex-col p-2 mt-2 cts-pre-entry whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
@@ -1335,14 +1337,14 @@ export default function DailyChecklistHistory() {
                     </div>
                     <div className="flex items-center gap-1.5 content">
                       <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
-                        Trade: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                        {t("Trade")}: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
                       </p>
                       <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">.</p>
-                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">Mood: {item.condition.mood}</p>
+                      <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">{t("Mood")}: {item.condition.mood}</p>
                     </div>
                     <div className="flex items-center gap-1.5 content">
                       <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
-                        <span>Windows:</span>
+                        <span>{t("Windows")}:</span>
                         <p className="flex flex-col whitespace-nowrap">
                           {item.condition.plannedWindows.map((window: { label: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; start: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; end: string | number | boolean | React.ReactElement<any, string | React.JSXElementConstructor<any>> | Iterable<React.ReactNode> | React.ReactPortal | null | undefined; }, index: React.Key | null | undefined) => (
                             <span key={index} className="whitespace-nowrap">
@@ -1383,7 +1385,7 @@ export default function DailyChecklistHistory() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
-                  Pre-Entry Journal
+                  {t('Pre-EntryJournal')}
                 </h2>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1403,7 +1405,7 @@ export default function DailyChecklistHistory() {
                 </svg>
               </div>
               <p className="text-xs sm:text-sm text-gray-600 block !mb-0">
-                Document your trade setup before entry
+                {t('Pre-EntryJournal_desc')}
               </p>
             </div>
           </div>
@@ -1422,7 +1424,7 @@ export default function DailyChecklistHistory() {
             {preEntry.length > 0 && (
               <div className="mt-3">
                 <h4 className="text-sm font-semibold text-gray-900 mb-2">
-                  History
+                  {t("History")}
                 </h4>
                 <div className="space-y-2">
                   {preEntry.slice(0, 4).map((j) => (
@@ -1440,7 +1442,7 @@ export default function DailyChecklistHistory() {
                             <div className="text-sm text-gray-700">
                               <span className="font-medium whitespace-nowrap">
                                 {new Date(j.createdAt).toLocaleTimeString()} •
-                                Mood:
+                                {t("Mood")}:
                               </span>{" "}
                               {j.mood}
                             </div>
@@ -1448,13 +1450,13 @@ export default function DailyChecklistHistory() {
                               {j.conditions}
                             </div>
                             <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
-                              Entry <span className="font-mono whitespace-nowrap">{j.entry}</span>{" "}
+                              {t('Entry')} <span className="font-mono whitespace-nowrap">{j.entry}</span>{" "}
                               • SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
-                              Lots <span className="font-mono whitespace-nowrap">{j.lots}</span> •
+                              {t("Lots")} <span className="font-mono whitespace-nowrap">{j.lots}</span> •
                               RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
                             </div>
                             <div className="text-xs text-gray-700 whitespace-nowrap">
-                              Risk≈{" "}
+                              {t('Risk')}≈{" "}
                               <span className="font-mono whitespace-nowrap">
                                 {(j.riskCash ?? 0).toFixed(2)}
                               </span>{" "}
@@ -1476,7 +1478,7 @@ export default function DailyChecklistHistory() {
                             className="flex items-center gap-1 sm:gap-2 px-3 py-2 !text-red-600 hover:bg-red-50 !rounded-lg transition-colors duration-200 text-sm"
                           >
                             <Trash2 className="w-4 h-4" />
-                            Delete
+                            {t("Delete")}
                           </button>
                         </div>
                       </CardContent>
@@ -1492,14 +1494,14 @@ export default function DailyChecklistHistory() {
                       cursor: "pointer",
                     }}
                   >
-                    See All
+                    {t('See all')}
                   </button>
                 )}
                 <Dialog
                   open={isDialogOpen}
                   onClose={() => setIsDialogOpen(false)}
                 >
-                  <h2>All Journal Entries</h2>
+                  <h2>{t('AllJournalEntries')}</h2>
                   <div className="space-y-2">
                     {preEntry.map((j) => (
                       <Card
@@ -1516,7 +1518,7 @@ export default function DailyChecklistHistory() {
                               <div className="text-sm text-gray-700 whitespace-nowrap">
                                 <span className="font-medium whitespace-nowrap">
                                   {new Date(j.createdAt).toLocaleTimeString()} •
-                                  Mood:
+                                  {t("Mood")}:
                                 </span>{" "}
                                 {j.mood}
                               </div>
@@ -1524,14 +1526,14 @@ export default function DailyChecklistHistory() {
                                 {j.conditions}
                               </div>
                               <div className="text-xs text-gray-700 mt-2 whitespace-nowrap">
-                                Entry{" "}
+                                {t('Entry')}{" "}
                                 <span className="font-mono whitespace-nowrap">{j.entry}</span> •
                                 SL <span className="font-mono whitespace-nowrap">{j.sl}</span> •
-                                Lots <span className="font-mono whitespace-nowrap">{j.lots}</span>{" "}
+                                {t('Lots')} <span className="font-mono whitespace-nowrap">{j.lots}</span>{" "}
                                 • RR <span className="font-mono whitespace-nowrap">{j.rr}</span>
                               </div>
                               <div className="text-xs text-gray-700 whitespace-nowrap">
-                                Risk≈{" "}
+                                {t("Risk")}≈{" "}
                                 <span className="font-mono whitespace-nowrap">
                                   {(j.riskCash ?? 0).toFixed(2)}
                                 </span>{" "}
@@ -1553,7 +1555,7 @@ export default function DailyChecklistHistory() {
                               className="text-rose-600 hover:text-rose-700"
                             >
                               <Trash2 className="w-4 h-4" />
-                              Delete
+                              {t('Delete')}
                             </Button>
                           </div>
                         </CardContent>
@@ -1565,66 +1567,66 @@ export default function DailyChecklistHistory() {
                   open={isDetailDialogOpen}
                   onClose={() => setIsDetailDialogOpen(false)}
                 >
-                  <h2>Journal Entry Details</h2>
+                  <h2>{t('JournalEntryDetails')}</h2>
                   {selectedEntry && (
                     <div className="space-y-2">
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Created At: </span>
+                        <span className="font-medium">{t('CreatedAt')}: </span>
                         {new Date(selectedEntry.createdAt).toLocaleString()}
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Mood: </span>
+                        <span className="font-medium">{t("Mood")}: </span>
                         {selectedEntry.mood}
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Conditions: </span>
+                        <span className="font-medium">{t("Conditions")}: </span>
                         {selectedEntry.conditions}
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Entry: </span>
+                        <span className="font-medium">{t("Entry")}: </span>
                         <span className="font-mono">{selectedEntry.entry}</span>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Stop Loss (SL): </span>
+                        <span className="font-medium">{t("Stop Loss")} (SL): </span>
                         <span className="font-mono">{selectedEntry.sl}</span>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Lots: </span>
+                        <span className="font-medium">{t("Lots")}: </span>
                         <span className="font-mono">{selectedEntry.lots}</span>
                       </div>
                       <div className="text-sm text-gray-700">
                         <span className="font-medium">
-                          Risk/Reward Ratio (RR):{" "}
+                          {t("Risk/RewardRatio")} (RR):{" "}
                         </span>
                         <span className="font-mono">{selectedEntry.rr}</span>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Value Per Point: </span>
+                        <span className="font-medium">{t('ValuePerPoint')}: </span>
                         <span className="font-mono">
                           {selectedEntry.valuePerPoint}
                         </span>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Equity at Entry: </span>
+                        <span className="font-medium">{t('EquityatEntry')}: </span>
                         <span className="font-mono">
                           {selectedEntry.equityAtEntry ?? "N/A"}
                         </span>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Risk (Cash): </span>
+                        <span className="font-medium">{t('Risk_Cash')}: </span>
                         <span className="font-mono">
                           {(selectedEntry.riskCash ?? 0).toFixed(2)}
                         </span>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <span className="font-medium">Risk (%): </span>
+                        <span className="font-medium">{t("Risk")} (%): </span>
                         <span className="font-mono">
                           {(selectedEntry.riskPct ?? 0).toFixed(2)}%
                         </span>
                       </div>
                       <div className="text-sm text-gray-700">
                         <span className="font-medium">
-                          Profit at Take Profit (TP):{" "}
+                          {t('ProfitatTakeProfit')} (TP):{" "}
                         </span>
                         <span className="font-mono">
                           {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
@@ -1632,7 +1634,7 @@ export default function DailyChecklistHistory() {
                       </div>
                       <div className="text-sm text-gray-700">
                         <span className="font-medium">
-                          Loss at Stop Loss (SL):{" "}
+                          {t('LossatStopLoss')} (SL):{" "}
                         </span>
                         <span className="font-mono">
                           {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
@@ -1653,9 +1655,8 @@ export default function DailyChecklistHistory() {
           <Card>
             <CardContent>
               <div className="text-sm text-amber-700">
-                ⚠️ You haven't declared RR target/plan for{" "}
-                {fmt(new Date(focusDate + "T00:00:00Z"))}. Complete the form
-                above before your first trade.
+                ⚠️ {t('Warning_declaredRRTarget')} {" "}
+                {fmt(new Date(focusDate + "T00:00:00Z"))}. {t('CompleteFormRRPlan')}
               </div>
             </CardContent>
           </Card>
@@ -1687,7 +1688,7 @@ export default function DailyChecklistHistory() {
               </div>
               <div>
                 <h2 className="!text-lg font-semibold text-gray-900 !mb-0">
-                  Trader
+                  {t("Trader")}
                 </h2>
                 <p className="text-sm  text-gray-600 !mb-0">{trader}</p>
               </div>
@@ -1711,7 +1712,7 @@ export default function DailyChecklistHistory() {
                   <rect width="18" height="18" x="3" y="4" rx="2"></rect>
                   <path d="M3 10h18"></path>
                 </svg>
-                <span className="text-gray-600">Focus date: {focusDate}</span>
+                <span className="text-gray-600">{t('Focusdate')}: {focusDate}</span>
               </div>
               <select
                 value={rangeDays}
@@ -1720,10 +1721,10 @@ export default function DailyChecklistHistory() {
                 }
                 className="px-2 py-1 h-10 border border-gray-300 rounded-lg !text-sm"
               >
-                <option value={7}>Last 7 days</option>
-                <option value={14}>Last 14 days</option>
-                <option value={30}> 30 days</option>
-                <option value={60}>Last 60 days</option>
+                <option value={7}>{t('LastNDays', { days: 7 })}</option>
+                <option value={14}>{t('LastNDays', { days: 14 })}</option>
+                <option value={30}>{t('LastNDays', { days: 30 })}</option>
+                <option value={60}>{t('LastNDays', { days: 60 })}</option>
               </select>
             </div>
           </div>
@@ -1732,8 +1733,8 @@ export default function DailyChecklistHistory() {
           <div className="flex items-center justify-between mb-6">
             <div className="text-xs sm:text-sm text-gray-600">
               {loading
-                ? "Loading…"
-                : `${summary.days} days, avg pass rate ${Math.round(
+                ? t('loading')
+                : `${summary.days} ${t('daysavgpassrate')} ${Math.round(
                   summary.passRate * 100
                 )}%`}
             </div>
@@ -1756,14 +1757,14 @@ export default function DailyChecklistHistory() {
                 >
                   <path d="m15 18-6-6 6-6"></path>
                 </svg>
-                <span className="text-sm font-medium  inline">Prev</span>
+                <span className="text-sm font-medium  inline">{t("Prev")}</span>
               </button>
 
               <button
                 onClick={() => setFocusDate(addDays(focusDate, +1))}
                 className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
               >
-                <span className="text-sm font-medium  inline">Next</span>
+                <span className="text-sm font-medium  inline">{t("Next")}</span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1783,7 +1784,7 @@ export default function DailyChecklistHistory() {
                 onClick={() => setFocusDate(ymd(new Date()))}
                 className="p-2 border border-gray-300 !h-10 !rounded-lg hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm"
               >
-                <span className="text-sm font-medium  inline">Today</span>
+                <span className="text-sm font-medium  inline">{t('Today')}</span>
               </button>
               <button
                 onClick={handleDownloadPdf}
@@ -1793,7 +1794,7 @@ export default function DailyChecklistHistory() {
                 }}
                 className="p-2 border border-gray-300 !h-10 !rounded-lg text-sm hover:bg-gray-50 flex items-center gap-1 flex-row shadow-sm"
               >
-                <Download className="w-4 h-4" /> Export PDF
+                <Download className="w-4 h-4" /> {t('ExportPDF')}
               </button>
             </div>
           </div>
@@ -1803,7 +1804,7 @@ export default function DailyChecklistHistory() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
               <div>
                 <h3 className="!text-base  font-semibold text-gray-900 mb-4">
-                  Compliance
+                  {t('Compliance')}
                 </h3>
                 <div className="space-y-4">
                   {(() => {
@@ -1823,7 +1824,7 @@ export default function DailyChecklistHistory() {
                             {pct}%
                           </span>
                           <span className="text-sm font-medium">
-                            {passed}/{total} rules passed
+                            {passed}/{total} {t('rulespassed')}
                           </span>
                         </div>
                       </>
@@ -1833,12 +1834,12 @@ export default function DailyChecklistHistory() {
               </div>
               <div>
                 <h3 className="!text-base font-semibold text-gray-900 mb-4">
-                  Score
+                  {t('Score')}
                 </h3>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <span className="text-xs sm:text-sm font-medium">
-                      Trades
+                      {t('Trades')}
                     </span>
                     <span className="text-base sm:text-lg font-bold text-blue-800">
                       {currentDay.tradesCount || 0}
@@ -1888,10 +1889,10 @@ export default function DailyChecklistHistory() {
                       }
                     >
                       {rc.status === "passed"
-                        ? "PASS"
+                        ? t('PASS')
                         : rc.status === "failed"
-                          ? "FAIL"
-                          : "NOT EXECUTED"}
+                          ? t("FAIL")
+                          : t("NOTEXECUTED")}
                     </span>
                   </div>
                 </div>
@@ -1900,7 +1901,7 @@ export default function DailyChecklistHistory() {
           </div>
         ) : (
           <div className="px-4 sm:px-6 text-center text-gray-500">
-            No data for {fmt(new Date(focusDate + "T00:00:00Z"))}
+            {t('Nodatafor')} {fmt(new Date(focusDate + "T00:00:00Z"))}
           </div>
         )}
       </div>
@@ -1909,7 +1910,7 @@ export default function DailyChecklistHistory() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <div className="font-medium">Overview</div>
+            <div className="font-medium">{t('Overview')}</div>
           </div>
         </CardHeader>
         <CardContent>
@@ -1918,13 +1919,13 @@ export default function DailyChecklistHistory() {
               <thead>
                 <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
                   <th className="sticky left-0 z-10 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100">
-                    Date
+                    {t('Date')}
                   </th>
                   <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    Trades
+                    {t("Trades")}
                   </th>
                   <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    Pass rate
+                    {t('Passrate')}
                   </th>
                   {RULE_COLUMNS.map((col) => (
                     <th
