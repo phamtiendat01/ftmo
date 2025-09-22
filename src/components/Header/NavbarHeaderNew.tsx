@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from "react-router-dom";
 import { mixPostV1 } from "services/mixin";
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isSidebarCollapsed: boolean;
+  setIsSidebarCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarCollapsed }) => {
   const { t } = useTranslation();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const lng = user.language || 'en';
@@ -13,6 +18,10 @@ const Sidebar: React.FC = () => {
   const toggleTheme = () => {
     const htmlTag = document.documentElement; // tương đương <html>
     htmlTag.classList.toggle("theme-dark");
+  };
+
+  const toggleSidebar = () => {
+    setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
   const [isOpen, setIsOpen] = useState(false);
@@ -51,26 +60,50 @@ const Sidebar: React.FC = () => {
   }
 
   return (
-    <div id="sidebar-main" className="sidebar sidebar--expand-lg">
+    <div id="sidebar-main" className={`sidebar sidebar--expand-lg ${isSidebarCollapsed ? 'sidebar--collapsed' : ''}`}>
       <div className="sidebar__content">
-        {/* <div className="sidebar__header">
-          <div className="sidebar__button-group">
-            <button className="btn--fluid btn btn-primary" id="sidebar-button-menuNewChallenge">
-              New LUMIRs Challenge
-            </button>
-          </div>
-        </div> */}
-        <div className="sidebar__links-wrapper">
-          <ul className="sidebar__links">
-            <li className="sidebar__item">
-              <div className="sidebar__heading ">
+        {/* Header với toggle button */}
+        <div className="sidebar__header">
+          <div className="sidebar__header-content">
+            {!isSidebarCollapsed && (
+              <div className="sidebar__heading">
                 {t('Main menu')}
               </div>
-            </li>
-            <li className="sidebar__item">
-              <div className="sidebar__separator ">
-              </div>
-            </li>
+            )}
+            {/* Toggle button */}
+            <button 
+              className="sidebar__toggle-btn"
+              onClick={toggleSidebar}
+              title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            >
+              <svg 
+                width="20" 
+                height="20" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2"
+              >
+                {isSidebarCollapsed ? (
+                  // Icon để mở rộng (chevron right)
+                  <path d="m9 18 6-6-6-6"/>
+                ) : (
+                  // Icon để thu gọn (chevron left) 
+                  <path d="m15 18-6-6 6-6"/>
+                )}
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <div className="sidebar__links-wrapper">
+          <ul className="sidebar__links">
+            {!isSidebarCollapsed && (
+              <li className="sidebar__item">
+                <div className="sidebar__separator ">
+                </div>
+              </li>
+            )}
             <li className="sidebar__item">
               <a
                 className={`sidebar__link${location.pathname === "/accounts-overview" ||
@@ -397,7 +430,10 @@ const Sidebar: React.FC = () => {
                 onClick={toggleCollapseLang}
               >
                 <div className='select__input sidebar__link'>
-                  <div className={`lang-switcher__icon lang-switcher__icon--${lng}`}></div>{lng === 'en' ? 'English' : 'Tiếng Việt'}
+                  <div className={`lang-switcher__icon lang-switcher__icon--${lng}`}></div>
+                  <span className="lang-switcher__text">
+                    {lng === 'en' ? 'English' : 'Tiếng Việt'}
+                  </span>
                 </div>
                 <div className="select__options">
                   {/* <div className="select__option " data-value="de">
@@ -407,10 +443,12 @@ const Sidebar: React.FC = () => {
                       <div className="lang-switcher__icon lang-switcher__icon--cs"></div>Čeština
                     </div> */}
                   <div className="select__option" onClick={() => changeLanguage('vi')}>
-                    <div className="lang-switcher__icon lang-switcher__icon--vi"></div>Tiếng Việt
+                    <div className="lang-switcher__icon lang-switcher__icon--vi"></div>
+                    <span className="lang-switcher__option-text">Tiếng Việt</span>
                   </div>
                   <div className="select__option" onClick={() => changeLanguage('en')}>
-                    <div className="lang-switcher__icon lang-switcher__icon--en"></div>English
+                    <div className="lang-switcher__icon lang-switcher__icon--en"></div>
+                    <span className="lang-switcher__option-text">English</span>
                   </div>
 
                   {/* <div className="select__option " data-value="fr">
