@@ -45,7 +45,7 @@ export type APIRule = {
   updated_at?: string;
 };
 
-export type RuleSession = { start: string; end: string; tz: string; label?: string };
+export type RuleSession = { start: string; end: string; label?: string; isActive?: boolean; };
 
 export type RuleSettings = {
   maxRiskPercent: number;
@@ -261,7 +261,7 @@ const buildDayFromAPI = (
 
   // Sử dụng số lượng trades thực tế từ state
   const tradesCount = tradesCountByDate[dateISO] || 0;
-  
+
   console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
 
   return {
@@ -349,8 +349,10 @@ export default function DailyChecklistHistory() {
     maxDailyDDPercent: 5,
     minRRAllowed: 1.5,
     allowedSessions: [
-      { start: "07:00", end: "11:00", tz: "Asia/Ho_Chi_Minh", label: "VN" },
-      { start: "19:00", end: "23:00", tz: "Asia/Ho_Chi_Minh", label: "VN" },
+      { start: "05:00", end: "14:00", label: "Sydney Trading Session", isActive: true },
+      { start: "07:00", end: "16:00", label: "Tokyo Trading Session", isActive: true },
+      { start: "14:00", end: "23:00", label: "London Trading Session", isActive: true },
+      { start: "19:00", end: "04:00", label: "New York Trading Session", isActive: true },
     ],
     violateOutsideSession: true,
     maxSLTPChangePercent: 10,
@@ -435,15 +437,15 @@ export default function DailyChecklistHistory() {
       let executedArr: APIRule[] = [];
       let page = 1;
       let hasMore = true;
-      
+
       while (hasMore) {
         const executedRes = await mixGetV1(`${base}&status_not=not_executed${dateFilter}&limit=0`);
         const pageData: APIRule[] = (executedRes?.data ?? []) as APIRule[];
         executedArr = [...executedArr, ...pageData];
-        
+
         hasMore = pageData.length === 100;
         page++;
-        
+
         if (page > 50) {
           console.warn('Reached maximum page limit (50) for trade rules');
           break;
@@ -458,19 +460,19 @@ export default function DailyChecklistHistory() {
 
       const recordsByDateAndRule: Record<string, Record<string, APIRule[]>> = {};
       const recordCountByDate: Record<string, number> = {};
-      
+
       executedArr.forEach((record) => {
         const day = toLocalDay(record.updated_at || record.created_at);
         if (!day) return;
 
         recordCountByDate[day] = (recordCountByDate[day] || 0) + 1;
-        
+
         const ruleKey = normalizeApiRuleKey(record.name);
         if (!recordsByDateAndRule[day]) recordsByDateAndRule[day] = {};
         if (!recordsByDateAndRule[day][ruleKey]) recordsByDateAndRule[day][ruleKey] = [];
         recordsByDateAndRule[day][ruleKey].push(record);
       });
-      
+
 
       const aggregatedByDate: Record<string, Record<string, RuleCheck>> = {};
       Object.entries(recordsByDateAndRule).forEach(([date, rulesForDate]) => {
@@ -482,7 +484,7 @@ export default function DailyChecklistHistory() {
           if (passedCount + failedCount === 0) return;
 
           const finalStatus: ApiRuleStatus = passedCount >= failedCount ? "passed" : "failed";
-          
+
           const latestRecord = records.sort((a, b) => {
             const timeA = new Date(a.updated_at || a.created_at || "").getTime();
             const timeB = new Date(b.updated_at || b.created_at || "").getTime();
@@ -504,7 +506,7 @@ export default function DailyChecklistHistory() {
         });
       });
 
-      
+
       setApiRuleDefaults(defaults);
       setApiRuleByDate(aggregatedByDate);
       setTradesCountByDate(recordCountByDate);
@@ -1121,8 +1123,8 @@ export default function DailyChecklistHistory() {
                 </div>
                 <div className="space-y-3">
                   {preTradePlan.slice(0, 4).map((item: any) => (
-                    <div 
-                      key={item.id} 
+                    <div
+                      key={item.id}
                       className="bg-gray-50 rounded-lg p-3 border border-gray-100 cursor-pointer hover:bg-gray-100 transition-colors"
                       onClick={() => {
                         setSelectedEntry(item);
@@ -1166,8 +1168,8 @@ export default function DailyChecklistHistory() {
                     <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('AllPre-TradePlan')}</h2>
                     <div className="space-y-4 max-h-[60vh] overflow-y-auto">
                       {preTradePlan.map((item: any) => (
-                        <div 
-                          key={item.id} 
+                        <div
+                          key={item.id}
                           className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
                           onClick={() => {
                             setSelectedEntry(item);
@@ -1610,9 +1612,9 @@ export default function DailyChecklistHistory() {
             </div>
           )}
         </div>
-        </div>
-        {/* CURRENT DAY */}
-        {/* <div className="space-y-3">
+      </div>
+      {/* CURRENT DAY */}
+      {/* <div className="space-y-3">
           {settings.requireFirstTradeGoal && !planForFocus && (
             <Card>
               <CardContent>
@@ -1625,8 +1627,8 @@ export default function DailyChecklistHistory() {
             </Card>
           )}
           </div> */}
-        {/* OVERVIEW TABLE */}
-        {/* Controls */}
+      {/* OVERVIEW TABLE */}
+      {/* Controls */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
 
         <div className="rounded-xl border border-gray-200">
@@ -1675,10 +1677,10 @@ export default function DailyChecklistHistory() {
                   }
                   className="px-2 py-1 h-10 border border-gray-300 rounded-lg !text-sm"
                 >
-                    <option value={7}>{t("LastNDays", { days: 7 })}</option>
-                    <option value={14}>{t("LastNDays", { days: 14 })}</option>
-                    <option value={30}>{t("LastNDays", { days: 30 })}</option>
-                    <option value={60}>{t("LastNDays", { days: 60 })}</option>
+                  <option value={7}>{t("LastNDays", { days: 7 })}</option>
+                  <option value={14}>{t("LastNDays", { days: 14 })}</option>
+                  <option value={30}>{t("LastNDays", { days: 30 })}</option>
+                  <option value={60}>{t("LastNDays", { days: 60 })}</option>
                 </select>
               </div>
             </div>
@@ -1845,112 +1847,112 @@ export default function DailyChecklistHistory() {
             </div>
           )}
         </div>
-        </div>
-        {/* Overview table (status text thay vì ✓/✗) */}
+      </div>
+      {/* Overview table (status text thay vì ✓/✗) */}
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="font-medium">{t("Overview")}</div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm whitespace-nowrap" style={{ minWidth: '1000px' }}>
-                <thead>
-                  <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
-                    <th className="sticky left-0 z-30 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100 shadow-sm">
-                      {t("Date")}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="font-medium">{t("Overview")}</div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm whitespace-nowrap" style={{ minWidth: '1000px' }}>
+              <thead>
+                <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
+                  <th className="sticky left-0 z-30 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100 shadow-sm">
+                    {t("Date")}
+                  </th>
+                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    {t("Trades")}
+                  </th>
+                  <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    {t('Passrate')}
+                  </th>
+                  {RULE_COLUMNS.map((col) => (
+                    <th
+                      key={col.key}
+                      className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                    >
+                      {col.label}
                     </th>
-                    <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                      {t("Trades")}
-                    </th>
-                    <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                      {t('Passrate')}
-                    </th>
-                    {RULE_COLUMNS.map((col) => (
-                      <th
-                        key={col.key}
-                        className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
-                      >
-                        {col.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {listWithApiStatus.map((d) => {
-                    const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
-                    const { pct } = calcStatusPassRate(d.rules);
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {listWithApiStatus.map((d) => {
+                  const trades = d.tradesCount; // Sử dụng tradesCount đã được override với dữ liệu thực
+                  const { pct } = calcStatusPassRate(d.rules);
 
-                    const get = (k: string) => {
-                      const rule = d.rules.find((x) => x.key === k);
-                      if (k === 'max_sl_tp_change_percent') {
-                        console.log(`Looking for rule ${k} on ${d.date}:`, rule);
-                        console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
-                      }
-                      return rule;
-                    };
+                  const get = (k: string) => {
+                    const rule = d.rules.find((x) => x.key === k);
+                    if (k === 'max_sl_tp_change_percent') {
+                      console.log(`Looking for rule ${k} on ${d.date}:`, rule);
+                      console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
+                    }
+                    return rule;
+                  };
 
-                    return (
-                      <tr
-                        key={d.date}
-                        className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
-                        onClick={() => setFocusDate(d.date)}
-                      >
-                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-20 bg-white !border-r !border-gray-100 shadow-sm">
-                          {fmt(new Date(d.date + "T00:00:00Z"))}
-                        </td>
-                        {/* Trades (mới) */}
-                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
-                          {trades}
-                        </td>
-                        {/* Pass rate (mới, theo status) */}
-                        <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
-                          {pct}%
-                        </td>
-                        {RULE_COLUMNS.map((col) => (
-                          <td key={col.key} className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center">
-                            {(() => {
-                              const rc = get(col.key);
-                              return (
-                                <div className="flex items-center justify-center" title={rc?.notes || rc?.description || ""}>
-                                  {!rc && "-"}
-                                  {rc && rc.status === "passed" && (
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      width="24"
-                                      height="24"
-                                      viewBox="0 0 24 24"
-                                      fill="none"
-                                      stroke="currentColor"
-                                      strokeWidth="2"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      className="lucide lucide-check-circle w-4 h-4 !text-green-600"
-                                    >
-                                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                      <path d="m9 11 3 3L22 4"></path>
-                                    </svg>
+                  return (
+                    <tr
+                      key={d.date}
+                      className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
+                      onClick={() => setFocusDate(d.date)}
+                    >
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-20 bg-white !border-r !border-gray-100 shadow-sm">
+                        {fmt(new Date(d.date + "T00:00:00Z"))}
+                      </td>
+                      {/* Trades (mới) */}
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
+                        {trades}
+                      </td>
+                      {/* Pass rate (mới, theo status) */}
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
+                        {pct}%
+                      </td>
+                      {RULE_COLUMNS.map((col) => (
+                        <td key={col.key} className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center">
+                          {(() => {
+                            const rc = get(col.key);
+                            return (
+                              <div className="flex items-center justify-center" title={rc?.notes || rc?.description || ""}>
+                                {!rc && "-"}
+                                {rc && rc.status === "passed" && (
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    className="lucide lucide-check-circle w-4 h-4 !text-green-600"
+                                  >
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <path d="m9 11 3 3L22 4"></path>
+                                  </svg>
 
-                                  )}
-                                  {rc && rc.status === "failed" && (
-                                    <span className="w-4 h-4 text-red-600 flex items-center justify-center">✗</span>
-                                  )}
-                                  {rc && rc.status !== "passed" && rc.status !== "failed" && "-"}
-                                </div>
-                              );
-                            })()}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                                )}
+                                {rc && rc.status === "failed" && (
+                                  <span className="w-4 h-4 text-red-600 flex items-center justify-center">✗</span>
+                                )}
+                                {rc && rc.status !== "passed" && rc.status !== "failed" && "-"}
+                              </div>
+                            );
+                          })()}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
