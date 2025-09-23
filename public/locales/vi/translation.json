@@ -133,6 +133,8 @@
     "Start": "Bắt đầu",
     "Pips": "Pips",
     "BehavioralPerformance": "Hiệu suất hành vi",
+    "LiveMetrix": "Chi tiết",
+    "MetriX": "Bảng phân tích",
     "Pips_tooltip": "Pip được hiển thị cho các cặp FX. Đối với các biểu tượng không phải FX, giá trị hiển thị sự thay đổi về giá theo ký hiệu mặc định của nó. Ví dụ: nếu giá Vàng thay đổi từ 1800.00 thành 1801.50 và vị thế là mua, giá trị sẽ hiển thị 1.50. Thêm thông tin trên liên kết.",
     "Inyourtimezone": "Trong múi giờ của bạn",  
     "AccountSize": "Quy mô tài khoản",

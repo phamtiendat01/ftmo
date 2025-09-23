@@ -692,9 +692,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             <div className="h-px bg-separators-primary !mt-4" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
 
                             <div className="mt-3 flex flex-col justify-between items-center gap-4">
-                                {/* Main row: Left group (3 buttons) + Right group (Import Data) */}
                                 <div className="flex flex-col md:flex-row md:justify-between w-full gap-3">
-                                    {/* Left group: Trading Compliance, MetriX, Live MetriX */}
                                     <div className="flex flex-col md:!flex-row md:!gap-2 gap-3">
                                         <Link to={`/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                             <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
@@ -735,7 +733,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                     </svg>
                                                 </div>
                                             </div>
-                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">MetriX</span>
+                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">{t("MetriX")}</span>
                                         </a>
                                         <a className="group flex items-center border-none bg-transparent p-0 no-underline" href={platform + "/account-live-metrix/" + accountId} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                             <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
@@ -757,7 +755,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                                     </svg>
                                                 </div>
                                             </div>
-                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">Live MetriX</span>
+                                            <span className="xl:!ml-[4px] ml-[12px] text-left xl:!text-[11px] text-body-medium text-content-primary">{t("LiveMetrix")}</span>
                                         </a>
                                     </div>
 
