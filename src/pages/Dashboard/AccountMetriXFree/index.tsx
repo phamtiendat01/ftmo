@@ -30,7 +30,6 @@ import jsPDF from "jspdf";
 import OptimizedTable from './components/PaginatedJournalClosedTradesTable';
 import PaginatedDailySummaryTable from './components/PaginatedDailySummaryTable';
 import { useTranslation } from 'react-i18next';
-import Simulator from '../EquitySimulator/Simulator'
 
 interface dailySummaryProp {
   date: string
