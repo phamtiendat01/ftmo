@@ -265,9 +265,9 @@ const Dashboard: React.FC = () => {
                             <div className="left-content">Your Date of Birth</div>
                             <div className="right-content">{showBirthday}</div>
                         </div> */}
-                        <div className='img-bg-title'>
+                        {/* <div className='img-bg-title'>
                             <img src='/images/bg-title-1.png' alt='border' />
-                        </div>
+                        </div> */}
                         <div className='tab-content-container'>
                             {/* <div id='tab-main' className='tab-content active'>
                             

@@ -1204,7 +1204,7 @@ progress {
     .container-md,
     .container-sm,
     .container {
-        max-width: 1100px
+        max-width: 1080px
     }
 }
 
@@ -1227,7 +1227,7 @@ progress {
     .container-md,
     .container-sm,
     .container {
-        max-width: 1320px
+        max-width: 1420px
     }
 }
 
@@ -22689,7 +22689,7 @@ body {
 
 .theme-dark body {
     color: #a2acbd;
-    background-color: #1e1e1e
+    background-color: #011C2E
 }
 
 .theme-lang-vi body {
@@ -23274,7 +23274,8 @@ select:disabled {
 
 .navbar--main {
     padding: 0;
-    background-color: #262729
+    // background-color: #262729;
+    background-color: #01253C;
 }
 
 .navbar--main .navbar-link {
@@ -24739,7 +24740,8 @@ select:disabled {
 
 .theme-dark .sidebar__content {
     filter: drop-shadow(0px 0px 10px rgba(0, 0, 0, .3));
-    background-color: #262729;
+    // background-color: #262729;
+    background-color: #01253C;
     border-color: transparent
 }
 
@@ -25683,7 +25685,7 @@ select:disabled {
 }
 
 .sidebar--expand-xs~.page {
-    margin-left: 300px
+    margin-left: 280px
 }
 
 .sidebar--expand-xs .sidebar__content {
@@ -25751,7 +25753,7 @@ select:disabled {
     }
 
     .sidebar--expand-sm~.page {
-        margin-left: 300px
+        margin-left: 280px
     }
 
     .sidebar--expand-sm .sidebar__content {
@@ -25820,7 +25822,7 @@ select:disabled {
     }
 
     .sidebar--expand-md~.page {
-        margin-left: 300px
+        margin-left: 280px
     }
 
     .sidebar--expand-md .sidebar__content {
@@ -25889,7 +25891,7 @@ select:disabled {
     }
 
     .sidebar--expand-lg~.page {
-        margin-left: 300px
+        margin-left: 280px
     }
 
     .sidebar--expand-lg .sidebar__content {
@@ -25958,7 +25960,7 @@ select:disabled {
     }
 
     .sidebar--expand-xl~.page {
-        margin-left: 300px
+        margin-left: 280px
     }
 
     .sidebar--expand-xl .sidebar__content {

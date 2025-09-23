@@ -34,7 +34,7 @@ function ProductSlider(props: any) {
 	return (
 		<>
 			<div className="w-full header-content flex justify-between px-3 product-header !mb-4 py-2">
-				<h2 className="text-lg font-semibold !text-[var(--primary-color)]">{t('lastedProducts')}</h2>
+				<h2 className="text-lg font-semibold title-latest-product text-[var(--primary-color)]">{t('lastedProducts')}</h2>
 			</div>
 			<div className="slider">
 				<Slider ref={sliderRef} {...settingSlider}>
