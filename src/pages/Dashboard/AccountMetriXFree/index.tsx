@@ -13,7 +13,6 @@ import TradingChartLive from './components/TradingChartLive';
 import { notification } from 'antd';
 import type { CollapseProps, TabsProps } from 'antd';
 import dayjs from 'dayjs';
-import { DownOutlined } from '@ant-design/icons';
 import { Helmet } from 'react-helmet-async';
 import TransactionItemMobile from './components/TransactionMobile';
 import { API_URL } from 'env';
@@ -23,7 +22,6 @@ import DashboardCharts2 from './ChartBar2';
 import DashboardCharts3 from './ChartBar3';
 import EquityCurve from './TradeData';
 import TradingChart from '../AccountMetrixImport/TradingChart';
-import domToPdf from 'dom-to-pdf';
 import { Download } from 'lucide-react';
 import { toCanvas } from "html-to-image"
 import jsPDF from "jspdf";
@@ -637,23 +635,6 @@ const AccountLiveMetriX: React.FC = () => {
       getDataChart()
     }, 2000)
   }, [id, numberMonth])
-  const tabChart: TabsProps['items'] = [
-    {
-      key: '1',
-      label: 'Cash',
-      children: <TradingChartLive
-        setNumberMonth={setNumberMonth}
-        listDataChart={listDataChart!}
-        chartType='cash' />,
-    },
-    {
-      key: '2',
-      label: 'Percent',
-      children: <TradingChartLive
-        setNumberMonth={setNumberMonth}
-        listDataChart={listDataChart!}
-        chartType='percent' />,
-    },]
 
   const [api, contextHolder] = notification.useNotification();
   const openNotification = () => {
