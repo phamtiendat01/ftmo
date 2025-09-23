@@ -186,7 +186,7 @@
     "IntradayStrategyPerformance" : "Lợi nhuận tháng & lũy kế của chiến lược",
     "TimebasedAnalysis" : "Phân tích lợi nhuận theo tháng",
     "TimebasedDayInWeekAnalysis" : "Phân tích lợi nhuận theo ngày trong tuần",
-    "TimebasedHourAnalysis" : "Phân tích lợi nhuận theo tháng",
+    "TimebasedHourAnalysis" : "Hiệu suất giao dịch theo giờ",
     "Simulation": "Mô phỏng",
     "EquitySimulation": "Mô phỏng vốn chủ sở hữu",
     "EquitySimulationDesc1": "Mô phỏng hiệu suất giao dịch của bạn với các kịch bản khác nhau",
