@@ -1,18 +1,10 @@
 
 import type SliderType from "react-slick";
 import SliderOrig from "react-slick";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 const Slider = SliderOrig as unknown as React.ComponentType<any>;
-
-interface SlideItem {
-	img?: string;
-	title: string;
-	context: string; // chứa HTML
-	button: string;
-	href: string;
-}
 
 function ProductSlider(props: any) {
 
@@ -61,7 +53,7 @@ function ProductSlider(props: any) {
 							</div>
 							{item.image_url && (
 								<div className="img-box">
-									<img src={item.image_url} alt="img" />
+									<img src={item.image_url} loading="lazy" alt="img" />
 								</div>
 							)}
 						</div>

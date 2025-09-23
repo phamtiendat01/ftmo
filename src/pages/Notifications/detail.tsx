@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { getNotificationByID, NotificationData } from './function';
 import Layout from 'Layout'
 export default function NotificationDetailPage() {
