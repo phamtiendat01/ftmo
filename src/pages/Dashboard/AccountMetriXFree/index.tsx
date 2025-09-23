@@ -30,6 +30,7 @@ import jsPDF from "jspdf";
 import OptimizedTable from './components/PaginatedJournalClosedTradesTable';
 import PaginatedDailySummaryTable from './components/PaginatedDailySummaryTable';
 import { useTranslation } from 'react-i18next';
+import Simulator from '../EquitySimulator/Simulator'
 
 interface dailySummaryProp {
   date: string
@@ -266,7 +267,7 @@ interface listDataChartProp {
   curve_compound: curveEquityProp[]
 }
 
-interface EquityCurveProps {
+type EquityCurveProps = {
   avg_equity: number;
   line1: number;
   line2: number;
@@ -279,7 +280,7 @@ interface EquityCurveProps {
   line9: number;
   line10: number;
   trade: number;
-}
+};
 
 interface EquitySimulationData {
   equity_curves: EquityCurveProps[];
@@ -354,6 +355,25 @@ const AccountLiveMetriX: React.FC = () => {
   const [showChart4, setShowChart4] = useState<boolean>(false)
   const chartRef = useRef<BaselineChartHandle>(null);
 
+  //state for simulator
+  const [isShowRun, setIsShowRun] = useState(false)
+  const [avgDataTable, setAvgDataTable] = useState<{
+    avg_drawdown_percent: number
+    max_consecutive_losers: number
+    max_consecutive_winners: number
+    max_drawdown_percent: number
+    max_equity: number
+    min_equity: number
+  }>()
+  const [equityCurves, setEquityCurves] = useState<EquityCurveProps[]>()
+  const [capital, setCapital] = useState(50000)
+  const [win, setWin] = useState<number>(50);
+  const [rrr, setRRR] = useState<number>(1);
+  const [iterations, setIterations] = useState(100)
+  const [lines, setLines] = useState(10)
+  const [risk, setRisk] = useState(1)
+  const hasInitializedListData = useRef(false);
+
   useEffect(() => {
     setTimeout(() => {
       setShowChart2(true)
@@ -420,6 +440,23 @@ const AccountLiveMetriX: React.FC = () => {
       }
     }
   }
+
+  useEffect(() => {
+    // Chỉ chạy nếu listData tồn tại và chưa khởi tạo
+    if (listData && !hasInitializedListData.current) {
+      const newWin = parseFloat((listData.win_rate * 100).toFixed(1));
+      const newRRR = parseFloat((listData.mean_RRR).toFixed(2));
+
+      // Kiểm tra giá trị hợp lệ trước khi set
+      if (!isNaN(newWin) && !isNaN(newRRR)) {
+        setWin(newWin);
+        setRRR(newRRR);
+        hasInitializedListData.current = true;
+      }
+    }
+  }, [listData]);
+
+
   useEffect(() => {
     getMetaImg();
   }, [shareId]);
@@ -480,6 +517,25 @@ const AccountLiveMetriX: React.FC = () => {
     }
   }
 
+  const handleChange = (setter: React.Dispatch<React.SetStateAction<number>>, value: number, min: number, max: number, step = 1) => {
+    setter((prev) => {
+      let next = prev + value * step
+      if (next < min) next = min
+      if (next > max) next = max
+      return Number(next.toFixed(8))
+    })
+  }
+
+  const sendData = async () => {
+    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`)
+
+    if (res) {
+      setIsShowRun(true)
+      setAvgDataTable(res.analyze_equity_curves.avg_equity)
+      setEquityCurves(res.equity_curves)
+    }
+  }
+
   const generateEquitySimulationFromData = () => {
     if (!listData) return;
 
@@ -492,28 +548,28 @@ const AccountLiveMetriX: React.FC = () => {
     const riskPercent = 2; // Default 2% risk per trade
     const iterations = Math.min(200, totalTrades); // Increased limit to 200, use actual trades count
     const lines = 10; // Number of simulation lines
-    
+
     const generateRealisticCurves = () => {
       const curves = [];
-      
+
       // Use actual trade data if available, otherwise use iterations
       const actualTrades = rawTrades.length > 0 ? rawTrades : [];
       const maxTrades = actualTrades.length > 0 ? actualTrades.length : iterations;
-      
+
       for (let i = 0; i < maxTrades; i++) {
         const trade = i + 1;
         const curveData: any = { trade };
         let sum = 0;
-        
+
         // If we have actual trade data, use it as base for simulation
         let baseEquity = capital;
         if (actualTrades.length > 0 && actualTrades[i]) {
           baseEquity = actualTrades[i].balance_after;
         }
-        
+
         for (let line = 1; line <= lines; line++) {
           let equity;
-          
+
           if (actualTrades.length > 0 && actualTrades[i]) {
             // Use actual trade data as base and add realistic variations
             const actualBalance = actualTrades[i].balance_after;
@@ -527,19 +583,19 @@ const AccountLiveMetriX: React.FC = () => {
             const rrFactor = (avgRR - 1) / 10; // Normalize RRR impact
             const trend = winRateFactor * rrFactor * 0.01; // Expected return per trade
             const randomFactor = (Math.random() - 0.5) * baseVolatility;
-            
+
             // Compound growth with realistic market conditions
             equity = capital * Math.pow(1 + trend + randomFactor, trade);
           }
-          
+
           curveData[`line${line}`] = Math.max(equity, capital * 0.3); // Minimum 30% of capital
           sum += curveData[`line${line}`];
         }
-        
+
         curveData.avg_equity = sum / lines;
         curves.push(curveData);
       }
-      
+
       return curves;
     };
 
@@ -564,7 +620,7 @@ const AccountLiveMetriX: React.FC = () => {
         min_equity: minEquity,
       }
     };
-    
+
     setEquitySimulationData(simulationData);
   }
   function formatDateToDayMonthShort(dateStr: string): string {
@@ -1058,62 +1114,133 @@ const AccountLiveMetriX: React.FC = () => {
               )
             }
             <div className='wrap-box1'>
-            <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
-              <div className="_liveMetrixActions_1na7g_66 mb-3">
-                <div className="mr-2 flex items-center justify-between md:mr-0">
-                  <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
+              <div className="_liveMetrixGridWithNewComponent_1na7g_94 pdf-section">
+                <div className="_liveMetrixActions_1na7g_66 mb-3">
+                  <div className="mr-2 flex items-center justify-between md:mr-0">
+                    <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
+                      <div className="_mainSectionContainer_1aplf_56">
+                        <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
+                        <div></div>
+                      </div>
+                    </div>
+                    <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                      <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
+                  <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
                     <div className="_mainSectionContainer_1aplf_56">
-                      <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
+                      <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">{t('Account')}</h6></div>
                       <div></div>
                     </div>
                   </div>
-                  <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                    <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-                  </div>
-                </div>
-              </div>
-              <div className="_generalInfo_1na7g_22" data-testid="general-info-container">
-                <div className="_sectionHeaderItem_1aplf_3 _showActionScrollTitle_1fok4_41 px-3 md:px-0">
-                  <div className="_mainSectionContainer_1aplf_56">
-                    <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">{t('Account')}</h6></div>
-                    <div></div>
+
+                  <div className="relative rounded-1 bg-background-secondary p-[12px] lg:p-[0px] border border-gray-200">
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+                      <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-success absolute right-[-50px] top-[-100px]"></div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-[8px] rounded-lg lg:block">
+                      <div className="_infoItem_1fok4_3">
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('Status')}:</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{t("Active")}</div>
+                      </div>
+                      <div className="h-px bg-separators-primary"></div>
+                      <div className="_infoItem_1fok4_3">
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Free Trial:</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{id}</div>
+                      </div>
+                      <div className="h-px bg-separators-primary"></div>
+                      <div className="_infoItem_1fok4_3">
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t("Start")}:</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
+                          {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
+                          <Tooltip
+                            title={
+                              <span>
+                                {t('Inyourtimezone')}:<br />
+                                GMT {dayjs().format('Z')}<br />
+                                {listData?.start_time
+                                  ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
+                                  : 'N/A'}
+                              </span>
+                            }
+                            placement="top"
+                            overlayInnerStyle={{ whiteSpace: 'pre-line' }}
+                          >
+                            <span className="relative bottom-[2px] ml-1 text-content-tertiary">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g clipPath="url(#clip0_17_307)">
+                                  <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                                  <path
+                                    d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                    fill="currentColor"
+                                  ></path>
+                                  <path
+                                    d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                    fill="currentColor"
+                                  ></path>
+                                </g>
+                                <defs>
+                                  <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                                </defs>
+                              </svg>
+                            </span>
+                          </Tooltip>
+                        </div>
+                      </div>
+
+                      <div className="h-px bg-separators-primary"></div>
+                      <div className="_infoItem_1fok4_3">
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountSize')}:</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                      </div>
+                      <div className="h-px bg-separators-primary"></div>
+                      <div className="_infoItem_1fok4_3">
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountType')}:</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">LUMIR</div>
+                      </div>
+                      <div className="h-px bg-separators-primary"></div>
+                      <div className="_infoItem_1fok4_3">
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('Platform')} ({tradePlatform}):</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
+                          <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">{t('Download')}</button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="relative rounded-1 bg-background-secondary p-[12px] lg:p-[0px] border border-gray-200">
-                  <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
-                    <div className="_gradientWrapper_vdvau_18 _large_vdvau_3 bg-functional-success absolute right-[-50px] top-[-100px]"></div>
+                <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
+                  <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
+                    <div className="_mainSectionContainer_1aplf_56">
+                      <div className={`_itemTitleWrapper_1aplf_32 ${isDown && 'px-6'}`}><h6 className="_itemTitle_1aplf_17 text-headings-h6">{t("currentResults")}</h6></div>
+                      <div></div>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-[8px] rounded-lg lg:block">
-                    <div className="_infoItem_1fok4_3">
-                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('Status')}:</div>
-                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{t("Active")}</div>
+                  {(!listData2 || listData2.data.length === 0) && (listData?.today_balance == null) && (
+                    <div
+                      className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <svg className="w-4 h-4 text-yellow-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 17C11.45 17 11 16.55 11 16C11 15.45 11.45 15 12 15C12.55 15 13 15.45 13 16C13 16.55 12.55 17 12 17ZM13 12H11V7H13V12Z" fill="currentColor" />
+                        </svg>
+                        <span className="text-sm sm:text-base text-yellow-700">
+                          {t('botmissingMessage')}
+                        </span>
+                      </div>
                     </div>
-                    <div className="h-px bg-separators-primary"></div>
-                    <div className="_infoItem_1fok4_3">
-                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Free Trial:</div>
-                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{id}</div>
-                    </div>
-                    <div className="h-px bg-separators-primary"></div>
-                    <div className="_infoItem_1fok4_3">
-                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t("Start")}:</div>
-                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                        {listData?.start_time ? dayjs(listData.start_time).format('DD MMM YYYY HH:mm') : 'N/A'}
-                        <Tooltip
-                          title={
-                            <span>
-                              {t('Inyourtimezone')}:<br />
-                              GMT {dayjs().format('Z')}<br />
-                              {listData?.start_time
-                                ? dayjs(listData.start_time).add(dayjs().utcOffset(), 'minute').format('DD MMM YYYY HH:mm')
-                                : 'N/A'}
-                            </span>
-                          }
-                          placement="top"
-                          overlayInnerStyle={{ whiteSpace: 'pre-line' }}
-                        >
-                          <span className="relative bottom-[2px] ml-1 text-content-tertiary">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  )}
+                  <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                    <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                  </div>
+                  <div className="_chartContainer_1fqjh_3 bg-background-secondary border border-gray-200 xl:flex-grow" data-testid="final-lightweight-chart" data-sentry-component="CurrentResultsChartViewBase" data-sentry-source-file="CurrentResultsChartViewBase.tsx">
+                    <div className="grid grid-cols-2 gap-2 md:grid-cols-3" data-testid="current-results-cards">
+                      <div data-testid="balance-card" className="flex-grow">
+                        <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
+                          <span className="truncate text-labels-medium text-content-secondary">{t("Balance")}</span>
+                          <Tooltip className="text-content-secondary hide-mod" title="Account cash balance after closed trades only (no open PnL).">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <g clipPath="url(#clip0_17_307)">
                                 <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
                                 <path
@@ -1129,231 +1256,160 @@ const AccountLiveMetriX: React.FC = () => {
                                 <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                               </defs>
                             </svg>
-                          </span>
-                        </Tooltip>
-                      </div>
-                    </div>
-
-                    <div className="h-px bg-separators-primary"></div>
-                    <div className="_infoItem_1fok4_3">
-                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountSize')}:</div>
-                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
-                    </div>
-                    <div className="h-px bg-separators-primary"></div>
-                    <div className="_infoItem_1fok4_3">
-                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountType')}:</div>
-                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">LUMIR</div>
-                    </div>
-                    <div className="h-px bg-separators-primary"></div>
-                    <div className="_infoItem_1fok4_3">
-                      <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('Platform')} ({tradePlatform}):</div>
-                      <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">
-                        <button type="button" className="_infoValue_1fok4_18 appearance-none border-none bg-transparent p-0 text-buttons-large text-content-primary hover:cursor-pointer xl:text-body-medium">{t('Download')}</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="_currentResults_1na7g_18 lg:mr-3 xl:mr-4 xl:flex xl:flex-col">
-                <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0">
-                  <div className="_mainSectionContainer_1aplf_56">
-                    <div className={`_itemTitleWrapper_1aplf_32 ${isDown && 'px-6'}`}><h6 className="_itemTitle_1aplf_17 text-headings-h6">{t("currentResults")}</h6></div>
-                    <div></div>
-                  </div>
-                </div>
-                {(!listData2 || listData2.data.length === 0) && (listData?.today_balance == null) && (
-                  <div
-                    className="w-full bg-yellow-50 border border-yellow-200 p-3 rounded-lg my-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-yellow-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 17C11.45 17 11 16.55 11 16C11 15.45 11.45 15 12 15C12.55 15 13 15.45 13 16C13 16.55 12.55 17 12 17ZM13 12H11V7H13V12Z" fill="currentColor" />
-                      </svg>
-                      <span className="text-sm sm:text-base text-yellow-700">
-                        {t('botmissingMessage')}
-                      </span>
-                    </div>
-                  </div>
-                )}
-                <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                  <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-                </div>
-                <div className="_chartContainer_1fqjh_3 bg-background-secondary border border-gray-200 xl:flex-grow" data-testid="final-lightweight-chart" data-sentry-component="CurrentResultsChartViewBase" data-sentry-source-file="CurrentResultsChartViewBase.tsx">
-                  <div className="grid grid-cols-2 gap-2 md:grid-cols-3" data-testid="current-results-cards">
-                    <div data-testid="balance-card" className="flex-grow">
-                      <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                        <span className="truncate text-labels-medium text-content-secondary">{t("Balance")}</span>
-                        <Tooltip className="text-content-secondary hide-mod" title="Account cash balance after closed trades only (no open PnL).">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g clipPath="url(#clip0_17_307)">
-                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                              <path
-                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                                fill="currentColor"
-                              ></path>
-                              <path
-                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                                fill="currentColor"
-                              ></path>
-                            </g>
-                            <defs>
-                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                            </defs>
-                          </svg>
-                        </Tooltip>
-                      </div>
-                      <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        {listData && !isNaN(listData.today_balance) ? (
-                          <span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span>
-                        ) : (
-                          <span>{t('NoData')}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div data-testid="equity-card" className="flex-grow">
-                      <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                        <span className="truncate text-labels-medium text-content-secondary">{t("Equity")}</span>
-                        <Tooltip className="text-content-secondary hide-mod" title="Real-time account value including open PnL.">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g clipPath="url(#clip0_17_307)">
-                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                              <path
-                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                                fill="currentColor"
-                              ></path>
-                              <path
-                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                                fill="currentColor"
-                              ></path>
-                            </g>
-                            <defs>
-                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                            </defs>
-                          </svg>
-                        </Tooltip>
-                      </div>
-                      <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData2?.profit && !isNaN(Number(listData2?.profit)) && Number(listData2?.profit) < 0 ? '#FD3647' : '' }}>
-                          ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
-                        </span>
-                      </div>
-                    </div>
-                    <div data-testid="todays-profit-card" className="flex-grow">
-                      <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
-                        <span className="truncate text-labels-medium text-content-secondary">PnL</span>
-                        <Tooltip className="text-content-secondary hide-mod" title="Giá trị thực cho biết lãi hoặc lỗ">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g clipPath="url(#clip0_17_307)">
-                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
-                              <path
-                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
-                                fill="currentColor"
-                              ></path>
-                              <path
-                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
-                                fill="currentColor"
-                              ></path>
-                            </g>
-                            <defs>
-                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
-                            </defs>
-                          </svg>
-                        </Tooltip>
-                      </div>
-
-                      <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
-                        <span className="text-buttons-large text-functional-success" style={{ color: listData?.equity_analysis?.final_balance && listData?.balance_init && (Number(listData.equity_analysis.final_balance) - Number(listData.balance_init)) < 0 ? '#FD3647' : '' }}>
-                          {listData?.equity_analysis?.final_balance && listData?.balance_init ? (
-                            <span>
-                              ${Number(listData.equity_analysis.final_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </span>
+                          </Tooltip>
+                        </div>
+                        <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                          {listData && !isNaN(listData.today_balance) ? (
+                            <span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span>
                           ) : (
                             <span>{t('NoData')}</span>
                           )}
-                        </span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                  <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr] hide-mod">
-                    <div>
-                      <div className="mb-2 truncate text-labels-medium text-content-secondary">{t('tradingObjectiveLine')}</div>
-                      <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
-                        <div className={`_chip_1fqjh_85 ${!isShowLine ? '_moveRight_1fqjh_93' : ''}`}></div>
-                        <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>{t('On')}</div>
-                        <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>{t("Off")}</div>
-                      </div>
-                    </div>
-                    <div id="chart-toggle" data-sentry-component="PNLSelectComponent" data-sentry-source-file="PNLSelect.tsx">
-                      <div className="mb-2 truncate text-labels-medium text-content-secondary">{t('PnLValues')}</div>
-                      <div className="css-oe4zih-container">
-                        <div className="css-1evir0q-control" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>
-                          <div className="css-138nhis">
-                            <div className="css-nfimb8-singleValue">{('Absolute')}</div>
-                            <div className="css-1b33x7g" data-value="">
-                              <input
-                                autoCapitalize="none"
-                                autoComplete="off"
-                                autoCorrect="off"
-                                id="react-select-20-input"
-                                spellCheck={false}
-                                tabIndex={0}
-                                aria-autocomplete="list"
-                                aria-expanded="false"
-                                aria-haspopup="true"
-                                role="combobox"
-                                aria-activedescendant=""
-                                type="text"
-                                value=""
-                                style={{
-                                  color: 'inherit',
-                                  background: '0px center',
-                                  opacity: 1,
-                                  width: '100%',
-                                  gridArea: '1 / 2',
-                                  font: 'inherit',
-                                  minWidth: '2px',
-                                  border: 0,
-                                  margin: 0,
-                                  outline: 0,
-                                  padding: 0,
-                                }}
-                              />
-                            </div>
-                          </div>
-                          <div className="css-1c0nlh9">
-                            <span className="css-1uei4ir-indicatorSeparator"></span>
-                            <div className="css-q44c6n-indicatorContainer" aria-hidden="true">
-                              <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
+                      <div data-testid="equity-card" className="flex-grow">
+                        <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
+                          <span className="truncate text-labels-medium text-content-secondary">{t("Equity")}</span>
+                          <Tooltip className="text-content-secondary hide-mod" title="Real-time account value including open PnL.">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <g clipPath="url(#clip0_17_307)">
+                                <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
                                 <path
-                                  d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
+                                  d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                  fill="currentColor"
                                 ></path>
-                              </svg>
-                            </div>
-                          </div>
+                                <path
+                                  d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                  fill="currentColor"
+                                ></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                              </defs>
+                            </svg>
+                          </Tooltip>
                         </div>
-                        <div className={`list-options-pnl ${isShowSelectPnl ? 'active' : ''}`}>
-                          <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>{t("Absolute")}</div>
-                          <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>{t('Percentage')}</div>
+                        <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                          <span className="text-buttons-large text-functional-success" style={{ color: listData2?.profit && !isNaN(Number(listData2?.profit)) && Number(listData2?.profit) < 0 ? '#FD3647' : '' }}>
+                            ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                          </span>
+                        </div>
+                      </div>
+                      <div data-testid="todays-profit-card" className="flex-grow">
+                        <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
+                          <span className="truncate text-labels-medium text-content-secondary">PnL</span>
+                          <Tooltip className="text-content-secondary hide-mod" title="Giá trị thực cho biết lãi hoặc lỗ">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <g clipPath="url(#clip0_17_307)">
+                                <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                                <path
+                                  d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                  fill="currentColor"
+                                ></path>
+                                <path
+                                  d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                  fill="currentColor"
+                                ></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                              </defs>
+                            </svg>
+                          </Tooltip>
+                        </div>
+
+                        <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
+                          <span className="text-buttons-large text-functional-success" style={{ color: listData?.equity_analysis?.final_balance && listData?.balance_init && (Number(listData.equity_analysis.final_balance) - Number(listData.balance_init)) < 0 ? '#FD3647' : '' }}>
+                            {listData?.equity_analysis?.final_balance && listData?.balance_init ? (
+                              <span>
+                                ${Number(listData.equity_analysis.final_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                            ) : (
+                              <span>{t('NoData')}</span>
+                            )}
+                          </span>
                         </div>
                       </div>
                     </div>
+                    <div className="mb-6 mt-3 grid grid-cols-[1fr_1fr] items-end gap-2 md:grid-cols-[2fr_1fr_1fr] hide-mod">
+                      <div>
+                        <div className="mb-2 truncate text-labels-medium text-content-secondary">{t('tradingObjectiveLine')}</div>
+                        <div className="_switchContainer_1fqjh_76 h-[40px] rounded-lg bg-background-tertiary p-1" data-testid="switchContainer">
+                          <div className={`_chip_1fqjh_85 ${!isShowLine ? '_moveRight_1fqjh_93' : ''}`}></div>
+                          <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(true)}>{t('On')}</div>
+                          <div className={`z-1 inline w-[50%] select-none truncate text-center text-labels-medium ${!isShowLine ? 'text-content-white' : 'text-content-tertiary'}`} onClick={() => setShowLine(false)}>{t("Off")}</div>
+                        </div>
+                      </div>
+                      <div id="chart-toggle" data-sentry-component="PNLSelectComponent" data-sentry-source-file="PNLSelect.tsx">
+                        <div className="mb-2 truncate text-labels-medium text-content-secondary">{t('PnLValues')}</div>
+                        <div className="css-oe4zih-container">
+                          <div className="css-1evir0q-control" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>
+                            <div className="css-138nhis">
+                              <div className="css-nfimb8-singleValue">{('Absolute')}</div>
+                              <div className="css-1b33x7g" data-value="">
+                                <input
+                                  autoCapitalize="none"
+                                  autoComplete="off"
+                                  autoCorrect="off"
+                                  id="react-select-20-input"
+                                  spellCheck={false}
+                                  tabIndex={0}
+                                  aria-autocomplete="list"
+                                  aria-expanded="false"
+                                  aria-haspopup="true"
+                                  role="combobox"
+                                  aria-activedescendant=""
+                                  type="text"
+                                  value=""
+                                  style={{
+                                    color: 'inherit',
+                                    background: '0px center',
+                                    opacity: 1,
+                                    width: '100%',
+                                    gridArea: '1 / 2',
+                                    font: 'inherit',
+                                    minWidth: '2px',
+                                    border: 0,
+                                    margin: 0,
+                                    outline: 0,
+                                    padding: 0,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                            <div className="css-1c0nlh9">
+                              <span className="css-1uei4ir-indicatorSeparator"></span>
+                              <div className="css-q44c6n-indicatorContainer" aria-hidden="true">
+                                <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
+                                  <path
+                                    d="M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z"
+                                  ></path>
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div className={`list-options-pnl ${isShowSelectPnl ? 'active' : ''}`}>
+                            <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>{t("Absolute")}</div>
+                            <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>{t('Percentage')}</div>
+                          </div>
+                        </div>
+                      </div>
 
-                    <button
-                      type="button"
-                      className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 col-span-2 inline truncate md:col-span-1 _fullWidth_rcmwj_278"
-                    >
-                      {t('Zoomout')}
-                    </button>
-                  </div>
-                  <div className="h-px bg-separators-primary mb-6"></div>
-                  <div className="relative xl:min-h-[300px] xl:flex-grow">
-                    {listData && listData2 &&
-                      <HightChart listData={listData} listData2={listData2}
-                        ref={chartRef}
-                      />
-                    }
+                      <button
+                        type="button"
+                        className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-outlined_rcmwj_62 col-span-2 inline truncate md:col-span-1 _fullWidth_rcmwj_278"
+                      >
+                        {t('Zoomout')}
+                      </button>
+                    </div>
+                    <div className="h-px bg-separators-primary mb-6"></div>
+                    <div className="relative xl:min-h-[300px] xl:flex-grow">
+                      {listData && listData2 &&
+                        <HightChart listData={listData} listData2={listData2}
+                          ref={chartRef}
+                        />
+                      }
 
-                    {/* <div data-testid="lightweight-chart" className="absolute inset-0">
+                      {/* <div data-testid="lightweight-chart" className="absolute inset-0">
                   <div
                     className="tv-lightweight-charts"
                     style={{
@@ -1368,150 +1424,150 @@ const AccountLiveMetriX: React.FC = () => {
                     {listData && listData2 && liveMetrix && <ChartLine data={listData.timeseries_by_trades} balance={listData2.balance} equity={listData2.equity} balance_init={liveMetrix?.balance_init} />}
                   </div>
                 </div> */}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="_openTrades_1na7g_26 h-max pdf-section">
-              <div className='h-max'>
-                <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0 h-max">
-                  <div className="_mainSectionContainer_1aplf_56">
-                    <div className="_itemTitleWrapper_1aplf_32">
-                      <div className="relative flex size-4 items-center justify-center -mr-2">
-                        <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
-                        <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+              <div className="_openTrades_1na7g_26 h-max pdf-section">
+                <div className='h-max'>
+                  <div className="_sectionHeaderItem_1aplf_3 px-3 sm:px-0 h-max">
+                    <div className="_mainSectionContainer_1aplf_56">
+                      <div className="_itemTitleWrapper_1aplf_32">
+                        <div className="relative flex size-4 items-center justify-center -mr-2">
+                          <div className="_animation_unxb2_3 bg-symbol-badge-success-opacity absolute inset-0 rounded-full"></div>
+                          <div className="bg-symbol-badge-success-full size-[4px] flex-shrink-0 rounded-full"></div>
+                        </div>
+                        <h6 className="_itemTitle_1aplf_17 text-headings-h6">{t('Opentrades')}</h6>
                       </div>
-                      <h6 className="_itemTitle_1aplf_17 text-headings-h6">{t('Opentrades')}</h6>
+                      <div></div>
                     </div>
-                    <div></div>
                   </div>
-                </div>
-                <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
-                  <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-                </div>
-                <div className="height-r1">
-                  <div className="rounded-b-none">
-                    <table className="_table_11ccc_13 dn-1400">
-                      <thead>
-                        <tr>
-                          <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">{t('Commands')}</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">{t('Open')}</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">{t('volume')}</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">{t('symbol')}</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">PnL</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">{t('Pips')}</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary">{t('Type')}</div>
-                          </th>
-                          <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
-                            <div className="select-none text-headings-headline text-content-tertiary"></div>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                  <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                    <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
+                  </div>
+                  <div className="height-r1">
+                    <div className="rounded-b-none">
+                      <table className="_table_11ccc_13 dn-1400">
+                        <thead>
+                          <tr>
+                            <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '104px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">{t('Commands')}</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">{t('Open')}</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '80px', minWidth: '80px', maxWidth: '80px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">{t('volume')}</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '120px', minWidth: '110px', maxWidth: '120px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">{t('symbol')}</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '216px', minWidth: '200px', maxWidth: '216px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">PnL</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">{t('Pips')}</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary">{t('Type')}</div>
+                            </th>
+                            <th colSpan={1} style={{ width: '112px', minWidth: '112px', maxWidth: '112px' }}>
+                              <div className="select-none text-headings-headline text-content-tertiary"></div>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
 
-                        {listData3 && listData3.map((item: TransactionItemProps, index: number) => (
-                          <TransactionItem data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
-                        ))}
+                          {listData3 && listData3.map((item: TransactionItemProps, index: number) => (
+                            <TransactionItem data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
+                          ))}
 
-                      </tbody>
-                    </table>
+                        </tbody>
+                      </table>
 
-                    <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
-                      <div>
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                          {
-                            listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
-                              <TransactionItemMobile data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
-                            ))
-                          }
+                      <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
+                        <div>
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {
+                              listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
+                                <TransactionItemMobile data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
+                              ))
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="_paginationWrapper_f7gul_3 hide-mod">
+                      <div className="_totalTrades_f7gul_42">{t('Totalopentrades')}: {listData2?.positions?.length}</div>
+                      <div className="_pagination_f7gul_3">
+                        <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
+                          <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
+                            onClick={() => {
+                              if (mobileCurrentPage > 1) {
+                                setMobileCurrentPage(mobileCurrentPage - 1);
+                              }
+                            }} disabled={mobileCurrentPage <= 1} aria-disabled={mobileCurrentPage <= 1}
+                          >
+                            <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="text-content-primary">
+                              <g clipPath="url(#clip0_1915_519)"><path fillRule="evenodd" clipRule="evenodd" d="M3.46155 5.99995L7.50005 10.3902L6.01928 12L1.98077 7.6097L0.500053 6L6.01923 -0.000103238L7.5 1.6097L3.46155 5.99995Z" fill="currentColor"></path></g>
+                              <defs>
+                                <clipPath id="clip0_1915_519"><rect width="12" height="8" fill="currentColor" transform="translate(0 12) rotate(-90)"></rect></clipPath>
+                              </defs>
+                            </svg>
+                          </button>
+                          <span className="inline-flex items-center gap-2 _paginationInputContainer_1q9g2_56">
+                            Page
+                            <span className="inline-flex items-center gap-4 m-0">
+                              <input aria-label="current-page-number" min="1" max={
+                                listData2 && listData2?.positions?.length ? Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5)) : 1
+                              } className="_paginationInput_1q9g2_56" onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (value >= 1 && value <= Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))) {
+                                  setMobileCurrentPage(value);
+                                }
+                              }} type="number" value={mobileCurrentPage} />
+                              <p className="!m-0"> / </p>
+                              <span>
+                                {listData2 && listData2?.positions?.length
+                                  ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5))
+                                  : 1}
+                              </span>
+                            </span>
+
+                          </span>
+
+                          <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
+                            onClick={() => {
+                              if (
+                                mobileCurrentPage <
+                                Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))
+                              ) {
+                                setMobileCurrentPage(mobileCurrentPage + 1);
+                              }
+                            }} disabled={
+                              mobileCurrentPage >=
+                              Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))
+                            }
+                            aria-disabled={
+                              mobileCurrentPage >=
+                              Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))
+                            }
+                          >
+                            <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                              <g clipPath="url(#clip0_1915_521)">
+                                <path fillRule="evenodd" clipRule="evenodd" d="M4.53845 6.00005L0.499946 1.60976L1.98072 -2.41256e-07L6.01923 4.3903L7.49995 6L1.98077 12.0001L0.499996 10.3903L4.53845 6.00005Z" fill="currentColor"></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_1915_521"><rect width="12" height="8" fill="currentColor" transform="translate(8) rotate(90)"></rect></clipPath>
+                              </defs>
+                            </svg>
+                          </button>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="_paginationWrapper_f7gul_3 hide-mod">
-                    <div className="_totalTrades_f7gul_42">{t('Totalopentrades')}: {listData2?.positions?.length}</div>
-                    <div className="_pagination_f7gul_3">
-                      <div className="_openTradesPagination_1q9g2_3" role="navigation" aria-label="pagination-navigation">
-                        <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
-                          onClick={() => {
-                            if (mobileCurrentPage > 1) {
-                              setMobileCurrentPage(mobileCurrentPage - 1);
-                            }
-                          }} disabled={mobileCurrentPage <= 1} aria-disabled={mobileCurrentPage <= 1}
-                        >
-                          <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="text-content-primary">
-                            <g clipPath="url(#clip0_1915_519)"><path fillRule="evenodd" clipRule="evenodd" d="M3.46155 5.99995L7.50005 10.3902L6.01928 12L1.98077 7.6097L0.500053 6L6.01923 -0.000103238L7.5 1.6097L3.46155 5.99995Z" fill="currentColor"></path></g>
-                            <defs>
-                              <clipPath id="clip0_1915_519"><rect width="12" height="8" fill="currentColor" transform="translate(0 12) rotate(-90)"></rect></clipPath>
-                            </defs>
-                          </svg>
-                        </button>
-                        <span className="inline-flex items-center gap-2 _paginationInputContainer_1q9g2_56">
-                          Page
-                          <span className="inline-flex items-center gap-4 m-0">
-                            <input aria-label="current-page-number" min="1" max={
-                              listData2 && listData2?.positions?.length ? Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5)) : 1
-                            } className="_paginationInput_1q9g2_56" onChange={(e) => {
-                              const value = Number(e.target.value);
-                              if (value >= 1 && value <= Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))) {
-                                setMobileCurrentPage(value);
-                              }
-                            }} type="number" value={mobileCurrentPage} />
-                            <p className="!m-0"> / </p>
-                            <span>
-                              {listData2 && listData2?.positions?.length
-                                ? Math.ceil(listData2.positions.length / (window.innerWidth < 768 ? 2 : 5))
-                                : 1}
-                            </span>
-                          </span>
-
-                        </span>
-
-                        <button type="button" aria-label="go-to-next-page" className="_paginationButton_1q9g2_56"
-                          onClick={() => {
-                            if (
-                              mobileCurrentPage <
-                              Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))
-                            ) {
-                              setMobileCurrentPage(mobileCurrentPage + 1);
-                            }
-                          }} disabled={
-                            mobileCurrentPage >=
-                            Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))
-                          }
-                          aria-disabled={
-                            mobileCurrentPage >=
-                            Math.ceil(listData2?.positions?.length / (window.innerWidth < 768 ? 2 : 5))
-                          }
-                        >
-                          <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <g clipPath="url(#clip0_1915_521)">
-                              <path fillRule="evenodd" clipRule="evenodd" d="M4.53845 6.00005L0.499946 1.60976L1.98072 -2.41256e-07L6.01923 4.3903L7.49995 6L1.98077 12.0001L0.499996 10.3903L4.53845 6.00005Z" fill="currentColor"></path>
-                            </g>
-                            <defs>
-                              <clipPath id="clip0_1915_521"><rect width="12" height="8" fill="currentColor" transform="translate(8) rotate(90)"></rect></clipPath>
-                            </defs>
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
-            </div>
             </div>
             <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106 pdf-section">
               <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
@@ -2380,41 +2436,289 @@ const AccountLiveMetriX: React.FC = () => {
                     <p className="text-sm text-gray-600">{t('EquitySimulationDesc1')}</p>
                   </div>
                 </div>
-                
-                {showEquitySimulation && equitySimulationData ? (
-                  <>
-                    <TradingChart 
-                      equityCurves={equitySimulationData.equity_curves}
-                      avgDataTable={equitySimulationData.analyze_equity_curves}
-                    />
-                  </>
+
+                {equityCurves && avgDataTable ? (
+                  <TradingChart
+                    equityCurves={equityCurves}
+                    avgDataTable={avgDataTable}
+                  />
                 ) : (
-                  <div className="bg-white rounded-lg p-8 border border-gray-100 text-center">
-                    <div className="text-4xl mb-4">⏳</div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2">{t('LoadingSimulation')}</h4>
-                    <p className="text-gray-600 mb-4">
-                      {t('EquitySimulationDesc2')}
-                      
-                    </p>
-                    <div className="text-sm text-gray-500">
-                      {listData ? (
-                        <div className="space-y-1">
-                          <div>{t('UsingActualtradingData')}:</div>
-                          <div className="grid grid-cols-2 gap-4 text-xs">
-                            <div>{t('Capital')}: <span className="font-semibold">${listData.balance_init?.toLocaleString()}</span></div>
-                            <div>{t('winrate')}: <span className="font-semibold">{listData.win_rate?.toFixed(1)}%</span></div>
-                            <div>RRR: <span className="font-semibold">{listData.mean_RRR?.toFixed(2)}</span></div>
-                            <div>{t('TotalTrades')}: <span className="font-semibold">{listData.total_trades}</span></div>
-                            <div>{t('RawTrades')}: <span className="font-semibold">{listData.raw_trades?.length || 0}</span></div>
-                            <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData.raw_trades?.length || 0)}</span></div>
-                          </div>
+                  <>
+                    {showEquitySimulation && equitySimulationData ? (
+                      <>
+                        <TradingChart
+                          equityCurves={equitySimulationData.equity_curves}
+                          avgDataTable={equitySimulationData.analyze_equity_curves}
+                        />
+                      </>
+                    ) : (
+                      <div className="bg-white rounded-lg p-8 border border-gray-100 text-center">
+                        <div className="text-4xl mb-4">⏳</div>
+                        <h4 className="text-lg font-semibold text-gray-900 mb-2">{t('LoadingSimulation')}</h4>
+                        <p className="text-gray-600 mb-4">
+                          {t('EquitySimulationDesc2')}
+
+                        </p>
+                        <div className="text-sm text-gray-500">
+                          {listData ? (
+                            <div className="space-y-1">
+                              <div>{t('UsingActualtradingData')}:</div>
+                              <div className="grid grid-cols-2 gap-4 text-xs">
+                                <div>{t('Capital')}: <span className="font-semibold">${listData.balance_init?.toLocaleString()}</span></div>
+                                <div>{t('winrate')}: <span className="font-semibold">{listData.win_rate?.toFixed(1)}%</span></div>
+                                <div>RRR: <span className="font-semibold">{listData.mean_RRR?.toFixed(2)}</span></div>
+                                <div>{t('TotalTrades')}: <span className="font-semibold">{listData.total_trades}</span></div>
+                                <div>{t('RawTrades')}: <span className="font-semibold">{listData.raw_trades?.length || 0}</span></div>
+                                <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData.raw_trades?.length || 0)}</span></div>
+                              </div>
+                            </div>
+                          ) : (
+                            'Loading trading data...'
+                          )}
                         </div>
-                      ) : (
-                        'Loading trading data...'
-                      )}
-                    </div>
-                  </div>
+                      </div>
+                    )}
+                  </>
                 )}
+                <div className="portlet mt-2">
+                  <div className="portlet__body pt-0">
+                    <form id="equity_simulator_form" action="#" method="post">
+                      <div className="row">
+                        {/* Capital */}
+                        <div className="col-12 col-md-4 mt-2">
+                          <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
+                            <label htmlFor="capital" className="col-form-label">
+                              <span>{t("Capital")}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            {/* <span
+                                  className="number-input__arrow number-input__before"
+                                  onClick={() => handleChange(setCapital, -1, 1, 100000000, 1000)}
+                                  style={{ cursor: 'pointer' }}
+                                ></span> */}
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                              data-decimals="2"
+                              onChange={e => setCapital(Number(e.target.value.replace(/,/g, '')))}
+                            />
+                            <input
+                              name="capital"
+                              className="number-input__hidden"
+                              value={capital}
+                              type="number"
+                              min="1"
+                              max="100000000"
+                              step="any"
+                            />
+                            {/* <span
+                                  className="number-input__arrow number-input__after"
+                                  onClick={() => handleChange(setCapital, 1, 1, 100000000, 1000)}
+                                  style={{ cursor: 'pointer' }}
+                                ></span> */}
+                          </div>
+                          <div className="invalid-feedback">{t('min')}. 1</div>
+                        </div>
+                        {/* Win rate */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
+                            <label htmlFor="win" className="col-form-label">
+                              <span>{t('winrate')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setWin, -1, 0, 100, 0.1)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={win}
+                              data-decimals="0"
+                              onChange={e => setWin(Number(e.target.value))}
+                            />
+                            <input
+                              name="win"
+                              className="number-input__hidden"
+                              value={win}
+                              type="number"
+                              min="0"
+                              max="100"
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setWin, 1, 0, 100, 0.1)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          <div className="invalid-feedback">0 - 100</div>
+                        </div>
+                        {/* RRR */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="The reward compared to the risk per trade. A higher RRR means more upside per risk taken. 👉 Try 1:2 to see the advantage clearly.">
+                            <label htmlFor="rrr" className="col-form-label">
+                              <span>RRR</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setRRR, -1, 0, 100, 0.01)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={rrr.toFixed(2)}
+                              data-decimals="2"
+                              onChange={e => setRRR(Number(e.target.value))}
+                            />
+                            <input
+                              name="rrr"
+                              className="number-input__hidden"
+                              value={rrr.toFixed(2)}
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="any"
+                              onChange={e => setRRR(Number(e.target.value))}
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setRRR, 1, 0, 100, 0.01)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          <div className="invalid-feedback">{t('isrequired')}</div>
+                        </div>
+                      </div>
+                      <div className="row mt-2">
+                        {/* Iterations */}
+                        <div className="col-12 col-md-4 mt-2">
+                          <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
+                            <label htmlFor="iterations" className="col-form-label">
+                              <span>{t("Iterations")}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setIterations, -1, 1, 1000)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={iterations}
+                              data-decimals="0"
+                              onChange={e => setIterations(Number(e.target.value))}
+                            />
+                            <input
+                              name="iterations"
+                              className="number-input__hidden"
+                              value={iterations}
+                              type="number"
+                              min="1"
+                              max="1000"
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setIterations, 1, 1, 1000)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          <div className="invalid-feedback">{t("min")}. 1</div>
+                        </div>
+                        {/* Lines */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
+                            <label htmlFor="lines" className="col-form-label">
+                              <span>{t("Lines")}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            {/* <span
+                                  className="number-input__arrow number-input__before"
+                                  onClick={() => handleChange(setLines, -1, 1, 100)}
+                                  style={{ cursor: 'pointer' }}
+                                ></span> */}
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={lines}
+                              data-decimals="0"
+                              onChange={e => setLines(Number(e.target.value))}
+                            />
+                            <input
+                              name="lines"
+                              className="number-input__hidden"
+                              value={lines}
+                              type="number"
+                              min="1"
+                              max="100"
+                            />
+                            {/* <span
+                                  className="number-input__arrow number-input__after"
+                                  onClick={() => handleChange(setLines, 1, 1, 100)}
+                                  style={{ cursor: 'pointer' }}
+                                ></span> */}
+                          </div>
+                          {/* <div className="invalid-feedback">0 - 100</div> */}
+                        </div>
+                        {/* Risk percent */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
+                            <label htmlFor="lines" className="col-form-label">
+                              <span>{t('RiskPercent')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setRisk, -1, 1, 100)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={risk}
+                              data-decimals="0"
+                              onChange={e => setRisk(Number(e.target.value))}
+                            />
+                            <input
+                              name="risk"
+                              className="number-input__hidden"
+                              value={risk}
+                              type="number"
+                              min="1"
+                              max="100"
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setRisk, 1, 1, 100)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          {/* <div className="invalid-feedback">0 - 100</div> */}
+                        </div>
+                      </div>
+                      <hr className="my-4 my-lg-5" />
+                      <div className="row mb-lg-3">
+                        <div className="col-12 col-md-4"></div>
+                        <div className="col-12 col-md-4">
+                          <button type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true" onClick={sendData}>
+                            <span className="equity-simulation__btn--compute">{t('Run')}</span>
+                            <span className="equity-simulation__btn--loading d-none"> {t("Running")} <div style={{ color: "white", backgroundColor: "#0781fe" }}></div> </span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -2540,8 +2844,8 @@ const AccountLiveMetriX: React.FC = () => {
                                       sortBy === 'close_time_desc'
                                         ? t('closeTimeOldtoNew')
                                         : sortBy === 'close_time_asc'
-                                        ? t('closeTimeNewtoOld')
-                                        : t('closeTimeSortNone')
+                                          ? t('closeTimeNewtoOld')
+                                          : t('closeTimeSortNone')
                                     }
                                   </div>
                                   <div className="css-1b33x7g" data-value="">

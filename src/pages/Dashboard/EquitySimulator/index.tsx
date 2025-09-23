@@ -8,18 +8,18 @@ import { mixGetV2 } from 'services/mixin'
 import { useTranslation } from 'react-i18next'
 
 type EquityCurveProps = {
-  avg_equity: number;
-  line1: number;
-  line2: number;
-  line3: number;
-  line4: number;
-  line5: number;
-  line6: number;
-  line7: number;
-  line8: number;
-  line9: number;
-  line10: number;
-  trade: number;
+    avg_equity: number;
+    line1: number;
+    line2: number;
+    line3: number;
+    line4: number;
+    line5: number;
+    line6: number;
+    line7: number;
+    line8: number;
+    line9: number;
+    line10: number;
+    trade: number;
 };
 
 const Dashboard: React.FC = () => {
@@ -47,7 +47,7 @@ const Dashboard: React.FC = () => {
     const [rrr, setRRR] = useState(1)
     const [iterations, setIterations] = useState(100)
     const [lines, setLines] = useState(10)
-    const [rick, setRick] = useState(10)
+    const [risk, setRisk] = useState(10)
 
     // Hàm tăng/giảm
     const handleChange = (setter: React.Dispatch<React.SetStateAction<number>>, value: number, min: number, max: number, step = 1) => {
@@ -59,8 +59,8 @@ const Dashboard: React.FC = () => {
         })
     }
 
-    const sendData = async() => {
-        const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${rick / 100}`)
+    const sendData = async () => {
+        const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`)
 
         if (res) {
             setIsShowRun(true)
@@ -291,26 +291,26 @@ const Dashboard: React.FC = () => {
                                 <div className="number-input__parent">
                                     <span
                                         className="number-input__arrow number-input__before"
-                                        onClick={() => handleChange(setRick, -1, 1, 100)}
+                                        onClick={() => handleChange(setRisk, -1, 1, 100)}
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                     <input
                                         className="form-control text-success number-input__input"
-                                        value={rick}
+                                        value={risk}
                                         data-decimals="0"
-                                        onChange={e => setRick(Number(e.target.value))}
+                                        onChange={e => setRisk(Number(e.target.value))}
                                     />
                                     <input
                                         name="rick"
                                         className="number-input__hidden"
-                                        value={rick}
+                                        value={risk}
                                         type="number"
                                         min="1"
                                         max="100"
                                     />
                                     <span
                                         className="number-input__arrow number-input__after"
-                                        onClick={() => handleChange(setRick, 1, 1, 100)}
+                                        onClick={() => handleChange(setRisk, 1, 1, 100)}
                                         style={{ cursor: 'pointer' }}
                                     ></span>
                                 </div>

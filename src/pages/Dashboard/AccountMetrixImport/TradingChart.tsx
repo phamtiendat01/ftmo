@@ -18,17 +18,17 @@ const colors = [
 const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
         return (
-            <div style={{ 
-                background: '#ffffff', 
-                border: '1px solid #e5e7eb', 
+            <div style={{
+                background: '#ffffff',
+                border: '1px solid #e5e7eb',
                 borderRadius: '8px',
-                padding: '12px 16px', 
+                padding: '12px 16px',
                 minWidth: '200px',
                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
             }}>
-                <div style={{ 
-                    fontWeight: 600, 
-                    marginBottom: '8px', 
+                <div style={{
+                    fontWeight: 600,
+                    marginBottom: '8px',
                     color: '#1f2937',
                     fontSize: '14px'
                 }}>
@@ -37,8 +37,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                 {payload
                     .filter((entry: any) => entry.dataKey !== 'avg_equity')
                     .map((entry: any, idx: number) => (
-                        <div key={entry.dataKey} style={{ 
-                            color: entry.stroke, 
+                        <div key={entry.dataKey} style={{
+                            color: entry.stroke,
                             fontWeight: 500,
                             fontSize: '13px',
                             marginBottom: '4px'
@@ -46,9 +46,9 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                             Curve {idx + 1}: ${entry.value?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
                         </div>
                     ))}
-                <div style={{ 
-                    color: '#000', 
-                    fontWeight: 700, 
+                <div style={{
+                    color: '#000',
+                    fontWeight: 700,
                     marginTop: '8px',
                     paddingTop: '8px',
                     borderTop: '1px solid #e5e7eb',
@@ -96,7 +96,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
         const filData = [];
         const range = avgDataTable.max_equity - avgDataTable.min_equity;
         const step = range / 9; // 10 ticks total
-        
+
         for (let i = 0; i < 10; i++) {
             const data = avgDataTable.min_equity + (step * i);
             const handledData = Number(data.toFixed(2));
@@ -135,7 +135,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                             dataKey="trade"
                             type="number"
                             domain={[0, equityCurves.length]}
-                            ticks={Array.from({ length: Math.min(6, equityCurves.length) }, (_, i) => 
+                            ticks={Array.from({ length: Math.min(6, equityCurves.length) }, (_, i) =>
                                 Math.floor((i * equityCurves.length) / (Math.min(6, equityCurves.length) - 1))
                             )}
                             tick={{ fontSize: 12, fill: '#6b7280' }}
@@ -165,7 +165,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                             />
                         )}
                         <Tooltip content={<CustomTooltip />} />
-                        
+
                         {/* 10 simulation lines */}
                         {Array.from({ length: 10 }).map((_, idx) => (
                             <Line
@@ -179,7 +179,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                                 isAnimationActive={true}
                             />
                         ))}
-                        
+
                         {/* Average line - black and bold */}
                         <Line
                             type="linear"
@@ -192,7 +192,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                         />
                     </LineChart>
                 </ResponsiveContainer>
-                
+
                 <div className="mt-4 text-center">
                     <p className="text-sm text-gray-600">
                         The <span className="font-semibold text-gray-900">black line</span> represents the average of all simulation curves.
