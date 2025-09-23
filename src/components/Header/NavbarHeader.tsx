@@ -182,7 +182,7 @@ const NavbarHeader: React.FC = () => {
                             onClick={toggleActions}
                         >{username}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
-                            <img src={avatar} alt="" className="avatar__img" />
+                            <img src={avatar} alt="" className="avatar__img" /> 
                             {/* <div className="avatar__badge">{avatarLetter}</div> */}
                         </div>
                         <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
