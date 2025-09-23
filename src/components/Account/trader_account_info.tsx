@@ -1,8 +1,8 @@
-import { Alert, Button, Flex, Modal, Popconfirm, Tooltip } from "antd";
+import { Alert, Button, Modal, Popconfirm, Tooltip } from "antd";
 import React, { useEffect, useState } from 'react';
 import "./styles.scss";
-import { mixDelV2, mixGetV1, mixGetV2, mixPostV1 } from "services/mixin";
-import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined, InboxOutlined } from '@ant-design/icons';
+import { mixGetV1 } from "services/mixin";
+import { CloudUploadOutlined, DeleteOutlined, DownloadOutlined, FileExcelOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
 import { message, Upload, Select } from 'antd';
 import { EditAccount } from "./credentialsModal";
