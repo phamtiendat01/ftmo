@@ -441,8 +441,8 @@ const AccountLiveMetriX: React.FC = () => {
   useEffect(() => {
     // Chỉ chạy nếu listData tồn tại và chưa khởi tạo
     if (listData && !hasInitializedListData.current) {
-      const newWin = parseFloat((listData.win_rate * 100).toFixed(1));
-      const newRRR = parseFloat((listData.mean_RRR).toFixed(2));
+      const newWin = parseFloat((listData.win_rate * 100)?.toFixed(1));
+      const newRRR = parseFloat((listData.mean_RRR)?.toFixed(2));
 
       // Kiểm tra giá trị hợp lệ trước khi set
       if (!isNaN(newWin) && !isNaN(newRRR)) {
@@ -519,7 +519,7 @@ const AccountLiveMetriX: React.FC = () => {
       let next = prev + value * step
       if (next < min) next = min
       if (next > max) next = max
-      return Number(next.toFixed(8))
+      return Number(next?.toFixed(8))
     })
   }
 
@@ -656,7 +656,7 @@ const AccountLiveMetriX: React.FC = () => {
   }, [listData, showEquitySimulation, equitySimulationData])
 
   useEffect(() => {
-    const percentage = Number((Number(listData?.consistency_score) * 100).toFixed(0));
+    const percentage = Number((Number(listData?.consistency_score) * 100)?.toFixed(0));
     const fadeCount = 5
     const subArcs = document.querySelectorAll('g.subArc');
     const total = subArcs.length;
@@ -732,7 +732,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
               <div className="text-sm text-gray-600 font-medium">{t('winrate')}</div>
               <div className="text-sm font-semibold text-green-600">
-                {listDataChart ? `${(Number(listDataChart.params.winrate) * 100).toFixed(2)}%` : 'N/A'}
+                {listDataChart ? `${(Number(listDataChart.params.winrate) * 100)?.toFixed(2)}%` : 'N/A'}
               </div>
             </div>
           </div>
@@ -740,7 +740,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
               <div className="text-sm text-gray-600 font-medium">{t('AvgProfitable')}</div>
               <div className="text-sm font-semibold text-green-600">
-                {listDataChart ? `$${Number(listDataChart.params.avg_profitable).toFixed(2)}` : 'N/A'}
+                {listDataChart ? `$${Number(listDataChart.params.avg_profitable)?.toFixed(2)}` : 'N/A'}
               </div>
             </div>
           </div>
@@ -748,7 +748,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
               <div className="text-sm text-gray-600 font-medium">{t('AvgLoss')}</div>
               <div className="text-sm font-semibold text-red-600">
-                {listDataChart ? `$${Number(listDataChart.params.avg_loss).toFixed(2)}` : 'N/A'}
+                {listDataChart ? `$${Number(listDataChart.params.avg_loss)?.toFixed(2)}` : 'N/A'}
               </div>
             </div>
           </div>
@@ -756,7 +756,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
               <div className="text-sm text-gray-600 font-medium">{t('AvgRRR')}</div>
               <div className="text-sm font-semibold text-green-600">
-                {listDataChart ? Number(listDataChart.params.avg_rr).toFixed(2) : 'N/A'}
+                {listDataChart ? Number(listDataChart.params.avg_rr)?.toFixed(2) : 'N/A'}
               </div>
             </div>
           </div>
@@ -764,7 +764,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="flex justify-between items-center rounded-lg bg-white px-3 py-3 shadow-sm border border-gray-100">
               <div className="text-sm text-gray-600 font-medium">{t('AvgRisk')} %</div>
               <div className="text-sm font-semibold text-blue-600">
-                {listDataChart ? `${(Number(listDataChart.params.avg_risk_percent) * 100).toFixed(2)}%` : 'N/A'}
+                {listDataChart ? `${(Number(listDataChart.params.avg_risk_percent) * 100)?.toFixed(2)}%` : 'N/A'}
               </div>
             </div>
           </div>
@@ -1616,7 +1616,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                       <div>
                         <Tooltip title="Percentage of trades that closed with profit."><p className="text-sm text-gray-600 whitespace-nowrap">{t('winrate')}</p></Tooltip>
-                        <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100).toFixed(1)}%</p>
+                        <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100)?.toFixed(1)}%</p>
                       </div>
                     </div>
                   </div>
@@ -1634,7 +1634,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div>
                         <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><p className="text-sm text-gray-600 whitespace-nowrap">{t('profitfactor')}</p></Tooltip>
                         <p className="text-lg font-semibold text-blue-600">
-                          {Number(listData.profit_factor).toFixed(2)}
+                          {Number(listData.profit_factor)?.toFixed(2)}
                         </p>
                       </div>
                     </div>
@@ -1742,7 +1742,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div>
                         <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><p className="text-sm text-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</p></Tooltip>
                         <p className="text-lg font-semibold text-violet-600">
-                          {Number(listData.sharpe_ratio || 0).toFixed(2)}
+                          {Number(listData.sharpe_ratio || 0)?.toFixed(2)}
                         </p>
                       </div>
                     </div>
@@ -1756,7 +1756,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
                         <span className="text-lg font-bold text-emerald-800">
-                          {((listData.consistency_score || 0) * 100).toFixed(0)}%
+                          {((listData.consistency_score || 0) * 100)?.toFixed(0)}%
                         </span>
                       </div>
                       <div className="text-right">
@@ -1841,7 +1841,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="flex justify-between text-sm">
                         <Tooltip title="Average risk-reward ratio across trades."><span className="text-gray-600 whitespace-nowrap">{t('AvgRRR')}:</span></Tooltip>
                         <span className="font-medium text-blue-600">
-                          {Number(listData.mean_RRR || 0).toFixed(2)}
+                          {Number(listData.mean_RRR || 0)?.toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -1852,13 +1852,13 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="flex justify-between text-sm">
                         <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><span className="text-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
                         <span className="font-medium text-violet-600">
-                          {Number(listData.sharpe_ratio || 0).toFixed(2)}
+                          {Number(listData.sharpe_ratio || 0)?.toFixed(2)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-gray-600 whitespace-nowrap">{t('profitfactor')}:</span></Tooltip>
                         <span className="font-medium text-blue-600">
-                          {Number(listData.profit_factor || 0).toFixed(2)}
+                          {Number(listData.profit_factor || 0)?.toFixed(2)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
@@ -2067,7 +2067,7 @@ const AccountLiveMetriX: React.FC = () => {
                                   fontWeight: 600,
                                   textAnchor: 'middle',
                                 }}
-                              >{listData && (Number(listData.consistency_score) * 100).toFixed(2)}%</text>
+                              >{listData && (Number(listData.consistency_score) * 100)?.toFixed(2)}%</text>
                             </g>
                             <g className="tick-value" transform="translate(-7.985230440704399, 112.57407997142886)">
                               <text
@@ -2127,7 +2127,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </g>
                         </svg>
                       </div>
-                      <div className="_scoreLevelLabel_1l4jq_65 _scoreLevelLabelPoor_1l4jq_87" style={{ color: Number((Number(listData?.consistency_score) * 100).toFixed(2)) > 50 ? '#03C7B4' : '#FF3648' }}>{listData && Number((Number(listData.consistency_score) * 100).toFixed(2)) > 50 ? 'Good' : 'Poor'}</div>
+                      <div className="_scoreLevelLabel_1l4jq_65 _scoreLevelLabelPoor_1l4jq_87" style={{ color: Number((Number(listData?.consistency_score) * 100)?.toFixed(2)) > 50 ? '#03C7B4' : '#FF3648' }}>{listData && Number((Number(listData.consistency_score) * 100)?.toFixed(2)) > 50 ? 'Good' : 'Poor'}</div>
                     </div>
                   </div>
                 </div>
@@ -2553,14 +2553,14 @@ const AccountLiveMetriX: React.FC = () => {
                             ></span>
                             <input
                               className="form-control text-success number-input__input"
-                              value={rrr.toFixed(2)}
+                              value={rrr?.toFixed(2)}
                               data-decimals="2"
                               onChange={e => setRRR(Number(e.target.value))}
                             />
                             <input
                               name="rrr"
                               className="number-input__hidden"
-                              value={rrr.toFixed(2)}
+                              value={rrr?.toFixed(2)}
                               type="number"
                               min="0"
                               max="100"
