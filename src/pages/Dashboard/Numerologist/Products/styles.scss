@@ -1,6 +1,9 @@
 .numerologist-product{
 	--primary-color:#e9b460;
 	background-color: #fff;
+	--primary-color-dark: #01253C;
+	--primary-title-dark:#03ffde !important;
+	--primary-sub-title-dark:#1d75c0 !important;
 	padding: 0 0;
 	.slider{
 		.slider-container{
@@ -84,6 +87,10 @@
 		margin:30px 0 10px;
 		padding: 10px 20px;
 		background-color: var(--ftmo-symbol-badge-warning-opacity);
+	}
+	.title-latest-product{
+		color: var(--primary-color);
+		text-transform: uppercase;
 	}
 	.product-content{
 		.main-slider{
@@ -815,10 +822,10 @@
 // dark theme 
 .theme-dark {
 	.numerologist-product {
-		background: #262729;
+		background: var(--primary-color-dark);
 	}
 	.numer-product-detail {
-		background: #262729;
+		background: var(--primary-color-dark);
 		.order-box {
 			.ant-card {
 				.ant-card-body{
@@ -827,6 +834,34 @@
 			}
 		}
 	}
+}
+
+.theme-dark {
+	.title {
+		color: var(--primary-sub-title-dark) !important;
+	}
+	.detail-title {
+		color: #03ffde !important;
+	}
+	.title-product, .title-latest-product {
+		color: var(--primary-title-dark) !important;
+	}
+	.section-body h3{
+		background: linear-gradient(to right, rgba(123, 14, 97, 0) 0%, #00305a 50%, rgba(123, 14, 97, 0) 100%) !important;
+	}
+	.wrap-button button, .numer-product-detail .order-box .ant-card .ant-card-head,
+	.main-content .bg-main .content 
+	{
+		background-color: #00305a !important;
+	}
+	.content .btn-link1 {
+		background-color: #1d75c0 !important;
+	}
+	.slick-dots li.slick-active button::before
+	{
+		color: var(--primary-title-dark) !important;
+	}
+	
 }
 
 .product-header {

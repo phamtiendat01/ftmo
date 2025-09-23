@@ -29,7 +29,7 @@ export type APIRule = {
   updated_at?: string;
 };
 
-export type RuleSession = { start: string; end: string; tz: string; label?: string };
+export type RuleSession = { start: string; end: string; label?: string; isActive?: boolean; };
 
 export type RuleSettings = {
   maxRiskPercent: number;

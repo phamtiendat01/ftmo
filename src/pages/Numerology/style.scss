@@ -1,6 +1,7 @@
 
 
 .wrap-page{
+  --primary-color: #011C2E;
   .container{
     margin-top: 36px;
 
@@ -1924,7 +1925,7 @@
   background-color: #e9b460 !important;
 }
 .theme-dark .special-item svg, .theme-dark .wrap-circle svg, .theme-dark .wrap-circle-img svg, .theme-dark .nut span, .theme-dark .avg-item svg{
-  background-color: #1e1e1e !important;
+  background-color: var(--primary-color) !important;
 }
 .theme-dark .nut span, .theme-dark .rectangle {
   border: 1px solid #e9b460 !important;
@@ -1945,11 +1946,11 @@
 
   &:hover{
     circle {
-      fill: #e9b460;
+      fill: var();
     }
 
     text {
-      fill: white;
+      fill: var(--primary-color);
     }
   }
 }
