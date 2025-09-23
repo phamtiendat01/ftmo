@@ -2351,7 +2351,7 @@ const AccountLiveMetriX: React.FC = () => {
             {listData?.time_analysis && showChart3 && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedAnalysis')}</span></Tooltip></h3>
+                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedDayInWeekAnalysis')}</span></Tooltip></h3>
                 </div>
                 <DashboardCharts2
                   dailyAnalysis={listData.time_analysis.daily_analysis}
@@ -2361,7 +2361,7 @@ const AccountLiveMetriX: React.FC = () => {
             {listData?.time_analysis && showChart3 && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-gray-200 pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedAnalysis')}</span></Tooltip></h3>
+                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedHourAnalysis')}</span></Tooltip></h3>
                 </div>
                 <DashboardCharts3
                   hourlyAnalysis={listData.time_analysis.hourly_analysis}
@@ -2375,9 +2375,9 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="flex items-center gap-4 mb-6">
                   <div>
                     <div className="text-xl font-bold text-gray-900 mb-1">
-                      Equity Simulation
+                      {t('EquitySimulation')}
                     </div>
-                    <p className="text-sm text-gray-600">Simulate your trading performance with different scenarios</p>
+                    <p className="text-sm text-gray-600">{t('EquitySimulationDesc1')}</p>
                   </div>
                 </div>
                 
@@ -2391,21 +2391,22 @@ const AccountLiveMetriX: React.FC = () => {
                 ) : (
                   <div className="bg-white rounded-lg p-8 border border-gray-100 text-center">
                     <div className="text-4xl mb-4">⏳</div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2">Loading Simulation...</h4>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-2">{t('LoadingSimulation')}</h4>
                     <p className="text-gray-600 mb-4">
-                      Generating equity curves based on your trading performance.
+                      {t('EquitySimulationDesc2')}
+                      
                     </p>
                     <div className="text-sm text-gray-500">
                       {listData ? (
                         <div className="space-y-1">
-                          <div>Using your actual trading data:</div>
+                          <div>{t('UsingActualtradingData')}:</div>
                           <div className="grid grid-cols-2 gap-4 text-xs">
-                            <div>Capital: <span className="font-semibold">${listData.balance_init?.toLocaleString()}</span></div>
-                            <div>Win Rate: <span className="font-semibold">{listData.win_rate?.toFixed(1)}%</span></div>
+                            <div>{t('Capital')}: <span className="font-semibold">${listData.balance_init?.toLocaleString()}</span></div>
+                            <div>{t('winrate')}: <span className="font-semibold">{listData.win_rate?.toFixed(1)}%</span></div>
                             <div>RRR: <span className="font-semibold">{listData.mean_RRR?.toFixed(2)}</span></div>
-                            <div>Total Trades: <span className="font-semibold">{listData.total_trades}</span></div>
-                            <div>Raw Trades: <span className="font-semibold">{listData.raw_trades?.length || 0}</span></div>
-                            <div>Simulation: <span className="font-semibold">{Math.min(200, listData.raw_trades?.length || 0)}</span></div>
+                            <div>{t('TotalTrades')}: <span className="font-semibold">{listData.total_trades}</span></div>
+                            <div>{t('RawTrades')}: <span className="font-semibold">{listData.raw_trades?.length || 0}</span></div>
+                            <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData.raw_trades?.length || 0)}</span></div>
                           </div>
                         </div>
                       ) : (

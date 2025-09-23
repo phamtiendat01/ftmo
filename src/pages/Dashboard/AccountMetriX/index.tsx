@@ -485,7 +485,7 @@ const AccountMetriX: React.FC = () => {
             }}
           >
             <i className="fi fi--share actions-bar__icon"></i>
-            <span className="actions-bar__label"> Share </span>
+            <span className="actions-bar__label"> {t('Share')} </span>
           </a>
 
           <a href={`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/account-live-metrix/` + id} id="liveMetrixButton" className="actions-bar__link">
