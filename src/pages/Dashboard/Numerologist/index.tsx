@@ -22,18 +22,25 @@ const Dashboard: React.FC = () => {
     const [showBirthday, setShowBirthday] = useState<string>('')
 
     const handleSubmit = async () => {
-        const res = await mixPostV1('/api/v1/daily-reading', {
-            "birth_date": dob.format("YYYY-MM-DD"),
-            "current_date": today
-        })
+        const data = localStorage.getItem('user')
 
-        if (res.status) {
-            localStorage.setItem('birthday', dob.format("YYYY-MM-DD"))
-            localStorage.setItem('lastname', lastName)
-            const formatday = dob.format("DD/MM/YYYY")
-            setShowBirthday(formatday)
-            setListData(res.data)
-            setShowValue(1)
+        if (data) {
+            const lnData = JSON.parse(data).language
+
+            const res = await mixPostV1('/api/v1/daily-reading', {
+                birth_date: dob.format("YYYY-MM-DD"),
+                current_date: today,
+                locale: lnData
+            })
+
+            if (res.status) {
+                localStorage.setItem('birthday', dob.format("YYYY-MM-DD"))
+                localStorage.setItem('lastname', lastName)
+                const formatday = dob.format("DD/MM/YYYY")
+                setShowBirthday(formatday)
+                setListData(res.data)
+                setShowValue(1)
+            }
         }
     };
 
@@ -161,8 +168,9 @@ const Dashboard: React.FC = () => {
             const day = localStorage.getItem('birthday') ? localStorage.getItem('birthday') : parseData?.birthday ? parseData.birthday.split(" ")[0] : ''
 
             const res = await mixPostV1('/api/v1/daily-reading', {
-                "birth_date": day,
-                "current_date": date ? date : today
+                birth_date: day,
+                current_date: date ? date : today,
+                locale: parseData.language
             })
 
             if (res.status) {
