@@ -1,6 +1,7 @@
 
 .page-numerology{
 	--primary-color:#e9b460;
+	--primary-color-dark:#1d75c0 !important;
 	padding: 0 16px;
 	@media screen and (min-width: 1200px) {
 		.slider-nav{
@@ -197,7 +198,7 @@
 					cursor: pointer;
 				}
 				p{
-					color: #1D75C0;
+					color: var(--primary-color-dark);
 					margin-bottom: 0;
 					font-size: 16px;
 					font-weight: 400;
@@ -243,7 +244,7 @@
 				.sub-title.active{
 					animation: slideInTitle 0.8s ease-in-out forwards;
 					display: block;
-					color: #0064B9;
+					color: var(--primary-color-dark);
 				}
 			}
 			.btn-next{
@@ -898,4 +899,18 @@ html {
     background-size: cover;
     background-position: right center
   }
+}
+
+.theme-dark {
+	.date{
+		color: #03ffde !important;
+	}
+	.btn1{
+		p{
+			color: var(--primary-color) !important;
+		}
+	}
+	.sub-title.active{
+		color: var(--primary-color) !important;
+	}
 }
