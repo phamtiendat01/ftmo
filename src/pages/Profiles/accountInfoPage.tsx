@@ -1,13 +1,12 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from 'Layout'
 import './styles.scss'
 import { timeZones } from './timezoneList';
-import { API_URL } from 'env';
-import { error } from 'console';
 import { toast } from 'react-toastify';
 import { mixPostV1 } from "services/mixin";
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 const AccountInfoPage: React.FC = () => {
     const { t } = useTranslation();
@@ -74,34 +73,34 @@ const AccountInfoPage: React.FC = () => {
                     <div className="section-header__tabs">
                         <ul className="nav nav-tabs">
                             <li className="nav-item">
-                                <a href="/profile" className="nav-link ">
+                                <Link to="/profile" className="nav-link ">
                                     <span className="nav-link__label">{t('PersonalInformation')}</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="nav-item">
-                                <a href="/profile/account" className="nav-link active">
+                                <Link to="/profile/account" className="nav-link active">
                                     <span className="nav-link__label">{t('AccountInformation')}</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="nav-item">
-                                <a href="/profile/security" className="nav-link ">
+                                <Link to="/profile/security" className="nav-link ">
                                     <span className="nav-link__label">{t('Security')}</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="nav-item">
-                                <a href="/profile/teams" className="nav-link ">
+                                <Link to="/profile/teams" className="nav-link ">
                                     <span className="nav-link__label">{t("Teams")}</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="nav-item">
-                                <a href="/profile/affiliate" className="nav-link ">
+                                <Link to="/profile/affiliate" className="nav-link ">
                                     <span className="nav-link__label">{t('Affiliates')}</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                                <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                                <Link to="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">{t('LUMIRIdentity')}</span>
-                                </a>
+                                </Link>
                             </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">

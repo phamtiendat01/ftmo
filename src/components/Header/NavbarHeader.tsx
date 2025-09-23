@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from 'react-i18next';
 import { mixGetV1, mixPostV1 } from "services/mixin";
 import { ToastContainer, toast } from "react-toastify";
-import { getNotifications, getUnreadCount, NotificationData, getNotificationPage, getNotificationPageUnread } from "pages/Notifications/function";
+import { getUnreadCount, NotificationData, getNotificationPageUnread } from "pages/Notifications/function";
 import NotificationBox from "pages/Notifications/notificationBox";
-import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 
 
 const NavbarHeader: React.FC = () => {
@@ -30,7 +30,7 @@ const NavbarHeader: React.FC = () => {
         if (userData) {
             const user = JSON.parse(userData);
 
-            setAvatar(user.avatar_url)
+            setAvatar(user.avatar)
         }
     }, [])
     const toggleActions = () => {
@@ -171,10 +171,10 @@ const NavbarHeader: React.FC = () => {
                     >
                         <span className="sidebar-hamburger__icon"></span>
                     </button>
-                    <a href="/accounts-overview" className="logo-image-head">
+                    <Link to="/accounts-overview" className="logo-image-head">
                         {/* <img src="/images/logo-lumir-trang.svg" alt="logo" /> */}
                         <img src="/images/logo2.png" className="max-lg:hidden" alt="logo" />
-                    </a>
+                    </Link>
 
                     <div className="navbar__buttons">
                         <span
@@ -207,7 +207,7 @@ const NavbarHeader: React.FC = () => {
                                     </div>
                                     <div className="_notificationAreaItem_1i6uc_91">
                                         <span className="_heading_1i6uc_98">{t('Notifications')}</span>
-                                        <a href="/notifications" className="_seeAll_1i6uc_102">{t('See all')}</a>
+                                        <Link to="/notifications" className="_seeAll_1i6uc_102">{t('See all')}</Link>
                                     </div>
                                     <div data-notifications-target="errorArea"></div>
                                     <div
@@ -243,9 +243,9 @@ const NavbarHeader: React.FC = () => {
                                                     ))}
                                                     {notificationPage >= 4 && (
                                                         <div style={{ textAlign: 'center', margin: '1rem 0' }}>
-                                                            <a href="/notifications" className="_seeAll_1i6uc_102">
+                                                            <Link to="/notifications" className="_seeAll_1i6uc_102">
                                                                 View full
-                                                            </a>
+                                                            </Link>
                                                         </div>
                                                     )}
                                                 </>
@@ -300,13 +300,8 @@ const NavbarHeader: React.FC = () => {
                             <div className="quick-actions__header">
                                 <div className="quick-actions__header-icon">
                                     <div className="avatar  avatar--xl">
-                                        {/* <img src="" alt="" className="avatar__img d-none" onError={e => {
-                                            const target = e.currentTarget;
-                                            target.onerror = null;
-                                            target.classList.add('d-none');
-                                            target.nextElementSibling?.classList.remove('d-none');
-                                        }} /> */}
-                                        <div className="avatar__badge">h</div>
+                                        {avatar && <img src={avatar} loading="lazy" alt="" className="avatar__img d-none" />}
+                                        {!avatar && <div className="avatar__badge">h</div>}
                                     </div>
                                 </div>
                                 <div className="quick-actions__header-body">
@@ -328,7 +323,7 @@ const NavbarHeader: React.FC = () => {
                             <div className="quick-actions__body">
                                 <ul className="quick-actions__list">
                                     <li className="quick-actions__list-item">
-                                        <a href="/profile" className="quick-actions__item-link">
+                                        <Link to="/profile" className="quick-actions__item-link">
                                             <i className="fi fi--primary fi--user quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
@@ -338,10 +333,10 @@ const NavbarHeader: React.FC = () => {
                                                     Account settings and more
                                                 </div>
                                             </div>
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li className="quick-actions__list-item !opacity-50 pointer-events-none">
-                                        <a href="/billing" className="quick-actions__item-link">
+                                        <Link to="/billing" className="quick-actions__item-link">
                                             <i className="fi fi--primary fi--price-tag quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
@@ -351,10 +346,10 @@ const NavbarHeader: React.FC = () => {
                                                     Billing & statements
                                                 </div>
                                             </div>
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li className="quick-actions__list-item !opacity-50 pointer-events-none">
-                                        <a href="#personalizationSettingModal" id="personalizationSettingButton" className="quick-actions__item-link" data-bs-toggle="modal">
+                                        <Link to="#personalizationSettingModal" id="personalizationSettingButton" className="quick-actions__item-link" data-bs-toggle="modal">
                                             <i className="fi fi--primary fi--settings quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
@@ -364,7 +359,7 @@ const NavbarHeader: React.FC = () => {
                                                     Personalisation options
                                                 </div>
                                             </div>
-                                        </a>
+                                        </Link>
                                     </li>
                                 </ul>
                             </div>
