@@ -1064,7 +1064,7 @@ const Footer = (props: any) => {
             <div>
               <div className="mb-2 grid justify-center">
                 <span className="flex w-fit justify-center rounded-[5px] border-solid border-border-secondary p-3 text-content-active">
-                  <img src="/images/xlsx.svg" className="w-16 h-16 text-green-600" alt="" />
+                  <img src="/images/xlsx2.svg" className="w-16 h-16 text-green-600" alt="" />
                 </span>
               </div>
               <h3 className="m-0 mb-2 text-headings-h4 text-content-primary">
