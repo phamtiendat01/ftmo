@@ -16,9 +16,6 @@ const CredentialsModal = ({ accountId, setIsShowModalCredentials }: {
         setTypeSelected(type);
     }
     const { t } = useTranslation();
-    async function onBack() {
-        setShowPassworldChanger(false);
-    }
     async function onSave(newPassword: string) {
         const info = userData.find((user) => user.accountId === accountId);
         if (!info) {
@@ -689,7 +686,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                         <div className="_sectionLabelContainer_8d9j0_14" data-sentry-component="SectionLabel" data-sentry-source-file="SectionLabel.tsx"><span className="_sectionLabel_8d9j0_7">{t('AccountNumber')}</span></div>
                         <div className="group transition-all duration-150 rounded focus-within:bg-transparent group relative flex w-full border border-solid border-border-secondary bg-background-tertiary focus-within:border-functional-active">
                             <input
-                                type="text"
+                                type="number"
                                 name="accountId"
                                 value={accountId}
                                 onChange={(e) => setAccountId(e.target.value)}

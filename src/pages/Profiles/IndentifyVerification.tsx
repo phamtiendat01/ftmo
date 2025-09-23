@@ -2,7 +2,7 @@ import { BanknoteX, FileUp, ShieldAlert, ShieldCheck, Upload, X } from 'lucide-r
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from "react-toastify";
-import { mixGetV1, mixPostV1, mixPutV1 } from 'services/mixin';
+import { mixGetV1, mixPutV1 } from 'services/mixin';
 
 interface IdentityVerificationProps {
   userId?: number | null;
@@ -19,7 +19,6 @@ const IdentityVerification: React.FC<IdentityVerificationProps> = ({ userId, onU
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dragOverFront, setDragOverFront] = useState(false);
   const [dragOverBack, setDragOverBack] = useState(false);
-  const [frontBase64, setFrontBase64] = useState<string | null>(null);
   const { t } = useTranslation();
 
   // Load from localStorage on mount to check if user is verified
