@@ -673,7 +673,8 @@ export default function DailyChecklistHistory() {
     try {
       const rules = await fetchRulesFromBackend(accountNumber);
       setServerRules(rules);
-      setSettings(prev => parseRulesToSettings(rules, prev));
+
+      // setSettings(prev => parseRulesToSettings(rules, prev));
     } catch (e) {
       console.warn(e);
     }
