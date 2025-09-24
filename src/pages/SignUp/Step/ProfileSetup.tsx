@@ -21,13 +21,13 @@ function ProfileSetup() {
     useEffect(() => {
         // Check if user is registered
         const registrationData = localStorage.getItem('registrationData');
-        if (!registrationData) {
-            navigate('/sign-up');
-            return;
-        }
+        // if (!registrationData) {
+        //     navigate('/sign-up');
+        //     return;
+        // }
         
-        const regData = JSON.parse(registrationData);
-        setProfileData({ email: regData.email });
+        // const regData = JSON.parse(registrationData);
+        // setProfileData({ email: regData.email });
     }, [navigate]);
 
     const profileSteps = [

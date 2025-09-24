@@ -60,7 +60,7 @@ function FormSignUp(props: FormSignUpProp) {
 
         if (res.status) {
           message.success('OTP verified successfully!');
-          navigate('/sign-up/step/personal-information');
+          navigate('/sign-up/step');
         } else {
           setSignupState("otp");
           message.error(res.message || 'OTP verification failed, please try again!');
