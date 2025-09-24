@@ -84,10 +84,6 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    console.log(avatarPreview)
-  }, [avatarPreview])
-
   const handleDrop = (e: React.DragEvent<HTMLFormElement>) => {
     e.preventDefault();
     setDragOver(false);
@@ -352,8 +348,8 @@ const Dashboard: React.FC = () => {
             <div className="profile-bio__picture-wrap" data-avatar-with-picture="false">
               <div className="d-block text-decoration-none text-center">
                 <div className="avatar avatar--2xl   profile-bio__picture" style={{ width: '80px', height: '80px' }}>
-                  {/* <img src={avatarPreview} alt="" className="avatar__img" /> */}
-                  <img src='/images/avatar.jpg' alt="" className="avatar__img" />
+                  <img src={avatarPreview} alt="" className="avatar__img" />
+                  {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                   {/* <div className="avatar__badge">{avatarLetter}</div> */}
                 </div>
               </div>

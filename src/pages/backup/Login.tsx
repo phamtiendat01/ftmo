@@ -6,7 +6,7 @@ import { FcGoogle } from "react-icons/fc";
 import { BsTwitterX } from "react-icons/bs";
 import { FaFacebookF, FaApple } from "react-icons/fa";
 import './styles.scss'
-import { mixPostV1 } from 'services/mixin'
+import { mixGetV1, mixPostV1 } from 'services/mixin'
 
 const LoginPage = () => {
   const [form] = Form.useForm();
@@ -19,10 +19,16 @@ const LoginPage = () => {
 
     if (res.status) {
       localStorage.setItem('token', res.data.access_token);
-      localStorage.setItem('user', JSON.stringify(res.data.info));
-      console.log(res.data.info)
-      message.success('Login successful!');
-      window.location.href = '/accounts-overview'; // Redirect to accounts overview page
+      // localStorage.setItem('user', JSON.stringify(res.data.info));
+
+      const res2 = await mixGetV1(`/api/v1/be/user/${res.data.info.id}`)
+
+      if (res2.status) {
+        localStorage.setItem('user', JSON.stringify(res2.data))
+
+        message.success('Login successful!');
+        window.location.href = '/accounts-overview';
+      }
       return;
     } else {
       message.error('Login failed, please try again!');
