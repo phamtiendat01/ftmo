@@ -79,34 +79,34 @@ function FormSignUp(props: FormSignUpProp) {
         }
       }
       // auto login
-      // try {
-      //   const loginRes = await mixPostV1("/api/v1/be/login", {
-      //     email: values.email,
-      //     password: values.password,
-      //   });
-      //   if (loginRes.status) {
-      //     localStorage.setItem('token', loginRes.data.access_token);
-      //     localStorage.setItem('user', JSON.stringify(loginRes.data.info));
+      try {
+        const loginRes = await mixPostV1("/api/v1/be/login", {
+          email: values.email,
+          password: values.password,
+        });
+        if (loginRes.status) {
+          localStorage.setItem('token', loginRes.data.access_token);
+          localStorage.setItem('user', JSON.stringify(loginRes.data.info));
 
-      //     localStorage.setItem(
-      //       "registrationData",
-      //       JSON.stringify({
-      //         email: values.email,
-      //         registeredAt: new Date().toISOString(),
-      //       })
-      //     );
+          localStorage.setItem(
+            "registrationData",
+            JSON.stringify({
+              email: values.email,
+              registeredAt: new Date().toISOString(),
+            })
+          );
 
-      //     message.success("Registration successful! Please complete your profile.");
-      //     navigate('/sign-up/step');
-      //   } else {
-      //     message.error(loginRes.message || "Login failed!");
-      //     setActiveIndex(0);
-      //   }
-      // } catch (error) {
-      //   message.error("Login failed!");
-      //   setActiveIndex(0);
-      // }
-      // setRegisSuccess(regisSuccess + 1);
+          message.success("Registration successful! Please complete your profile.");
+          navigate('/sign-up/step');
+        } else {
+          message.error(loginRes.message || "Login failed!");
+          setActiveIndex(0);
+        }
+      } catch (error) {
+        message.error("Login failed!");
+        setActiveIndex(0);
+      }
+      setRegisSuccess(regisSuccess + 1);
     }
     catch (error) {
       message.error('OTP verification failed, please try again!');
