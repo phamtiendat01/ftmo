@@ -28,8 +28,9 @@ const Dashboard: React.FC = () => {
   const [addressNotice, setAddressNotice] = useState<boolean>(false)
   const [birthdayNotice, setBirthdayNotice] = useState<boolean>(false)
   const [postalNotice, setPostalNotice] = useState<boolean>(false)
+  const [avatarLetter, setAvatarLetter] = useState<string>('')
 
-  const {t} = useTranslation();
+  const { t } = useTranslation();
 
   const handleShowFormEdit = () => {
     setShowFormEdit(!isShowFormEdit);
@@ -41,6 +42,26 @@ const Dashboard: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarPreview, setAvatarPreview] = useState('');
   const [dragOver, setDragOver] = useState(false);
+
+  useEffect(() => {
+    const getUser = localStorage.getItem('user')
+    if (getUser) {
+      try {
+        const user = JSON.parse(getUser)
+        const getUsername = `${user.first_name} ${user.last_name}`
+        const getAvatar = user.last_name?.slice(0, 1)
+        setAvatarLetter(getAvatar)
+        if (getUsername === 'null null') {
+          setUsername('Unknown')
+        } else {
+          setUsername(getUsername)
+        }
+        setEmailUser(user.email)
+      } catch (error) {
+        console.error('Lỗi parse JSON:', error)
+      }
+    }
+  }, [])
 
   const handleClickDropzone = () => {
     fileInputRef.current?.click();
@@ -89,11 +110,11 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     const userData = localStorage.getItem('user');
 
-      if (userData) {
-        const user = JSON.parse(userData);
+    if (userData) {
+      const user = JSON.parse(userData);
 
-        setAvatarPreview(user.avatar_url)
-      }
+      setAvatarPreview(user.avatar_url)
+    }
   }, [])
 
   const handleUpload = async (file: File) => {
@@ -272,58 +293,58 @@ const Dashboard: React.FC = () => {
         </nav>
 
         <div className="section-header mb-4">
-            <div className="section-title">
-                <div className="section-title__title-wrap">
-                    <div className="section-title__icon">
-                        <i className="fi fi--user fi--themed"></i>
-                    </div>
-                    <div className="section-title--main">{t("Profile")}</div>
-                </div>
+          <div className="section-title">
+            <div className="section-title__title-wrap">
+              <div className="section-title__icon">
+                <i className="fi fi--user fi--themed"></i>
+              </div>
+              <div className="section-title--main">{t("Profile")}</div>
             </div>
-            <div className="section-header__tabs">
-                <ul className="nav nav-tabs">
-                    <li className="nav-item">
-                        <a href="/profile" className="nav-link active">
-                            <span className="nav-link__label">{t('PersonalInformation')}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item">
-                        <a href="/profile/account" className="nav-link">
-                            <span className="nav-link__label">{t('AccountInformation')}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item">
-                        <a href="/profile/security" className="nav-link ">
-                            <span className="nav-link__label">{t('Security')}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item">
-                        <a href="/profile/teams" className="nav-link ">
-                            <span className="nav-link__label">{t("Teams")}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item">
-                        <a href="/profile/affiliate" className="nav-link ">
-                            <span className="nav-link__label">{t('Affiliates')}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                        <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                            <span className="nav-link__label">{t('LUMIRIdentity')}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                        <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                            <span className="nav-link__label">{t('EmailNewsletters')}</span>
-                        </a>
-                    </li>
-                    <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
-                        <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
-                            <span className="nav-link__label">{t('LUMIRPoints')}</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
+          </div>
+          <div className="section-header__tabs">
+            <ul className="nav nav-tabs">
+              <li className="nav-item">
+                <a href="/profile" className="nav-link active">
+                  <span className="nav-link__label">{t('PersonalInformation')}</span>
+                </a>
+              </li>
+              <li className="nav-item">
+                <a href="/profile/account" className="nav-link">
+                  <span className="nav-link__label">{t('AccountInformation')}</span>
+                </a>
+              </li>
+              <li className="nav-item">
+                <a href="/profile/security" className="nav-link ">
+                  <span className="nav-link__label">{t('Security')}</span>
+                </a>
+              </li>
+              <li className="nav-item">
+                <a href="/profile/teams" className="nav-link ">
+                  <span className="nav-link__label">{t("Teams")}</span>
+                </a>
+              </li>
+              <li className="nav-item">
+                <a href="/profile/affiliate" className="nav-link ">
+                  <span className="nav-link__label">{t('Affiliates')}</span>
+                </a>
+              </li>
+              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                <a href="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                  <span className="nav-link__label">{t('LUMIRIdentity')}</span>
+                </a>
+              </li>
+              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                  <span className="nav-link__label">{t('EmailNewsletters')}</span>
+                </a>
+              </li>
+              <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
+                <a href="#" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
+                  <span className="nav-link__label">{t('LUMIRPoints')}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div className="portlet mb-4">
@@ -331,8 +352,9 @@ const Dashboard: React.FC = () => {
             <div className="profile-bio__picture-wrap" data-avatar-with-picture="false">
               <div className="d-block text-decoration-none text-center">
                 <div className="avatar avatar--2xl   profile-bio__picture" style={{ width: '80px', height: '80px' }}>
-                  <img src={avatarPreview} alt="" className="avatar__img" />
-                  {/* <div className="avatar__badge">h</div> */}
+                  {/* <img src={avatarPreview} alt="" className="avatar__img" /> */}
+                  <img src='/images/avatar.jpg' alt="" className="avatar__img" />
+                  {/* <div className="avatar__badge">{avatarLetter}</div> */}
                 </div>
               </div>
             </div>
