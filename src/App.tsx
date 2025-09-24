@@ -88,13 +88,12 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/verify-otp' ]
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/verify-otp', '/sign-up/step' ]
     if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
     }
     if (notLogin.includes(location.pathname) === false && !token && !code1) {
-      console.log(456)
       navigate('/sign-up')
     }
     if (notLogin.includes(location.pathname) === true && token) {
