@@ -1469,6 +1469,7 @@
 
                   label{
                     transform: translateX(-4px);
+                    color: #6cfa6c;
                   }
                 }
               }
@@ -1781,6 +1782,26 @@
                     }
                   }
                 }
+              }
+            }
+          }
+
+          .show-text{
+            position: absolute;
+            top: 500px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 1rem;
+            
+            div{
+              display: flex;
+              gap: 0.75rem;
+
+              p{
+                margin: 0;
+                color: #6cfa6c;
+                cursor: pointer;
               }
             }
           }
