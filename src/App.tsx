@@ -30,7 +30,7 @@ import ProfileSetup from 'pages/SignUp/Step/ProfileSetup';
 import BehavioralPerformance from 'pages/Dashboard/BehavioralPerformance';
 import TelegramCallback from 'pages/TelegramCallback';
 import CallbackLogin from 'pages/Login/CallbackLogin';
-import { mixPostV1 } from 'services/mixin';
+import { mixGetV1, mixPostV1 } from 'services/mixin';
 import { API_URL, API_URL_3 } from 'env';
 import NotificationMainPage from 'pages/Notifications';
 import NotificationDetailPage from 'pages/Notifications/detail';
@@ -77,9 +77,18 @@ const App: React.FC = () => {
 
         const data = await response.json();
         if (data.status) {
+          console.log(data)
           localStorage.setItem('token', data.data.access_token);
-          localStorage.setItem('user', JSON.stringify(data.data.info))
-          window.location.href = '/';
+          // localStorage.setItem('user', JSON.stringify(data.data.info))
+          // window.location.href = '/';
+          const res2 = await mixGetV1(`/api/v1/be/user/${data.data.info.id}`)
+
+          if (res2.status) {
+            localStorage.setItem('user', JSON.stringify(res2.data))
+
+            // message.success('Login successful!');
+            window.location.href = '/accounts-overview';
+          }
         }
       } catch (error) {
         console.error('Login error:', error);
@@ -88,7 +97,7 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/verify-otp' ]
+    const notLogin = ['/login', '/sign-up', '/forget-password', '/reset-password', '/verify-otp']
     if (notLogin.includes(location.pathname) === false && !token && code1) {
       handleCallback()
       return
@@ -100,7 +109,7 @@ const App: React.FC = () => {
       navigate('/')
     }
     setCheckLogin(true)
-    
+
   }, [navigate, location.pathname, token, code1])
 
 
