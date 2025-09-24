@@ -30,7 +30,7 @@ const NavbarHeader: React.FC = () => {
         if (userData) {
             const user = JSON.parse(userData);
 
-            setAvatar(user.avatar)
+            setAvatar(user.avatar_url)
         }
     }, [])
     const toggleActions = () => {
@@ -182,9 +182,9 @@ const NavbarHeader: React.FC = () => {
                             onClick={toggleActions}
                         >{username}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
-                            {/* <img src={avatar} alt="" className="avatar__img" />  */}
+                            <img src={avatar} alt="" className="avatar__img" /> 
                             {/* <div className="avatar__badge">{avatarLetter}</div> */}
-                            <img src='/images/avatar.jpg' alt="" className="avatar__img" />
+                            {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                         </div>
                         <div className="navbar-link navbar-link__notifications nav-item notifications__toggle" onClick={toggleMessages}>
                             <div
@@ -301,9 +301,9 @@ const NavbarHeader: React.FC = () => {
                             <div className="quick-actions__header">
                                 <div className="quick-actions__header-icon">
                                     <div className="avatar  avatar--xl">
-                                        {/* {avatar && <img src={avatar} loading="lazy" alt="" className="avatar__img d-none" />} */}
+                                        <img src={avatar} alt="" className="avatar__img" />
                                         {/* {!avatar && <div className="avatar__badge">{avatarLetter}</div>} */}
-                                        <img src='/images/avatar.jpg' alt="" className="avatar__img" />
+                                        {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                                     </div>
                                 </div>
                                 <div className="quick-actions__header-body">
