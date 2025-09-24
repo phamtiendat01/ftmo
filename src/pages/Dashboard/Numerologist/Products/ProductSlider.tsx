@@ -10,23 +10,26 @@ function ProductSlider(props: any) {
 
 	const { products } = props
 	const { t } = useTranslation();
-	const [desData, setDesData] = useState('')
+	const [desData, setDesData] = useState<any>('')
 
-	useEffect(() => {
-		const getIntro = JSON.parse(products[0].introduction)
+	// useEffect(() => {
+	// 	const getIntro = JSON.parse(products[0].introduction)
 
-		const data = localStorage.getItem('user') as any
+	// 	const data = localStorage.getItem('user') as any
 
-		if (data) {
-			const infor = JSON.parse(data).language
+	// 	if (data) {
+	// 		const infor = JSON.parse(data).language
 
-			if (infor === 'en') {
-				const handledData = JSON.parse(getIntro[0].description.en)
+	// 		if (infor === 'en') {
+	// 			console.log(getIntro[0])
+	// 			if (getIntro[0].description.en) {
+	// 				const handledData = JSON.parse(getIntro[0].description.en)
 
-				setDesData(handledData)
-			}
-		}
-	}, [products])
+	// 				setDesData(handledData)
+	// 			}
+	// 		}
+	// 	}
+	// }, [products])
 
 	const sliderRef = useRef<SliderType | null>(null);
 
@@ -60,7 +63,8 @@ function ProductSlider(props: any) {
 							<div className="content">
 								<p className="title">{item.title}</p>
 								{/* <div className="context" dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction)[0].description}} style={{ height: 'max-content' }}></div> */}
-								{desData && desData.map((item: any) => <div className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.content }} />)}
+								{/* {desData && desData?.map((item: any) => <div className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.content }} />)} */}
+								<div className="context" style={{ height: 'max-content', fontSize: '14px' }}>{item.subtitle}</div>
 								{/* <a className='btn-link1' href={item.href}>{item.subtitle}</a> */}
 								{JSON.parse(item.description)[0] ?
 									<Link className='btn-link1' to={`/numerologist-products/${item.id}`}>{t('viewFreeReading')}</Link>
