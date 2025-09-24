@@ -593,7 +593,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 >
                                     <span
                                         data-state={visible ? 'checked' : 'unchecked'}
-                                        className="flex translate-x-[-7px] translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[20px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
+                                        className="flex translate-x-[-7px] !rounded-full translate-y-[-2px] items-center justify-center rounded-full border-2 border-solid border-symbol-button-danger-base bg-background-secondary transition-[transform,border-color,background-color] duration-200 group-hover:border-symbol-button-danger-hover data-[state=checked]:border-symbol-button-primary-base data-[state=checked]:bg-symbol-button-primary-base group-hover:data-[state=checked]:border-symbol-button-primary-hover group-hover:data-[state=checked]:bg-symbol-button-primary-hover size-[20px] shadow-[0px_2px_3px_rgba(0,0,0,0.16)] data-[state=checked]:translate-x-[17px]"
                                         data-sentry-element="Switch.Thumb"
                                         data-sentry-source-file="Toggle.tsx"
                                     >
@@ -761,9 +761,9 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
 
                                     {/* Right group: Import Data */}
                                     <div className="flex md:justify-end">
-                                        <button className="flex items-center justify-center !px-2 !py-0.5 border rounded text-sm border-blue-500 text-blue-500 cursor-pointer hover:bg-blue-50 transition-colors" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                        <button className="flex items-center justify-center !px-2 !py-0.5 border rounded text-sm border-blue-200 text-white cursor-pointer hover:!bg-blue-600 transition-colors" onClick={() => setOpenModal(true)} data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                             <div className="mr-2">
-                                                <img src="/images/xlsx.svg" alt="icon import" className="w-3 h-3" />
+                                                <img src="/images/xlsx2.svg" alt="icon import" className="w-3 h-3" />
                                             </div>
                                             <span className="xl:!text-[11px] text-body-medium">{t('ImportData')}</span>
                                         </button>
