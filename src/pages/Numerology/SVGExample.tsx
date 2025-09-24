@@ -244,7 +244,7 @@ export default function SvgExample(props: SvgExampleProp) {
             </div>
             <div className="info-wave-bottom">
               {dataList.numerology_indices.age_milestones.ages.map((item: number) => (
-                <p onClick={() => detailPage('age_milestones', item)} style={{ cursor: 'pointer' }} className="cts-text-hover-link" key={item}>{item}</p>
+                <p key={item}>{item}</p>
               ))}
             </div>
           </div>
@@ -455,7 +455,7 @@ export default function SvgExample(props: SvgExampleProp) {
             </Tooltip>
           </div>
         </div>
-        <div className="show-text" style={{ zIndex: 100 }}>
+        {/* <div className="show-text" style={{ zIndex: 100 }}>
           <div className="part-1">
             {strengthArrows && <p onClick={() => detailPage('strength_arrows', dataList.numerology_indices.strength_arrows[0].number)} style={{ cursor: 'pointer' }}>TA</p>}
             {checkWeakness && <p onClick={() => detailPage('weakness_arrows', dataList.numerology_indices.weakness_arrows.number)} style={{ cursor: 'pointer' }}>MA</p>}
@@ -466,7 +466,7 @@ export default function SvgExample(props: SvgExampleProp) {
             {attitude && <p onClick={() => detailPage('attitude', dataList.numerology_indices.attitude.number)} style={{ cursor: 'pointer' }}>TAI</p>}
             {subconsciousSelf && <p onClick={() => detailPage('subconscious_self', dataList.numerology_indices.subconscious_self.number)} style={{ cursor: 'pointer' }}>MRI</p>}
           </div>
-        </div>
+        </div> */}
         <div className="last-part">
           <div className="first-col">
             <p />
