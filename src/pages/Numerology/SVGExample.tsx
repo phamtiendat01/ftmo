@@ -1,4 +1,5 @@
 import { Tooltip } from "antd";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 interface SvgExampleProp {
@@ -10,15 +11,26 @@ export default function SvgExample(props: SvgExampleProp) {
   const navigate = useNavigate()
 
   const { dataList } = props
+  
+  const [checkWeakness, setCheckWeakness] = useState<boolean>(false)
+  const [isGeneration, setIsGeneration] = useState<boolean>(false)
+  const [strengthArrows, setStrengthArrows] = useState<boolean>(false)
+  const [karmicDebt, setKarmicDebt] = useState<boolean>(false)
+  const [attitude, setAttitude] = useState<boolean>(false)
+  const [subconsciousSelf, setSubconsciousSelf] = useState<boolean>(false)
 
-  // const handleKey = (data: any) => {
-  //   const checkWeakness = !!data.weakness_arrows
-  //   const isGeneration = !!data.generation
-  //   const strengthArrows = !!data.strength_arrows
-  //   const karmicDebt = !!data.karmic_debt
-  //   const attitude = !!data.attitude
-  //   const subconsciousSelf = !!data.subconscious_self
-  // }
+  const handleKey = (data: any) => {
+    setCheckWeakness(!!data.numerology_indices.weakness_arrows)
+    setIsGeneration(!!data.numerology_indices.generation)
+    setStrengthArrows(!!data.numerology_indices.strength_arrows)
+    setKarmicDebt(!!data.numerology_indices.karmic_debt)
+    setAttitude(!!data.numerology_indices.attitude)
+    setSubconsciousSelf(!!data.numerology_indices.subconscious_self)
+  }
+
+  useEffect(() => {
+    handleKey(dataList)
+  }, dataList)
 
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
@@ -441,6 +453,18 @@ export default function SvgExample(props: SvgExampleProp) {
             <Tooltip title="The stability of unconscious reactions under market reversals or high pressure (the ability not to break discipline in a sudden reflex).">
               <span className="first-title">SSI</span>
             </Tooltip>
+          </div>
+        </div>
+        <div className="show-text" style={{ zIndex: 100 }}>
+          <div className="part-1">
+            {strengthArrows && <p onClick={() => detailPage('strength_arrows', dataList.numerology_indices.strength_arrows[0].number)} style={{ cursor: 'pointer' }}>TA</p>}
+            {checkWeakness && <p onClick={() => detailPage('weakness_arrows', dataList.numerology_indices.weakness_arrows.number)} style={{ cursor: 'pointer' }}>MA</p>}
+          </div>
+          <div className="part-2">
+            {isGeneration && <p onClick={() => detailPage('generation', dataList.numerology_indices.generation.number)} style={{ cursor: 'pointer' }}>CII</p>}
+            {karmicDebt && <p onClick={() => detailPage('karmic_debt', dataList.numerology_indices.karmic_debt.number)} style={{ cursor: 'pointer' }}>BLI</p>}
+            {attitude && <p onClick={() => detailPage('attitude', dataList.numerology_indices.attitude.number)} style={{ cursor: 'pointer' }}>TAI</p>}
+            {subconsciousSelf && <p onClick={() => detailPage('subconscious_self', dataList.numerology_indices.subconscious_self.number)} style={{ cursor: 'pointer' }}>MRI</p>}
           </div>
         </div>
         <div className="last-part">
