@@ -1,7 +1,7 @@
 
 import type SliderType from "react-slick";
 import SliderOrig from "react-slick";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 const Slider = SliderOrig as unknown as React.ComponentType<any>;
@@ -9,7 +9,24 @@ const Slider = SliderOrig as unknown as React.ComponentType<any>;
 function ProductSlider(props: any) {
 
 	const { products } = props
-	const {t} = useTranslation();
+	const { t } = useTranslation();
+	const [desData, setDesData] = useState('')
+
+	useEffect(() => {
+		const getIntro = JSON.parse(products[0].introduction)
+
+		const data = localStorage.getItem('user') as any
+
+		if (data) {
+			const infor = JSON.parse(data).language
+
+			if (infor === 'en') {
+				const handledData = JSON.parse(getIntro[0].description.en)
+
+				setDesData(handledData)
+			}
+		}
+	}, [products])
 
 	const sliderRef = useRef<SliderType | null>(null);
 
@@ -43,7 +60,7 @@ function ProductSlider(props: any) {
 							<div className="content">
 								<p className="title">{item.title}</p>
 								{/* <div className="context" dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction)[0].description}} style={{ height: 'max-content' }}></div> */}
-								<div className="context" style={{ height: 'max-content' }}>{item.subtitle}</div>
+								{desData && desData.map((item: any) => <div className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.content }} />)}
 								{/* <a className='btn-link1' href={item.href}>{item.subtitle}</a> */}
 								{JSON.parse(item.description)[0] ?
 									<Link className='btn-link1' to={`/numerologist-products/${item.id}`}>{t('viewFreeReading')}</Link>
