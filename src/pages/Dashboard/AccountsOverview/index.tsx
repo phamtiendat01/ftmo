@@ -454,7 +454,7 @@ const Dashboard: React.FC = () => {
                     className="h-[38px] px-4 flex items-center justify-center bg-background-secondary rounded-[4px] border border-border-secondary cursor-pointer hover:bg-background-hover transition-colors duration-200 ease-in-out"
                     onClick={() => setNewAccountModal(!newAccountModal)}
                   >
-                    <p className="flex items-center gap-2 text-blue-500 md:!text-sm !text-[9px] m-0 font-medium">
+                    <p className="flex items-center gap-2 color-text-new-config md:!text-sm !text-[9px] m-0 font-medium">
                       + {t('Addnewaccount')}
                     </p>
                   </div>

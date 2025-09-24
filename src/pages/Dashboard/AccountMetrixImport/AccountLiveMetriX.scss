@@ -15129,8 +15129,24 @@ h2.react-datepicker__current-month {
   }
 }
 
+.color-text-new-config {
+    --tw-text-opacity: 1;
+    color: #212529;
+}
+
 .theme-dark {
     ._tw .bg-background-secondary {
-    background-color: #01253C !important
+    background-color: #011C2E !important;
+    border: 1px solid rgba(3, 255, 222, 0.4);
+    border-radius: 4px;;
+    box-shadow: 0 0 4px 0.5px rgba(3, 255, 222, 0.2);
+    
+    .bg-separators-primary {
+        background-color: rgba(3, 255, 222, 0.4) !important;
+    }
+    .color-text-new-config {
+    --tw-text-opacity: 1;
+    color: #ffffff;
+}
 }
 }
