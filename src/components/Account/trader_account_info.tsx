@@ -765,7 +765,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             <div className="mr-2">
                                                 <img src="/images/xlsx2.svg" alt="icon import" className="w-3 h-3" />
                                             </div>
-                                            <span className="xl:!text-[11px] text-body-medium">{t('ImportData')}</span>
+                                            <span className="xl:!text-[11px] text-body-medium text-import-button">{t('ImportData')}</span>
                                         </button>
                                     </div>
                                 </div>

@@ -441,6 +441,10 @@
   border: #E9B460;
 }
 
+.text-import-button {
+  color: #000 !important;
+}
+
 .theme-dark{
   .cts-p-theme-dark{
     border: 1px solid #E9B460;
@@ -448,6 +452,9 @@
     svg{
       color: #E9B460;
     }
+  }
+  .text-import-button {
+    color: #fff !important;
   }
 }
 
