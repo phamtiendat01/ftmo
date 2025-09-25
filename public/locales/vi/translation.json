@@ -590,7 +590,14 @@
     "FAIL": "KHÔNG ĐẠT",
     "NOTEXECUTED": "CHƯA THỰC HIỆN",
     "Nodatafor" : "Không có dữ liệu cho",
-    "downloadBotMTDesc": "Thêm đường dẫn này vào ứng dụng MetaTrader của bạn để  LUMIR có thể  đọc dữ liệu giao dịch của bạn.",
+    "downloadBotMTDesc": "Thêm đường dẫn này vào công cụ MetaTrader của bạn để  LUMIR có thể  đọc dữ liệu giao dịch của bạn.",
+    "downloadBotTutorial": "Hướng dẫn cài đặt BOT",
     "copyToClipboard": "Sao chép vào clipboard",
-    "linkcopySuccess": "Liên kết đã được sao chép vào clipboard"
+    "linkcopySuccess": "Liên kết đã được sao chép vào clipboard",
+    "noeventTitle": "Không có sự kiện",
+    "noeventSubTitle": "Hiện không có sự kiện nào ",
+    "noeventDesc": "Chưa có sự kiện đang diễn ra vào lúc này. Hãy kiểm tra lại sau hoặc xem thông báo về các sự kiện sắp tới",
+    "noeventLink": "tại đây ",
+    "noeventBtn": "Làm mới trang",
+    "noeventnote": "Theo dõi chúng tôi trên mạng xã hội để cập nhật thông tin mới nhất về các sự kiện kinh tế quan trọng."
 }

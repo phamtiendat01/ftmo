@@ -22,7 +22,6 @@ import AccountManager from 'pages/Dashboard/Manager'
 import AccountInfoPage from 'pages/Profiles/accountInfoPage'
 import AccountSecurityoPage from 'pages/Profiles/accountSecurity'
 import EquitySimulator from 'pages/Dashboard/EquitySimulator'
-import TestHelmet from 'pages/TestHelmet';
 import { AccountProvider } from 'components/Provider/account';
 import Numerology from 'pages/Numerology';
 import DetailStar from 'pages/Numerology/DetailStar';
@@ -142,7 +141,6 @@ const App: React.FC = () => {
             <Route path='/profile/teams' element={<AccountTeams />} />
             <Route path='/profile/teams/:team' element={<TeamDetails />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
-            <Route path="/test" element={<TestHelmet />} />
             <Route path="/TBI" element={<Numerology />} />
             <Route path="/detail-numerology/:slug/:id" element={<DetailStar />} />
             <Route path="/numerologist" element={<Numerologist />} />

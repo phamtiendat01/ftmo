@@ -5,7 +5,7 @@ type NotificationData = {
     title: string;
     subtitle: string;
     message: string;
-    isRead: boolean;
+    is_read: boolean;
     createdAt: string;
 }
 
@@ -194,7 +194,7 @@ async function getNotificationByID(notificationID: number) {
                 title: data.data.title,
                 subtitle: data.data.subtitle,
                 message: data.data.description,
-                isRead: data.data.is_read,
+                is_read: data.data.is_read,
                 createdAt: data.data.created_at,
             };
             return notification;
