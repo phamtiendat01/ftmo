@@ -589,5 +589,8 @@
     "PASS": "ĐẠT",
     "FAIL": "KHÔNG ĐẠT",
     "NOTEXECUTED": "CHƯA THỰC HIỆN",
-    "Nodatafor" : "Không có dữ liệu cho"
+    "Nodatafor" : "Không có dữ liệu cho",
+    "downloadBotMTDesc": "Thêm đường dẫn này vào ứng dụng MetaTrader của bạn để  LUMIR có thể  đọc dữ liệu giao dịch của bạn.",
+    "copyToClipboard": "Sao chép vào clipboard",
+    "linkcopySuccess": "Liên kết đã được sao chép vào clipboard"
 }
