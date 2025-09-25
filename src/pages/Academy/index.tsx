@@ -1,39 +1,181 @@
-import React from 'react';
-import Layout from 'Layout'
+import React from "react";
+import Layout from "Layout";
+import { API_URL } from "env";
+import { useTranslation } from "react-i18next";
 
 const Academy: React.FC = () => {
-
-  const [title, setTitle] = React.useState<string>('This is Test Content for Academy Page ');
+  const { i18n , t } = useTranslation();
+  const currentLanguage = i18n.language;
+  const [haveContent, setHaveContent] = React.useState<boolean>(false);
+  const [title, setTitle] = React.useState<string>(
+    "This is Test Content for Academy Page "
+  );
+  const [subtitle, setSubtitle] = React.useState<string>("");
   const [content, setContent] = React.useState<any>(null);
-
+  //challenge
   async function fetchData() {
     try {
-      const simulateContent = "[{\"id\":\"1\",\"title\":\"\\ud83d\\udd25 Turn your \\u201cTrading DNA\\u201d into clear numbers with the PPA Quantitative Tracker\",\"content\":\"<p>No more guesswork. This is the world&rsquo;s first <strong data-start=\\\"344\\\" data-end=\\\"378\\\">Behavioral Financial Statement<\\/strong> &ndash; shifting you from &ldquo;I think&rdquo; to &ldquo;I know exactly&rdquo; where you stand on your trader journey.<\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"2\",\"title\":\"The Problem Traders Face\",\"content\":\"<ul>\\n<li data-start=\\\"566\\\" data-end=\\\"620\\\">\\n<p data-start=\\\"568\\\" data-end=\\\"620\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">You know discipline matters, but can&rsquo;t measure it?<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"621\\\" data-end=\\\"697\\\">\\n<p data-start=\\\"623\\\" data-end=\\\"697\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">You&rsquo;ve heard about &ldquo;controlling emotions&rdquo; but don&rsquo;t know where to start?<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"698\\\" data-end=\\\"764\\\">\\n<p data-start=\\\"700\\\" data-end=\\\"764\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">You&rsquo;ve tried to improve but lack a way to track your progress?<\\/span><\\/p>\\n<\\/li>\\n<\\/ul>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":true},{\"id\":\"3\",\"title\":\"\\ud83d\\udc49 If these sound familiar, the PPA Tracker is the solution.\",\"content\":\"<p data-start=\\\"879\\\" data-end=\\\"1018\\\">PPA (Path&ndash;Potential Alignment) is a <strong data-start=\\\"915\\\" data-end=\\\"966\\\">core index of the Trader Behavioral Index (TBI)<\\/strong> &ndash; accounting for <strong data-start=\\\"984\\\" data-end=\\\"1015\\\">50&ndash;60% of long-term success<\\/strong>.<\\/p>\\n<p data-start=\\\"1020\\\" data-end=\\\"1121\\\">\\ud83d\\udccc The <strong data-start=\\\"1027\\\" data-end=\\\"1055\\\">PPA Quantitative Tracker<\\/strong> turns this behavioral index into a <strong data-start=\\\"1091\\\" data-end=\\\"1118\\\">transparent 0&ndash;100 scale<\\/strong>:<\\/p>\\n<ul data-start=\\\"1122\\\" data-end=\\\"1449\\\">\\n<li data-start=\\\"1122\\\" data-end=\\\"1210\\\">\\n<p data-start=\\\"1124\\\" data-end=\\\"1210\\\">Identify your Archetype &amp; natural trading path (Pioneer, Builder, Knowledge Seeker&hellip;)<\\/p>\\n<\\/li>\\n<li data-start=\\\"1211\\\" data-end=\\\"1388\\\">\\n<p data-start=\\\"1213\\\" data-end=\\\"1388\\\">Display <strong data-start=\\\"1221\\\" data-end=\\\"1250\\\">5 quantitative indicators<\\/strong>: Decision Speed, Independence Ratio, Discipline Score, Innovation Adoption, Confidence Consistency<\\/p>\\n<p class=\\\"not-prose mt-0! mb-0! flex-auto truncate\\\">PPA Quantitative Tracker Report&hellip;<\\/p>\\n<\\/li>\\n<li data-start=\\\"1389\\\" data-end=\\\"1449\\\">\\n<p data-start=\\\"1391\\\" data-end=\\\"1449\\\">Outline <strong data-start=\\\"1399\\\" data-end=\\\"1420\\\">5 maturity levels<\\/strong> &ndash; from Beginner to Legacy.<\\/p>\\n<\\/li>\\n<\\/ul>\\n<p data-start=\\\"1451\\\" data-end=\\\"1551\\\">\\ud83d\\udc49 The only tool that transforms abstract behavior into <strong data-start=\\\"1507\\\" data-end=\\\"1548\\\">clear KPIs &ndash; trackable and improvable<\\/strong>.<\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"4\",\"title\":\"Key Benefits\",\"content\":\"<p><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\u2705 Measure trading behavior on a 0&ndash;100 scale<\\/span><br data-start=\\\"1622\\\" data-end=\\\"1625\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\u2705 Identify core strengths and &ldquo;behavioral traps&rdquo;<\\/span><br data-start=\\\"1673\\\" data-end=\\\"1676\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\u2705 KPI action plan for the next 7&ndash;30 days<\\/span><br data-start=\\\"1716\\\" data-end=\\\"1719\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\u2705 10 personalized keywords &amp; 10 actionable recommendations<\\/span><br data-start=\\\"1777\\\" data-end=\\\"1780\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\u2705 Define your long-term trading style aligned with your DNA<\\/span><\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"5\",\"title\":\"Growth Roadmap with PPA Tracker\",\"content\":\"<ol>\\n<li data-start=\\\"1888\\\" data-end=\\\"1959\\\">\\n<p data-start=\\\"1891\\\" data-end=\\\"1959\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"1891\\\" data-end=\\\"1901\\\">Start:<\\/strong> Discover your Archetype &amp; identify strengths\\/weaknesses<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"1960\\\" data-end=\\\"2046\\\">\\n<p data-start=\\\"1963\\\" data-end=\\\"2046\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"1963\\\" data-end=\\\"1978\\\">Foundation:<\\/strong> Build checklists, journaling, and personalized capital management<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"2047\\\" data-end=\\\"2115\\\">\\n<p data-start=\\\"2050\\\" data-end=\\\"2115\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"2050\\\" data-end=\\\"2067\\\">Acceleration:<\\/strong> Track weekly behavioral KPIs with the Tracker<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"2116\\\" data-end=\\\"2198\\\">\\n<p data-start=\\\"2119\\\" data-end=\\\"2198\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"2119\\\" data-end=\\\"2134\\\">Leadership:<\\/strong> Develop leadership qualities &amp; inspire your trading community<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"2199\\\" data-end=\\\"2268\\\">\\n<p data-start=\\\"2202\\\" data-end=\\\"2268\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"2202\\\" data-end=\\\"2213\\\">Legacy:<\\/strong> Establish your own trading philosophy &amp; unique style<\\/span><\\/p>\\n<\\/li>\\n<\\/ol>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"6\",\"title\":null,\"content\":\"<p><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">&ldquo;PPA showed me that impatience was my biggest enemy. After 13 weeks of applying KPI Tracker, I&rsquo;ve maintained stronger discipline and achieved more consistent profits.&rdquo; &ndash; Huy Thanh, Part-time Trader<\\/span><\\/p>\\n<p class=\\\"not-prose mt-0! mb-0! flex-auto truncate\\\">&nbsp;<\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"7\",\"title\":null,\"content\":\"<p><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83d\\udcc8 Traders who use the PPA Tracker typically improve their <strong data-start=\\\"2623\\\" data-end=\\\"2663\\\">discipline compliance rate by 30&ndash;50%<\\/strong> within 3 months.<\\/span><br data-start=\\\"2680\\\" data-end=\\\"2683\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83d\\udccc <em data-start=\\\"2686\\\" data-end=\\\"2739\\\">Note: This is a simulation, not a profit guarantee.<\\/em><\\/span><\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":true},{\"id\":\"8\",\"title\":null,\"content\":\"<p data-start=\\\"2773\\\" data-end=\\\"2896\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83c\\udf81 Get the <strong data-start=\\\"2784\\\" data-end=\\\"2813\\\">basic PPA Report for free<\\/strong> for the first 1,000 traders.<\\/span><br data-start=\\\"2842\\\" data-end=\\\"2845\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83d\\ude80 Upgrade to the <strong data-start=\\\"2863\\\" data-end=\\\"2883\\\">PPA Premium Pack<\\/strong> to unlock:<\\/span><\\/p>\\n<ul data-start=\\\"2897\\\" data-end=\\\"2969\\\">\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"2897\\\" data-end=\\\"2930\\\">\\n<p data-start=\\\"2899\\\" data-end=\\\"2930\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">Full PPA Quantitative Tracker<\\/span><\\/p>\\n<\\/li>\\n<li style=\\\"font-family: helvetica, arial, sans-serif;\\\" data-start=\\\"2931\\\" data-end=\\\"2969\\\">\\n<p data-start=\\\"2933\\\" data-end=\\\"2969\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">Elite Roadmap for your 13W journey<\\/span><\\/p>\\n<\\/li>\\n<\\/ul>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"9\",\"title\":\"FAQs\",\"content\":\"<ul>\\n<li data-start=\\\"2989\\\" data-end=\\\"3184\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"2989\\\" data-end=\\\"3016\\\">Is PPA similar to MBTI?<\\/strong><\\/span><br data-start=\\\"3016\\\" data-end=\\\"3019\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">&rarr; No. This is a behavioral measurement system built specifically for traders, calibrated from data of <strong data-start=\\\"3121\\\" data-end=\\\"3144\\\">1,200+ real traders<\\/strong><\\/span>\\n<ul>\\n<li class=\\\"not-prose mt-0! mb-0! flex-auto truncate\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">PPA Quantitative Tracker Report<\\/span><\\/li>\\n<\\/ul>\\n<\\/li>\\n<li data-start=\\\"3186\\\" data-end=\\\"3289\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\"><strong data-start=\\\"3186\\\" data-end=\\\"3228\\\">Does it apply to both crypto &amp; stocks?<\\/strong><\\/span><br data-start=\\\"3228\\\" data-end=\\\"3231\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">&rarr; Yes. PPA is designed for <strong data-start=\\\"3258\\\" data-end=\\\"3286\\\">all markets &amp; timeframes<\\/strong>.<\\/span><\\/li>\\n<\\/ul>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"10\",\"title\":\"Bonus\",\"content\":\"<p><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83c\\udf81 When you register, you&rsquo;ll immediately receive the <strong data-start=\\\"3364\\\" data-end=\\\"3390\\\">System Journal Tracker<\\/strong> &ndash; a powerful tool to build checklists &amp; strengthen trading discipline.<\\/span><\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"11\",\"title\":\"Registration\",\"content\":\"<p>\\ud83d\\udc49 Fill out the form below to receive your personal PPA Tracker Report:<br data-start=\\\"3563\\\" data-end=\\\"3566\\\">[Form: Full Name + Email]<\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"12\",\"title\":\"Contact\",\"content\":\"<p><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83c\\udf10 Website: <a class=\\\"decorated-link\\\" href=\\\"http:\\/\\/www.LUMIR.finance\\\" target=\\\"_new\\\" rel=\\\"noopener\\\" data-start=\\\"3669\\\" data-end=\\\"3714\\\">www.LUMIR.finance<\\/a><\\/span><br data-start=\\\"3714\\\" data-end=\\\"3717\\\"><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">\\ud83d\\udce9 Email: <a class=\\\"decorated-link cursor-pointer\\\" rel=\\\"noopener\\\" data-start=\\\"3727\\\" data-end=\\\"3748\\\">support@lumir.finance<\\/a><\\/span><\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":false},{\"id\":\"13\",\"title\":null,\"content\":\"<p><span style=\\\"font-family: helvetica, arial, sans-serif;\\\">You don&rsquo;t need luck to compete. You need a <strong data-start=\\\"3849\\\" data-end=\\\"3894\\\">transparent behavioral measurement system<\\/strong> to master yourself and leave behind a <strong data-start=\\\"3933\\\" data-end=\\\"3963\\\">sustainable trading legacy<\\/strong>.<\\/span><\\/p>\",\"image\":\"https:\\/\\/ftmo-real-api.buso.asia\\/reset\",\"position\":\"NoImage\",\"hasButton\":true}]"
-      // Simulate fetching data from an API
-      // In a real scenario, replace this with an actual API call using fetch or axios
-      // const response = await fetch('https://api.example.com/academy-content');
-      // const data = await response.json();
-      setContent(simulateContent);
+      setHaveContent(false);
+      const response = await fetch(
+        `${API_URL}/api/v1/be/events?type=challenge`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+      if (response.status === 200) {
+        const data = await response.json();
+        const items = data.data.items[0];
+        const titleData = items.title;
+        const subtitleData = items.subtitle;
+        const dataContent = JSON.parse(items.description || "[]");
+        if (currentLanguage === "en") {
+          setTitle(titleData.en || "No Title");
+          setSubtitle(subtitleData.en || "No Subtitle");
+          setContent(dataContent.en);
+        } else {
+          setTitle(titleData.vi || "No Title");
+          setSubtitle(subtitleData.vi || "No Subtitle");
+          setContent(dataContent.vi);
+        }
+        setHaveContent(true);
+      }
     } catch (error) {
-      console.error('Error fetching data:', error);
+      console.error("Error fetching data:", error);
     }
   }
 
   React.useEffect(() => {
     fetchData();
-  }, []);
+    console.log("Current language:", currentLanguage);
+  }, [currentLanguage]);
 
   return (
     <Layout>
-      <div className="flex flex-col gap-4 p-4 justify-center items-center bg-white min-h-[80vh] rounded-[6px]">
-        <h1>{title}</h1>
-        {content ? (
-          <div dangerouslySetInnerHTML={{ __html: JSON.parse(content).map((item: any) => item.content).join('') }} />
+      
+        {haveContent ? (
+          <div className="flex flex-col gap-4 p-4  items-center bg-white min-h-[90vh] rounded-[6px]">
+            {content ? (
+              <div dangerouslySetInnerHTML={{ __html: content }} />
+            ) : (
+              <p>Loading content...</p>
+            )}
+          </div>
         ) : (
-          <p>Loading content...</p>
+          <>
+            <div className=" text-gray-800 dark:text-gray-100 antialiased">
+              <main className="container w-full mx-auto">
+                <section className="mx-auto bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-lg p-10 flex flex-col items-center gap-8">
+                  {/* Illustration */}
+                  <div className="flex-shrink-0 w-full flex items-center justify-center">
+                    <svg
+                      className="w-64 h-64"
+                      viewBox="0 0 200 200"
+                      xmlns="http://www.w3.org/2000/svg"
+                      role="img"
+                      aria-labelledby="emptyTitle"
+                    >
+                      <title id="emptyTitle">
+                        {t('noeventTitle')}
+                      </title>
+                      <defs>
+                        <linearGradient id="g1" x1="0" x2="1">
+                          <stop offset="0%" stopColor="#60a5fa" />
+                          <stop offset="100%" stopColor="#a78bfa" />
+                        </linearGradient>
+                      </defs>
+                      <rect
+                        x="10"
+                        y="30"
+                        width="180"
+                        height="120"
+                        rx="12"
+                        fill="url(#g1)"
+                        opacity="0.15"
+                      />
+                      <g transform="translate(40,46)">
+                        <rect
+                          x="0"
+                          y="0"
+                          width="120"
+                          height="80"
+                          rx="8"
+                          fill="#fff"
+                          opacity="0.9"
+                          stroke="#e6e6e6"
+                        />
+                        <circle cx="20" cy="22" r="6" fill="#f87171" />
+                        <rect
+                          x="34"
+                          y="16"
+                          width="60"
+                          height="6"
+                          rx="3"
+                          fill="#94a3b8"
+                        />
+                        <rect
+                          x="6"
+                          y="46"
+                          width="108"
+                          height="6"
+                          rx="3"
+                          fill="#c7d2fe"
+                        />
+                        <rect
+                          x="6"
+                          y="60"
+                          width="108"
+                          height="6"
+                          rx="3"
+                          fill="#c7d2fe"
+                        />
+                      </g>
+                      <path
+                        d="M40 160c12-18 30-28 60-28s48 10 60 28"
+                        fill="none"
+                        stroke="#a78bfa"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        opacity="0.6"
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Text content */}
+                  <div className="w-full md:w-3/4 text-center md:text-left">
+                    <h1 className="text-3xl font-semibold mb-3">
+                      {t('noeventSubTitle')}
+                    </h1>
+                    <p className="text-gray-600 dark:text-gray-300 mb-6">
+                      {t('noeventDesc')} <a href="https://beqholdings.com/news/" className="text-blue-600 underline">{t('noeventLink')}</a> 
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row items-center justify-center  gap-3">
+                      <button
+                        onClick={
+                          () => window.location.reload()
+                        }
+                        className="px-5 py-2 rounded-lg border border-gray-200 dark:border-gray-700 dark:bg-gray-700 text-sm"
+                      >
+                        {t('noeventBtn')}
+                      </button>
+                    </div>
+
+                    <div className="mt-6 text-sm text-gray-500 dark:text-gray-400">
+                      <p>
+                        {t('noeventnote')}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              </main>
+            </div>
+          </>
         )}
-      </div>
     </Layout>
-  )
-}
-export default Academy
+  );
+};
+export default Academy;

@@ -57,8 +57,8 @@ const NotificationBox: React.FC<NotificationBoxProps> = ({ id, title, message, i
 
     return (
         <div
-            onClick={() => {
-                markAsRead(Number(id));
+            onClick={async () => {
+                await markAsRead(Number(id));
                 window.open(`/notifications/${id}`, '_self');
 
             }}

@@ -932,8 +932,8 @@ const AccountLiveMetriX: React.FC = () => {
             {/* Utilities Buttons - Enhanced for better UX */}
             <div className="mt-6 mb-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
-                <a
-                  href={`${window.location.origin}/behavioral-performance/${id}`}
+                <Link
+                  to={`/behavioral-performance/${id}`}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-blue-300 no-underline min-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-12 h-12 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors duration-200 flex-shrink-0">
@@ -956,10 +956,10 @@ const AccountLiveMetriX: React.FC = () => {
                   <span className="ml-4 text-sm md:text-base font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
                     {t('BehavioralPerformance')}
                   </span>
-                </a>
+                </Link>
 
                 <a
-                  href={`${window.location.origin}/account-metrix/${id}`}
+                  href={"/" + tradePlatform + "/account-metrix/" + id}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-green-300 no-underline min-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-12 h-12 bg-green-50 rounded-lg group-hover:bg-green-100 transition-colors duration-200 flex-shrink-0">
@@ -982,7 +982,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </a>
 
                 <a
-                  href={`${window.location.origin}/account-live-metrix/${id}`}
+                  href={"/" + tradePlatform + "/account-live-metrix/" + id}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-purple-300 no-underline min-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-12 h-12 bg-purple-50 rounded-lg group-hover:bg-purple-100 transition-colors duration-200 flex-shrink-0">
