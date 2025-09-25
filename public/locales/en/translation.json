@@ -591,5 +591,8 @@
     "PASS": "PASS",
     "FAIL": "FAIL",
     "NOTEXECUTED": "NOT EXECUTED",
-    "Nodatafor" : "No data for"
+    "Nodatafor" : "No data for",
+    "downloadBotMTDesc": "Add this link to your app to allow LUMIR to read your trading data.",
+    "copyToClipboard": "Copy to Clipboard",
+    "linkcopySuccess": "Link copied to clipboard!"
 }
