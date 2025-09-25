@@ -238,7 +238,7 @@ const NavbarHeader: React.FC = () => {
                                                             key={notification.id}
                                                             title={notification.title}
                                                             message={notification.message}
-                                                            isRead={notification.isRead}
+                                                            isRead={notification.is_read}
                                                             createdAt={notification.createdAt}
                                                         />
                                                     ))}
