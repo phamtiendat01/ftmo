@@ -58,7 +58,6 @@ const Academy: React.FC = () => {
       
         {haveContent ? (
           <div className="flex flex-col gap-4 p-4  items-center bg-white min-h-[90vh] rounded-[6px]">
-            <h1>{title}</h1>
             {content ? (
               <div dangerouslySetInnerHTML={{ __html: content }} />
             ) : (
@@ -73,7 +72,7 @@ const Academy: React.FC = () => {
                   {/* Illustration */}
                   <div className="flex-shrink-0 w-full flex items-center justify-center">
                     <svg
-                      className="w-64 h-64 animate-bounce"
+                      className="w-64 h-64"
                       viewBox="0 0 200 200"
                       xmlns="http://www.w3.org/2000/svg"
                       role="img"
@@ -151,7 +150,7 @@ const Academy: React.FC = () => {
                       {t('noeventSubTitle')}
                     </h1>
                     <p className="text-gray-600 dark:text-gray-300 mb-6">
-                      {t('noeventDesc')} <a href="https://www.lumir.com/" className="text-blue-600 underline">{t('noeventLink')}</a> 
+                      {t('noeventDesc')} <a href="https://beqholdings.com/news/" className="text-blue-600 underline">{t('noeventLink')}</a> 
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center  gap-3">
