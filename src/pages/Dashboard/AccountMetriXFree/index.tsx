@@ -449,6 +449,7 @@ const AccountLiveMetriX: React.FC = () => {
         setWin(newWin);
         setRRR(newRRR);
         hasInitializedListData.current = true;
+        sendData()
       }
     }
   }, [listData]);
