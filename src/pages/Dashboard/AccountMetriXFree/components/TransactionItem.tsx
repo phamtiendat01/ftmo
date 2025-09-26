@@ -70,6 +70,7 @@ const TransactionItem = (props: any) => {
 
   const [isShowTrade, setShowTrade] = useState<boolean>(false)
 
+
   useEffect(() => {
     formatFullDate(data.EntryTime)
   }, [data])
@@ -126,9 +127,9 @@ const TransactionItem = (props: any) => {
           <div className="text-labels-medium text-content-primary">
             {
               props.platform === 'mt5' ? (
-                pos?.volume_units?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
+                pos?.volume_lots?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
               ) : (
-                pos?.volume_units?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
+                pos?.volume_lots?.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
               )
             }
           </div>

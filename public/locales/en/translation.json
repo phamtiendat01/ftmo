@@ -591,5 +591,15 @@
     "PASS": "PASS",
     "FAIL": "FAIL",
     "NOTEXECUTED": "NOT EXECUTED",
-    "Nodatafor" : "No data for"
+    "Nodatafor" : "No data for",
+    "downloadBotMTDesc": "Add this link to your app to allow LUMIR to read your trading data.",
+    "downloadBotTutorial": "Watch tutorial",
+    "copyToClipboard": "Copy to Clipboard",
+    "linkcopySuccess": "Link copied to clipboard!",
+    "noeventTitle": "No events",
+    "noeventSubTitle": "There are currently no events",
+    "noeventDesc": "There are no ongoing events at the moment. Please check back later or see notifications about upcoming events",
+    "noeventLink": "right here",
+    "noeventBtn": "Refresh page",
+    "noeventnote": "Follow us on social media to stay updated on the latest important economic events."
 }

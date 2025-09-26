@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import FormSignUp from './FormSignUp';
 import './SignUp.scss'
 import LoginPage from 'pages/Login';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -11,8 +11,13 @@ function SignUp() {
 	const [activeIndex, setActiveIndex] = useState(0)
 	const [regisSuccess, setRegisSuccess] = useState<number>(0)
 	const navigate = useNavigate();
-
-
+	
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		if (params.get('referral_code')) {
+			setActiveIndex(1);
+		}
+	}, []);
 	return (
 		<div className="sign-up-page relative min-h-screen overflow-hidden flex items-center justify-center px-4 py-8">
 			{activeIndex === 1 &&

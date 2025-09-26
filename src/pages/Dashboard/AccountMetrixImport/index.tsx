@@ -354,6 +354,24 @@ const AccountLiveMetriX: React.FC = () => {
   const [showChart4, setShowChart4] = useState<boolean>(false)
   const chartRef = useRef<BaselineChartHandle>(null);
 
+  const [isShowRun, setIsShowRun] = useState(false)
+  const [avgDataTable, setAvgDataTable] = useState<{
+    avg_drawdown_percent: number
+    max_consecutive_losers: number
+    max_consecutive_winners: number
+    max_drawdown_percent: number
+    max_equity: number
+    min_equity: number
+  }>()
+  const [equityCurves, setEquityCurves] = useState<EquityCurveProps[]>()
+  const [capital, setCapital] = useState(50000)
+  const [win, setWin] = useState<number>(50);
+  const [rrr, setRRR] = useState<number>(1);
+  const [iterations, setIterations] = useState(100)
+  const [lines, setLines] = useState(10)
+  const [risk, setRisk] = useState(1)
+  const hasInitializedListData = useRef(false);
+
   useEffect(() => {
     setTimeout(() => {
       setShowChart2(true)
@@ -420,6 +438,41 @@ const AccountLiveMetriX: React.FC = () => {
       }
     }
   }
+
+  const handleChange = (setter: React.Dispatch<React.SetStateAction<number>>, value: number, min: number, max: number, step = 1) => {
+    setter((prev) => {
+      let next = prev + value * step
+      if (next < min) next = min
+      if (next > max) next = max
+      return Number(next?.toFixed(8))
+    })
+  }
+
+  const sendData = async () => {
+    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`)
+    if (res) {
+      setIsShowRun(true)
+      setAvgDataTable(res.analyze_equity_curves.avg_equity)
+      setEquityCurves(res.equity_curves)
+    }
+  }
+
+  useEffect(() => {
+    // Chỉ chạy nếu listData tồn tại và chưa khởi tạo
+    if (listData && !hasInitializedListData.current) {
+      const newWin = parseFloat((listData?.win_rate * 100)?.toFixed(1));
+      const newRRR = parseFloat((listData?.mean_RRR)?.toFixed(2));
+
+      // Kiểm tra giá trị hợp lệ trước khi set
+      if (!isNaN(newWin) && !isNaN(newRRR)) {
+        setWin(newWin);
+        setRRR(newRRR);
+        hasInitializedListData.current = true;
+        sendData()
+      }
+    }
+  }, [listData]);
+
   useEffect(() => {
     getMetaImg();
   }, [shareId]);
@@ -872,15 +925,15 @@ const AccountLiveMetriX: React.FC = () => {
               </nav>
 
               {listData && <Button onClick={handleDownloadPdf} style={{ opacity: isDown ? '0.3' : '1', pointerEvents: isDown ? 'none' : 'all', cursor: isDown ? 'not-allowed' : 'pointer' }}><Download className="w-4 h-4" />{t('ExportPDF')}</Button>}
-              
-              
+
+
             </div>
-            
+
             {/* Utilities Buttons - Enhanced for better UX */}
             <div className="mt-6 mb-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
-                <a 
-                  href={`${window.location.origin}/behavioral-performance/${id}`}
+                <Link
+                  to={`/behavioral-performance/${id}`}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-blue-300 no-underline min-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-12 h-12 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors duration-200 flex-shrink-0">
@@ -903,10 +956,10 @@ const AccountLiveMetriX: React.FC = () => {
                   <span className="ml-4 text-sm md:text-base font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
                     {t('BehavioralPerformance')}
                   </span>
-                </a>
-                
-                <a 
-                  href={`${window.location.origin}/account-metrix/${id}`}
+                </Link>
+
+                <a
+                  href={"/" + tradePlatform + "/account-metrix/" + id}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-green-300 no-underline min-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-12 h-12 bg-green-50 rounded-lg group-hover:bg-green-100 transition-colors duration-200 flex-shrink-0">
@@ -927,9 +980,9 @@ const AccountLiveMetriX: React.FC = () => {
                     {t("MetriX")}
                   </span>
                 </a>
-                
-                <a 
-                  href={`${window.location.origin}/account-live-metrix/${id}`}
+
+                <a
+                  href={"/" + tradePlatform + "/account-live-metrix/" + id}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-purple-300 no-underline min-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-12 h-12 bg-purple-50 rounded-lg group-hover:bg-purple-100 transition-colors duration-200 flex-shrink-0">
@@ -2321,39 +2374,288 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
 
-                {showEquitySimulation && equitySimulationData ? (
-                  <>
-                    <TradingChart
-                      equityCurves={equitySimulationData.equity_curves}
-                      avgDataTable={equitySimulationData.analyze_equity_curves}
-                    />
-                  </>
+                {equityCurves && avgDataTable ? (
+                  <TradingChart
+                    equityCurves={equityCurves}
+                    avgDataTable={avgDataTable}
+                  />
                 ) : (
-                  <div className="bg-white rounded-lg p-8 border border-gray-100 text-center">
-                    <div className="text-4xl mb-4">⏳</div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2">Loading Simulation...</h4>
-                    <p className="text-gray-600 mb-4">
-                      Generating equity curves based on your trading performance.
-                    </p>
-                    <div className="text-sm text-gray-500">
-                      {listData ? (
-                        <div className="space-y-1">
-                          <div>Using your actual trading data:</div>
-                          <div className="grid grid-cols-2 gap-4 text-xs">
-                            <div>Capital: <span className="font-semibold">${listData.balance_init?.toLocaleString()}</span></div>
-                            <div>Win Rate: <span className="font-semibold">{listData.win_rate?.toFixed(1)}%</span></div>
-                            <div>RRR: <span className="font-semibold">{listData.mean_RRR?.toFixed(2)}</span></div>
-                            <div>Total Trades: <span className="font-semibold">{listData.total_trades}</span></div>
-                            <div>Raw Trades: <span className="font-semibold">{listData.raw_trades?.length || 0}</span></div>
-                            <div>Simulation: <span className="font-semibold">{Math.min(200, listData.raw_trades?.length || 0)}</span></div>
-                          </div>
+                  <>
+                    {showEquitySimulation && equitySimulationData ? (
+                      <>
+                        <TradingChart
+                          equityCurves={equitySimulationData.equity_curves}
+                          avgDataTable={equitySimulationData.analyze_equity_curves}
+                        />
+                      </>
+                    ) : (
+                      <div className="bg-white rounded-lg p-8 border border-gray-100 text-center">
+                        <div className="text-4xl mb-4">⏳</div>
+                        <h4 className="text-lg font-semibold text-gray-900 mb-2">{t('LoadingSimulation')}</h4>
+                        <p className="text-gray-600 mb-4">
+                          {t('EquitySimulationDesc2')}
+
+                        </p>
+                        <div className="text-sm text-gray-500">
+                          {listData ? (
+                            <div className="space-y-1">
+                              <div>{t('UsingActualtradingData')}:</div>
+                              <div className="grid grid-cols-2 gap-4 text-xs">
+                                <div>{t('Capital')}: <span className="font-semibold">${listData?.balance_init?.toLocaleString()}</span></div>
+                                <div>{t('winrate')}: <span className="font-semibold">{listData?.win_rate?.toFixed(1)}%</span></div>
+                                <div>RRR: <span className="font-semibold">{listData?.mean_RRR?.toFixed(2)}</span></div>
+                                <div>{t('TotalTrades')}: <span className="font-semibold">{listData?.total_trades}</span></div>
+                                <div>{t('RawTrades')}: <span className="font-semibold">{listData?.raw_trades?.length || 0}</span></div>
+                                <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData?.raw_trades?.length || 0)}</span></div>
+                              </div>
+                            </div>
+                          ) : (
+                            'Loading trading data...'
+                          )}
                         </div>
-                      ) : (
-                        'Loading trading data...'
-                      )}
-                    </div>
-                  </div>
+                      </div>
+                    )}
+                  </>
                 )}
+                <div className="portlet mt-2">
+                  <div className="portlet__body pt-0">
+                    <form id="equity_simulator_form" action="#" method="post">
+                      <div className="row">
+                        {/* Capital */}
+                        <div className="col-12 col-md-4 mt-2">
+                          <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
+                            <label htmlFor="capital" className="col-form-label">
+                              <span>{t("Capital")}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            {/* <span
+                                                  className="number-input__arrow number-input__before"
+                                                  onClick={() => handleChange(setCapital, -1, 1, 100000000, 1000)}
+                                                  style={{ cursor: 'pointer' }}
+                                                ></span> */}
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                              data-decimals="2"
+                              onChange={e => setCapital(Number(e.target.value.replace(/,/g, '')))}
+                            />
+                            <input
+                              name="capital"
+                              className="number-input__hidden"
+                              value={capital}
+                              type="number"
+                              min="1"
+                              max="100000000"
+                              step="any"
+                            />
+                            {/* <span
+                                                  className="number-input__arrow number-input__after"
+                                                  onClick={() => handleChange(setCapital, 1, 1, 100000000, 1000)}
+                                                  style={{ cursor: 'pointer' }}
+                                                ></span> */}
+                          </div>
+                          <div className="invalid-feedback">{t('min')}. 1</div>
+                        </div>
+                        {/* Win rate */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
+                            <label htmlFor="win" className="col-form-label">
+                              <span>{t('winrate')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setWin, -1, 0, 100, 0.1)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={win}
+                              data-decimals="0"
+                              onChange={e => setWin(Number(e.target.value))}
+                            />
+                            <input
+                              name="win"
+                              className="number-input__hidden"
+                              value={win}
+                              type="number"
+                              min="0"
+                              max="100"
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setWin, 1, 0, 100, 0.1)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          <div className="invalid-feedback">0 - 100</div>
+                        </div>
+                        {/* RRR */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="The reward compared to the risk per trade. A higher RRR means more upside per risk taken. 👉 Try 1:2 to see the advantage clearly.">
+                            <label htmlFor="rrr" className="col-form-label">
+                              <span>RRR</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setRRR, -1, 0, 100, 0.01)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={rrr?.toFixed(2)}
+                              data-decimals="2"
+                              onChange={e => setRRR(Number(e.target.value))}
+                            />
+                            <input
+                              name="rrr"
+                              className="number-input__hidden"
+                              value={rrr?.toFixed(2)}
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="any"
+                              onChange={e => setRRR(Number(e.target.value))}
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setRRR, 1, 0, 100, 0.01)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          <div className="invalid-feedback">{t('isrequired')}</div>
+                        </div>
+                      </div>
+                      <div className="row mt-2">
+                        {/* Iterations */}
+                        <div className="col-12 col-md-4 mt-2">
+                          <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
+                            <label htmlFor="iterations" className="col-form-label">
+                              <span>{t("Iterations")}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setIterations, -1, 1, 1000)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={iterations}
+                              data-decimals="0"
+                              onChange={e => setIterations(Number(e.target.value))}
+                            />
+                            <input
+                              name="iterations"
+                              className="number-input__hidden"
+                              value={iterations}
+                              type="number"
+                              min="1"
+                              max="1000"
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setIterations, 1, 1, 1000)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          <div className="invalid-feedback">{t("min")}. 1</div>
+                        </div>
+                        {/* Lines */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
+                            <label htmlFor="lines" className="col-form-label">
+                              <span>{t("Lines")}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            {/* <span
+                                                  className="number-input__arrow number-input__before"
+                                                  onClick={() => handleChange(setLines, -1, 1, 100)}
+                                                  style={{ cursor: 'pointer' }}
+                                                ></span> */}
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={lines}
+                              data-decimals="0"
+                              onChange={e => setLines(Number(e.target.value))}
+                            />
+                            <input
+                              name="lines"
+                              className="number-input__hidden"
+                              value={lines}
+                              type="number"
+                              min="1"
+                              max="100"
+                            />
+                            {/* <span
+                                                  className="number-input__arrow number-input__after"
+                                                  onClick={() => handleChange(setLines, 1, 1, 100)}
+                                                  style={{ cursor: 'pointer' }}
+                                                ></span> */}
+                          </div>
+                          {/* <div className="invalid-feedback">0 - 100</div> */}
+                        </div>
+                        {/* Risk percent */}
+                        <div className="col-12 col-md-4 mt-2 mt-md-0">
+                          <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
+                            <label htmlFor="lines" className="col-form-label">
+                              <span>{t('RiskPercent')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </label>
+                          </Tooltip>
+                          <div className="number-input__parent">
+                            <span
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setRisk, -1, 1, 100)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                            <input
+                              className="form-control text-success number-input__input"
+                              value={risk}
+                              data-decimals="0"
+                              onChange={e => setRisk(Number(e.target.value))}
+                            />
+                            <input
+                              name="risk"
+                              className="number-input__hidden"
+                              value={risk}
+                              type="number"
+                              min="1"
+                              max="100"
+                            />
+                            <span
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setRisk, 1, 1, 100)}
+                              style={{ cursor: 'pointer' }}
+                            ></span>
+                          </div>
+                          {/* <div className="invalid-feedback">0 - 100</div> */}
+                        </div>
+                      </div>
+                      <hr className="my-4 my-lg-5" />
+                      <div className="row mb-lg-3">
+                        <div className="col-12 col-md-4"></div>
+                        <div className="col-12 col-md-4">
+                          <button type="button" className="btn btn-primary btn--fluid" id="btn_run_equity_simulation" data-is-initialized="true" onClick={sendData}>
+                            <span className="equity-simulation__btn--compute">{t('Run')}</span>
+                            <span className="equity-simulation__btn--loading d-none"> {t("Running")} <div style={{ color: "white", backgroundColor: "#0781fe" }}></div> </span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
               </div>
             </div>
 

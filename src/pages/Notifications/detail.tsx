@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom'
-import { getNotificationByID, NotificationData } from './function';
+import { getNotificationByID, markAsRead, NotificationData } from './function';
 import Layout from 'Layout'
 export default function NotificationDetailPage() {
     const { id } = useParams();
@@ -78,6 +78,7 @@ export default function NotificationDetailPage() {
             setError('Error fetching notification');
             setLoading(false);
         });
+        markAsRead(Number(id));
     }, [id]);
 
     if (loading) {

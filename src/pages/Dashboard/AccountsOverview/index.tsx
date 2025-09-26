@@ -87,8 +87,8 @@ const Dashboard: React.FC = () => {
     }
 
     getUnreadCount().then(count => {
-            setNotificationUnreadLength(count);
-        });
+      setNotificationUnreadLength(count);
+    });
   }, [])
   const handleShowModalCredentials = (value: boolean, accountId: string) => {
     setIsShowModalCredentials(value);
@@ -406,8 +406,8 @@ const Dashboard: React.FC = () => {
       <Helmet>
         <title>
           {notificationUnreadLength === 0
-                        ? ''
-                        : `(${notificationUnreadLength}) `}
+            ? ''
+            : `(${notificationUnreadLength}) `}
           Accounts Overview</title>
         <meta name="description" content="Overview of all accounts" />
         <link rel="canonical" href="/accounts-overview" />
@@ -1001,10 +1001,45 @@ const Footer = (props: any) => {
                 <Option key={item.id} value={item.id}><span style={{ color: "black" }}>{item.name}</span></Option>
               ))}
             </Select>
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <Button style={{ marginTop: '16px', backgroundColor: '#E9B460', cursor: isDownload ? 'not-allowed' : 'pointer', pointerEvents: isDownload ? 'none' : 'all', opacity: isDownload ? '0.3' : '1' }} onClick={downloadBot}>
-                <span style={{ color: 'white' }}>{t("Download")}</span>
-              </Button>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <div >
+                {listBots && botSelected
+                  ? (() => {
+                    const bot = listBots.find((bot: any) => bot.id === botSelected);
+                    if (bot) {
+                      if (bot.name?.toUpperCase().includes("MT4") || bot.name?.toUpperCase().includes("MT5")) {
+                        return (
+                          <div style={{ marginTop: "16px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+                            {t('downloadBotMTDesc')}{" "}
+                            <a
+                              href="#"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigator.clipboard.writeText("https://ftmo-real-api.buso.asia");
+                                message.success(t('linkcopySuccess'));
+                              }}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: "#1890ff", textDecoration: "underline", marginBottom: "8px", display: "inline-block" }}
+                            >
+                              https://ftmo-real-api.buso.asia
+                            </a>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }
+                    return null;
+                  })()
+                  : null}
+              </div>
+              {
+                listBots && botSelected ? (
+                  <Button style={{ marginTop: '16px', backgroundColor: '#E9B460', cursor: isDownload ? 'not-allowed' : 'pointer', pointerEvents: isDownload ? 'none' : 'all', opacity: isDownload ? '0.3' : '1' }} onClick={downloadBot}>
+                    <span style={{ color: 'white' }}>{t("Download")}</span>
+                  </Button>
+                ) : null
+              }
             </div>
           </Modal>
 

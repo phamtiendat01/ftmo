@@ -57,7 +57,7 @@ const NotificationMainPage = () => {
 
     async function markAllAsRead() {
         notifications.forEach(async (notification) => {
-            if (!notification.isRead) {
+            if (!notification.is_read) {
                 await markAsRead(notification.id);
             }
         });
@@ -190,7 +190,7 @@ const NotificationMainPage = () => {
                             title={notification.title}
                             message={notification.message}
                             subtitle={notification.subtitle}
-                            isRead={notification.isRead}
+                            isRead={notification.is_read}
                             createdAt={notification.createdAt}
                         />
                     ))
