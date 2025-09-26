@@ -87,7 +87,7 @@ const App: React.FC = () => {
             localStorage.setItem('user', JSON.stringify(res2.data))
 
             // message.success('Login successful!');
-            window.location.href = '/accounts-overview';
+            // window.location.href = '/accounts-overview';
           }
         }
       } catch (error) {
