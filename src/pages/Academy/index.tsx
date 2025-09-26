@@ -59,7 +59,7 @@ const Academy: React.FC = () => {
         {haveContent ? (
           <div className="flex flex-col gap-4 p-4  items-center bg-white min-h-[90vh] rounded-[6px]">
             {content ? (
-              <div dangerouslySetInnerHTML={{ __html: content }} />
+              <div className="academy-content-text" dangerouslySetInnerHTML={{ __html: content }} />
             ) : (
               <p>Loading content...</p>
             )}
