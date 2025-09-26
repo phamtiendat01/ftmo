@@ -43,7 +43,7 @@ function ProductSlider(props: any) {
 							<div className="content">
 								<p className="title">{item.title}</p>
 								{/* <div className="context" dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction)[0].description}} style={{ height: 'max-content' }}></div> */}
-								{JSON.parse(item.description) && JSON.parse(item.description)?.map((item: any) => <div className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.content }} />)}
+								{JSON.parse(item.description) && JSON.parse(item.description)?.map((item: any) => <div key={item.id} className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.content }} />)}
 								{/* <div className="context" style={{ height: 'max-content', fontSize: '14px' }}>{item.subtitle}</div> */}
 								{/* <a className='btn-link1' href={item.href}>{item.subtitle}</a> */}
 								{JSON.parse(item.description)[0] ?
