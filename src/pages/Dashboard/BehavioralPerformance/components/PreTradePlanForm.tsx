@@ -4,7 +4,7 @@ import { Modal, TimePicker } from 'antd';
 import { useParams } from 'react-router-dom';
 import { RuleSettings } from '../types';
 import { mixGetV1, mixPostV1 } from 'services/mixin';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Edit2, XIcon } from 'lucide-react';
 import { API_URL } from "env";
 import { useTranslation } from 'react-i18next';
 
@@ -17,19 +17,35 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
 }
 
 export default function PreTradePlanForm({ settings, value, onSave }: { settings: RuleSettings; value?: PreTradePlan; onSave: (p: PreTradePlan) => void }) {
-  const { id } = useParams()
+  const { id } = useParams();
+  const { t } = useTranslation();
   const [mood, setMood] = useState(value?.mood || "Calm");
   const [plannedTrades, setPlannedTrades] = useState<number>(value?.plannedTrades ?? 1);
   const [rrTarget, setRrTarget] = useState<number>(value?.rrTarget ?? settings.minRRAllowed);
   const [expectedHighPrice, setExpectedHighPrice] = useState<any>(value?.expectedHighPrice || "");
   const [expectedLowPrice, setExpectedLowPrice] = useState<any>(value?.expectedLowPrice || "");
   const [plannedWindows, setPlannedWindows] = useState<{ start: string; end: string; label?: string }[]>([{ start: "09:00", end: "10:00", label: "Setup A" }]);
-  const [notes, setNotes] = useState<string>(value?.notes || "");
-  const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([])
-  const [preTradePlan, setPreTradePlan] = useState<PreTradePlan[]>([])
+  const [notes, setNotes] = useState<{ content: string; active: boolean }[]>(
+    value?.notes
+      ? Array.isArray(value.notes)
+        ? value.notes
+        : value.notes.split(',').filter(Boolean).map((content: string) => ({ content, active: false }))
+      : [
+        { content: "Focus on breakout setups for US30 after 10 AM", active: false },
+        { content: "Avoid trading during high volatility news at 2 PM", active: false },
+        { content: "Set stop-loss at 1% below entry for risk management", active: true }
+      ]
+  ); const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([]);
+  const [preTradePlan, setPreTradePlan] = useState<PreTradePlan[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(value?.symbol || "US30");
-  const { t } = useTranslation();
+  const [newTodo, setNewTodo] = useState<string>('');
+  const [editIndex, setEditIndex] = useState<number | null>(null);
+  const [editValue, setEditValue] = useState<string>('');
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState<boolean>(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
+  const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+
   const Dialog: React.FC<{
     open: boolean;
     onClose: () => void;
@@ -59,7 +75,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
           overflowY: 'auto',
         }}>
           <button onClick={onClose} style={{ float: 'right', cursor: 'pointer' }}>
-            Close
+            <XIcon></XIcon>
           </button>
           {children}
         </div>
@@ -72,17 +88,18 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
   const getPreEntryData = async () => {
     try {
-      const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`)
+      const res = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily`);
       if (res.status && Array.isArray(res.data)) {
-        setGetPreEntry(res.data)
+        setGetPreEntry(res.data);
       } else {
-        setGetPreEntry([])
+        setGetPreEntry([]);
       }
     } catch (error) {
-      console.error('Error fetching pre-entry data:', error)
-      setGetPreEntry([])
+      console.error('Error fetching pre-entry data:', error);
+      setGetPreEntry([]);
     }
-  }
+  };
+
   const getPreTradePlan = async () => {
     try {
       const response = await fetch(
@@ -110,16 +127,65 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
   };
 
   useEffect(() => {
-    getPreEntryData()
-    getPreTradePlan()
-  }, [])
+    getPreEntryData();
+    getPreTradePlan();
+  }, []);
 
   function formatTo12Hour(timeString: string): string {
     return dayjs(timeString).format("h:mm:ss A");
   }
 
+  const handleAddTodo = () => {
+    if (newTodo.trim()) {
+      setNotes([...notes, { content: newTodo.trim(), active: false }]);
+      setNewTodo('');
+    }
+  };
+
+  const handleEditTodo = (index: number) => {
+    setEditIndex(index);
+    setEditValue(notes[index].content);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleSaveEdit = () => {
+    if (editValue.trim() && editIndex !== null) {
+      const updatedNotes = [...notes];
+      updatedNotes[editIndex] = { ...updatedNotes[editIndex], content: editValue.trim() };
+      setNotes(updatedNotes);
+      setEditIndex(null);
+      setEditValue('');
+      setIsEditDialogOpen(false);
+    }
+  };
+
+  const handleDeleteTodo = (index: number) => {
+    setDeleteIndex(index);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteTodo = () => {
+    if (deleteIndex !== null) {
+      setNotes(notes.filter((_, i) => i !== deleteIndex));
+      setDeleteIndex(null);
+      setIsDeleteDialogOpen(false);
+    }
+  };
+
+  const handleToggleActive = (index: number) => {
+    setNotes(notes.map((note, i) =>
+      i === index ? { ...note, active: !note.active } : note
+    ));
+  };
+
   const handlePreEntry = async () => {
-    const now = new Date().toISOString()
+    const now = new Date().toISOString();
+
+    // Ensure notes are sent with both content and active status
+    const formattedNotes = notes.map(note => ({
+      content: note.content,
+      active: note.active
+    }));
 
     const res = await mixPostV1('/api/v1/daily_behavioral_checklist', {
       account_number: id,
@@ -130,21 +196,31 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
         expectedHighPrice,
         expectedLowPrice,
         rrTarget,
-        notes,
+        notes: formattedNotes,
         submittedAt: now,
         symbol: selectedSymbol
       },
       type: "daily"
-    })
+    });
 
     if (res.status) {
-
-      getPreEntryData()
-
-      const plan: PreTradePlan = { mood, plannedTrades: Math.max(0, plannedTrades), plannedWindows: plannedWindows.filter(w => w.start && w.end), expectedHighPrice, expectedLowPrice, rrTarget: Math.max(0, rrTarget), notes, submittedAt: new Date().toISOString() };
+      getPreEntryData();
+      const plan: PreTradePlan = {
+        mood,
+        plannedTrades: Math.max(0, plannedTrades),
+        plannedWindows: plannedWindows.filter(w => w.start && w.end),
+        expectedHighPrice,
+        expectedLowPrice,
+        rrTarget: Math.max(0, rrTarget),
+        notes: formattedNotes,
+        submittedAt: new Date().toISOString(),
+        symbol: selectedSymbol
+      };
       onSave(plan);
+    } else {
+      console.error('Failed to save pre-entry data:', res);
     }
-  }
+  };
 
   return (
     <div className="grid grid-cols-1 gap-3 text-sm">
@@ -214,22 +290,112 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
         </div>
       </div>
 
-      <label className="flex flex-col gap-1" style={{ display: 'flex' }}>
-        <span className="text-gray-700">{t('Notes')}</span>
-        <textarea className="rounded-md border border-gray-300 px-3 py-2" rows={3} value={notes} onChange={e => setNotes(e.target.value)} />
-      </label>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-gray-700">{t('Notes')}</span>
+          <div className="flex flex-col gap-2 max-h-40 overflow-y-auto mt-2">
+            {notes.map((note: { content: string; active: boolean }, index: number) => (
+              <div key={index} className="flex gap-2 items-center">
+                <input
+                  type="checkbox"
+                  checked={note.active}
+                  onChange={() => handleToggleActive(index)}
+                  className="w-4 h-4 text-blue-600"
+                />
+                <span className="flex-1">{note.content}</span>
+                <button
+                  className="text-yellow-500 hover:text-yellow-600"
+                  onClick={() => handleEditTodo(index)}
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+                <button
+                  className="text-red-500 hover:text-red-600"
+                  onClick={() => handleDeleteTodo(index)}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex items-center gap-3">
-        <button onClick={handlePreEntry} className="px-6 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg  transition-colors duration-200 font-medium text-base">{t("Save")}</button>
-        {value && <span className="text-xs text-gray-500 whitespace-nowrap">{t("Savedat")} {new Date(value.submittedAt).toLocaleTimeString()}</span>}
+        <div className="flex flex-col gap-2">
+          <span className="text-gray-700">{t('AddNote')}</span>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              className="rounded-md border border-gray-300 px-3 py-2 flex-1"
+              placeholder={t('EnterNewNote')}
+              value={newTodo}
+              onChange={(e) => setNewTodo(e.target.value)}
+            />
+            <Button
+              className="bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg"
+              onClick={handleAddTodo}
+            >
+              {t('Add')}
+            </Button>
+          </div>
+        </div>
+
+        <Dialog open={isEditDialogOpen} onClose={() => setIsEditDialogOpen(false)}>
+          <div className="flex flex-col gap-2">
+            <span className="text-gray-700 font-medium">{t('EditNote')}</span>
+            <input
+              type="text"
+              className="rounded-md border border-gray-300 px-3 py-2 w-full"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+            />
+            <div className="flex gap-2 justify-end w-full">
+              <Button
+                className="bg-gray-300 hover:bg-gray-400 text-white"
+                onClick={() => setIsEditDialogOpen(false)}
+              >
+                {t('Cancel')}
+              </Button>
+              <Button
+                className="bg-green-500 hover:bg-green-600 text-white"
+                onClick={handleSaveEdit}
+              >
+                {t('Save')}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+
+        <Dialog open={isDeleteDialogOpen} onClose={() => setIsDeleteDialogOpen(false)}>
+          <div className="flex flex-col gap-2">
+            <span className="text-gray-700 font-medium">{t('DeleteNote')}</span>
+            <p>{t('DeleteNoteConfirm')}</p>
+            <div className="flex gap-2 justify-end">
+              <Button
+                className="bg-gray-300 hover:bg-gray-400 text-white"
+                onClick={() => setIsDeleteDialogOpen(false)}
+              >
+                {t('Cancel')}
+              </Button>
+              <Button
+                className="bg-red-500 hover:bg-red-600 text-white"
+                onClick={confirmDeleteTodo}
+              >
+                {t('Delete')}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
       </div>
 
-      
+      <div className="flex items-center gap-3">
+        <button onClick={handlePreEntry} className="px-6 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-base">{t("Save")}</button>
+        {value && <span className="text-xs text-gray-500 whitespace-nowrap">{t("Savedat")} {new Date(value.submittedAt).toLocaleTimeString()}</span>}
+      </div>
     </div>
   );
 }
 
-const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
+const DetailsPlans = ({ key, item }: { key: any, item: PreTradePlan }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { t } = useTranslation();
   function formatTo12Hour(timeString: string): string {
@@ -237,10 +403,10 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
   }
 
   return (
-    <div key={key} className="flex p-2 mt-2 cts-pre-entry w-full cursor-pointer " 
-    onClick={() => {
-      setIsModalOpen(true) 
-    }}>
+    <div key={key} className="flex p-2 mt-2 cts-pre-entry w-full cursor-pointer "
+      onClick={() => {
+        setIsModalOpen(true)
+      }}>
       <Modal
         title="Pre-Trade Plan Details"
         open={isModalOpen}
@@ -255,7 +421,7 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
         )}
       >
         <div className="flex flex-col gap-2">
-          <div className='w-full flex flex-row justify-center items-center  whitespace-nowrap'>
+          <div className='w-full flex flex-row justify-center items-center whitespace-nowrap'>
             <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t('SubmittedAt')}:</strong> {formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
             <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t("Mood")}:</strong> {item.condition.mood}</p>
           </div>
@@ -263,7 +429,6 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
             <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t("PlannedTrades")}:</strong> {item.condition.plannedTrades || item.condition.lots || 'N/A'}</p>
             <p className='w-1/2 !mb-0 whitespace-nowrap'><strong>{t("RRTarget")}:</strong> {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
           </div>
-          
           <div>
             <strong>{t("PlannedWindows")}:</strong>
             <ul>
@@ -274,21 +439,34 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
               ))}
             </ul>
           </div>
-          {item.condition.notes && <p className=' whitespace-nowrap'><strong>{t("Notes")}:</strong> {item.condition.notes}</p>}
+          <div>
+            <strong>{t("Notes")}:</strong>
+            {Array.isArray(item.condition.notes) && item.condition.notes.length > 0 ? (
+              <ul>
+                {item.condition.notes.map((note: { content: string; active: boolean }, index: number) => (
+                  <li key={index} className="whitespace-nowrap">
+                    • {note.content} {note.active ? '(Active)' : '(Inactive)'}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>{t("No notes available")}</p>
+            )}
+          </div>
         </div>
       </Modal>
       <div className="flex flex-row items-between gap-1.5 w-full">
-          <div className="flex flex-col items-start gap-1.5 w-1/2">
-            <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
-            <p className="m-0 h-[20px] whitespace-nowrap">{t('MinimumRRTarget')} &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+        <div className="flex flex-col items-start gap-1.5 w-1/2">
+          <p className="m-0 h-[20px] whitespace-nowrap">{formatTo12Hour(item.condition.submittedAt || item.created_at)}</p>
+          <p className="m-0 h-[20px] whitespace-nowrap">{t('MinimumRRTarget')} &ge; {item.condition.rrTarget || item.condition.rr || 'N/A'}</p>
+        </div>
+        <div className="flex flex-col items-end gap-1.5 w-1/2">
+          <div className="flex flex-row items-center gap-1.5 content">
+            <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
+              {t("Trade")}: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+            </p>
+            <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">{t("Mood")}: {item.condition.mood}</p>
           </div>
-          <div className="flex flex-col items-end gap-1.5 w-1/2">
-            <div className="flex flex-row items-center gap-1.5 content">
-              <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">
-                {t("Trade")}: {item.condition.plannedTrades || item.condition.lots || 'N/A'}
-              </p>
-              <p className="m-0 text-[13px] h-[20px] text-gray whitespace-nowrap">{t("Mood")}: {item.condition.mood}</p>
-            </div>
           <div className="flex items-center gap-1.5 content">
             <p className="m-0 text-[13px] h-[20px] text-gray flex gap-1 whitespace-nowrap">
               <span className=' whitespace-nowrap'>{t('Windows')}:</span>
@@ -301,6 +479,7 @@ const DetailsPlans = ({key, item }: {key:any,  item: PreTradePlan }) => {
               </p>
             </p>
           </div>
+
         </div>
       </div>
     </div>

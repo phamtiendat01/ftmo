@@ -70,8 +70,8 @@ export type PreTradePlan = {
 export type TradeJournalEntry = {
   id: string;
   createdAt: string;
-  mood: 'Calm' | 'Focused' | 'Anxious' | 'Euphoric' | 'Stressed';
-  conditions: string;
+  mood?: 'Calm' | 'Focused' | 'Anxious' | 'Euphoric' | 'Stressed';
+  conditions: string[];
   entry: number;
   lots: number;
   sl: number;

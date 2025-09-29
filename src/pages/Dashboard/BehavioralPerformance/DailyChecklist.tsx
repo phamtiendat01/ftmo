@@ -86,8 +86,8 @@ export type PreTradePlan = {
 export type TradeJournalEntry = {
   id: string;
   createdAt: string;
-  mood: "Calm" | "Focused" | "Anxious" | "Euphoric" | "Stressed";
-  conditions: string;
+  mood?: "Calm" | "Focused" | "Anxious" | "Euphoric" | "Stressed";
+  conditions: string[];
   entry: number;
   lots: number;
   sl: number;
@@ -262,7 +262,7 @@ const buildDayFromAPI = (
   // Sử dụng số lượng trades thực tế từ state
   const tradesCount = tradesCountByDate[dateISO] || 0;
 
-  console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
+  // console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
 
   return {
     date: dateISO,
@@ -550,6 +550,7 @@ export default function DailyChecklistHistory() {
         profitAtTP: Number(item.condition.profitAtTP) || undefined,
         lossAtSL: Number(item.condition.lossAtSL) || undefined,
       }));
+      console.log(mappedEntries);
       setPreEntry(mappedEntries);
     } catch (error) {
       console.error('Error fetching pre-entry data:', error);
@@ -1149,6 +1150,22 @@ export default function DailyChecklistHistory() {
                       <div className="text-xs text-gray-600 mb-1">
                         <span className="font-medium">{t("Trades")}:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
                       </div>
+                      <div className="text-xs text-gray-600 mb-1">
+                        <span>{t("Notes")}:</span>
+                        {Array.isArray(item.condition.notes) && item.condition.notes.filter((note: { active: boolean }) => note.active).length > 0 ? (
+                          <ul className="mb-0 !pl-5">
+                            {item.condition.notes
+                              .filter((note: { active: boolean }) => note.active)
+                              .map((note: { content: string; active: boolean }, index: number) => (
+                                <li key={index} className="whitespace-nowrap">
+                                  • {note.content}
+                                </li>
+                              ))}
+                          </ul>
+                        ) : (
+                          <p>{t("No notes available")}</p>
+                        )}
+                      </div>
                       {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
                         <div className="text-xs text-gray-600">
                           <span className="font-medium">{t("Windows")}:</span>
@@ -1326,8 +1343,17 @@ export default function DailyChecklistHistory() {
                                 {j.mood}
                               </span>
                             </div>
-                            <div className="text-xs text-gray-600 mb-2">
-                              {j.conditions}
+                            <div className="text-xs text-gray-600 mb-1">
+                              <span>{t("Conditions")}:</span>
+                              {(Array.isArray(j.conditions) && j.conditions.length > 0) && (
+                                <ul className="mb-0 !pl-5 text-gray-500">
+                                  {j.conditions.map((condition: string, index: number) => (
+                                    <li key={index} className="whitespace-nowrap">
+                                      • {condition}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
                             </div>
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               <div className="space-y-1">
@@ -1407,9 +1433,6 @@ export default function DailyChecklistHistory() {
                                   <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
                                     {j.mood}
                                   </span>
-                                </div>
-                                <div className="text-sm text-gray-600 mb-3">
-                                  {j.conditions}
                                 </div>
                                 <div className="grid grid-cols-2 gap-3 text-sm">
                                   <div className="space-y-1">
@@ -1596,10 +1619,16 @@ export default function DailyChecklistHistory() {
                                   </div>
                                 </div>
                               </div>
-                              {selectedEntry.conditions && (
+                              {(selectedEntry.conditions && Array.isArray(selectedEntry.conditions) && selectedEntry.conditions.length > 0) && (
                                 <div className="mt-4 pt-4 border-t border-gray-200">
                                   <span className="text-sm font-medium text-gray-600 block mb-2">{t('Conditions')}:</span>
-                                  <p className="text-sm text-gray-700">{selectedEntry.conditions}</p>
+                                  <ul className="mb-0 !pl-5 text-sm text-gray-700">
+                                    {selectedEntry.conditions.map((condition: string, index: number) => (
+                                      <li key={index} className="whitespace-nowrap">
+                                        • {condition}
+                                      </li>
+                                    ))}
+                                  </ul>
                                 </div>
                               )}
                             </div>
@@ -1889,8 +1918,8 @@ export default function DailyChecklistHistory() {
                   const get = (k: string) => {
                     const rule = d.rules.find((x) => x.key === k);
                     if (k === 'max_sl_tp_change_percent') {
-                      console.log(`Looking for rule ${k} on ${d.date}:`, rule);
-                      console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
+                      // console.log(`Looking for rule ${k} on ${d.date}:`, rule);
+                      // console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
                     }
                     return rule;
                   };
@@ -1954,6 +1983,6 @@ export default function DailyChecklistHistory() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </div >
   );
 }
