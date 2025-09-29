@@ -3099,10 +3099,55 @@ const AccountLiveMetriX: React.FC = () => {
         <div className="w-full p-12">
           <HeaderPart />
           <div className="my-10 flex flex-col items-center">
-            <p className='m-0 text-[40px] text-[#e9b460] whitespace-nowrap'>LUMIR LIVE METRIX</p>
-            <p className='m-0 text-[36px] mt-8 whitespace-nowrap mt-6'>Metrix Rule Report / Playbook – v1</p>
-            <p className='m-0 text-2xl mt-12 whitespace-nowrap mt-8'><strong>Metrix Rule Report</strong> – Cuốn playbook cho một hành trình trading bền vững.</p>
-            <p className='m-0 text-3xl italic whitespace-nowrap'>Biến dữ liệu thành sức mạnh</p>
+            <p className='m-0 font-bold text-5xl text-[#e9b460] whitespace-nowrap'>LUMIR LIVE METRIX</p>
+            <p className='m-0 font-bold text-4xl pt-10 text-[#074F6A] whitespace-nowrap'>Metrix Rule Report / Playbook – v1</p>
+            <p className='m-0 text-2xl pt-12 whitespace-nowrap'><strong>Metrix Rule Report</strong> – Cuốn playbook cho một hành trình trading bền vững.</p>
+            <p className='m-0 text-[28px] font-bold pt-3 italic whitespace-nowrap'>Biến dữ liệu thành sức mạnh</p>
+          </div>
+          <div className="px-20">
+            <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
+              <strong>80% trader</strong> thất bại không phải vì thiếu chiến lược, mà vì thiếu kỷ luật và một hệ thống đo lường hiệu quả.
+            </p>
+
+            <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
+              <strong>Metrix Rule Report</strong> của LUMIR ra đời để thay đổi điều đó. Với <strong>33 chỉ số LIVE METRIX</strong> được chuẩn hóa, bạn có thể theo dõi sức khỏe giao dịch như bác sĩ đọc kết quả xét nghiệm.
+            </p>
+
+            <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
+              Mỗi chỉ số đi kèm ngưỡng <strong>Good/Warning/Danger</strong> cùng <strong> 3 hành động</strong> gợi ý mỗi ngưỡng, giúp bạn nhận diện kịp thời rủi ro, bảo toàn vốn, và tối ưu lợi nhuận.
+            </p>
+
+            <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
+              Đây không chỉ là một tài liệu tham khảo, mà là <strong>playbook thực chiến</strong> – kim chỉ nam để bạn giao dịch kỷ luật, thông minh và bền vững.
+            </p>
+
+            <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
+              Cấu trúc bộ chỉ số <strong>Metrix Rule</strong> bao gồm <strong>6 nhóm:</strong>
+            </p>
+
+            <ul className='text-2xl list-decimal mt-3 ml-16'>
+              <li className='font-bold list-decimal mt-3'>Financial</li>
+              <li className='font-bold list-decimal mt-3'>Performance</li>
+              <li className='font-bold list-decimal mt-3'>Trades</li>
+              <li className='font-bold list-decimal mt-3'>Volume</li>
+              <li className='font-bold list-decimal mt-3'>Behavioral</li>
+              <li className='font-bold list-decimal mt-3'>Risk Management & Discipline</li>
+            </ul>
+
+            <p className='w-full h-0.5 mt-4 mb-4 bg-black' />
+
+            <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
+              <strong>Quy ước</strong>
+            </p>
+
+            <ul className='text-2xl list-disc mt-3 ml-16'>
+              <li className='list-disc mt-3'><strong>Direction:</strong> Higher better / Lower better / Neutral (cao hơn tốt hơn / thấp hơn tốt hơn / trung tính).</li>
+              <li className='list-disc mt-3'><strong>Ranges:</strong> ✅ Good | ⚠ Warning | ❌ Danger.</li>
+              <li className='list-disc mt-3'><strong>Examples:</strong> Value (example) to illustrate typical values.</li>
+            </ul>
+          </div>
+          <div className="pt-54 px-20">
+            <FooterPart />
           </div>
         </div>
       </div>
