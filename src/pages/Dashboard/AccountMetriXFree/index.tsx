@@ -3045,27 +3045,104 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
       )}
       <div className="w-full" ref={printRef}>
+        <div className="w-full">
+          <img src="/downPdf/firstpage.jpg" alt="" />
+        </div>
         <div className="w-full p-10">
-          <div className="flex justify-end w-full">
-            <img src="/downPdf/logo.png" loading='lazy' className='w-24 h-24' alt="" />
-          </div>
-          <div className="px-16">
-            <p className='text-center text-[#e9b460] text-xl'>www.LUMIR.finance</p>
-            <p className='w-full h-0.5 mt-2 mb-8 bg-black' />
+          <HeaderPart />
+          <div className="px-20">
             <p className='pt-8 text-3xl font-bold text-[#e9b460]'>👋 Xin chào bạn,</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <div className="flex flex-col gap-3 pt-10">
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của <strong>kiến thức, cảm xúc</strong> và <strong>kỷ luật</strong> – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Trong nhiều năm quan sát, chúng tôi nhận thấy phần lớn thất bại không xuất phát từ việc chọn sai chiến lược, mà từ việc <strong>thiếu một hệ thống theo dõi và cảnh báo rõ ràng</strong>. Con người vốn dễ cảm tính; và khi thị trường biến động, cảm xúc thường lấn át lý trí.</p>
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Chính vì vậy, chúng tôi đã phát triển <strong>Metrix Rule Report của LUMIR</strong> – một cuốn <strong>playbook</strong> chuẩn hoá <strong>33 chỉ số LIVE METRIX</strong> thành những công cụ rõ ràng, trực quan và hành động được.</p>
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                Mỗi chỉ số không chỉ là con số khô khan, mà được gắn với ngưỡng <strong>Good/Warning/Danger</strong> và <strong>3 gợi ý hành động thực tế</strong>, giúp bạn biến dữ liệu thành <strong>quyết định đúng lúc</strong>.
+              </p>
+
+              <p className='text-2xl m-0 pt-4' style={{ lineHeight: '30px' }}>
+                Đây không chỉ là một bộ chỉ số, mà là một cuốn <strong>playbook giao dịch</strong> – đồng hành cùng bạn trên hành trình <strong>kiểm soát rủi ro</strong>, duy trì <strong>kỷ luật</strong> và <strong>tối ưu lợi nhuận</strong>.
+              </p>
+
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                Đây không phải là <strong>“chiếc chìa khoá vạn năng”</strong> đảm bảo lợi nhuận, nhưng là <strong>bản đồ định hướng</strong>, giúp bạn đi qua những vùng nhiễu loạn với sự <strong>tự tin cao hơn</strong>.
+              </p>
+
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                Chúng tôi tin rằng, với sự <strong>kỷ luật</strong> và <strong>hệ thống đo lường đúng</strong>, trader có thể biến những sai lầm thành bài học, biến những con số thành sức mạnh, và biến những giao dịch rời rạc thành một <strong>hành trình bền vững</strong>.
+              </p>
+
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Chúng tôi mong rằng bạn sẽ đón nhận tài liệu này như một <strong>kim chỉ nam</strong>, để mỗi con số không còn khô khan, mà trở thành tín hiệu giúp bạn đưa ra <strong>quyết định chính xác hơn</strong>.
+              </p>
+
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                <strong>Metrix Rule Report</strong> – Cuốn playbook cho một hành trình trading bền vững.
+              </p>
+
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                <strong>Biến dữ liệu thành sức mạnh</strong>
+              </p>
+
+              <p className='pt-10 text-2xl' style={{ lineHeight: '30px' }}>
+                <strong>Trân trọng</strong>
+              </p>
+
+              <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                <strong>Đội ngũ Huấn luyện Hành vi Giao dịch LUMIR (TBI Coach Team)</strong>
+              </p>
+            </div>
+            <div className="mt-80">
+              <FooterPart />
+            </div>
+          </div>
+        </div>
+        <div className="w-full p-12">
+          <HeaderPart />
+          <div className="my-10 flex flex-col items-center">
+            <p className='m-0 text-[40px] text-[#e9b460] whitespace-nowrap'>LUMIR LIVE METRIX</p>
+            <p className='m-0 text-[36px] mt-8 whitespace-nowrap mt-6'>Metrix Rule Report / Playbook – v1</p>
+            <p className='m-0 text-2xl mt-12 whitespace-nowrap mt-8'><strong>Metrix Rule Report</strong> – Cuốn playbook cho một hành trình trading bền vững.</p>
+            <p className='m-0 text-3xl italic whitespace-nowrap'>Biến dữ liệu thành sức mạnh</p>
           </div>
         </div>
       </div>
     </>
   )
 }
+
+const HeaderPart = () => {
+  return (
+    <>
+      <div className="flex justify-end w-full">
+        <img src="/downPdf/logo.png" loading='lazy' className='w-24 h-24' alt="" />
+      </div>
+      <div className="px-20">
+        <p className='text-center text-[#e9b460] text-xl'>www.LUMIR.finance</p>
+        <p className='w-full h-0.5 mt-2 mb-8 bg-black' />
+      </div>
+    </>
+  )
+}
+
+const FooterPart = () => {
+  return (
+    <>
+      <p className='w-full h-0.5 mt-2 mb-8 bg-black' />
+      <div className="flex justify-between w-full">
+        <div className="flex gap-3 items-center">
+          <img src="/downPdf/genIcon.svg" className='w-10 h-10' alt="" />
+          <div className="flex gap-6 items-center">
+            <p className='m-0 whitespace-nowrap font-bold text-2xl'>BEQ OPS LUMIR</p>
+            <p className='m-0 w-0.5 h-8 bg-[#e9b460]' />
+            <p className='m-0 whitespace-nowrap font-bold text-2xl text-[#e9b460]'>Metrix Rules Report</p>
+          </div>
+        </div>
+        <div className="flex gap-1 items-center text-xl">
+          Page <span className='font-bold text-[#e9b460]'>1</span>
+        </div>
+      </div>
+    </>
+  )
+}
+
 export default AccountLiveMetriX
