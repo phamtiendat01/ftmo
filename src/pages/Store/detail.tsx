@@ -1,5 +1,5 @@
 import Layout from "Layout";
-import { Tabs } from 'antd';
+import { Tabs, Modal } from 'antd';
 import type { TabsProps } from 'antd';
 import { useParams } from "react-router-dom";
 import DetailProductInfo from "./component/detailProductInfo";
@@ -8,6 +8,8 @@ import DetailProductFeature from "./component/detailFeatureTab";
 import DetailGuildTab from "./component/detailGuildTab";
 import { platformDetail, StoreProductDetailtype } from "./type";
 import ProductDetailPlatformInfo from "./component/detailPlatformDetail";
+import { useState } from "react";
+import BuyProductPopUp from "./component/buyProductPopUp";
 
 const tempProductDetail: StoreProductDetailtype = {
     id: 1,
@@ -127,6 +129,7 @@ const platformDetailData: platformDetail[] = [
 
 const StoreProductDetail = () => {
     const { id } = useParams<{ id: string }>();
+    const [isBuyOpen, setIsBuyOpen] = useState(false);
 
     // Tabs items
     const items: TabsProps['items'] = [
@@ -139,7 +142,7 @@ const StoreProductDetail = () => {
                     Công dụng và tính năng
                 </div>
             ),
-            children: <DetailProductFeature 
+            children: <DetailProductFeature
                 mainFeature={tempProductDetail.features.mainFeature}
                 detail={tempProductDetail.features.detail}
             />,
@@ -153,7 +156,7 @@ const StoreProductDetail = () => {
                     Hướng dẫn sử dụng
                 </div>
             ),
-            children: <DetailGuildTab 
+            children: <DetailGuildTab
                 video={tempProductDetail.guide.video}
                 document={tempProductDetail.guide.document}
             />,
@@ -205,10 +208,21 @@ const StoreProductDetail = () => {
                                 <div className="text-sm text-gray-600">Mua một lần, sử dụng trọn đời</div>
                                 <div className="text-sm text-green-600 font-semibold">Tiết kiệm {tempProductDetail.discount}</div>
                             </div>
-                            <button className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
+                            <button
+                                onClick={() => setIsBuyOpen(true)}
+                                className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
                                 Mua ngay qua PayPal
                             </button>
+                            <Modal
+                                title={`Mua ${tempProductDetail.name}`}
+                                open={isBuyOpen}
+                                onCancel={() => setIsBuyOpen(false)}
+                                footer={null}
+                            >
+                                <BuyProductPopUp {...tempProductDetail} />
+                            </Modal>
+
                             <div className="text-xs text-gray-500 text-center mb-4">🔒 Thanh toán bảo mật 100% với PayPal</div>
                             <div className="space-y-2 text-sm">
                                 <div className="flex items-center gap-2 text-green-600">
