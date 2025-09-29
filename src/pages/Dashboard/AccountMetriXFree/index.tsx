@@ -28,6 +28,7 @@ import jsPDF from "jspdf";
 import OptimizedTable from './components/PaginatedJournalClosedTradesTable';
 import PaginatedDailySummaryTable from './components/PaginatedDailySummaryTable';
 import { useTranslation } from 'react-i18next';
+import domToPdf from 'dom-to-pdf';
 
 interface dailySummaryProp {
   date: string
@@ -776,79 +777,80 @@ const AccountLiveMetriX: React.FC = () => {
 
   const [isDown, setIsDown] = useState<boolean>(false)
 
-  // const handleDownloadPdf = () => {
-  //   setIsDown(true)
-  //   const element = printRef.current;
-  //   const options = {
-  //     filename: 'report.pdf',
-  //     overrideWidth: 1200,
-  //     jsPDF: {
-  //       unit: "px",
-  //       format: [element.offsetWidth, element.offsetHeight],
-  //       orientation: "portrait",
-  //     },
-  //   };
+  const handleDownloadPdf = () => {
+    setIsDown(true)
+    const element = printRef.current;
+    console.log(element)
+    const options = {
+      filename: 'test.pdf',
+      overrideWidth: 1200,
+      jsPDF: {
+        unit: "px",
+        format: "a4",
+        orientation: "portrait",
+      },
+    };
 
-  //   domToPdf(element, options, () => {
-  //     setIsDown(false)
-  //   });
-  // };
-
-  const handleDownloadPdf = async () => {
-    setIsDown(true);
-
-    await new Promise(r => setTimeout(r, 50))
-
-    try {
-      const element = document.getElementById("chart-pdf");
-      if (!element) return;
-
-      // render ra canvas
-      const canvas = await toCanvas(element, { cacheBust: true, useCORS: true } as any);
-
-      const imgWidth = 595.28; // chiều ngang A4 px (nếu unit = "pt")
-      const pageHeight = 841.89; // chiều cao A4 px
-      const pdf = new jsPDF("p", "pt", "a4");
-
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-
-      let position = 0;
-
-      // vẽ khúc đầu tiên
-      pdf.addImage(
-        canvas.toDataURL("image/png"),
-        "PNG",
-        0,
-        position,
-        imgWidth,
-        imgHeight
-      );
-
-      heightLeft -= pageHeight;
-
-      // cắt tiếp cho tới khi hết canvas
-      while (heightLeft > 0) {
-        position -= pageHeight;
-        pdf.addPage();
-        pdf.addImage(
-          canvas.toDataURL("image/png"),
-          "PNG",
-          0,
-          position,
-          imgWidth,
-          imgHeight
-        );
-        heightLeft -= pageHeight;
-      }
-
-      pdf.save("report.pdf");
-    } catch (err) {
-      console.error("❌ Error generating PDF:", err);
-    } finally {
-      setIsDown(false);
-    }
+    domToPdf(element, options, () => {
+      setIsDown(false)
+    });
   };
+
+  // const handleDownloadPdf = async () => {
+  //   setIsDown(true);
+
+  //   await new Promise(r => setTimeout(r, 50))
+
+  //   try {
+  //     const element = document.getElementById("chart-pdf");
+  //     if (!element) return;
+
+  //     // render ra canvas
+  //     const canvas = await toCanvas(element, { cacheBust: true, useCORS: true } as any);
+
+  //     const imgWidth = 595.28; // chiều ngang A4 px (nếu unit = "pt")
+  //     const pageHeight = 841.89; // chiều cao A4 px
+  //     const pdf = new jsPDF("p", "pt", "a4");
+
+  //     const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  //     let heightLeft = imgHeight;
+
+  //     let position = 0;
+
+  //     // vẽ khúc đầu tiên
+  //     pdf.addImage(
+  //       canvas.toDataURL("image/png"),
+  //       "PNG",
+  //       0,
+  //       position,
+  //       imgWidth,
+  //       imgHeight
+  //     );
+
+  //     heightLeft -= pageHeight;
+
+  //     // cắt tiếp cho tới khi hết canvas
+  //     while (heightLeft > 0) {
+  //       position -= pageHeight;
+  //       pdf.addPage();
+  //       pdf.addImage(
+  //         canvas.toDataURL("image/png"),
+  //         "PNG",
+  //         0,
+  //         position,
+  //         imgWidth,
+  //         imgHeight
+  //       );
+  //       heightLeft -= pageHeight;
+  //     }
+
+  //     pdf.save("report.pdf");
+  //   } catch (err) {
+  //     console.error("❌ Error generating PDF:", err);
+  //   } finally {
+  //     setIsDown(false);
+  //   }
+  // };
 
   return (
     <>
@@ -3042,6 +3044,27 @@ const AccountLiveMetriX: React.FC = () => {
           <svg className="w-16 h-16 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-51" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><radialGradient id="a11" cx=".66" fx=".66" cy=".3125" fy=".3125" gradientTransform="scale(1.5)"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".3" stop-color="#FFFFFF" stop-opacity=".9"></stop><stop offset=".6" stop-color="#FFFFFF" stop-opacity=".6"></stop><stop offset=".8" stop-color="#FFFFFF" stop-opacity=".3"></stop><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"></stop></radialGradient><circle transform-origin="center" fill="none" stroke="url(#a11)" stroke-width="15" stroke-linecap="round" stroke-dasharray="200 1000" stroke-dashoffset="0" cx="100" cy="100" r="70"><animateTransform type="rotate" attributeName="transform" calcMode="spline" dur="2" values="360;0" keyTimes="0;1" keySplines="0 0 1 1" repeatCount="indefinite"></animateTransform></circle><circle transform-origin="center" fill="none" opacity=".2" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" cx="100" cy="100" r="70"></circle></svg>
         </div>
       )}
+      <div className="w-full" ref={printRef}>
+        <div className="w-full p-10">
+          <div className="flex justify-end w-full">
+            <img src="/downPdf/logo.png" loading='lazy' className='w-24 h-24' alt="" />
+          </div>
+          <div className="px-16">
+            <p className='text-center text-[#e9b460] text-xl'>www.LUMIR.finance</p>
+            <p className='w-full h-0.5 mt-2 mb-8 bg-black' />
+            <p className='pt-8 text-3xl font-bold text-[#e9b460]'>👋 Xin chào bạn,</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+            <p className='pt-10 text-xl' style={{ lineHeight: '34px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của kiến thức, cảm xúc và kỷ luật – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
+          </div>
+        </div>
+      </div>
     </>
   )
 }
