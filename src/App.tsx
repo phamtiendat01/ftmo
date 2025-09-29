@@ -40,6 +40,8 @@ import ChatWidget from 'components/ChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 import OTPPage from 'pages/SignUp/Otp';
 import Academy from 'pages/Academy';
+import MainStorePage from 'pages/Store';
+import StoreProductDetail from 'pages/Store/detail';
 
 declare global {
   interface Window {
@@ -152,6 +154,9 @@ const App: React.FC = () => {
             <Route path='/notifications' element={<NotificationMainPage />} />
             <Route path='/notifications/:id' element={<NotificationDetailPage />} />
             <Route path='/profile/affiliate' element={<Affiliate />} />
+            <Route path='/stores' element={<MainStorePage />} />
+            <Route path='/stores/:id' element={<StoreProductDetail />} />
+            
           </Routes >
         }
 

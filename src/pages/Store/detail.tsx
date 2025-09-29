@@ -1,0 +1,247 @@
+import Layout from "Layout";
+import { Tabs } from 'antd';
+import type { TabsProps } from 'antd';
+import { useParams } from "react-router-dom";
+import DetailProductInfo from "./component/detailProductInfo";
+import DetailStats from "./component/detailStats";
+import DetailProductFeature from "./component/detailFeatureTab";
+import DetailGuildTab from "./component/detailGuildTab";
+import { platformDetail, StoreProductDetailtype } from "./type";
+import ProductDetailPlatformInfo from "./component/detailPlatformDetail";
+
+const tempProductDetail: StoreProductDetailtype = {
+    id: 1,
+    image: "https://placehold.co/600x400",
+    platform: "MT4",
+    indicator: "New",
+    name: "Super Bot Pro",
+    star: 4.5,
+    review: 120,
+    description: "A high-performance trading bot for Forex markets.",
+    leftInfo: { name: "Version", value: "1.2.3" },
+    rightInfo: { name: "Last Update", value: "2023-10-01" },
+    price: "$299",
+    discount: "$100",
+    finalPrice: "$199",
+    category: "One-time purchase",
+    numBuyer: 500,
+    stats: {
+        profit: "150%",
+        winrate: "75%",
+        rr: "1:3",
+    },
+    features: {
+        mainFeature: [
+            "High-frequency trading",
+            "Risk management tools",
+            "Customizable strategies",
+        ],
+        detail: `<div className="prose prose-gray max-w-none">
+                    <div className="bg-blue-50 p-4 rounded-lg mb-4">
+                        <h4 className="font-semibold text-blue-900 mb-2">🎯 Mục đích sử dụng</h4>
+                        <p className="text-blue-800">
+                            Bot hedging giúp bảo vệ danh mục đầu tư bằng cách mở các vị thế đối lập để giảm thiểu rủi ro.
+                        </p>
+                    </div>
+                    <div className="bg-green-50 p-4 rounded-lg mb-4">
+                        <h4 className="font-semibold text-green-900 mb-2">💰 Lợi ích kinh tế</h4>
+                        <ul className="text-green-800 space-y-1">
+                            <li>• Giao dịch tự động 24/7 không cần giám sát</li>
+                            <li>• Loại bỏ cảm xúc trong giao dịch</li>
+                            <li>• Tối ưu hóa thời gian entry và exit</li>
+                            <li>• Quản lý rủi ro chuyên nghiệp</li>
+                            <li>• Backtest với dữ liệu lịch sử đã được kiểm chứng</li>
+                        </ul>
+                    </div>
+                    <div className="bg-yellow-50 p-4 rounded-lg">
+                        <h4 className="font-semibold text-yellow-900 mb-2">⚠️ Lưu ý quan trọng</h4>
+                        <ul className="text-yellow-800 space-y-1">
+                            <li>• Luôn test trên tài khoản demo trước khi sử dụng real money</li>
+                            <li>• Điều chỉnh lot size phù hợp với tài khoản của bạn</li>
+                            <li>• Theo dõi hiệu suất và điều chỉnh setting khi cần</li>
+                            <li>• Không đầu tư quá 5% tài khoản vào một bot</li>
+                        </ul>
+                    </div>
+                </div>`,
+    },
+    guide: {
+        video: {
+            duration: "15 mins",
+            url: "https://example.com/guide-video",
+            difficulty: "Beginner to Intermediate",
+            language: [
+                { name: "English", icon: "🇬🇧", url: "https://example.com/guide-video-en" },
+                { name: "Vietnamese", icon: "🇻🇳", url: "https://example.com/guide-video-vn" }
+            ]
+        },
+        document: {
+            totalPages: 20,
+            url: "https://example.com/guide-document",
+            option: ["PDF", "ePub"],
+            language: [
+                { name: "English", icon: "🇬🇧", url: "https://example.com/guide-document-en" },
+                { name: "Vietnamese", icon: "🇻🇳", url: "https://example.com/guide-document-vn" }
+            ]
+        },
+    },
+}
+
+const platformDetailData: platformDetail[] = [
+    {
+        name: "MetaTrader 4",
+        code: "MT4",
+        icon: "🚀",
+        description: "Nền tảng giao dịch phổ biến với giao diện thân thiện và nhiều công cụ phân tích kỹ thuật.",
+        features: [
+            "Hỗ trợ Expert Advisors (EAs)",
+            "Giao dịch tự động và thủ công",
+            "Công cụ phân tích kỹ thuật đa dạng",
+        ],
+        downloadLink: "https://www.metatrader4.com/en/download",
+    },
+    {
+        name: "MetaTrader 5",
+        code: "MT5",
+        icon: "🚀",
+        description: "Phiên bản nâng cấp của MT4 với nhiều tính năng mới và hỗ trợ thêm nhiều loại tài sản.",
+        features: [
+            "Hỗ trợ nhiều loại tài sản hơn (cổ phiếu, hàng hóa)",
+            "Lịch kinh tế tích hợp",
+            "Công cụ phân tích nâng cao",
+        ],
+        downloadLink: "https://www.metatrader5.com/en/download",
+    },
+    {
+        name: "cTrader",
+        code: "cTrader",
+        icon: "🚀",
+        description: "Nền tảng giao dịch hiện đại với giao diện trực quan và các công cụ giao dịch tiên tiến.",
+        features: [
+            "Giao diện người dùng thân thiện",
+            "Hỗ trợ giao dịch thuật toán với cAlgo",
+            "Công cụ phân tích kỹ thuật chuyên sâu",
+        ],
+        downloadLink: "https://www.spotware.com/downloads/ctrader",
+    }
+]
+
+const StoreProductDetail = () => {
+    const { id } = useParams<{ id: string }>();
+
+    // Tabs items
+    const items: TabsProps['items'] = [
+        {
+            key: '1',
+            style: { width: '100%' },
+            label: (
+                <div className="flex items-center justify-center gap-2 py-1 px-16">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-zap h-5 w-5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    Công dụng và tính năng
+                </div>
+            ),
+            children: <DetailProductFeature 
+                mainFeature={tempProductDetail.features.mainFeature}
+                detail={tempProductDetail.features.detail}
+            />,
+        },
+        {
+            key: '2',
+            style: { width: '100%' },
+            label: (
+                <div className="flex items-center justify-center gap-2 py-1 px-16">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text h-5 w-5"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                    Hướng dẫn sử dụng
+                </div>
+            ),
+            children: <DetailGuildTab 
+                video={tempProductDetail.guide.video}
+                document={tempProductDetail.guide.document}
+            />,
+        },
+    ];
+    return (
+        <Layout>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Left column  */}
+                <div className="lg:col-span-2 space-y-8">
+                    <DetailProductInfo
+                        name={tempProductDetail.name}
+                        category={tempProductDetail.category || ""}
+                        star={tempProductDetail.star}
+                        review={tempProductDetail.review}
+                        numBuyer={500}
+                        description={tempProductDetail.description}
+                    />
+                    <DetailStats
+                        profit={tempProductDetail.stats.profit}
+                        winrate={tempProductDetail.stats.winrate}
+                        rr={tempProductDetail.stats.rr}
+                    />
+                    <Tabs
+                        defaultActiveKey="1"
+                        centered
+                        items={items}
+                        style={{
+                            background: 'white', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                        }} />
+                </div>
+                {/* Right column  */}
+                <div className="lg:col-span-1">
+                    <div className="sticky top-24 space-y-6">
+                        <div className="bg-white rounded-xl shadow-lg p-6">
+                            <div className="text-center mb-6">
+                                <div className="flex items-center justify-center gap-3 mb-2">
+                                    <span className="text-3xl font-bold text-gray-900">
+                                        {tempProductDetail.finalPrice}
+                                    </span>
+                                    {
+                                        tempProductDetail.discount && (
+                                            <span className="text-sm text-gray-500 line-through">
+                                                {tempProductDetail.price}
+                                            </span>
+                                        )
+                                    }
+                                </div>
+                                <div className="text-sm text-gray-600">Mua một lần, sử dụng trọn đời</div>
+                                <div className="text-sm text-green-600 font-semibold">Tiết kiệm {tempProductDetail.discount}</div>
+                            </div>
+                            <button className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+                                Mua ngay qua PayPal
+                            </button>
+                            <div className="text-xs text-gray-500 text-center mb-4">🔒 Thanh toán bảo mật 100% với PayPal</div>
+                            <div className="space-y-2 text-sm">
+                                <div className="flex items-center gap-2 text-green-600">
+                                    <span>✓</span><span>Hoàn tiền trong 30 ngày</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-green-600">
+                                    <span>✓</span><span>Hỗ trợ kỹ thuật trọn đời</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-green-600">
+                                    <span>✓</span><span>Cập nhật miễn phí</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-green-600">
+                                    <span>✓</span><span>Tài liệu tiếng Việt</span>
+                                </div>
+                            </div>
+                        </div>
+                        <ProductDetailPlatformInfo
+                            {...platformDetailData.find(p => p.code === tempProductDetail.platform)!}
+                        />
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl p-6">
+                            <h3 className="font-semibold text-gray-900 mb-2 !text-xl">Cần hỗ trợ?</h3>
+                            <p className="text-sm text-gray-600 mb-4">Đội ngũ chuyên gia sẵn sàng hỗ trợ bạn 24/7</p>
+                            <div className="space-y-2 text-sm">
+                                <div>📧 support@lumir.finance</div>
+                                <div>📱 +84 123 456 789</div>
+                                <div>💬 Live chat trên website</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Layout>
+    );
+}
+
+export default StoreProductDetail;
