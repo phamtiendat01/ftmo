@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Layout from "Layout";
 import "./styles.scss";
 import AccountDetail from "components/Account/trader_account_info";
@@ -8,7 +8,7 @@ import CredentialsModal, {
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
 import { mixGetV1, mixPostV1, mixPostV2 } from "services/mixin";
-import { API_URL } from "../../../env";
+import { API_URL, BOT_ZIGZAG_URL } from "../../../env";
 import { Helmet } from "react-helmet-async";
 import { useAccount } from "components/Provider/account";
 import TelegramButton from "components/Account/TelegramButton";
@@ -664,6 +664,7 @@ const Footer = (props: any) => {
   const [isDownload, setisDownload] = useState<boolean>(false)
   const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
   const [isImport, setIsImport] = useState<boolean>(false)
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const handleChange = (e: any) => {
     setCheckedList(e.target.value);
@@ -777,6 +778,22 @@ const Footer = (props: any) => {
 
   useEffect(() => {
     getData()
+
+    const authToken = localStorage.getItem('token');
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== BOT_ZIGZAG_URL) return;
+      if (event.data == 'requestAuthToken' && authToken) {
+        if (iframeRef.current) {
+          console.log(iframeRef);
+          iframeRef.current.contentWindow?.postMessage(
+            { type: 'authToken', token: authToken },
+            BOT_ZIGZAG_URL
+          );
+        }
+      }
+    }
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
   }, [])
 
   const location = useLocation();
@@ -793,6 +810,11 @@ const Footer = (props: any) => {
 
   return (
     <>
+      <iframe
+        src={BOT_ZIGZAG_URL}
+        ref={iframeRef}
+        style={{ width: '100%', height: '100vh', margin: '12px 0px' }}
+      ></iframe>
       <div className="mt-6" id="recommendation">
         <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
           {t('ConnectToYourTraderAccount')}
