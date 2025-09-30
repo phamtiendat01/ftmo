@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StoreProductCardtype } from "../type";
 import { Modal } from "antd";
 import BuyProductPopUp from "./buyProductPopUp";
+import { useTranslation } from "react-i18next";
 
 interface StoreProductCardProps extends StoreProductCardtype {
     key?: number;
@@ -9,6 +10,7 @@ interface StoreProductCardProps extends StoreProductCardtype {
 
 const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     const [isBuyOpen, setIsBuyOpen] = useState(false);
+    const { t } = useTranslation();
     return (
         <div className="bg-white rounded-xl !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
             <div className="relative h-1/3">
@@ -63,20 +65,39 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                             onClick={() => window.location.href = `/stores/${props.id}`}
                             className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-lg hover:bg-gray-200 transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye h-4 w-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            Chi tiết
+                            {t('store_detail')}
                         </button>
                         <button
                             onClick={() => setIsBuyOpen(true)}
                             className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white px-2 py-2 !rounded-lg hover:bg-blue-700 transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shopping-cart h-4 w-4"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
-                            Mua ngay
+                            {t('store_buyNow')}
                         </button>
                         <Modal
-                            title={`Mua ${props.name}`}
+                            title={
+                                <div className="flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
+                                    <h2 className="!text-2xl font-bold text-gray-900 !mb-0">{t('store_checkoutTitle')}</h2>
+                                    <p className="text-gray-600">{t('store_checkoutDesc')}</p>
+                                </div>
+                            }
+                            styles={{
+                                header: {
+                                    padding: 0,
+                                },
+                                content: {
+                                    padding: 0,
+                                },
+                                body: {
+                                    padding: 8,
+                                }
+                            }}
+                            style={{
+                                top: 20,
+                            }}
                             open={isBuyOpen}
                             onCancel={() => setIsBuyOpen(false)}
                             footer={null}
-                            width={400}
+                            width={600}
                         >
                             <BuyProductPopUp
                                 id={props.id}

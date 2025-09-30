@@ -1,14 +1,16 @@
+import { useTranslation } from "react-i18next";
 import { platformDetail } from "../type";
 
 const ProductDetailPlatformInfo = (prop: platformDetail) => {
+    const { t } = useTranslation();
     return (
         <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="!font-semibold text-gray-900 mb-4 !text-xl">Thông tin nền tảng</h3>
+            <h3 className="!font-semibold text-gray-900 mb-4 !text-xl">{t('store_trading_platform_info')}</h3>
             <div className="flex items-center gap-3 p-3 bg-purple-200 bg-opacity-10 rounded-lg mb-4">
                 <span className="text-2xl">🚀</span>
                 <div>
                     <div className="font-semibold">{prop.name}</div>
-                    <div className="text-sm text-gray-600">Nền tảng giao dịch</div>
+                    <div className="text-sm text-gray-600">{t('store_trading_platform')}</div>
                 </div>
             </div>
             <div className="space-y-2 text-sm text-gray-600">

@@ -1,10 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { DetailProductFeaturesInfo } from "../type";
 
 const DetailProductFeature = (prop: DetailProductFeaturesInfo) => {
+    const {t} = useTranslation();
     return (
         <div className="p-6 space-y-6">
             <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Tính năng chính</h3>
+                <h3 className="!text-lg font-semibold text-gray-900 mb-3">{t('store_detail_mainFeature')}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {prop.mainFeature.map((feature) => (
                         <div
@@ -31,7 +33,7 @@ const DetailProductFeature = (prop: DetailProductFeaturesInfo) => {
                 </div>
             </div>
             <div>
-                <h3 className="!text-lg font-semibold text-gray-900 mb-3">Công dụng chi tiết</h3>
+                <h3 className="!text-lg font-semibold text-gray-900 mb-3">{t('store_detail_detailFeature')}</h3>
                 <div dangerouslySetInnerHTML={{ __html: prop.detail }} className="prose prose-sm max-w-none text-gray-700"></div>
             </div>
         </div>

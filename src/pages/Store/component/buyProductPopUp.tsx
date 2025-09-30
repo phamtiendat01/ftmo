@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { StoreProductCardtype } from "../type"
+import { useTranslation } from "react-i18next";
 
 const BuyProductPopUp = (product: StoreProductCardtype) => {
+    const { t } = useTranslation();
 
     const [steps, setSteps] = useState('viewInfo'); // viewInfo, payment, success , error 
     const [email, setEmail] = useState('');
@@ -20,60 +22,136 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
     }
     if (steps === 'viewInfo') {
         return (
-            <div className="bg-white w-full">
-                <div className="bg-gray-50 p-4 rounded-lg mb-6">
-                    <div className="flex items-center gap-3 mb-2">
-                        <img src="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg" alt="ScalperPro EA" className="w-12 h-12 rounded-lg object-cover" />
-                        <div>
-                            <h4 className="font-semibold">
-                                {product.name}
-                            </h4>
-                            <p className="text-sm text-gray-600">
-                                {product.category}
-                            </p>
+            <div className="bg-white w-full p-6 max-h-[80vh] overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+                {/* Product Info */}
+                <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div className="flex items-start gap-4">
+                        <img
+                            src={product.image || "https://images.pexels.com/photos/7567556/pexels-photo-7567556.jpeg"}
+                            alt={product.name}
+                            className="w-20 h-20 rounded-lg object-cover"
+                        />
+                        <div className="flex-1">
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                                <h3 className="!text-lg font-semibold text-gray-900 !mb-0">{product.name}</h3>
+                                <div className="flex flex-col sm:flex-row gap-2">
+                                    {product.platform && (
+                                        <div className="bg-purple-500 text-white px-2 py-1 rounded !text-xs font-semibold">
+                                            🚀 {product.platform}
+                                        </div>
+                                    )}
+                                    {product.indicator && (
+                                        <div className="bg-orange-500 text-white px-2 py-1 rounded !text-xs font-semibold">
+                                            {product.indicator}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <p className="text-gray-600 text-sm mb-2">{product.category}</p>
+                            <div className="flex items-center gap-4 text-sm">
+                                {product.star && (
+                                    <div className="flex items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-star h-4 w-4 text-yellow-400 fill-current">
+                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                        </svg>
+                                        <span className="font-medium">{product.star}</span>
+                                        {product.review && (
+                                            <span className="text-gray-500">({product.review} {t('store_detail_product_reviews')})</span>
+                                        )}
+                                    </div>
+                                )}
+                                {product.leftInfo.value && (
+                                    <div className="text-green-600 font-semibold">{product.leftInfo.value}</div>
+                                )}
+                            </div>
                         </div>
                     </div>
-                    <div className="flex justify-between items-center">
-                        <span className="text-gray-600">Giá:</span>
-                        <span className="text-xl font-bold">
-                            {product.finalPrice}
-                        </span>
+                </div>
+                {/* Price Breakdown */}
+                <div className="bg-blue-50 rounded-lg p-4 mb-6">
+                    <div className="flex items-center justify-between mb-3">
+                        <span className="text-gray-700">{t('store_pay_product_price')}:</span>
+                        <div className="flex items-center gap-2">
+                            {product.discount && (
+                                <span className="text-gray-500 line-through">{product.price}</span>
+                            )}
+                            <span className="text-2xl font-bold text-gray-900">{product.finalPrice}</span>
+                        </div>
+                    </div>
+                    {product.discount && (
+                        <div className="flex items-center justify-between mb-3 text-green-600">
+                            <span>{t('store_pay_discount')}:</span>
+                            <span className="font-semibold">-{product.discount}</span>
+                        </div>
+                    )}
+                    <div className="border-t border-blue-200 pt-3">
+                        <div className="flex items-center justify-between !text-lg font-bold">
+                            <span>{t('store_pay_total')}:</span>
+                            <span className="text-blue-600">{product.finalPrice}</span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1 !mb-0">{t('store_pay_footer1')}</p>
                     </div>
                 </div>
-                <div className="space-y-4 mb-6">
-                    <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">Email PayPal</label>
-                        <input
-                            type="email"
-                            id="email"
-                            placeholder="your-email@example.com"
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            required
-                        />
+                {/* What's Included */}
+                <div className="mb-6">
+                    <h4 className="!text-base font-semibold text-gray-900 mb-3">{t('store_pay_inclues_title')}</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <div className="flex items-center gap-2 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>{t('store_pay_inclues_1')}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>{t('store_pay_inclues_2')}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>{t('store_pay_inclues_3')}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>{t('store_pay_inclues_4')}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>{t('store_pay_inclues_5')}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
+                            <span>{t('store_pay_inclues_6')}</span>
+                        </div>
                     </div>
-                    <div className="flex items-start gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-alert-circle h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0">
+                </div>
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                        type="button"
+                        className="flex-1 px-6 py-2 border border-gray-300 text-gray-700 !rounded-lg hover:bg-gray-50 transition duration-300 font-semibold"
+                        onClick={() => setSteps('viewInfo')}
+                    >
+                        {t("Cancel")}
+                    </button>
+                    <button
+                        type="button"
+                        className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-2 !rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition duration-300 font-semibold"
+                        onClick={handlePayment}
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5">
+                            <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+                            <line x1="2" x2="22" y1="10" y2="10"></line>
+                        </svg>
+                        {t('store_proceedToPaypal')} ({product.finalPrice})
+                    </button>
+                </div>
+                <div className="text-center mt-4">
+                    <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-alert-circle h-4 w-4">
                             <circle cx="12" cy="12" r="10"></circle>
                             <line x1="12" x2="12" y1="8" y2="12"></line>
                             <line x1="12" x2="12.01" y1="16" y2="16"></line>
                         </svg>
-                        <p className="text-xs text-gray-600">
-                            Sau khi thanh toán, bạn sẽ được chuyển hướng đến trang download. Link download cũng sẽ được gửi vào email của bạn.
-                        </p>
+                        <span>{t('store_pay_footer2')} support@lumir.finance</span>
                     </div>
-                </div>
-                <button
-                    onClick={handlePayment}
-                    className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition duration-300 font-semibold"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5">
-                        <rect width="20" height="14" x="2" y="5" rx="2"></rect>
-                        <line x1="2" x2="22" y1="10" y2="10"></line>
-                    </svg>
-                    Thanh toán $299
-                </button>
-                <div className="text-xs text-gray-500 mt-3 text-center">
-                    🔒 Bảo mật với PayPal SSL. Hoàn tiền trong 30 ngày nếu không hài lòng.
                 </div>
             </div>
         )
@@ -82,7 +160,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
         return (
             <div className="bg-white w-full p-6">
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl w-full text-center font-bold text-gray-900">Đang xử lý thanh toán...</h3>
+                    <h3 className="text-xl w-full text-center font-bold text-gray-900">{t('pay_prorcessing')}</h3>
                 </div>
                 <div className="flex flex-col items-center gap-4">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-loader h-12 w-12 text-blue-600 animate-spin">
@@ -95,7 +173,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                         <line x1="4.93" x2="7.76" y1="19.07" y2="16.24"></line>
                         <line x1="16.24" x2="19.07" y1="7.76" y2="4.93"></line>
                     </svg>
-                    <p className="text-gray-600 text-center">Vui lòng chờ trong giây lát. Bạn sẽ được chuyển hướng đến PayPal để hoàn tất thanh toán.</p>
+                    <p className="text-gray-600 text-center">{t('pay_prorcessing_desc')}</p>
                 </div>
             </div>
         )
@@ -104,7 +182,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
         return (
             <div className="bg-white w-full p-6">
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl w-full text-center font-bold text-gray-900">Thanh toán thất bại</h3>
+                    <h3 className="text-xl w-full text-center font-bold text-gray-900">{t('pay_failed')}</h3>
                 </div>
                 <div className="flex flex-col items-center gap-4">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-alert-circle h-12 w-12 text-red-600">
@@ -112,12 +190,14 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                         <line x1="12" x2="12" y1="8" y2="12"></line>
                         <line x1="12" x2="12.01" y1="16" y2="16"></line>
                     </svg>
-                    <p className="text-gray-600 text-center">Đã có lỗi xảy ra trong quá trình thanh toán. Vui lòng thử lại hoặc liên hệ hỗ trợ.</p>
+                    <p className="text-gray-600 text-center">
+                        {t('pay_failed_desc')}
+                    </p>
                     <button
                         onClick={() => setSteps('viewInfo')}
                         className="mt-4 bg-blue-600 text-white px-4 py-2 !rounded-lg hover:bg-blue-700 transition duration-300"
                     >
-                        Thử lại
+                        {t('retryPayment')}
                     </button>
                 </div>
             </div>
@@ -127,19 +207,21 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
         return (
             <div className="bg-white w-full p-6">
                 <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl w-full text-center font-bold text-gray-900">Thanh toán thành công!</h3>
+                    <h3 className="text-xl w-full text-center font-bold text-gray-900">{t('pay_success')}</h3>
                 </div>
                 <div className="flex flex-col items-center gap-4">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check-circle h-12 w-12 text-green-600">
                         <circle cx="12" cy="12" r="10"></circle>
                         <path d="M9 12l2 2l4 -4"></path>
                     </svg>
-                    <p className="text-gray-600 text-center">Cảm ơn bạn đã mua {product.name}! Link download và hướng dẫn đã được gửi vào email của bạn.</p>
+                    <p className="text-gray-600 text-center">
+                        {t('pay_success_desc', { name: product.name })}
+                    </p>
                     <button
                         onClick={() => window.location.href = '/downloads'}
                         className="mt-4 bg-blue-600 text-white px-4 py-2 !rounded-lg hover:bg-blue-700 transition duration-300"
                     >
-                        Đi đến trang tải về
+                        {t('downloadBotPageRedirect')}
                     </button>
                 </div>
             </div>

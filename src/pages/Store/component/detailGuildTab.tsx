@@ -2,8 +2,10 @@ import { DetailProductGuildInfo } from "../type";
 import type { MenuProps } from 'antd';
 import { Dropdown, Space } from 'antd';
 import { DownOutlined, SmileOutlined } from '@ant-design/icons';
+import { useTranslation } from "react-i18next";
 
 const DetailGuildTab = (prop: DetailProductGuildInfo) => {
+    const { t } = useTranslation();
 
     const videoDropDown: MenuProps['items'] = prop.video.language.map(lang => ({
         key: lang.name,
@@ -31,15 +33,17 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play h-6 w-6 text-red-600"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 mb-2">Video hướng dẫn chi tiết</h3>
-                        <p className="text-gray-600 mb-3">Video hướng dẫn từng bước cách cài đặt, cấu hình và sử dụng bot hiệu quả nhất. Bao gồm cả tips và tricks từ chuyên gia.</p>
+                        <h3 className="font-semibold text-gray-900 mb-2">{t('store_detail_tab_guild_video_title')}</h3>
+                        <p className="text-gray-600 mb-3">
+                            {t('store_detail_tab_guild_video_desc')}
+                        </p>
                         <div className="flex items-start gap-4 text-sm text-gray-500 mb-3">
-                            <span>⏱️ Thời lượng: {prop.video.duration}</span>
-                            <span>🎯 Độ khó: {prop.video.difficulty}</span>
+                            <span>⏱️ {t('store_detail_tab_guild_video_duration')}: {prop.video.duration}</span>
+                            <span>🎯 {t('store_detail_tab_guild_video_difficulty')}: {prop.video.difficulty}</span>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-500 mb-3">
                             <div>
-                                🌐 Ngôn ngữ:
+                                🌐 {t('store_detail_tab_guild_language')}:
                             </div>
                             <div className="flex items-center gap-2">
                                 {prop.video.language.map((lang) => (
@@ -52,7 +56,7 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                         <Dropdown menu={{ items: videoDropDown }} trigger={['click']}>
                             <button className="inline-flex items-center gap-2 !bg-red-600 !text-white px-4 py-2 !rounded-lg hover:!bg-red-700 transition duration-200">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play h-4 w-4"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                                Xem video trên YouTube | <DownOutlined />
+                                {t('store_detail_tab_guild_video_button')} | <DownOutlined />
                             </button>
                         </Dropdown>
                     </div>
@@ -64,22 +68,22 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text h-6 w-6 text-blue-600"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                     </div>
                     <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 mb-2">Tài liệu hướng dẫn PDF</h3>
-                        <p className="text-gray-600 mb-3">Hướng dẫn chi tiết bằng văn bản với hình ảnh minh họa, bao gồm:</p>
+                        <h3 className="font-semibold text-gray-900 mb-2">{t('store_detail_tab_guild_doc_title')}</h3>
+                        <p className="text-gray-600 mb-3">{t('store_detail_tab_guild_doc_desc')}</p>
                         <ul className="text-gray-600 space-y-1 mb-3">
-                            <li>• Cách cài đặt bot lên nền tảng</li>
-                            <li>• Cấu hình thông số tối ưu</li>
-                            <li>• Quản lý rủi ro và money management</li>
-                            <li>• Troubleshooting các lỗi thường gặp</li>
-                            <li>• FAQ và hỗ trợ kỹ thuật</li>
+                            <li>• {t('store_detail_tab_guild_doc_inclueItem1')}</li>
+                            <li>• {t('store_detail_tab_guild_doc_inclueItem2')}</li>
+                            <li>• {t('store_detail_tab_guild_doc_inclueItem3')}</li>
+                            <li>• {t('store_detail_tab_guild_doc_inclueItem4')}</li>
+                            <li>• {t('store_detail_tab_guild_doc_inclueItem5')}</li>
                         </ul>
                         <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
-                            <span>📄 {prop.document.totalPages} trang</span>
-                            <span>🖼️ Có hình ảnh minh họa</span>
+                            <span>📄 {prop.document.totalPages} {t('Page')}</span>
+                            <span>🖼️ {t('store_detail_tab_guild_doc_inclueImg')}</span>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-500 mb-3">
                             <div>
-                                🌐 Ngôn ngữ:
+                                🌐 {t('store_detail_tab_guild_language')}:
                             </div>
                             <div className="flex items-center gap-2">
                                 {prop.document.language.map((lang) => (
@@ -92,20 +96,20 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                         <Dropdown menu={{ items: documentDropDown }} trigger={['click']}>
                             <button className="inline-flex items-center gap-2 !bg-blue-600 !text-white px-4 py-2 !rounded-lg hover:!bg-blue-700 transition duration-200">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-4 w-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
-                                Tải tài liệu PDF | <DownOutlined />
+                                {t('store_detail_tab_guild_doc_button')} | <DownOutlined />
                             </button>
                         </Dropdown>
                     </div>
                 </div>
             </div>
             <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold text-gray-900 mb-2">🎓 Hỗ trợ thêm</h4>
-                <p className="text-gray-600 mb-3">Sau khi mua bot, bạn sẽ được tham gia group Telegram/Discord riêng để:</p>
+                <h4 className="font-semibold text-gray-900 mb-2">🎓 {t('store_detail_tab_guild_more_title')}</h4>
+                <p className="text-gray-600 mb-3">{t('store_detail_tab_guild_more_desc')}:</p>
                 <ul className="text-gray-600 space-y-1">
-                    <li>• Nhận hỗ trợ kỹ thuật 1-1</li>
-                    <li>• Cập nhật phiên bản mới</li>
-                    <li>• Chia sẻ kinh nghiệm với cộng đồng</li>
-                    <li>• Nhận setting tối ưu cho từng thời kỳ thị trường</li>
+                    <li>• {t('store_detail_tab_guild_more_inclueItem1')}</li>
+                    <li>• {t('store_detail_tab_guild_more_inclueItem2')}</li>
+                    <li>• {t('store_detail_tab_guild_more_inclueItem3')}</li>
+                    <li>• {t('store_detail_tab_guild_more_inclueItem4')}</li>
                 </ul>
             </div>
         </div>

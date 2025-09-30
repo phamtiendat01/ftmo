@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 type DetailProductInfoProps = {
     name: string;
     category: string;
@@ -8,6 +10,7 @@ type DetailProductInfoProps = {
 }
 
 const DetailProductInfo = (props: DetailProductInfoProps) => {
+    const { t } = useTranslation();
     return (
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
             <div className="relative">
@@ -41,7 +44,7 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                             </svg>
                             <span className="text-lg font-semibold">{props.star}</span>
-                            <span className="text-gray-500">({props.review} đánh giá)</span>
+                            <span className="text-gray-500">({props.review} {t('store_detail_product_reviews')})</span>
                         </div>
                         <div className="flex items-center gap-1 text-gray-500">
                             <svg
@@ -61,7 +64,7 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
                                 <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                             </svg>
-                            <span>{props.numBuyer} người đã mua</span>
+                            <span>{props.numBuyer} {t('store_detail_product_numbuy')}</span>
                         </div>
                     </div>
                 </div>

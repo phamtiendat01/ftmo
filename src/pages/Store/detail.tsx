@@ -10,6 +10,7 @@ import { platformDetail, StoreProductDetailtype } from "./type";
 import ProductDetailPlatformInfo from "./component/detailPlatformDetail";
 import { useState } from "react";
 import BuyProductPopUp from "./component/buyProductPopUp";
+import { useTranslation } from "react-i18next";
 
 const tempProductDetail: StoreProductDetailtype = {
     id: 1,
@@ -129,6 +130,7 @@ const platformDetailData: platformDetail[] = [
 
 const StoreProductDetail = () => {
     const { id } = useParams<{ id: string }>();
+    const { t } = useTranslation();
     const [isBuyOpen, setIsBuyOpen] = useState(false);
 
     // Tabs items
@@ -139,7 +141,7 @@ const StoreProductDetail = () => {
             label: (
                 <div className="flex items-center justify-center gap-2 py-1 px-16">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-zap h-5 w-5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                    Công dụng và tính năng
+                    {t('store_detail_tab_1')}
                 </div>
             ),
             children: <DetailProductFeature
@@ -153,7 +155,7 @@ const StoreProductDetail = () => {
             label: (
                 <div className="flex items-center justify-center gap-2 py-1 px-16">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text h-5 w-5"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
-                    Hướng dẫn sử dụng
+                    {t('store_detail_tab_2')}
                 </div>
             ),
             children: <DetailGuildTab
@@ -205,37 +207,60 @@ const StoreProductDetail = () => {
                                         )
                                     }
                                 </div>
-                                <div className="text-sm text-gray-600">Mua một lần, sử dụng trọn đời</div>
-                                <div className="text-sm text-green-600 font-semibold">Tiết kiệm {tempProductDetail.discount}</div>
+                                <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
+                                <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount}</div>
                             </div>
                             <button
                                 onClick={() => setIsBuyOpen(true)}
                                 className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
-                                Mua ngay qua PayPal
+                                {t('store_detail_buy_buyNowWithPaypal')}
                             </button>
                             <Modal
-                                title={`Mua ${tempProductDetail.name}`}
+                                title={
+                                    <div className="flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
+                                        <h2 className="!text-2xl font-bold text-gray-900 !mb-0">{t('store_checkoutTitle')}</h2>
+                                        <p className="text-gray-600">{t('store_checkoutDesc')}</p>
+                                    </div>
+                                }
+                                styles={{
+                                    header: {
+                                        padding: 0,
+                                    },
+                                    content: {
+                                        padding: 0,
+                                    },
+                                    body: {
+                                        paddingLeft: 8,
+                                        paddingRight: 8,
+                                        paddingBottom: 2,
+                                        paddingTop: 2,  
+                                    }
+                                }}
+                                style={{
+                                    top: 20,
+                                }}
                                 open={isBuyOpen}
                                 onCancel={() => setIsBuyOpen(false)}
                                 footer={null}
+                                width={600}
                             >
                                 <BuyProductPopUp {...tempProductDetail} />
                             </Modal>
 
-                            <div className="text-xs text-gray-500 text-center mb-4">🔒 Thanh toán bảo mật 100% với PayPal</div>
+                            <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
                             <div className="space-y-2 text-sm">
                                 <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>Hoàn tiền trong 30 ngày</span>
+                                    <span>✓</span><span>{t('store_detail_buy_section_desc1')}</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>Hỗ trợ kỹ thuật trọn đời</span>
+                                    <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>Cập nhật miễn phí</span>
+                                    <span>✓</span><span>{t('store_detail_buy_section_desc3')}</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>Tài liệu tiếng Việt</span>
+                                    <span>✓</span><span>{t('store_detail_buy_section_desc4')}</span>
                                 </div>
                             </div>
                         </div>
@@ -243,12 +268,12 @@ const StoreProductDetail = () => {
                             {...platformDetailData.find(p => p.code === tempProductDetail.platform)!}
                         />
                         <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl p-6">
-                            <h3 className="font-semibold text-gray-900 mb-2 !text-xl">Cần hỗ trợ?</h3>
-                            <p className="text-sm text-gray-600 mb-4">Đội ngũ chuyên gia sẵn sàng hỗ trợ bạn 24/7</p>
+                            <h3 className="font-semibold text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>
+                            <p className="text-sm text-gray-600 mb-4">{t('store_detail_support_desc')}</p>
                             <div className="space-y-2 text-sm">
                                 <div>📧 support@lumir.finance</div>
                                 <div>📱 +84 123 456 789</div>
-                                <div>💬 Live chat trên website</div>
+                                <div>💬 {t('store_detail_support_web')}</div>
                             </div>
                         </div>
                     </div>
