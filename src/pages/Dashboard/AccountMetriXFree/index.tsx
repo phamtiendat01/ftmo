@@ -421,6 +421,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [isShowLine, setShowLine] = useState(true);
   const [listData, setListData] = useState<ListDataProps>()
   const [listData2, setListData2] = useState<listDataProps2>()
+  const [dataPdf2, setDataPdf2] = useState([]) as any
   const [listData3, setListData3] = useState<any>()
   const [countSecond, setCountSecond] = useState<number>(11)
   const [dailySummary, setDailySummary] = useState<dailySummaryProp[]>()
@@ -470,6 +471,7 @@ const AccountLiveMetriX: React.FC = () => {
   const [lines, setLines] = useState(10)
   const [risk, setRisk] = useState(1)
   const hasInitializedListData = useRef(false);
+  const [dataPdf, setDataPdf] = useState([]) as any
 
   useEffect(() => {
     setTimeout(() => {
@@ -559,14 +561,27 @@ const AccountLiveMetriX: React.FC = () => {
     getMetaImg();
   }, [shareId]);
 
-  const getData = async () => {
+  const getDataPdf = async() => {
+    const res = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
+    if (res.success) {
+      setDataPdf(res.data)
+      console.log(res)
+    }
+  }
 
-    // const res = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/page/live-metrix?account_number=${id}&close_time_from=${closeTimeFrom}&close_time_to=${closeTimeTo}`)
+  useEffect(() => {
+    getDataPdf()
+  }, [])
+
+  const getData = async () => {
     // const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
     const res2 = await mixGetV1(`/api/v1/live-trading?account_number=${id}`)
 
+    console.log(res2.data.data)
+
     if (res2.status) {
       setListData2(res2.data)
+      setDataPdf2(res2.data.data)
 
       const dataHandled = res2?.data?.data?.map((item: any) => ({
         account_number: item.account_number,
@@ -3225,7 +3240,7 @@ const AccountLiveMetriX: React.FC = () => {
           <svg className="w-16 h-16 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-51" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><radialGradient id="a11" cx=".66" fx=".66" cy=".3125" fy=".3125" gradientTransform="scale(1.5)"><stop offset="0" stopColor="#FFFFFF"></stop><stop offset=".3" stopColor="#FFFFFF" stopOpacity=".9"></stop><stop offset=".6" stopColor="#FFFFFF" stopOpacity=".6"></stop><stop offset=".8" stopColor="#FFFFFF" stopOpacity=".3"></stop><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"></stop></radialGradient><circle transform-origin="center" fill="none" stroke="url(#a11)" strokeWidth="15" strokeLinecap="round" strokeDasharray="200 1000" strokeDashoffset="0" cx="100" cy="100" r="70"><animateTransform type="rotate" attributeName="transform" calcMode="spline" dur="2" values="360;0" keyTimes="0;1" keySplines="0 0 1 1" repeatCount="indefinite"></animateTransform></circle><circle transform-origin="center" fill="none" opacity=".2" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" cx="100" cy="100" r="70"></circle></svg>
         </div>
       )}
-      {isDown && <div className="w-full" ref={printRef}>
+      {isDown && dataPdf && dataPdf2 && listData && <div className="w-full" ref={printRef}>
         <div className="w-full" id="part1">
           <div className="w-full">
             <img src="/downPdf/firstpage.jpg" alt="" />
@@ -4016,7 +4031,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='small-blue-title'>1. Equity</p>
               <p className='normal-text'>Equity thể hiện giá trị tài khoản hiện tại nếu tất cả các vị thế đang mở được đóng ngay lập tức. Đây là chỉ số quan trọng nhất vì nó phản ánh <strong>sức khỏe vốn thực tế.</strong></p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>-3% so với đầu kỳ</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% so với đầu kỳ</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>Ghi chú: </strong>Đánh giá tăng/giảm vốn trong kỳ (so với opening equity)
                 </li>
@@ -4038,8 +4053,8 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold'>Insight gợi ý:</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Vốn tăng trưởng ổn định</li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Vốn tăng trưởng ổn định</li>}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '48px' }}>
                     Duy trì chiến lược hiện tại, tuân thủ risk ≤ 1%.
                   </li>
@@ -4049,11 +4064,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li style={{ lineHeight: '48px' }}>
                     Nhật ký các lệnh hiệu quả nhất để nhân rộng.
                   </li>
-                </ul>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (-0% đến -5%): </strong>Vốn giảm nhẹ.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Giảm khối lượng giao dịch 20–30%.
                   </li>
@@ -4063,11 +4078,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Tạm dừng thêm vốn mới cho đến khi phục hồi.
                   </li>
-                </ul>
-                <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt;-5%): </strong>Vốn giảm mạnh &gt;5%.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Kích hoạt chế độ bảo toàn vốn: giảm 50% khối lượng.
                   </li>
@@ -4077,10 +4092,10 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Đánh giá lại hệ thống quản trị rủi ro ngay.
                   </li>
-                </ul>
+                </ul>}
               </ul>
             </div>
-            <div className="pt-40 px-20">
+            <div className="pt-[570px] px-20">
               <FooterPart page={5} />
             </div>
           </div>
@@ -4090,7 +4105,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='small-blue-title'>2. Balance</p>
               <p className='normal-text'>Balance là số dư tài khoản sau khi đã tính toàn bộ giao dịch đã đóng (chưa tính lãi/lỗ từ các lệnh đang mở). Đây là cơ sở để so sánh với Equity nhằm đánh giá tác động của floating P/L.</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>-1.5% so với đầu kỳ</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% so với đầu kỳ</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>Ghi chú: </strong>Số dư sau khi đóng toàn bộ lệnh (so với opening balance).
                 </li>
@@ -4112,8 +4127,8 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold'>Insight gợi ý:</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Số dư tài khoản tăng trưởng tốt.</li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Số dư tài khoản tăng trưởng tốt.</li>}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '48px' }}>
                     Số dư tài khoản tăng trưởng tốt.
                   </li>
@@ -4123,11 +4138,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li style={{ lineHeight: '48px' }}>
                     Ghi chú các giai đoạn thị trường thuận lợi.
                   </li>
-                </ul>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (-0% đến -5%): </strong>Balance giảm nhẹ.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Xác định nguyên nhân: phí, drawdown, hoặc chuỗi lỗ.
                   </li>
@@ -4137,11 +4152,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Tập trung vào chiến lược có Win Rate cao.
                   </li>
-                </ul>
-                <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt;-5%): </strong>Balance giảm sâu.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Dừng giao dịch ngay 1–2 ngày.
                   </li>
@@ -4151,10 +4166,10 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Lập lại kế hoạch vốn với max DD cho phép ≤ 20%.
                   </li>
-                </ul>
+                </ul>}
               </ul>
             </div>
-            <div className="pt-28 px-20">
+            <div className="pt-[570px] px-20">
               <FooterPart page={6} />
             </div>
           </div>
@@ -4164,7 +4179,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='small-blue-title'>3. Net Profit</p>
               <p className='normal-text'>Net Profit là tổng lợi nhuận ròng, sau khi trừ đi toàn bộ phí và lỗ. Đây là thước đo hiệu quả cuối cùng của hoạt động giao dịch trong một giai đoạn nhất định.</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>+546k</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.performance_summary?.net_profit}</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>Ghi chú: </strong>Lợi nhuận ròng trong kỳ (ưu tiên dương).
                 </li>
@@ -4186,8 +4201,8 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold'>Insight gợi ý:</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Lợi nhuận ổn định.</li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Lợi nhuận ổn định.</li>}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '48px' }}>
                     Giữ chiến lược đang có PF ≥ 1.5.
                   </li>
@@ -4197,11 +4212,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li style={{ lineHeight: '48px' }}>
                     Tái đầu tư một phần lợi nhuận.
                   </li>
-                </ul>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 && Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (-2% equity đến &lt; 0): </strong>Lợi nhuận giảm nhẹ (gần hòa vốn).
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 && Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Hạn chế số lệnh thử nghiệm.
                   </li>
@@ -4211,11 +4226,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Giảm khối lượng cho đến khi kỳ vọng phục hồi.
                   </li>
-                </ul>
-                <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (≤ -2% equity): </strong>Thua lỗ rõ rệt.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Kích hoạt chế độ giảm rủi ro (cut 50% volume).
                   </li>
@@ -4225,20 +4240,20 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Coaching hoặc review lại hệ thống.
                   </li>
-                </ul>
+                </ul>}
               </ul>
             </div>
-            <div className="pt-40 px-20">
+            <div className="pt-[582px] px-20">
               <FooterPart page={7} />
             </div>
           </div>
-          <div className="w-full px-12 pt-[70px]">
+          <div className="w-full px-12 pt-[85px]">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>4. Gross Profit</p>
               <p className='normal-text'>Gross Profit là tổng lợi nhuận gộp trước khi trừ phí và lỗ. Chỉ số này cho thấy <strong>khả năng tạo lợi nhuận thô</strong> của chiến lược, giúp trader phân biệt giữa hiệu quả chiến lược và chi phí phát sinh.</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>250k</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.performance_summary?.gross_profit)}</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>Ghi chú: </strong>Tổng lợi nhuận trước khi trừ lỗ/chi phí.
                 </li>
@@ -4260,8 +4275,8 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold'>Insight gợi ý:</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Tổng lợi nhuận dương.</li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Tổng lợi nhuận dương.</li>}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '48px' }}>
                     Giữ nguyên risk management hiện tại.
                   </li>
@@ -4271,11 +4286,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li style={{ lineHeight: '48px' }}>
                     Lưu ý tỷ lệ phí/lợi nhuận.
                   </li>
-                </ul>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>Warning (= 0): </strong>Hòa vốn.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Tạm dừng mở rộng chiến lược.
                   </li>
@@ -4285,11 +4300,11 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Ưu tiên thời điểm thị trường có thanh khoản cao.
                   </li>
-                </ul>
-                <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                </ul>}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt; 0): </strong>Lỗ gộp.
-                </li>
-                <ul className='text-2xl list-decimal mt-3 ml-14'>
+                </li>}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Ngưng giao dịch ngay.
                   </li>
@@ -4299,10 +4314,10 @@ const AccountLiveMetriX: React.FC = () => {
                   <li className="list-decimal" style={{ lineHeight: '48px' }}>
                     Loại bỏ setup không hiệu quả.
                   </li>
-                </ul>
+                </ul>}
               </ul>
             </div>
-            <div className="pt-32 px-20">
+            <div className="pt-[570px] px-20">
               <FooterPart page={8} />
             </div>
           </div>
@@ -4312,7 +4327,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='small-blue-title'>5. Total Fees</p>
               <p className='normal-text'>Total Fees là tổng tất cả chi phí giao dịch (spread, commission, swap…). Đây là “giá phải trả” để duy trì hoạt động trên thị trường, và ảnh hưởng trực tiếp đến lợi nhuận ròng.</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>30k (chiếm 28% Gross Profit)</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.performance_summary?.total_fees)} (chiếm {Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100).toFixed(2)}% Gross Profit)</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>Ghi chú: </strong>Tổng chi phí: commission, spread, swap.
                 </li>
@@ -4336,7 +4351,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold'>Insight gợi ý:</p>
               {/* Good */}
-              <ul className="text-2xl list-disc ml-8">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) <= 15 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≤ 15% Gross Profit): </strong>Chi phí giao dịch hợp lý.
                 </li>
@@ -4351,10 +4366,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Tiếp tục kiểm soát số lệnh nhỏ không cần thiết.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Warning */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 &&  <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (&gt;15% – 25%): </strong>Chi phí bắt đầu cao.
                 </li>
@@ -4369,10 +4384,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Tránh giao dịch phiên kém thanh khoản.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Danger */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) >= 25 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&gt;25%): </strong>Chi phí vượt ngưỡng (&gt;25%).
                 </li>
@@ -4388,13 +4403,13 @@ const AccountLiveMetriX: React.FC = () => {
                     Rà soát lại chiến lược scalping quá tốn phí.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
             </div>
-            <div className="pt-40 px-20">
+            <div className="pt-[585px] px-20">
               <FooterPart page={9} />
             </div>
           </div>
-          <div className="w-full px-12 pt-20">
+          <div className="w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>6. Fees/Profit Ratio</p>
@@ -4404,7 +4419,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Ghi chú: </strong>Tỷ lệ phí trên lợi nhuận gộp.
                 </li>
-                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Value (ví dụ): </strong>28%</li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Value (ví dụ): </strong>{Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100).toFixed(2)}%</li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
                 </li>
@@ -4425,7 +4440,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold'>Insight gợi ý:</p>
               {/* Good */}
-              <ul className="text-2xl list-disc ml-8">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) <= 15 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>✅ Good (≤ 15%): </strong>Chi phí giao dịch đang kiểm soát tốt.
                 </li>
@@ -4440,10 +4455,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Tiếp tục kiểm soát số lượng lệnh nhỏ để hạn chế phí.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Warning */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) < 25 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>⚠ Warning (&gt; 15% – 25%): </strong>Chi phí bắt đầu cao, ảnh hưởng lợi nhuận.
                 </li>
@@ -4458,10 +4473,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Đàm phán lại mức phí với broker hoặc xem xét thay đổi gói phí.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Danger */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) >= 25 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>❌ Danger (&gt; 25%): </strong>Chi phí chiếm tỉ trọng quá lớn, ăn mòn lợi nhuận.
                 </li>
@@ -4477,14 +4492,14 @@ const AccountLiveMetriX: React.FC = () => {
                     Xây dựng lại chiến lược tập trung ít lệnh nhưng chất lượng cao để giảm phí/lot.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
             </div>
-            <div className="pt-14 px-20">
+            <div className="pt-[500px] px-20">
               <FooterPart page={10} />
             </div>
           </div>
-          <div className="w-full p-12 pt-16">
+          <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="mt-10 px-20">
               <div className="flex justify-center">
@@ -4541,7 +4556,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Ghi chú: </strong>Tỷ lệ lệnh thắng trên tổng số lệnh.
                 </li>
-                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Value (ví dụ): </strong>52%</li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Value (ví dụ): </strong>{(Number(listData?.win_rate) * 100).toFixed(2)}%</li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
                 </li>
@@ -4563,7 +4578,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='normal-text font-bold'>Insight gợi ý:</p>
 
               {/* Good */}
-              <ul className="text-2xl list-disc ml-8">
+              {(Number(listData?.win_rate) * 100) >= 55 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>✅ Good (≥ 55%): </strong>Win Rate bền vững.
                 </li>
@@ -4578,10 +4593,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Ghi chú các mẫu hình thành công để nhân rộng.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Warning */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(listData?.win_rate) * 100) < 55 && (Number(listData?.win_rate) * 100) > 45 &&  <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>⚠ Warning (45% – &lt; 55%): </strong>Tỷ lệ thắng giảm nhẹ.
                 </li>
@@ -4596,10 +4611,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Điều chỉnh điểm thoát để cải thiện Win Rate.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Danger */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(listData?.win_rate) * 100) < 45 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>❌ Danger (&lt; 45%): </strong>Win Rate thấp.
                 </li>
@@ -4614,13 +4629,13 @@ const AccountLiveMetriX: React.FC = () => {
                     Giảm khối lượng để hạn chế thua lỗ.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
             </div>
-            <div className="pt-20 px-20">
+            <div className="pt-[530px] px-20">
               <FooterPart page={12} />
             </div>
           </div>
-          <div className="w-full px-12 pt-24">
+          <div className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title pt-6'>2. Average Profit</p>
@@ -4632,7 +4647,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>Ghi chú: </strong>Lợi nhuận trung bình mỗi lệnh thắng (so với độ lớn lỗ trung bình).
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>+180 USD (Avg Loss = -120 USD → 1.5x)
+                  <strong>Value (ví dụ): </strong>+{listData?.performance_summary?.avg_profit_per_win} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)).toFixed(2)}x)
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
@@ -4656,7 +4671,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='normal-text font-bold'>Insight gợi ý:</p>
 
               {/* Good */}
-              <ul className="text-2xl list-disc ml-8">
+              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) >= 1.5 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>✅ Good (≥ 1.5 × Avg Loss): </strong>Lãi trung bình cao hơn lỗ trung bình.
                 </li>
@@ -4671,10 +4686,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Tăng trưởng bền vững với RR tốt.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Warning */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) < 1.5 && (Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) > 1 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>⚠ Warning (1.0 – &lt; 1.5 × Avg Loss): </strong>Lãi trung bình chỉ ngang ngửa lỗ trung bình.
                 </li>
@@ -4689,10 +4704,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Tập trung vào setup có biên lợi nhuận rõ ràng.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Danger */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) <= 1 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>❌ Danger (&lt; 1.0 × Avg Loss): </strong>Lãi trung bình thấp hơn lỗ trung bình.
                 </li>
@@ -4707,10 +4722,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Dùng trailing stop để bảo vệ lãi.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
             </div>
 
-            <div className="pt-40 px-20">
+            <div className="pt-[560px] px-20">
               <FooterPart page={13} />
             </div>
           </div>
@@ -4726,7 +4741,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>Ghi chú: </strong>Mức lỗ trung bình mỗi lệnh thua (so với lãi trung bình).
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>-140 USD (Avg Profit = +180 USD → 0.78x)
+                  <strong>Value (ví dụ): </strong>{listData?.performance_summary?.avg_loss_per_loss} USD (Avg Profit = +{listData?.performance_summary?.avg_profit_per_win} USD → {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)).toFixed(2)}x)
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
@@ -4750,7 +4765,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='normal-text font-bold'>Insight gợi ý:</p>
 
               {/* Good */}
-              <ul className="text-2xl list-disc ml-8">
+              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) >= -0.67 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>✅ Good (&lt; -0.67 &times; Avg Profit): </strong>Lỗ trung bình nhỏ hơn lãi trung bình.
                 </li>
@@ -4765,10 +4780,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Ghi chú mẫu lệnh lỗ ít để học.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Warning */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) > -0.67 && Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) < -1 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>⚠ Warning (-0.67 đến -1.0 &times; Avg Profit): </strong>Lỗ trung bình gần bằng lãi trung bình.
                 </li>
@@ -4783,10 +4798,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Giới hạn chuỗi lỗ liên tiếp.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Danger */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) <= -1 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>❌ Danger (&lt; -1.0 &times; Avg Profit): </strong>Lỗ trung bình lớn hơn lãi trung bình.
                 </li>
@@ -4801,13 +4816,13 @@ const AccountLiveMetriX: React.FC = () => {
                     Backtest lại hệ thống quản trị lệnh.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
             </div>
-            <div className="pt-44 px-20">
+            <div className="pt-[570px] px-20">
               <FooterPart page={14} />
             </div>
           </div>
-          <div className="w-full px-12 pt-16">
+          <div className="w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title pt-6'>4. Expectancy ($/trade)</p>
@@ -4820,7 +4835,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>Ghi chú: </strong>Giá trị kỳ vọng lợi nhuận trên mỗi lệnh.
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>+8 USD
+                  <strong>Value (ví dụ): </strong>{Number(listData?.expectancy).toFixed(2)} USD
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>Direction: </strong>Higher better
@@ -4844,7 +4859,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='normal-text font-bold'>Insight gợi ý:</p>
 
               {/* Good */}
-              <ul className="text-2xl list-disc ml-8">
+              {Number(listData?.expectancy) >= 5 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>✅ Good (≥ 5): </strong>Mỗi lệnh kỳ vọng dương.
                 </li>
@@ -4859,10 +4874,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Giữ risk per trade ≤ 1%.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Warning */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {Number(listData?.expectancy) < 5 && Number(listData?.expectancy) > 0 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>⚠ Warning (0 – &lt; 5): </strong>Expectancy gần bằng 0.
                 </li>
@@ -4877,10 +4892,10 @@ const AccountLiveMetriX: React.FC = () => {
                     Review lại setup chưa hiệu quả.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
 
               {/* Danger */}
-              <ul className="text-2xl list-disc ml-8 mt-6">
+              {Number(listData?.expectancy) < 0 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>❌ Danger (&lt; 0): </strong>Expectancy âm.
                 </li>
@@ -4895,9 +4910,9 @@ const AccountLiveMetriX: React.FC = () => {
                     Điều chỉnh RR để kéo expectancy về dương.
                   </li>
                 </ul>
-              </ul>
+              </ul>}
             </div>
-            <div className="pt-36 px-20">
+            <div className="pt-[570px] px-20">
               <FooterPart page={15} />
             </div>
           </div>
@@ -4915,7 +4930,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>Ghi chú: </strong>Kích thước lệnh lớn nhất trong kỳ (lots).
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Value (ví dụ): </strong>6 lots
+                  <strong>Value (ví dụ): </strong>{Number(listData?.profit_factor)?.toFixed(2)} lots
                 </li>
                 <li style={{ lineHeight: '48px' }}>
                   <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
@@ -4932,33 +4947,33 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {Number(listData?.profit_factor) >= 1.5 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≥ 1.5): </strong>Hệ thống sinh lời tốt.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Giữ risk per trade ≤ 1%.</li>
                     <li style={{ lineHeight: '48px' }}>Duy trì setup hiệu quả.</li>
                     <li style={{ lineHeight: '48px' }}>Theo dõi PF theo tháng để đảm bảo bền vững.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.profit_factor) < 1.5 && Number(listData?.profit_factor) > 1.2 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (1.2 – &lt;1.5): </strong>PF trung bình.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Loại bỏ entry vớ/vnoise.</li>
                     <li style={{ lineHeight: '48px' }}>Giảm scalping tốn phí.</li>
                     <li style={{ lineHeight: '48px' }}>Nâng chuẩn lọc setup A+.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.profit_factor) <= 1.2 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger: PF &lt; 1.2.</strong>
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Đừng giao dịch ngay.</li>
                     <li style={{ lineHeight: '48px' }}>Review 20 lệnh thua lớn nhất.</li>
                     <li style={{ lineHeight: '48px' }}>Test lại hệ thống ở demo trước khi quay lại real.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-24 px-20">
+            <div className="pt-[525px] px-20">
               <FooterPart page={16} />
             </div>
           </div>
@@ -4973,7 +4988,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Lợi nhuận trên đơn vị biến động (proxy Sharpe).</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>0.8</li>
+                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.sharpe_ratio || 0)?.toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
                 <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -4985,38 +5000,38 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {Number(listData?.sharpe_ratio) >= 1 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≥ 1.0): </strong>Hiệu quả lợi nhuận trên rủi ro tốt.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Tiếp tục quản trị vốn hiện tại.</li>
                     <li style={{ lineHeight: '48px' }}>Scale up khi equity tăng.</li>
                     <li style={{ lineHeight: '48px' }}>Giữ setup RR cao.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.sharpe_ratio) > 0.5 && Number(listData?.sharpe_ratio) < 1 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (0.5 – &lt;1.0): </strong>Hiệu quả trung bình.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Hạn chế overtrade.</li>
                     <li style={{ lineHeight: '48px' }}>Giữ lot size nhất quán.</li>
                     <li style={{ lineHeight: '48px' }}>Ưu tiên khung giờ thị trường rõ xu hướng.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.sharpe_ratio) <= 0.5 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt; 0.5): </strong>Hiệu quả kém.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Ngừng giao dịch thật.</li>
                     <li style={{ lineHeight: '48px' }}>Rà soát chiến lược gây drawdown.</li>
                     <li style={{ lineHeight: '48px' }}>Chuyển sang quản trị vốn an toàn hơn.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-40 px-20">
+            <div className="pt-[535px] px-20">
               <FooterPart page={17} />
             </div>
           </div>
 
-          <div className="w-full px-12 pt-14">
+          <div className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">7. Risk-Reward Ratio (RRR)</p>
@@ -5026,7 +5041,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Tỷ lệ lợi nhuận kỳ vọng so với rủi ro.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>1.3</li>
+                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.mean_RRR)?.toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
                 <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -5038,33 +5053,33 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {Number(listData?.mean_RRR) >= 1.5 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≥ 1.5): </strong>RR bền vững.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Giữ kỷ luật SL/TP.</li>
                     <li style={{ lineHeight: '48px' }}>Tập trung setup có RR cao.</li>
                     <li style={{ lineHeight: '48px' }}>Nhật ký RR tốt nhất để nhân bản.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.mean_RRR) < 1.5 && Number(listData?.mean_RRR) > 1.2 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (1.2 – &lt;1.5): </strong>RR hơi thấp.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Điều chỉnh SL/TP để nâng RR.</li>
                     <li style={{ lineHeight: '48px' }}>Loại bỏ lệnh RR &lt; 1.2.</li>
                     <li style={{ lineHeight: '48px' }}>Backtest tìm setup tối ưu.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.mean_RRR) <= 1.2 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt; 1.2): </strong>RR dưới chuẩn.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Ngừng chiến lược hiện tại.</li>
                     <li style={{ lineHeight: '48px' }}>Review toàn bộ entry.</li>
                     <li style={{ lineHeight: '48px' }}>Giữ lại setup RR ≥ 1.5.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-24 px-20">
+            <div className="pt-[510px] px-20">
               <FooterPart page={18} />
             </div>
           </div>
@@ -5080,7 +5095,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Tỷ số số lệnh thắng / số lệnh thua.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>0.95</li>
+                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)).toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
                 <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -5092,33 +5107,33 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) >= 1.1 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≥ 1.1): </strong>Lệnh thắng nhiều hơn lệnh thua.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Duy trì setup A+.</li>
                     <li style={{ lineHeight: '48px' }}>Quản trị rủi ro ≤ 1% mỗi lệnh.</li>
                     <li style={{ lineHeight: '48px' }}>Nhân đông mẫu hình thành công.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) < 1.1 && Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) > 0.9 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (0.9 – &lt;1.1): </strong>Tỷ lệ gần hòa.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Giảm lệnh không có xác suất cao.</li>
                     <li style={{ lineHeight: '48px' }}>Cải thiện kỹ năng quản lý lệnh.</li>
                     <li style={{ lineHeight: '48px' }}>Review 10 lệnh gần nhất để điều chỉnh.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) <= 0.9 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt; 0.9): </strong>Lệnh thua nhiều hơn thắng.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Ngừng giao dịch ngay.</li>
                     <li style={{ lineHeight: '48px' }}>Rà soát toàn bộ chiến lược.</li>
                     <li style={{ lineHeight: '48px' }}>Quay về demo cho đến khi ổn định.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-24 px-20">
+            <div className="pt-[510px] px-20">
               <FooterPart page={19} />
             </div>
           </div>
@@ -5188,7 +5203,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Tổng số lệnh thực hiện so với kế hoạch.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>135 lệnh (plan 120)</li>
+                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.total_trades} lệnh</li>
                 <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Trung tình - Neutral - không đánh giá theo hướng cao/thấp.</li>
                 <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -5226,7 +5241,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className="pt-10 px-20">
+            <div className="pt-8 px-20">
               <FooterPart page={21} />
             </div>
           </div>
@@ -5241,7 +5256,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Số lượng lệnh thắng.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>72 lệnh</li>
+                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.performance_summary?.profitable_trades} lệnh</li>
                 <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
                 <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -5253,33 +5268,33 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) >= 55 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≥ 55% tổng số lệnh): </strong>Tỷ lệ lệnh thắng cao.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Tiếp tục duy trì hệ thống lọc setup.</li>
                     <li style={{ lineHeight: '48px' }}>Tăng dần quy mô cho hiệu quả chất lượng cao.</li>
                     <li style={{ lineHeight: '48px' }}>Nhật ký chi tiết để nhân bản mẫu hình.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) > 45 && (Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) < 55 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (45 - &lt;55%): </strong>Lệnh thắng giảm.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Kiểm tra điểm entry/exit để tối ưu.</li>
                     <li style={{ lineHeight: '48px' }}>Tránh lệnh thử nghiệm RR thấp.</li>
                     <li style={{ lineHeight: '48px' }}>Tập trung trade khung giờ thành khóan.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) <= 45 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&lt; 45%): </strong>Lệnh thắng thấp.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Ngừng trading tại khoản thật.</li>
                     <li style={{ lineHeight: '48px' }}>Backtest lại chiến lược.</li>
                     <li style={{ lineHeight: '48px' }}>Giảm volume để bảo toàn vốn.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-36 px-20">
+            <div className="pt-[560px] px-20">
               <FooterPart page={22} />
             </div>
           </div>
@@ -5295,7 +5310,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Số lượng lệnh thua.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>63 lệnh</li>
+                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.performance_summary?.losing_trades} lệnh</li>
                 <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better</li>
                 <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -5307,38 +5322,38 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) <= 45 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≤ 45% tổng số lệnh): </strong>Tỷ lệ lệnh thua thấp.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Giữ nguyên kỷ luật SL.</li>
                     <li style={{ lineHeight: '48px' }}>Duy trì risk ≤ 1% mỗi lệnh.</li>
                     <li style={{ lineHeight: '48px' }}>Nhật ký lệnh để học cách tránh sai lầm.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) > 45 && (Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) < 55 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (45-55%): </strong>Lệnh thua tăng.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Kiểm tra lại quy trình vào lệnh.</li>
                     <li style={{ lineHeight: '48px' }}>Giảm tần suất giao dịch.</li>
                     <li style={{ lineHeight: '48px' }}>Loại bỏ setup kém hiệu quả.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) >= 55 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&gt; 55%): </strong>Lệnh thua quá nhiều.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Tạm ngừng giao dịch.</li>
                     <li style={{ lineHeight: '48px' }}>Rà soát toàn bộ chiến lược.</li>
                     <li style={{ lineHeight: '48px' }}>Thử nghiệm lại trên demo.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-36 px-20">
+            <div className="pt-[550px] px-20">
               <FooterPart page={23} />
             </div>
           </div>
 
-          <div className="w-full p-12 pt-16">
+          <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>4. Best Trade (Profit)</p>
@@ -5348,7 +5363,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b> Lợi nhuận cao nhất của một lệnh (so với |Avg Loss|).
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> +480 USD (Avg Loss = -200 USD → 2.4×)
+                  <b>Value (ví dụ):</b> +{listData?.performance_summary?.best_trade?.profit} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng cao càng tốt –{" "}
@@ -5376,7 +5391,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) >= 2 && <li>
                     <span className="font-bold">
                       ✅ Good (≥ 2 × Avg Loss):
                     </span>{" "}
@@ -5386,8 +5401,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giữ RR tối thiểu 1.5.</li>
                       <li>Lưu lại chiến lược vào playbook.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > 1 && Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < 2 && <li>
                     <span className="font-bold">
                       ⚠ Warning (1 – &lt; 2 × Avg Loss):
                     </span>{" "}
@@ -5399,8 +5414,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Tránh chốt lời quá sớm.</li>
                       <li>Chọn khung thời gian có biên dao động lớn.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= 1 && <li>
                     <span className="font-bold">
                       ❌ Danger (&lt; 1 × Avg Loss):
                     </span>{" "}
@@ -5412,25 +5427,25 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Xem lại cách chọn TP.</li>
                       <li>Ưu tiên setup RR ≥ 2.</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-[330px]">
+              <div className="mt-[640px]">
                 <FooterPart page={24} />
               </div>
             </div>
           </div>
-          <div className="w-full p-12 pt-14">
+          <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>5. Worst Trade (Loss)</p>
               <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Lệnh thua lỗ nặng nhất trong giai đoạn phân tích. Đây là điểm cực trị âm, cảnh báo mức rủi ro tối đa mà trader đã phải chịu.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
                   <b>Ghi chú:</b> Mức lỗ lớn nhất của một lệnh (so với |Avg Loss|).
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> -600 USD (Avg Loss = -200 USD → -3×)
+                  <b>Value (ví dụ):</b> {listData?.performance_summary?.worst_trade.loss} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
@@ -5457,7 +5472,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) >= -1.5 && <li>
                     <span className="font-bold">
                       ✅Good (≥ -1.5 × Avg Loss):
                     </span>{" "}
@@ -5467,8 +5482,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giữ risk ≤ 1%.</li>
                       <li>Nhật ký cách xử lý lệnh lỗ ít.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > -2.5 && Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < -1.5 && <li>
                     <span className="font-bold">
                       ⚠ Warning (-2.5 đến -1.5 × Avg Loss):
                     </span>{" "}
@@ -5480,8 +5495,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giảm khối lượng lệnh rủi ro cao.</li>
                       <li>Loại bỏ setup dễ tạo lỗ sâu.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= -2.5 && <li>
                     <span className="font-bold">
                       ❌ Danger (&lt; -2.5 × Avg Loss):
                     </span>{" "}
@@ -5493,10 +5508,10 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Rà soát hệ thống SL.</li>
                       <li>Reset chiến lược quản trị vốn.</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className="pt-[610px]">
                 <FooterPart page={25} />
               </div>
             </div>
@@ -5511,7 +5526,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b> Số lệnh thắng liên tiếp nhiều nhất.
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 5 lệnh
+                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.max_consecutive_wins} lệnh
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng cao càng tốt - Higher better
@@ -5537,7 +5552,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(listData?.behavioral_analysis.max_consecutive_wins) >= 4 && <li>
                     <span className="font-bold">
                       ✅ Good (≥ 4):
                     </span>{" "}
@@ -5547,8 +5562,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Tập trung vào các setup đem lại chuỗi chiến thắng.</li>
                       <li>Nâng dần lot size cho lệnh chất lượng cao.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.max_consecutive_wins) === 3 && Number(listData?.behavioral_analysis.max_consecutive_wins) === 2 && <li>
                     <span className="font-bold">
                       ⚠ Warning (2–3):
                     </span>{" "}
@@ -5560,8 +5575,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giảm số lệnh không đạt tiêu chuẩn.</li>
                       <li>Ưu tiên setup có Win Rate cao.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.max_consecutive_wins) <= 1 && <li>
                     <span className="font-bold">
                       ❌ Danger (≤ 1):
                     </span>{" "}
@@ -5573,10 +5588,10 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Backtest để tìm setup mạnh.</li>
                       <li>Chỉ giữ các mô hình đã chứng minh hiệu quả.</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className="pt-[620px]">
                 <FooterPart page={26} />
               </div>
             </div>
@@ -5591,7 +5606,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b> Chuỗi lệnh thua liên tiếp nhiều nhất.
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 6 lệnh
+                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.max_consecutive_losses} lệnh
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
@@ -5617,7 +5632,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(listData?.behavioral_analysis.max_consecutive_losses) <= 3 && <li>
                     <span className="font-bold">
                       ✅ Good (≤ 3):
                     </span>{" "}
@@ -5627,8 +5642,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Nhật ký nguyên nhân lỗ để học.</li>
                       <li>Giữ rủi ro nhỏ mỗi lệnh.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.max_consecutive_losses) === 4 && Number(listData?.behavioral_analysis.max_consecutive_losses) === 5 &&  <li>
                     <span className="font-bold">
                       ⚠ Warning (4–5):
                     </span>{" "}
@@ -5640,8 +5655,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Tạm dừng khi thua 3 lệnh liên tiếp.</li>
                       <li>Review setup gây drawdown.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.max_consecutive_losses) >= 6 && <li>
                     <span className="font-bold">
                       ❌ Danger (≥ 6):
                     </span>{" "}
@@ -5653,10 +5668,10 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Rà soát toàn bộ chiến lược.</li>
                       <li>Quay lại demo để phục hồi kỷ luật.</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className="pt-[615px]">
                 <FooterPart page={27} />
               </div>
             </div>
@@ -5898,7 +5913,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>Ghi chú: </strong>Kích thước lệnh lớn nhất trong kỳ (lots).
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Value (ví dụ): </strong>6 lots
+                  <strong>Value (ví dụ): </strong>{Number(listData?.risk_management.max_volume).toFixed(2)} lots
                 </li>
                 <li style={{ lineHeight: '48px' }}>
                   <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
@@ -5916,33 +5931,33 @@ const AccountLiveMetriX: React.FC = () => {
                 Insight gợi ý
               </p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
+                {Number(listData?.risk_management.max_volume) <= 2 && <li style={{ lineHeight: '48px' }}>
                   <strong>✅ Good (≤ 2 lots): </strong>Lệnh lớn trong kiểm soát.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Tiếp tục giữ risk ≤ 1%/lệnh.</li>
                     <li style={{ lineHeight: '48px' }}>Tăng lot theo vốn, không vượt giới hạn.</li>
                     <li style={{ lineHeight: '48px' }}>Duy trì nhất quán khối lượng giao dịch (consistency size)</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.risk_management.max_volume) > 2 && Number(listData?.risk_management.max_volume) < 5 && <li style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (&gt; 2 đến 5 lots): </strong>Lot tối đa hơi cao.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Giới hạn max lot = 2% vốn.</li>
                     <li style={{ lineHeight: '48px' }}>Tránh all-in khi có tín hiệu mạnh.</li>
                     <li style={{ lineHeight: '48px' }}>Chuẩn hóa quy tắc scale-in.</li>
                   </ul>
-                </li>
-                <li style={{ lineHeight: '48px' }}>
+                </li>}
+                {Number(listData?.risk_management.max_volume) >= 5 && <li style={{ lineHeight: '48px' }}>
                   <strong>❌ Danger (&gt; 5 lots): </strong>Lot cực lớn ngoài chuẩn.
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>Ngừng ngay hành vi phóng lot.</li>
                     <li style={{ lineHeight: '48px' }}>Rà soát lại kỷ luật quản trị vốn.</li>
                     <li style={{ lineHeight: '48px' }}>Giảm max lot xuống mức an toàn.</li>
                   </ul>
-                </li>
+                </li>}
               </ul>
             </div>
-            <div className="pt-28 px-20">
+            <div className="pt-[550px] px-20">
               <FooterPart page={31} />
             </div>
           </div>
@@ -5959,7 +5974,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b>  Kích thước lệnh nhỏ nhất trong kỳ (lots).
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 0.01 lots
+                  <b>Value (ví dụ):</b> {Number(listData?.risk_management.min_volume).toFixed(2)} lots
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Trung tính - Neutral - không đánh giá theo hướng cao/thấp. (quá
@@ -5986,7 +6001,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(listData?.risk_management.min_volume) >= 0.1 && <li>
                     <span className="font-bold">
                       ✅ Good  (≥ 0.1 lots và phù hợp kế hoạch vốn):
                     </span>{" "}
@@ -5996,8 +6011,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Sử dụng min lot khi thử nghiệm setup mới.</li>
                       <li>Tiếp tục tối ưu phí/lot.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.risk_management.min_volume) <= 0.1 && <li>
                     <span className="font-bold">
                       ⚠ Warning (&lt; 0.1 lots hoặc lệch khỏi chuẩn risk):
                     </span>{" "}
@@ -6009,7 +6024,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Cân đối min lot ≥ 0.1 cho tài khoản tiêu chuẩn.</li>
                       <li>Chuẩn hóa min lot trong kế hoạch rủi ro</li>
                     </ol>
-                  </li>
+                  </li>}
                   <li>
                     <span className="font-bold">
                       ❌ Danger (Không nhất quán, min volume chênh quá xa max volume (&gt; 10×):
@@ -6025,13 +6040,13 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className="mt-52">
+              <div className="pt-[340px]">
                 <FooterPart page={32} />
               </div>
             </div>
           </div>
 
-          <div className="w-full p-12 pt-14">
+          <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20 mt-12">
               <div>
@@ -6090,12 +6105,12 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="mt-48">
+            <div className="mt-48 px-20">
               <FooterPart page={33} />
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>1. Rapid Fire Trades</p>
@@ -6105,7 +6120,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b>  Chuỗi lệnh mở liên tiếp trong thời gian ngắn sau thua lỗ.
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 7 lệnh liên tục trong 30 phút
+                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.rapid_fire_trades} lệnh liên tục trong 30 phút
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
@@ -6131,7 +6146,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) === 0 && <li>
                     <span className="font-bold">
                       ✅ Good  (0):
                     </span>{" "}
@@ -6141,8 +6156,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Tiếp tục kiểm soát tâm lý sau lệnh thua.</li>
                       <li>Giữ quy định tối thiểu 15 phút giữa các lệnh.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 1 && Number(listData?.behavioral_analysis.rapid_fire_trades) <=5 && <li>
                     <span className="font-bold">
                       ⚠ Warning (1 – 5)
                     </span>{" "}
@@ -6154,8 +6169,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giới hạn max 2 lệnh/phiên.</li>
                       <li>Ghi lại nhật ký cảm xúc khi giao dịch.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 6 && <li>
                     <span className="font-bold">
                       ❌ Danger (&gt; 5):
                     </span>{" "}
@@ -6167,10 +6182,10 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Đặt cơ chế khoá tài khoản sau X lệnh.</li>
                       <li>Tìm huấn luyện tâm lý để kiểm soát bốc đồng</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className="pt-[600px]">
                 <FooterPart page={34} />
               </div>
             </div>
@@ -6185,7 +6200,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b>  Lệnh mở ngay sau thua với khối lượng lớn hơn.
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b>  3 lần/tuần
+                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.revenge_trades} lần/tuần
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
@@ -6211,7 +6226,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(listData?.behavioral_analysis.revenge_trades) === 0 && <li>
                     <span className="font-bold">
                       ✅ Good  (0):
                     </span>{" "}
@@ -6221,8 +6236,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Tiếp tục viết nhật ký giao dịch để kiểm soát tâm lý.</li>
                       <li>Giữ nguyên khối lượng giao dịch nhất quán.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.revenge_trades) === 1 && <li>
                     <span className="font-bold">
                       ⚠ Warning (1)
                     </span>{" "}
@@ -6234,8 +6249,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Ghi chú nguyên nhân tâm lý.</li>
                       <li>Tạm dừng giao dịch khi bực tức</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.behavioral_analysis.revenge_trades) >= 2 && <li>
                     <span className="font-bold">
                       ❌ Danger (≥ 2):
                     </span>{" "}
@@ -6247,10 +6262,10 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giới hạn max lot cố định.</li>
                       <li>Thực hiện kiểm soát tâm lý bắt buộc.</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className="pt-[620px]">
                 <FooterPart page={35} />
               </div>
             </div>
@@ -6569,7 +6584,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>Ghi chú:</b>  Mức sụt giảm vốn lớn nhất so với đỉnh.
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> -18%
+                  <b>Value (ví dụ):</b> {listData?.risk_management.max_drawdown_percent}%
                 </li>
                 <li>
                   <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
@@ -6595,7 +6610,7 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  <li>
+                  {Number(listData?.risk_management.max_drawdown_percent) <= 10 && <li>
                     <span className="font-bold">
                       ✅ Good (≤ 10%):
                     </span>{" "}
@@ -6605,8 +6620,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Duy trì giới hạn lỗ/ngày.</li>
                       <li>Ghi nhận chuỗi drawdown ngắn để học kinh nghiệm.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.risk_management.max_drawdown_percent) > 10 && Number(listData?.risk_management.max_drawdown_percent) < 20 && <li>
                     <span className="font-bold">
                       ⚠ Warning (10–20%)
                     </span>{" "}
@@ -6618,8 +6633,8 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Tạm dừng khi lỗ ≥ 3R/ngày.</li>
                       <li>Review chiến lược gây drawdown.</li>
                     </ol>
-                  </li>
-                  <li>
+                  </li>}
+                  {Number(listData?.risk_management.max_drawdown_percent) >= 20 && <li>
                     <span className="font-bold">
                       ❌ Danger (&gt; 20%):
                     </span>{" "}
@@ -6631,10 +6646,10 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Đánh giá lại toàn bộ hệ thống.</li>
                       <li>Quay lại demo/backtest trước khi giao dịch thật.</li>
                     </ol>
-                  </li>
+                  </li>}
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className="pt-[620px]">
                 <FooterPart page={40} />
               </div>
             </div>
