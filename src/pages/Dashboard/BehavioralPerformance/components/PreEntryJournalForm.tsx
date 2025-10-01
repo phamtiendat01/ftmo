@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { TradeJournalEntry, RuleSettings } from "../types";
 import NumberField from "./NumberField";
 import { useTranslation } from 'react-i18next';
@@ -6,14 +6,14 @@ import { Edit2, Trash2, XIcon } from 'lucide-react';
 
 function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     const { className = "", ...rest } = props;
-    return <button className={`inline-flex items-center gap-2 px-3 py-2 rounded-2xl border border-gray-200 ${className}`} {...rest} />
+    return <button className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 shadow-sm hover:shadow transition-all ${className}`} {...rest} />
 }
 
-export default function PreEntryJournalForm({ dateISO, equity, settings, onSave }: { dateISO: string; equity: number; settings: RuleSettings; onSave: (e: TradeJournalEntry) => void }) {
+export default function PreEntryJournalForm({ dateISO, equity, settings, onSave, initial }: { dateISO: string; equity: number; settings: RuleSettings; onSave: (e: TradeJournalEntry) => void; initial?: any }) {
     const [conditions, setConditions] = useState<{ content: string; active: boolean }[]>([
-        { content: "H1 uptrend", active: true },
-        { content: "Pullback to H15 demand", active: false },
-        { content: "London session confluence", active: false }
+        { content: "RSI(14): Bullish zone 50-65, no divergence", active: true },
+        { content: "EMA cross: 20/50 bullish, price above 200", active: false },
+        { content: "ZigZag structure: HH/HL uptrend intact", active: false }
     ]);
     const [entry, setEntry] = useState<number>(0);
     const [sl, setSL] = useState<number>(0);
@@ -26,6 +26,8 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
     const [isEditDialogOpen, setIsEditDialogOpen] = useState<boolean>(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
     const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+    const editInputRef = useRef<HTMLInputElement>(null);
+    const editValueRef = useRef<string>('');
     const { t } = useTranslation();
 
     const riskPoints = Math.abs((entry || 0) - (sl || 0));
@@ -36,6 +38,41 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
 
     const rrTooLow = rr > 0 && rr < settings.minRRAllowed;
     const riskTooHigh = riskPct > settings.maxRiskPercent;
+
+    // Hydrate form from latest pre-entry when provided
+    useEffect(() => {
+        if (!initial || !initial.condition) return;
+        try {
+            const cond = initial.condition;
+            // Normalize conditions: array of strings/objects -> [{content, active}]
+            const raw = cond.conditions ?? cond.notes ?? cond.conditions ?? [];
+            let normalized: { content: string; active: boolean }[] = [];
+            if (Array.isArray(raw)) {
+                if (raw.length > 0 && typeof raw[0] === 'string') {
+                    normalized = (raw as string[]).filter(Boolean).map((s: string) => ({ content: String(s).trim(), active: true }));
+                } else {
+                    normalized = (raw as any[])
+                        .map((c: any) => {
+                            if (typeof c === 'string') return { content: c.trim(), active: true };
+                            if (c && typeof c === 'object') return { content: String(c.content ?? '').trim(), active: Boolean(c.active) };
+                            return undefined;
+                        })
+                        .filter((x: any): x is { content: string; active: boolean } => Boolean(x && x.content));
+                }
+            } else if (typeof raw === 'string') {
+                normalized = raw.split(',').map((s: string) => s.trim()).filter(Boolean).map((s: string) => ({ content: s, active: true }));
+            }
+
+            if (normalized.length > 0) setConditions(normalized);
+            if (Number.isFinite(Number(cond.entry))) setEntry(Number(cond.entry));
+            if (Number.isFinite(Number(cond.sl))) setSL(Number(cond.sl));
+            if (Number.isFinite(Number(cond.lots))) setLots(Number(cond.lots));
+            if (Number.isFinite(Number(cond.rr))) setRR(Number(cond.rr));
+            if (Number.isFinite(Number(cond.valuePerPoint))) setValuePerPoint(Number(cond.valuePerPoint));
+        } catch (e) {
+            // ignore hydration errors
+        }
+    }, [initial]);
 
     const Dialog: React.FC<{
         open: boolean;
@@ -83,17 +120,31 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
 
     const handleEditCondition = (index: number) => {
         setEditIndex(index);
-        setEditValue(conditions[index].content);
+        const content = conditions[index].content;
+        setEditValue(content);
+        editValueRef.current = content;
         setIsEditDialogOpen(true);
     };
 
+    // Focus when edit dialog opens
+    useEffect(() => {
+        if (isEditDialogOpen && editInputRef.current) {
+            // Small delay to ensure dialog is rendered
+            setTimeout(() => {
+                editInputRef.current?.focus();
+            }, 100);
+        }
+    }, [isEditDialogOpen]);
+
     const handleSaveEdit = () => {
-        if (editValue.trim() && editIndex !== null) {
+        const currentValue = editValueRef.current.trim();
+        if (currentValue && editIndex !== null) {
             const updatedConditions = [...conditions];
-            updatedConditions[editIndex] = { ...updatedConditions[editIndex], content: editValue.trim() };
+            updatedConditions[editIndex] = { ...updatedConditions[editIndex], content: currentValue };
             setConditions(updatedConditions);
             setEditIndex(null);
             setEditValue('');
+            editValueRef.current = '';
             setIsEditDialogOpen(false);
         }
     };
@@ -116,16 +167,12 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
             i === index ? { ...condition, active: !condition.active } : condition
         ));
     };
-
     function save() {
         const id = `${dateISO}-${Date.now()}`;
-        const activeConditions = conditions
-            .filter(condition => condition.active)
-            .map(condition => condition.content);
         const payload: TradeJournalEntry = {
             id,
             createdAt: new Date().toISOString(),
-            conditions: activeConditions,
+            conditions,
             entry: Number(entry) || 0,
             lots: Number(lots) || 0,
             sl: Number(sl) || 0,
@@ -136,6 +183,7 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
             riskPct,
             profitAtTP,
             lossAtSL: cashRisk,
+            type: "pre_entry",
         };
         onSave(payload);
         // Reset minimal
@@ -202,17 +250,27 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave 
                 </div>
 
                 <Dialog open={isEditDialogOpen} onClose={() => setIsEditDialogOpen(false)}>
-                    <div className="flex flex-col gap-2">
-                        <span className="text-gray-700 font-medium">{t('EditCondition')}</span>
+                    <div className="flex flex-col gap-3">
+                        <span className="text-sm font-medium text-gray-900">{t('EditCondition')}</span>
                         <input
+                            ref={editInputRef}
                             type="text"
-                            className="rounded-md border border-gray-300 px-3 py-2 w-full"
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
+                            className="rounded-md border border-gray-300 px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            defaultValue={editValue}
+                            onInput={(e) => {
+                                editValueRef.current = e.currentTarget.value;
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    handleSaveEdit();
+                                } else if (e.key === 'Escape') {
+                                    setIsEditDialogOpen(false);
+                                }
+                            }}
                         />
                         <div className="flex gap-2 justify-end">
                             <Button
-                                className="bg-gray-300 hover:bg-gray-400 text-white"
+                                className="bg-gray-200 hover:bg-gray-300 text-gray-800"
                                 onClick={() => setIsEditDialogOpen(false)}
                             >
                                 {t('Cancel')}

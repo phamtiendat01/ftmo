@@ -71,7 +71,7 @@ export type TradeJournalEntry = {
   id: string;
   createdAt: string;
   mood?: 'Calm' | 'Focused' | 'Anxious' | 'Euphoric' | 'Stressed';
-  conditions: string[];
+  conditions: any;
   entry: number;
   lots: number;
   sl: number;
@@ -82,6 +82,7 @@ export type TradeJournalEntry = {
   riskPct?: number;
   profitAtTP?: number;
   lossAtSL?: number;
+  type?: string;
 };
 
 

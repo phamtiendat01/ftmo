@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import dayjs from 'dayjs';
 import { Modal, TimePicker } from 'antd';
 import { useParams } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { mixGetV1, mixPostV1 } from 'services/mixin';
 import { Plus, Trash2, Edit2, XIcon } from 'lucide-react';
 import { API_URL } from "env";
 import { useTranslation } from 'react-i18next';
+import NumberField from "./NumberField";
 
 type getPreEntryProp = any;
 type PreTradePlan = any;
@@ -45,6 +46,8 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
   const [isEditDialogOpen, setIsEditDialogOpen] = useState<boolean>(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
+  const editValueRef = useRef<string>('');
 
   const Dialog: React.FC<{
     open: boolean;
@@ -120,9 +123,42 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       }
 
       setPreTradePlan(preTradePlanData);
+      // hydrate form from latest record if available
+      if (preTradePlanData.length > 0) {
+        const latest = preTradePlanData[0];
+        hydrateFromLatest(latest);
+      }
     } catch (error) {
       console.error('Error fetching pre-trade plan:', error);
       setPreTradePlan([]);
+    }
+  };
+
+  // Populate form state from latest record's condition
+  const hydrateFromLatest = (record: any) => {
+    try {
+      const condition = record?.condition || {};
+      if (condition.mood) setMood(condition.mood);
+      if (typeof condition.plannedTrades !== 'undefined') setPlannedTrades(Number(condition.plannedTrades) || 0);
+      if (typeof condition.rrTarget !== 'undefined') setRrTarget(Number(condition.rrTarget) || 0);
+      if (typeof condition.expectedHighPrice !== 'undefined') setExpectedHighPrice(Number(condition.expectedHighPrice) || 0);
+      if (typeof condition.expectedLowPrice !== 'undefined') setExpectedLowPrice(Number(condition.expectedLowPrice) || 0);
+      if (condition.symbol) setSelectedSymbol(condition.symbol);
+      if (Array.isArray(condition.plannedWindows)) setPlannedWindows(condition.plannedWindows);
+
+      // normalize notes to [{content, active}]
+      const rawNotes = condition.notes;
+      if (Array.isArray(rawNotes)) {
+        const normalized = rawNotes.map((n: any) => (
+          typeof n === 'string' ? { content: n.trim(), active: true } : { content: String(n?.content ?? '').trim(), active: Boolean(n?.active) }
+        )).filter((x: any) => x && x.content);
+        if (normalized.length > 0) setNotes(normalized);
+      } else if (typeof rawNotes === 'string') {
+        const normalized = rawNotes.split(',').map((s: string) => s.trim()).filter(Boolean).map((s: string) => ({ content: s, active: true }));
+        if (normalized.length > 0) setNotes(normalized);
+      }
+    } catch (_) {
+      // ignore hydration errors
     }
   };
 
@@ -141,20 +177,33 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       setNewTodo('');
     }
   };
-
   const handleEditTodo = (index: number) => {
     setEditIndex(index);
-    setEditValue(notes[index].content);
+    const content = notes[index].content;
+    setEditValue(content);
+    editValueRef.current = content;
     setIsEditDialogOpen(true);
   };
 
+  // Focus when edit dialog opens
+  useEffect(() => {
+    if (isEditDialogOpen && editInputRef.current) {
+      // Small delay to ensure dialog is rendered
+      setTimeout(() => {
+        editInputRef.current?.focus();
+      }, 100);
+    }
+  }, [isEditDialogOpen]);
+
   const handleSaveEdit = () => {
-    if (editValue.trim() && editIndex !== null) {
+    const currentValue = editValueRef.current.trim();
+    if (currentValue && editIndex !== null) {
       const updatedNotes = [...notes];
-      updatedNotes[editIndex] = { ...updatedNotes[editIndex], content: editValue.trim() };
+      updatedNotes[editIndex] = { ...updatedNotes[editIndex], content: currentValue };
       setNotes(updatedNotes);
       setEditIndex(null);
       setEditValue('');
+      editValueRef.current = '';
       setIsEditDialogOpen(false);
     }
   };
@@ -186,13 +235,12 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       content: note.content,
       active: note.active
     }));
-
     const res = await mixPostV1('/api/v1/daily_behavioral_checklist', {
       account_number: id,
       condition: {
         mood,
-        plannedTrades,
-        plannedWindows,
+        // plannedTrades,
+        // plannedWindows,
         expectedHighPrice,
         expectedLowPrice,
         rrTarget,
@@ -224,26 +272,22 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
 
   return (
     <div className="grid grid-cols-1 gap-3 text-sm">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <label className="flex flex-col gap-1">
           <span className="text-gray-700">{t('TodayMood')}</span>
-          <select className="rounded-md border border-gray-300 px-3 py-2 w-fit" value={mood} onChange={e => setMood(e.target.value)}>
+          <select className="rounded-md border border-gray-300 px-3 py-2 w-full" value={mood} onChange={e => setMood(e.target.value)}>
             {['Calm', 'Focused', 'Anxious', 'Euphoric', 'Stressed'].map(m => <option key={m}>{t(m)}</option>)}
           </select>
         </label>
-        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
+        <label className="flex flex-col gap-1">
           <span className="text-gray-700">{t("Symbol")}</span>
-          <select className="rounded-md border border-gray-300 px-3 py-2 w-27" value={selectedSymbol} onChange={e => setSelectedSymbol(e.target.value)}>
+          <select className="rounded-md border border-gray-300 px-3 py-2 w-full" value={selectedSymbol} onChange={e => setSelectedSymbol(e.target.value)}>
             {['US30', 'S&P500', 'XAUUSD', 'BTCUSD'].map(s => <option key={s}>{s}</option>)}
           </select>
         </label>
-        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
-          <span className="text-gray-700">{t('ExpectedTradesToday')}</span>
-          <input type="number" className="rounded-md border border-gray-300 px-3 py-2 w-24" min={0} value={plannedTrades} onChange={e => setPlannedTrades(parseInt(e.target.value || '0'))} />
-        </label>
-        <label className="flex gap-3 items-center" style={{ display: 'flex' }}>
+        <label className="flex flex-col gap-1">
           <span className="text-gray-700">{t('MinimumRRTarget')}</span>
-          <input type="number" step="0.1" className="rounded-md border border-gray-300 px-3 py-2 w-24" value={rrTarget} onChange={e => setRrTarget(parseFloat(e.target.value || '0'))} />
+          <NumberField label="" value={rrTarget} onChange={(n) => setRrTarget(n || 0)} step={0.1} />
           <span className="text-xs text-gray-500">{t("Requires")} ≥ {settings.minRRAllowed}</span>
         </label>
       </div>
@@ -251,29 +295,15 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       <div className="grid md:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-gray-700">{t('ExpectedHIGHPriceofDay')}</span>
-          <input
-            type="number"
-            min="0"
-            value={expectedHighPrice || ''}
-            onChange={(e) => setExpectedHighPrice(e.target.value ? parseInt(e.target.value) : null)}
-            placeholder="Enter price"
-            className="rounded-md border border-gray-300 px-3 py-2 w-full"
-          />
+          <NumberField label="" value={Number(expectedHighPrice || 0)} onChange={(n) => setExpectedHighPrice(Math.max(0, Math.floor(n || 0)))} step={1} />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-gray-700">{t('ExpectedLOWPriceofDay')}</span>
-          <input
-            type="number"
-            min="0"
-            value={expectedLowPrice || ''}
-            onChange={(e) => setExpectedLowPrice(e.target.value ? parseInt(e.target.value) : null)}
-            placeholder="Enter price"
-            className="rounded-md border border-gray-300 px-3 py-2 w-full"
-          />
+          <NumberField label="" value={Number(expectedLowPrice || 0)} onChange={(n) => setExpectedLowPrice(Math.max(0, Math.floor(n || 0)))} step={1} />
         </label>
       </div>
 
-      <div>
+      {/* <div>
         <div className="flex items-center justify-between mb-1">
           <span className="text-gray-700">{t('ExpectedMarketEntryTimes')}</span>
           <Button className='bg-[#E9B460] hover:bg-[#d1a154] !rounded-lg text-white' onClick={addWindow}><Plus className="w-4 h-4" />{t("AddWindow")}</Button>
@@ -288,7 +318,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
             </div>
           ))}
         </div>
-      </div>
+      </div> */}
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -343,10 +373,20 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
           <div className="flex flex-col gap-2">
             <span className="text-gray-700 font-medium">{t('EditNote')}</span>
             <input
+              ref={editInputRef}
               type="text"
-              className="rounded-md border border-gray-300 px-3 py-2 w-full"
-              value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
+              className="rounded-md border border-gray-300 px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              defaultValue={editValue}
+              onInput={(e) => {
+                editValueRef.current = e.currentTarget.value;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSaveEdit();
+                } else if (e.key === 'Escape') {
+                  setIsEditDialogOpen(false);
+                }
+              }}
             />
             <div className="flex gap-2 justify-end w-full">
               <Button
