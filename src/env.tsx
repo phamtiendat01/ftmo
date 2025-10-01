@@ -1,5 +1,5 @@
-// export const API_URL = 'https://ftmo-api-dev.buso.asia'
-export const API_URL = 'https://ftmo-real-api.buso.asia'
+export const API_URL = 'https://ftmo-api-dev.buso.asia'
+//export const API_URL = 'https://ftmo-real-api.buso.asia'
 // export const API_URL = 'https://0c8214ed97c8.ngrok-free.app'
 export const API_URL_3 = 'https://78534d12e343.ngrok-free.app';
 
@@ -12,4 +12,3 @@ export const LIMIT_EXPORT_EXCEL = 10000
 export const API_GET_IMAGE = ''
 
 export const REACT_APP_PAYPAL_MODE = 'live' // sandbox for dev, live for real
-
