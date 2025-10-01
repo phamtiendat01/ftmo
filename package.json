@@ -53,6 +53,7 @@
     "react-router-dom": "^6.26.2",
     "react-scripts": "5.0.1",
     "react-slick": "^0.30.3",
+    "react-to-print": "^3.1.1",
     "react-toastify": "^11.0.5",
     "react-xarrows": "^2.0.2",
     "recharts": "^2.15.4",
@@ -87,6 +88,8 @@
     ]
   },
   "devDependencies": {
+    "@types/html2canvas": "^1.0.0",
+    "@types/jspdf": "^2.0.0",
     "@types/leaflet": "^1.9.18",
     "@types/pdf-viewer-reactjs": "^2.2.5",
     "@types/react-big-calendar": "^1.16.1",
