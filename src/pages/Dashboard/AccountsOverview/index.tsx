@@ -646,6 +646,7 @@ const Footer = (props: any) => {
   const { t } = useTranslation();
   const [options, setOptions] = useState<any>()
 
+
   useEffect(() => {
     const handleData = data?.map((item: any) => ({
       label: item.accountId,
@@ -664,7 +665,10 @@ const Footer = (props: any) => {
   const [isDownload, setisDownload] = useState<boolean>(false)
   const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
   const [isImport, setIsImport] = useState<boolean>(false)
+  const [theme, setTheme] = useState<string>('light');
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+
 
   const handleChange = (e: any) => {
     setCheckedList(e.target.value);
@@ -777,24 +781,59 @@ const Footer = (props: any) => {
   }
 
   useEffect(() => {
-    getData()
+    getData();
 
     const authToken = localStorage.getItem('token');
+
+    const htmlTag = document.documentElement;
+    const initialTheme = htmlTag.classList.contains('theme-dark') ? 'dark' : 'light';
+    setTheme(initialTheme);
+
+    const language = localStorage.getItem('i18nextLng');
+
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== BOT_ZIGZAG_URL) return;
-      if (event.data == 'requestAuthToken' && authToken) {
-        if (iframeRef.current) {
-          console.log(iframeRef);
+      if (event.data.type === 'requestConfig' && authToken && iframeRef.current) {
+        iframeRef.current.contentWindow?.postMessage(
+          {
+            type: 'config',
+            token: authToken,
+            theme: initialTheme,
+            language: language || 'en',
+          },
+          BOT_ZIGZAG_URL
+        );
+      }
+    };
+
+    const observer = new MutationObserver(() => {
+      const currentTheme = htmlTag.classList.contains('theme-dark') ? 'dark' : 'light';
+      if (currentTheme !== theme) {
+        setTheme(currentTheme);
+        if (iframeRef.current && authToken) {
           iframeRef.current.contentWindow?.postMessage(
-            { type: 'authToken', token: authToken },
+            {
+              type: 'config',
+              token: authToken,
+              theme: currentTheme,
+              language: language || 'en',
+            },
             BOT_ZIGZAG_URL
           );
         }
       }
-    }
+    });
+
+    observer.observe(htmlTag, { attributes: true, attributeFilter: ['class'] });
+
     window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [])
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      observer.disconnect();
+    };
+  }, [theme]);
 
   const location = useLocation();
 
