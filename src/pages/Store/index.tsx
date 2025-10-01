@@ -2,6 +2,20 @@ import Layout from "Layout";
 import { StoreProductCardtype } from "./type";
 import StoreProductCard from "./component/productsCard";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+const indicatorColorTemplate = [
+    { indicator: "New", color: "bg-green-500" },
+    { indicator: "Bestseller", color: "bg-yellow-500" },
+    { indicator: "Hot", color: "bg-red-500" },
+    { indicator: "Popular", color: "bg-blue-500" },
+]
+
+const platformColorTemplate = [
+    { platform: "MT4", color: "bg-blue-500" },
+    { platform: "MT5", color: "bg-green-500" },
+    { platform: "cTrader", color: "bg-purple-500" },
+]
 
 const tempPointInfo: StoreProductCardtype[] = [
     {
@@ -101,7 +115,7 @@ const tempPointInfo: StoreProductCardtype[] = [
 ]
 
 const MainStorePage = () => {
-
+    const { t } = useTranslation();
     const [products, setProducts] = useState(tempPointInfo);
     const [fillterPlatform, setFillterPlatform] = useState("all");
     const [sortBy, setSortBy] = useState("popularity");
@@ -109,15 +123,15 @@ const MainStorePage = () => {
         <Layout>
             <div className="flex flex-col gap-4 p-4 items-center bg-white min-h-[90vh] rounded-[6px]">
                 <div className="text-center mb-6 px-4">
-                    <h2 className="text-3xl font-bold mb-8 text-gray-900">Trading Bots Chuyên Nghiệp</h2>
+                    <h2 className="text-3xl font-bold mb-8 text-gray-900">{t('store_title')}</h2>
                     <p className="text-gray-600 max-w-3xl text-center">
-                        Khám phá bộ sưu tập trading bot được tối ưu hóa cho các nền tảng MT4, MT5 và cTrader. Mỗi bot đều được backtested kỹ lưỡng và có hiệu suất đã được chứng minh.
+                        {t('store_desc')}
                     </p>
                 </div>
                 <div className="w-full max-w-7xl">
                     <div className="mb-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div className="text-gray-700">
-                            Lọc và sắp xếp theo:
+                            {t('store_filter')}
                         </div>
                         <div className="flex items-center gap-4">
                             <select
@@ -125,7 +139,7 @@ const MainStorePage = () => {
                                     e.target.value
                                 )}
                                 className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="all">Tất cả nền tảng</option>
+                                <option value="all">{t('store_all')}</option>
                                 <option value="mt4">MetaTrader 4 (MT4)</option>
                                 <option value="mt5">MetaTrader 5 (MT5)</option>
                                 <option value="ctrader">cTrader</option>
@@ -135,11 +149,11 @@ const MainStorePage = () => {
                                     e.target.value
                                 )}
                                 className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="popularity">Phổ biến nhất</option>
-                                <option value="rating">Đánh giá cao nhất</option>
-                                <option value="newest">Mới nhất</option>
-                                <option value="price_low_high">Giá: Thấp đến Cao</option>
-                                <option value="price_high_low">Giá: Cao đến Thấp</option>
+                                <option value="popularity">{t('store_filter_popular')}</option>
+                                <option value="rating">{t('store_filter_rating')}</option>
+                                <option value="newest">{t('store_filter_newest')}</option>
+                                <option value="price_low_high">{t('store_filter_price_low')}</option>
+                                <option value="price_high_low">{t('store_filter_price_high')}</option>
                             </select>
                         </div>
                     </div>
