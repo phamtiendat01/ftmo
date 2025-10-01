@@ -266,8 +266,6 @@ const buildDayFromAPI = (
   // Sử dụng số lượng trades thực tế từ state
   const tradesCount = tradesCountByDate[dateISO] || 0;
 
-  // console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
-
   return {
     date: dateISO,
     trader,
@@ -324,7 +322,6 @@ const saveJournalToBackend = async (accountNumber: number, journal: TradeJournal
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
-  console.log('response pre-entry: ', response);
   if (!response.ok) {
     throw new Error(`Failed to save journal: ${response.status}`);
   }
@@ -409,13 +406,7 @@ export default function DailyChecklistHistory() {
   const endISO = useMemo(() => focusDate, [focusDate]);
   const planForFocus = useMemo(() => {
     const result = plans[focusDate];
-    try {
-      // Debug logs for current focus and derived plan
-      // eslint-disable-next-line no-console
-      console.log('[DailyChecklist] focusDate:', focusDate, 'planForFocus:', result, 'plans keys:', Object.keys(plans || {}));
-    } catch (_) {
-      // ignore logging errors
-    }
+    
     return result;
   }, [plans, focusDate]);
   const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
@@ -605,7 +596,6 @@ export default function DailyChecklistHistory() {
         profitAtTP: Number(item.condition.profitAtTP) || undefined,
         lossAtSL: Number(item.condition.lossAtSL) || undefined,
       }));
-      console.log(mappedEntries);
       setPreEntry(mappedEntries);
     } catch (error) {
       console.error('Error fetching pre-entry data:', error);
@@ -2075,8 +2065,6 @@ export default function DailyChecklistHistory() {
                   const get = (k: string) => {
                     const rule = d.rules.find((x) => x.key === k);
                     if (k === 'max_sl_tp_change_percent') {
-                      // console.log(`Looking for rule ${k} on ${d.date}:`, rule);
-                      // console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
                     }
                     return rule;
                   };
