@@ -12,3 +12,4 @@ export const LIMIT_EXPORT_EXCEL = 10000
 export const API_GET_IMAGE = ''
 
 export const REACT_APP_PAYPAL_MODE = 'live' // sandbox for dev, live for real
+
