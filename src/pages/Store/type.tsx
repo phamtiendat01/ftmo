@@ -72,6 +72,16 @@ interface StoreProductDetailtype extends StoreProductCardtype {
     guide: DetailProductGuildInfo;
 }
 
+//Inventory
+interface InventoryItemType {
+    id: number;
+    productId: number;
+    name: string;
+    image: string;
+    platform: string;
+    purchaseDate: string;
+    downloadUrl: string;
+}
 
 export type {
     StoreProductCardtype,

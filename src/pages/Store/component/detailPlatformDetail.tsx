@@ -4,7 +4,7 @@ import { platformDetail } from "../type";
 const ProductDetailPlatformInfo = (prop: platformDetail) => {
     const { t } = useTranslation();
     return (
-        <div className="bg-white rounded-xl shadow-lg p-6">
+        <div className="bg-white rounded-[3px] shadow-lg p-6">
             <h3 className="!font-semibold text-gray-900 mb-4 !text-xl">{t('store_trading_platform_info')}</h3>
             <div className="flex items-center gap-3 p-3 bg-purple-200 bg-opacity-10 rounded-lg mb-4">
                 <span className="text-2xl">🚀</span>

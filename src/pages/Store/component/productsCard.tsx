@@ -59,7 +59,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                         </button>
                         <button
                             onClick={() => setIsBuyOpen(true)}
-                            className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white px-2 py-2 !rounded-lg hover:bg-blue-700 transition duration-300">
+                            className="flex-1 flex items-center justify-center gap-2 bg-[#E9B460] text-white px-2 py-2 !rounded-lg hover:bg-[#e7a234] transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shopping-cart h-4 w-4"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
                             {t('store_buyNow')}
                         </button>
