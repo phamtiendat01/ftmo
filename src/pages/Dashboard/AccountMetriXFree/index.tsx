@@ -561,7 +561,7 @@ const AccountLiveMetriX: React.FC = () => {
     getMetaImg();
   }, [shareId]);
 
-  const getDataPdf = async() => {
+  const getDataPdf = async () => {
     const res = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${id}`)
     if (res.success) {
       setDataPdf(res.data)
@@ -2429,25 +2429,25 @@ const AccountLiveMetriX: React.FC = () => {
                       <h4 className="text-lg font-semibold text-cts-gray-800 mb-3"><Tooltip title="Indicators that highlight potential risk-prone behaviors."><span>{t('BehavioralFlags')}</span></Tooltip></h4>
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                          <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                          <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
                           <Tooltip title="Very frequent trading activity, which may increase risk."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('HighFrequencyTrading')}</span></Tooltip>
-                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-100 text-red-800' : 'bg-cts-green-100 text-green-800'}`}>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                             {listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                          <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
                           <Tooltip title="Signals taking trades driven by emotions after losses."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('RevengeTradingDetected')}</span></Tooltip>
-                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-100 text-red-800' : 'bg-cts-green-100 text-green-800'}`}>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                             {listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                          <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
                           <Tooltip title="Extended sequences of losses that may require risk adjustments."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LongLosingStreaks')}</span></Tooltip>
-                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-100 text-red-800' : 'bg-cts-green-100 text-green-800'}`}>
+                          <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                             {listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
                           </span>
                         </div>
@@ -4369,7 +4369,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>}
 
               {/* Warning */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 &&  <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '48px' }}>
                   <strong>⚠ Warning (&gt;15% – 25%): </strong>Chi phí bắt đầu cao.
                 </li>
@@ -4596,7 +4596,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>}
 
               {/* Warning */}
-              {(Number(listData?.win_rate) * 100) < 55 && (Number(listData?.win_rate) * 100) > 45 &&  <ul className="text-2xl list-disc ml-8 mt-6">
+              {(Number(listData?.win_rate) * 100) < 55 && (Number(listData?.win_rate) * 100) > 45 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
                   <strong>⚠ Warning (45% – &lt; 55%): </strong>Tỷ lệ thắng giảm nhẹ.
                 </li>
@@ -5185,9 +5185,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={20} />
             </div>
           </div>
-        </div>
-
-        <div className="w-full" id="part2">
+      
           <div className="w-full px-12 pt-12">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -5298,8 +5296,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={22} />
             </div>
           </div>
-
-
+ 
           <div className="w-full px-12 pt-18">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -5516,6 +5513,9 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="w-full" id="part2">
           <div className="w-full p-12 pt-14">
             <HeaderPart />
             <div className="px-20">
@@ -5643,7 +5643,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giữ rủi ro nhỏ mỗi lệnh.</li>
                     </ol>
                   </li>}
-                  {Number(listData?.behavioral_analysis.max_consecutive_losses) === 4 && Number(listData?.behavioral_analysis.max_consecutive_losses) === 5 &&  <li>
+                  {Number(listData?.behavioral_analysis.max_consecutive_losses) === 4 && Number(listData?.behavioral_analysis.max_consecutive_losses) === 5 && <li>
                     <span className="font-bold">
                       ⚠ Warning (4–5):
                     </span>{" "}
@@ -6157,7 +6157,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>Giữ quy định tối thiểu 15 phút giữa các lệnh.</li>
                     </ol>
                   </li>}
-                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 1 && Number(listData?.behavioral_analysis.rapid_fire_trades) <=5 && <li>
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 1 && Number(listData?.behavioral_analysis.rapid_fire_trades) <= 5 && <li>
                     <span className="font-bold">
                       ⚠ Warning (1 – 5)
                     </span>{" "}
@@ -6992,15 +6992,173 @@ const AccountLiveMetriX: React.FC = () => {
                 Hãy cập nhật tại <a href="#" className="text-cts-blue-600 underline">www.lumir.finance</a> để theo dõi và thực thi từng rule.Từng bước nhỏ kỷ
                 luật hôm nay sẽ tạo nên thành quả lớn ngày mai.
               </p>
-              <div className=" mt-10 mb-4">
-                <img
-                  src="/downPdf/ftmo7.png"
-                  alt="Group 4"
-                  className="w-100 h-100"
-                />
-              </div>
+              {listData?.behavioral_analysis && (
+                <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
+                  {/* Behavioral Analysis Section */}
+                  <div className="bg-background-secondary rounded-1 p-6 border border-cts-gray-200 no-boder">
+                    <div className="flex items-center gap-3 mb-4">
+                      <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of trading behaviors and patterns that may impact results."><span>{t('BehavioralAnalysis')}</span></Tooltip></h3>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                        <Tooltip title="High number of quick, back-to-back trades in a short period."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RapidFireTrades')}</span></Tooltip>
+                        <span className="text-cts-blue-600 font-semibold">{listData?.behavioral_analysis.rapid_fire_trades || 0}</span>
+                      </div>
+
+                      <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                        <Tooltip title="Trades taken impulsively to recover recent losses."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RevengeTrades')}</span></Tooltip>
+                        <span className="text-cts-red-600 font-semibold">{listData?.behavioral_analysis.revenge_trades || 0}</span>
+                      </div>
+
+                      <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                        <Tooltip title="Longest streak of winning trades in a row."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveWins')}</span></Tooltip>
+                        <span className="text-cts-green-600 font-semibold">{listData?.behavioral_analysis.max_consecutive_wins || 0}</span>
+                      </div>
+
+                      <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                        <Tooltip title="Longest streak of losing trades in a row."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveLosses')}</span></Tooltip>
+                        <span className="text-cts-red-600 font-semibold">{listData?.behavioral_analysis.max_consecutive_losses || 0}</span>
+                      </div>
+                    </div>
+
+                    {/* Behavioral Flags */}
+                    {listData && listData?.behavioral_analysis.behavioral_flags && (
+                      <div className="mt-4">
+                        <h4 className="text-lg font-semibold text-cts-gray-800 mb-3"><Tooltip title="Indicators that highlight potential risk-prone behaviors."><span>{t('BehavioralFlags')}</span></Tooltip></h4>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
+                            <Tooltip title="Very frequent trading activity, which may increase risk."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('HighFrequencyTrading')}</span></Tooltip>
+                            <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
+                              {listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
+                            <Tooltip title="Signals taking trades driven by emotions after losses."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('RevengeTradingDetected')}</span></Tooltip>
+                            <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
+                              {listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
+                            <Tooltip title="Extended sequences of losses that may require risk adjustments."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LongLosingStreaks')}</span></Tooltip>
+                            <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
+                              {listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-3">
+                    {/* Risk Management Section */}
+                    <div className="bg-background-secondary rounded-1 p-6 border border-cts-gray-200 no-boder">
+                      <div className="flex items-center gap-3 mb-4">
+                        <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Key measures that quantify and monitor trading risk."><span>{t('RiskManagement')}</span></Tooltip></h3>
+                      </div>
+
+                      {listData && <div className="space-y-3">
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('profitfactor')}</span></Tooltip>
+                          <span className="text-cts-green-600 font-semibold">
+                            {listData?.risk_management ? Number(listData?.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Average expected profit per trade (win/loss adjusted)."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('Expectancy')}</span></Tooltip>
+                          <span className={`font-semibold ${listData?.risk_management && Number(listData?.risk_management.expectancy) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
+                            {listData?.risk_management ? Number(listData?.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Largest peak-to-trough equity decline."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')}</span></Tooltip>
+                          <span className="text-cts-red-600 font-semibold">
+                            {listData?.risk_management ? Number(listData?.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Max drawdown expressed as a percentage of equity."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')} %</span></Tooltip>
+                          <span className="text-cts-red-600 font-semibold">
+                            {listData?.risk_management ? Number(listData?.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Average trade size (lots) over the evaluated period."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('AverageVolume')}</span></Tooltip>
+                          <span className="text-cts-blue-600 font-semibold">
+                            {listData?.risk_management ? Number(listData?.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Largest trade size (lots) recorded."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxVolume')}</span></Tooltip>
+                          <span className="text-cts-blue-600 font-semibold">
+                            {listData?.risk_management?.max_volume ? Number(listData?.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
+                          <Tooltip title="Smallest trade size (lots) recorded."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MinVolume')}</span></Tooltip>
+                          <span className="text-cts-blue-600 font-semibold">
+                            {listData?.risk_management?.min_volume ? Number(listData?.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
+                          </span>
+                        </div>
+                      </div>}
+                      {/* Risk Sub-metrics */}
+                      {listData?.risk_management?.rick_metrics && (
+                        <div className="mt-4">
+                          <h4 className="text-lg font-semibold text-cts-gray-800 mb-3">{t('RiskSubmetrics')}</h4>
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-center p-2 bg-trang rounded-lg shadow-cts-sm">
+                              <span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LargestLoss')}</span>
+                              <span className="text-cts-red-600 font-semibold text-sm">
+                                ${Number(listData?.risk_management.rick_metrics.largest_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between items-center p-2 bg-trang rounded-lg shadow-cts-sm">
+                              <span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LargestWin')}</span>
+                              <span className="text-cts-green-600 font-semibold text-sm">
+                                ${Number(listData?.risk_management.rick_metrics.largest_win).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between items-center p-2 bg-trang rounded-lg shadow-cts-sm">
+                              <span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('Win/LossRatio')}</span>
+                              <span className="text-cts-blue-600 font-semibold text-sm">
+                                {Number(listData?.risk_management.rick_metrics.win_loss_ratio).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between items-center p-2 bg-trang rounded-lg shadow-cts-sm">
+                              <span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('DrawdownPeriods')}</span>
+                              <span className="text-cts-orange-600 font-semibold text-sm">
+                                {listData?.risk_management.rick_metrics.drawdown_periods}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-between items-center p-2 bg-trang rounded-lg shadow-cts-sm">
+                              <span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('AvgDrawdownDuration')}</span>
+                              <span className="text-cts-orange-600 font-semibold text-sm">
+                                {Number(listData?.risk_management.rick_metrics.avg_drawdown_duration).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} {t('Days')}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>)}
             </div>
-            <div className="mt-54">
+            <div className="mt-40">
               <FooterPart page={45} />
             </div>
           </div>
