@@ -694,7 +694,8 @@ export default function DailyChecklistHistory() {
         console.error('No token found in localStorage');
         return;
       }
-      const response = await fetch(`${API_URL}/api/v1/be/coaching-daily-personal?birthday=${formattedDob}&locale=vi`, {
+      const language = localStorage.getItem('i18nextLng') || 'en';
+      const response = await fetch(`${API_URL}/api/v1/be/coaching-daily-personal?birthday=${formattedDob}&locale=${language}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -978,7 +979,7 @@ export default function DailyChecklistHistory() {
             <div className="flex justify-between items-center gap-2 w-full">
               <span className="text-gray-800 font-medium">
                 {(personalNumbers.personalYearNumber !== null || personalNumbers.personalMonthNumber !== null || personalNumbers.personalDayNumber !== null)
-                  ? `AMI ${personalNumbers.personalYearNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • DAI ${personalNumbers.personalDayNumber ?? '-'}`
+                  ? `DAI ${personalNumbers.personalDayNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • AMI ${personalNumbers.personalYearNumber ?? '-'}`
                   : "N/A"}
               </span>
               <span className="ml-2 flex items-center">
@@ -1017,21 +1018,21 @@ export default function DailyChecklistHistory() {
               </div>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">AMI</h3>
-                  <span className="text-2xl font-bold text-blue-600">
-                    {personalNumbers.personalYearNumber ?? "-"}
-                  </span>
-                </div>
-                <p className="text-gray-600">{personalNumberMessage.year}</p>
-              </div>
-              <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="flex items-center justify-between mb-2">
                   <h3 className="text-lg font-semibold">MRI</h3>
                   <span className="text-2xl font-bold text-blue-600">
                     {personalNumbers.personalMonthNumber ?? "-"}
                   </span>
                 </div>
                 <p className="text-gray-600">{personalNumberMessage.month}</p>
+              </div>
+              <div className="p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold">AMI</h3>
+                  <span className="text-2xl font-bold text-blue-600">
+                    {personalNumbers.personalYearNumber ?? "-"}
+                  </span>
+                </div>
+                <p className="text-gray-600">{personalNumberMessage.year}</p>
               </div>
             </div>
           </Modal>
