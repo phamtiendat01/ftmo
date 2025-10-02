@@ -337,15 +337,15 @@ const NavbarHeader: React.FC = () => {
                                             </div>
                                         </Link>
                                     </li>
-                                    <li className="quick-actions__list-item !opacity-50 pointer-events-none">
-                                        <Link to="/billing" className="quick-actions__item-link">
+                                    <li className="quick-actions__list-item">
+                                        <Link to="/profile/inventory" className="quick-actions__item-link">
                                             <i className="fi fi--primary fi--price-tag quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    Billing
+                                                    Inventory
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Billing & statements
+                                                    Purchased products & purchase history
                                                 </div>
                                             </div>
                                         </Link>
