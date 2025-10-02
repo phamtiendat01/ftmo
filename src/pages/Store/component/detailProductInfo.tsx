@@ -11,7 +11,7 @@ type DetailProductInfoProps = {
 const DetailProductInfo = (props: DetailProductInfoProps) => {
     const { t } = useTranslation();
     return (
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-white rounded-[3px] shadow-lg overflow-hidden">
             <div className="relative">
                 <img
                     src="https://images.pexels.com/photos/7567556/pexels-photo-7567556.jpeg"

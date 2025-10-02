@@ -1,5 +1,5 @@
 import Layout from "Layout";
-import { Tabs, Modal } from 'antd';
+import { Tabs, Modal, ConfigProvider } from 'antd';
 import type { TabsProps } from 'antd';
 import { useParams } from "react-router-dom";
 import DetailProductInfo from "./component/detailProductInfo";
@@ -10,7 +10,7 @@ import { platformDetail, StoreProductDetailtype } from "./type";
 import ProductDetailPlatformInfo from "./component/detailPlatformDetail";
 import { useState } from "react";
 import BuyProductPopUp from "./component/buyProductPopUp";
-import { useTranslation   } from "react-i18next";
+import { useTranslation } from "react-i18next";
 
 const tempProductDetail: StoreProductDetailtype = {
     id: 1,
@@ -163,7 +163,7 @@ const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
 
 const StoreProductDetail = () => {
     const { id } = useParams<{ id: string }>();
-    const { t , i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const language = i18n.language;
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const platformDetail = language === 'vi' ? platformDetailData.vi : platformDetailData.en;
@@ -201,118 +201,136 @@ const StoreProductDetail = () => {
     ];
     return (
         <Layout>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Left column  */}
-                <div className="lg:col-span-2 space-y-8">
-                    <DetailProductInfo
-                        name={tempProductDetail.name}
-                        star={tempProductDetail.star}
-                        review={tempProductDetail.review}
-                        numBuyer={500}
-                        description={tempProductDetail.description}
-                    />
-                    <Tabs
-                        defaultActiveKey="1"
-                        centered
-                        items={items}
-                        style={{
-                            background: 'white', borderRadius: '12px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                        }} />
-                </div>
-                {/* Right column  */}
-                <div className="lg:col-span-1">
-                    <div className="sticky top-24 space-y-6">
-                        <div className="bg-white rounded-xl shadow-lg p-6">
-                            <div className="text-center mb-6">
-                                <div className="flex items-center justify-center gap-3 mb-2">
-                                    <span className="text-3xl font-bold text-gray-900">
-                                        {tempProductDetail.finalPrice} USD
-                                    </span>
-                                    {
-                                        tempProductDetail.discount && (
-                                            <span className="text-sm text-gray-500 line-through">
-                                                {tempProductDetail.price}
-                                            </span>
-                                        )
-                                    }
-                                </div>
-                                <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
-                                <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount} USD</div>
-                            </div>
-                            <button
-                                onClick={() => setIsBuyOpen(true)}
-                                className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
-                                {t('store_detail_buy_buyNowWithPaypal')}
-                            </button>
-                            <Modal
-                                title={
-                                    <div className="flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
-                                        <h2 className="!text-2xl font-bold text-gray-900 !mb-0">{t('store_checkoutTitle')}</h2>
-                                        <p className="text-gray-600">{t('store_checkoutDesc')}</p>
-                                    </div>
-                                }
-                                styles={{
-                                    header: {
-                                        padding: 0,
-                                    },
-                                    content: {
-                                        padding: 0,
-                                    },
-                                    body: {
-                                        paddingLeft: 8,
-                                        paddingRight: 8,
-                                        paddingBottom: 2,
-                                        paddingTop: 2,
-                                    }
-                                }}
-                                style={{
-                                    top: 20,
-                                }}
-                                open={isBuyOpen}
-                                onCancel={() => setIsBuyOpen(false)}
-                                footer={null}
-                                width={600}
-                            >
-                                <BuyProductPopUp {...tempProductDetail} />
-                            </Modal>
-
-                            <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
-                            <div className="space-y-2 text-sm">
-                                <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>{t('store_detail_buy_section_desc1')}</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>{t('store_detail_buy_section_desc3')}</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-green-600">
-                                    <span>✓</span><span>{t('store_detail_buy_section_desc4')}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <ProductDetailPlatformInfo
-                            code={platformDetail.find(p => p.code === tempProductDetail.platform)?.code || ''}
-                            name={platformDetail.find(p => p.code === tempProductDetail.platform)?.name || ''}
-                            icon={platformDetail.find(p => p.code === tempProductDetail.platform)?.icon || ''}
-                            description={platformDetail.find(p => p.code === tempProductDetail.platform)?.description || ''}
-                            features={platformDetail.find(p => p.code === tempProductDetail.platform)?.features || []}
-                            downloadLink={platformDetail.find(p => p.code === tempProductDetail.platform)?.downloadLink || ''}
+            <ConfigProvider
+                theme={{
+                    token: {
+                        colorPrimary: '#2563EB',
+                        borderRadius: 3,
+                    },
+                    components: {
+                        Tabs: {
+                            itemActiveColor: '#E9B460',
+                            inkBarColor: '#E9B460',
+                            colorText: '#374151',
+                            itemSelectedColor: '#E9B460',
+                            itemHoverColor: '#E9B460',
+                        }
+                    }
+                }}
+            >
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Left column  */}
+                    <div className="lg:col-span-2 space-y-8">
+                        <DetailProductInfo
+                            name={tempProductDetail.name}
+                            star={tempProductDetail.star}
+                            review={tempProductDetail.review}
+                            numBuyer={500}
+                            description={tempProductDetail.description}
                         />
-                        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl p-6">
-                            <h3 className="font-semibold text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>
-                            <p className="text-sm text-gray-600 mb-4">{t('store_detail_support_desc')}</p>
-                            <div className="space-y-2 text-sm">
-                                <div>📧 support@lumir.finance</div>
-                                <div>📱 +84 123 456 789</div>
-                                <div>💬 {t('store_detail_support_web')}</div>
+                        <Tabs
+                            defaultActiveKey="1"
+                            centered
+                            items={items}
+                            style={{
+                                background: 'white', borderRadius: '3px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                            }} />
+                    </div>
+                    {/* Right column  */}
+                    <div className="lg:col-span-1">
+                        <div className="sticky top-24 space-y-6">
+                            <div className="bg-white rounded-[3px] shadow-lg p-6">
+                                <div className="text-center mb-6">
+                                    <div className="flex items-center justify-center gap-3 mb-2">
+                                        <span className="text-3xl font-bold text-gray-900">
+                                            {tempProductDetail.finalPrice} USD
+                                        </span>
+                                        {
+                                            tempProductDetail.discount && (
+                                                <span className="text-sm text-gray-500 line-through">
+                                                    {tempProductDetail.price}
+                                                </span>
+                                            )
+                                        }
+                                    </div>
+                                    <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
+                                    <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount} USD</div>
+                                </div>
+                                <button
+                                    onClick={() => setIsBuyOpen(true)}
+                                    className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+                                    {t('store_detail_buy_buyNowWithPaypal')}
+                                </button>
+                                <Modal
+                                    title={
+                                        <div className="flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
+                                            <h2 className="!text-2xl font-bold text-gray-900 !mb-0">{t('store_checkoutTitle')}</h2>
+                                            <p className="text-gray-600">{t('store_checkoutDesc')}</p>
+                                        </div>
+                                    }
+                                    styles={{
+                                        header: {
+                                            padding: 0,
+                                        },
+                                        content: {
+                                            padding: 0,
+                                        },
+                                        body: {
+                                            paddingLeft: 8,
+                                            paddingRight: 8,
+                                            paddingBottom: 2,
+                                            paddingTop: 2,
+                                        }
+                                    }}
+                                    style={{
+                                        top: 20,
+                                    }}
+                                    open={isBuyOpen}
+                                    onCancel={() => setIsBuyOpen(false)}
+                                    footer={null}
+                                    width={600}
+                                >
+                                    <BuyProductPopUp {...tempProductDetail} />
+                                </Modal>
+
+                                <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
+                                <div className="space-y-2 text-sm">
+                                    <div className="flex items-center gap-2 text-green-600">
+                                        <span>✓</span><span>{t('store_detail_buy_section_desc1')}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-green-600">
+                                        <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-green-600">
+                                        <span>✓</span><span>{t('store_detail_buy_section_desc3')}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-green-600">
+                                        <span>✓</span><span>{t('store_detail_buy_section_desc4')}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <ProductDetailPlatformInfo
+                                code={platformDetail.find(p => p.code === tempProductDetail.platform)?.code || ''}
+                                name={platformDetail.find(p => p.code === tempProductDetail.platform)?.name || ''}
+                                icon={platformDetail.find(p => p.code === tempProductDetail.platform)?.icon || ''}
+                                description={platformDetail.find(p => p.code === tempProductDetail.platform)?.description || ''}
+                                features={platformDetail.find(p => p.code === tempProductDetail.platform)?.features || []}
+                                downloadLink={platformDetail.find(p => p.code === tempProductDetail.platform)?.downloadLink || ''}
+                            />
+                            <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-[3px] p-6">
+                                <h3 className="font-semibold text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>
+                                <p className="text-sm text-gray-600 mb-4">{t('store_detail_support_desc')}</p>
+                                <div className="space-y-2 text-sm">
+                                    <div>📧 support@lumir.finance</div>
+                                    <div>📱 +84 123 456 789</div>
+                                    <div>💬 {t('store_detail_support_web')}</div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </ConfigProvider>
         </Layout>
     );
 }
