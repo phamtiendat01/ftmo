@@ -706,5 +706,7 @@
     "pay_failed_desc": "Sorry, an error occurred during payment. Please try again or contact us for support.",
     "backtoStore": "Back to store",
     "downloadBotPageRedirect": "Go to download page",
-    "retryPayment": "Try again"
+    "retryPayment": "Try again",
+    "store_seo_title": "LUMIR Trading Bot Store - Professional Bots for MT4, MT5, cTrader",
+    "store_seo_description": "Explore a variety of trading bots optimized for MT4, MT5, and cTrader platforms. Each bot is thoroughly backtested and proven in performance. Buy now and enhance your trading experience!"
 }

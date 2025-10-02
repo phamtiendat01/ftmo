@@ -10,7 +10,7 @@ import { platformDetail, StoreProductDetailtype } from "./type";
 import ProductDetailPlatformInfo from "./component/detailPlatformDetail";
 import { useState } from "react";
 import BuyProductPopUp from "./component/buyProductPopUp";
-import { useTranslation } from "react-i18next";
+import { useTranslation   } from "react-i18next";
 
 const tempProductDetail: StoreProductDetailtype = {
     id: 1,
@@ -21,18 +21,10 @@ const tempProductDetail: StoreProductDetailtype = {
     star: 4.5,
     review: 120,
     description: "A high-performance trading bot for Forex markets.",
-    leftInfo: { name: "Version", value: "1.2.3" },
-    rightInfo: { name: "Last Update", value: "2023-10-01" },
     price: "$299",
     discount: "$100",
     finalPrice: "$199",
-    category: "One-time purchase",
     numBuyer: 500,
-    stats: {
-        profit: "150%",
-        winrate: "75%",
-        rr: "1:3",
-    },
     features: {
         mainFeature: [
             "High-frequency trading",
@@ -89,49 +81,92 @@ const tempProductDetail: StoreProductDetailtype = {
     },
 }
 
-const platformDetailData: platformDetail[] = [
-    {
-        name: "MetaTrader 4",
-        code: "MT4",
-        icon: "🚀",
-        description: "Nền tảng giao dịch phổ biến với giao diện thân thiện và nhiều công cụ phân tích kỹ thuật.",
-        features: [
-            "Hỗ trợ Expert Advisors (EAs)",
-            "Giao dịch tự động và thủ công",
-            "Công cụ phân tích kỹ thuật đa dạng",
-        ],
-        downloadLink: "https://www.metatrader4.com/en/download",
-    },
-    {
-        name: "MetaTrader 5",
-        code: "MT5",
-        icon: "🚀",
-        description: "Phiên bản nâng cấp của MT4 với nhiều tính năng mới và hỗ trợ thêm nhiều loại tài sản.",
-        features: [
-            "Hỗ trợ nhiều loại tài sản hơn (cổ phiếu, hàng hóa)",
-            "Lịch kinh tế tích hợp",
-            "Công cụ phân tích nâng cao",
-        ],
-        downloadLink: "https://www.metatrader5.com/en/download",
-    },
-    {
-        name: "cTrader",
-        code: "cTrader",
-        icon: "🚀",
-        description: "Nền tảng giao dịch hiện đại với giao diện trực quan và các công cụ giao dịch tiên tiến.",
-        features: [
-            "Giao diện người dùng thân thiện",
-            "Hỗ trợ giao dịch thuật toán với cAlgo",
-            "Công cụ phân tích kỹ thuật chuyên sâu",
-        ],
-        downloadLink: "https://www.spotware.com/downloads/ctrader",
-    }
-]
+const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
+    vi: [
+        {
+            name: "MetaTrader 4",
+            code: "MT4",
+            icon: "🚀",
+            description: "Nền tảng giao dịch phổ biến với giao diện thân thiện và nhiều công cụ phân tích kỹ thuật.",
+            features: [
+                "Hỗ trợ Expert Advisors (EAs)",
+                "Giao dịch tự động và thủ công",
+                "Công cụ phân tích kỹ thuật đa dạng",
+            ],
+            downloadLink: "https://www.metatrader4.com/en/download",
+        },
+        {
+            name: "MetaTrader 5",
+            code: "MT5",
+            icon: "🚀",
+            description: "Phiên bản nâng cấp của MT4 với nhiều tính năng mới và hỗ trợ thêm nhiều loại tài sản.",
+            features: [
+                "Hỗ trợ nhiều loại tài sản hơn (cổ phiếu, hàng hóa)",
+                "Lịch kinh tế tích hợp",
+                "Công cụ phân tích nâng cao",
+            ],
+            downloadLink: "https://www.metatrader5.com/en/download",
+        },
+        {
+            name: "cTrader",
+            code: "cTrader",
+            icon: "🚀",
+            description: "Nền tảng giao dịch hiện đại với giao diện trực quan và các công cụ giao dịch tiên tiến.",
+            features: [
+                "Giao diện người dùng thân thiện",
+                "Hỗ trợ giao dịch thuật toán với cAlgo",
+                "Công cụ phân tích kỹ thuật chuyên sâu",
+            ],
+            downloadLink: "https://www.spotware.com/downloads/ctrader",
+        }
+    ],
+    en: [
+        {
+            name: "MetaTrader 4",
+            code: "MT4",
+            icon: "🚀",
+            description: "A popular trading platform with a user-friendly interface and a wide range of technical analysis tools.",
+            features: [
+                "Supports Expert Advisors (EAs)",
+                "Automated and manual trading",
+                "Diverse technical analysis tools",
+            ],
+            downloadLink: "https://www.metatrader4.com/en/download",
+        },
+        {
+            name: "MetaTrader 5",
+            code: "MT5",
+            icon: "🚀",
+            description: "An upgraded version of MT4 with new features and support for more asset types.",
+            features: [
+                "Supports more asset types (stocks, commodities)",
+                "Integrated economic calendar",
+                "Advanced analysis tools",
+            ],
+            downloadLink: "https://www.metatrader5.com/en/download",
+        },
+        {
+            name: "cTrader",
+            code: "cTrader",
+            icon: "🚀",
+            description: "A modern trading platform with an intuitive interface and advanced trading tools.",
+            features: [
+                "User-friendly interface",
+                "Supports algorithmic trading with cAlgo",
+                "In-depth technical analysis tools",
+            ],
+            downloadLink: "https://www.spotware.com/downloads/ctrader",
+        }
+    ]
+}
+
 
 const StoreProductDetail = () => {
     const { id } = useParams<{ id: string }>();
-    const { t } = useTranslation();
+    const { t , i18n } = useTranslation();
+    const language = i18n.language;
     const [isBuyOpen, setIsBuyOpen] = useState(false);
+    const platformDetail = language === 'vi' ? platformDetailData.vi : platformDetailData.en;
 
     // Tabs items
     const items: TabsProps['items'] = [
@@ -171,16 +206,10 @@ const StoreProductDetail = () => {
                 <div className="lg:col-span-2 space-y-8">
                     <DetailProductInfo
                         name={tempProductDetail.name}
-                        category={tempProductDetail.category || ""}
                         star={tempProductDetail.star}
                         review={tempProductDetail.review}
                         numBuyer={500}
                         description={tempProductDetail.description}
-                    />
-                    <DetailStats
-                        profit={tempProductDetail.stats.profit}
-                        winrate={tempProductDetail.stats.winrate}
-                        rr={tempProductDetail.stats.rr}
                     />
                     <Tabs
                         defaultActiveKey="1"
@@ -197,7 +226,7 @@ const StoreProductDetail = () => {
                             <div className="text-center mb-6">
                                 <div className="flex items-center justify-center gap-3 mb-2">
                                     <span className="text-3xl font-bold text-gray-900">
-                                        {tempProductDetail.finalPrice}
+                                        {tempProductDetail.finalPrice} USD
                                     </span>
                                     {
                                         tempProductDetail.discount && (
@@ -208,7 +237,7 @@ const StoreProductDetail = () => {
                                     }
                                 </div>
                                 <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
-                                <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount}</div>
+                                <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount} USD</div>
                             </div>
                             <button
                                 onClick={() => setIsBuyOpen(true)}
@@ -234,7 +263,7 @@ const StoreProductDetail = () => {
                                         paddingLeft: 8,
                                         paddingRight: 8,
                                         paddingBottom: 2,
-                                        paddingTop: 2,  
+                                        paddingTop: 2,
                                     }
                                 }}
                                 style={{
@@ -265,7 +294,12 @@ const StoreProductDetail = () => {
                             </div>
                         </div>
                         <ProductDetailPlatformInfo
-                            {...platformDetailData.find(p => p.code === tempProductDetail.platform)!}
+                            code={platformDetail.find(p => p.code === tempProductDetail.platform)?.code || ''}
+                            name={platformDetail.find(p => p.code === tempProductDetail.platform)?.name || ''}
+                            icon={platformDetail.find(p => p.code === tempProductDetail.platform)?.icon || ''}
+                            description={platformDetail.find(p => p.code === tempProductDetail.platform)?.description || ''}
+                            features={platformDetail.find(p => p.code === tempProductDetail.platform)?.features || []}
+                            downloadLink={platformDetail.find(p => p.code === tempProductDetail.platform)?.downloadLink || ''}
                         />
                         <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl p-6">
                             <h3 className="font-semibold text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>

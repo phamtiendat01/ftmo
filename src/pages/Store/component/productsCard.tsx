@@ -11,9 +11,10 @@ interface StoreProductCardProps extends StoreProductCardtype {
 const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const { t } = useTranslation();
+    
     return (
-        <div className="bg-white rounded-xl !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
-            <div className="relative h-1/3">
+        <div className="bg-white flex flex-col rounded-xl !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
+            <div className="relative h-48">
                 <img
                     src={props.image}
                     alt={props.name}
@@ -28,37 +29,26 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     🚀 {props.platform}
                 </div>
             </div>
-            <div className="p-6 flex flex-col justify-between h-2/3">
-                <div>
+            <div className="p-6 flex flex-col justify-between flex-1">
+                <div className="">
                     <div className="flex items-start justify-between mb-2">
-                        <h3 className="!text-2xl font-bold text-gray-900">{props.name}</h3>
+                        <h3 className="!text-2xl line-clamp-2 font-bold text-gray-900">{props.name}</h3>
                         <div className="flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-star h-4 w-4 text-yellow-400 fill-current"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                             <span className="!text-sm font-medium">{props.star}</span>
                             <span className="!text-xs text-gray-500">({props.review})</span>
                         </div>
                     </div>
-                    <p className="text-gray-600 !text-sm mb-4 line-clamp-2">{props.description}</p>
+                    <p className="text-gray-600 !text-sm mb-0 line-clamp-2">{props.description}</p>
                 </div>
                 <div className="flex flex-col">
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                        <div className="text-center p-2 bg-green-50 rounded-lg">
-                            <div className="text-green-600 font-bold">{props.leftInfo.value}</div>
-                            <div className="text-xs text-gray-500">{props.leftInfo.name}</div>
-                        </div>
-                        <div className="text-center p-2 bg-blue-50 rounded-lg">
-                            <div className="text-blue-600 font-bold">{props.rightInfo.value}</div>
-                            <div className="text-xs text-gray-500">{props.rightInfo.name}</div>
-                        </div>
-                    </div>
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
-                            <span className="text-2xl font-bold text-gray-900">{props.finalPrice}</span>
+                            <span className="text-2xl font-bold text-gray-900">{props.finalPrice} USD</span>
                             {props.discount && (
                                 <span className="text-sm text-gray-500 line-through">{props.price}</span>
                             )}
                         </div>
-                        <div className="text-xs text-gray-500">{props.category}</div>
                     </div>
                     <div className="flex flex-col lg:flex-row gap-2">
                         <button
@@ -102,7 +92,6 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                             <BuyProductPopUp
                                 id={props.id}
                                 name={props.name}
-                                category={props.category}
                                 finalPrice={props.finalPrice}
                                 price={props.price}
                                 image={props.image}
@@ -111,8 +100,6 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                                 platform={props.platform}
                                 star={props.star}
                                 review={props.review}
-                                leftInfo={props.leftInfo}
-                                rightInfo={props.rightInfo}
                             />
                         </Modal>
                     </div>

@@ -3,6 +3,7 @@ import { StoreProductCardtype } from "./type";
 import StoreProductCard from "./component/productsCard";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Helmet } from "react-helmet-async";
 
 const indicatorColorTemplate = [
     { indicator: "New", color: "bg-green-500" },
@@ -27,12 +28,9 @@ const tempPointInfo: StoreProductCardtype[] = [
         star: 4.5,
         review: 120,
         description: "A high-performance trading bot for Forex markets.",
-        leftInfo: { name: "Version", value: "1.2.3" },
-        rightInfo: { name: "Last Update", value: "2023-10-01" },
         price: "$199",
         discount: "$299",
         finalPrice: "$199",
-        category: "One-time purchase",
     },
     {
         id: 2,
@@ -43,11 +41,8 @@ const tempPointInfo: StoreProductCardtype[] = [
         star: 4.8,
         review: 250,
         description: "Automated trading bot optimized for cryptocurrency markets.",
-        leftInfo: { name: "Version", value: "2.0.1" },
-        rightInfo: { name: "Last Update", value: "2023-09-15" },
         price: "$249",
         finalPrice: "$249",
-        category: "One-time purchase",
     },
     {
         id: 3,
@@ -58,12 +53,9 @@ const tempPointInfo: StoreProductCardtype[] = [
         star: 4.2,
         review: 80,
         description: "A fast and efficient scalping bot for short-term trades.",
-        leftInfo: { name: "Version", value: "3.1.0" },
-        rightInfo: { name: "Last Update", value: "2023-08-20" },
         price: "$149",
         discount: "$199",
         finalPrice: "$149",
-        category: "One-time purchase",
     },
     {
         id: 4,
@@ -74,12 +66,9 @@ const tempPointInfo: StoreProductCardtype[] = [
         star: 4.7,
         review: 180,
         description: "An advanced trend-following bot for Forex and commodities trading.",
-        leftInfo: { name: "Version", value: "1.5.0" },
-        rightInfo: { name: "Last Update", value: "2024-01-10" },
         price: "$229",
         discount: "$299",
         finalPrice: "$229",
-        category: "One-time purchase",
     },
     {
         id: 5,
@@ -89,12 +78,9 @@ const tempPointInfo: StoreProductCardtype[] = [
         name: "Quantum Crypto Bot",
         star: 4.9,
         review: 320,
-        description: "AI-powered trading bot specialized in high-volatility crypto markets.",
-        leftInfo: { name: "Version", value: "4.0.2" },
-        rightInfo: { name: "Last Update", value: "2024-02-25" },
+        description: "AI-powered trading bot specialized in high-volatility crypto markets. AI-powered trading bot specialized in high-volatility crypto markets.",
         price: "$299",
         finalPrice: "$299",
-        category: "One-time purchase",
     },
     {
         id: 6,
@@ -105,12 +91,9 @@ const tempPointInfo: StoreProductCardtype[] = [
         star: 4.3,
         review: 95,
         description: "Next-generation scalping bot with improved risk management.",
-        leftInfo: { name: "Version", value: "3.5.1" },
-        rightInfo: { name: "Last Update", value: "2024-03-12" },
         price: "$179",
         discount: "$249",
         finalPrice: "$179",
-        category: "One-time purchase",
     }
 ]
 
@@ -121,6 +104,16 @@ const MainStorePage = () => {
     const [sortBy, setSortBy] = useState("popularity");
     return (
         <Layout>
+            <Helmet>
+                <title>{t('store_seo_title')}</title>
+                <meta name="description" content={t('store_seo_desc')} />
+                <link rel="canonical" href="/stores" />
+                <meta name="keywords" content="Lumir Store, Trading Bots Automated Trading, MT4 Bots, MT5 Bots, cTrader Bots, Algorithmic Trading, Forex Tools, Crypto Trading Bots" />
+                <meta property="og:title" content={t('store_seo_title')} />
+                <meta property="og:description" content={t('store_seo_desc')} />
+                <meta property="og:url" content="/stores" />
+                <meta property="og:type" content="website" />
+            </Helmet>
             <div className="flex flex-col gap-4 p-4 items-center bg-white min-h-[90vh] rounded-[6px]">
                 <div className="text-center mb-6 px-4">
                     <h2 className="text-3xl font-bold mb-8 text-gray-900">{t('store_title')}</h2>

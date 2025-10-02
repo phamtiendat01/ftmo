@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 
 type DetailProductInfoProps = {
     name: string;
-    category: string;
     star: number;
     review: number;
     numBuyer: number;
@@ -22,7 +21,6 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                 <div className="absolute bottom-6 left-6 !text-white">
                     <h1 className="text-4xl !text-white font-bold mb-2">{props.name}</h1>
-                    <p className="text-lg opacity-90">{props.category}</p>
                 </div>
             </div>
             <div className="p-6">
