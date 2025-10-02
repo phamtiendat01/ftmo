@@ -429,11 +429,19 @@ const AccountLiveMetriX: React.FC = () => {
   const [numberMonth, setNumberMonth] = useState<number>(12)
   const [equitySimulationData, setEquitySimulationData] = useState<EquitySimulationData | null>(null)
   const [showEquitySimulation, setShowEquitySimulation] = useState(true)
+  const [langSetting, setLangSetting] = useState<string>('')
   // Empty dependency array means this only runs once
 
   const [closeTimeFrom, setCloseTimeFrom] = useState<string>('')
   const [closeTimeTo, setCloseTimeTo] = useState<string>('')
   const [checkDownPdf, setCheckDownPdf] = useState<number>(0)
+
+  useEffect(() => {
+    const lang = localStorage.getItem('i18nextLng')
+    if (lang) {
+      setLangSetting(lang)
+    }
+  }, [])
 
   // Memoize dayjs values to prevent recreation on every render
   const dayjsFrom = useMemo(() => {
@@ -1073,7 +1081,7 @@ const AccountLiveMetriX: React.FC = () => {
           <meta name="twitter:image" content={metaImg || ""} />
         </Helmet>
         <div className={`_tw ${isDown ? 'is-download-page' : ''}`}>
-          <div id="chart-pdf">
+          <div id="chart-pdf" className={`${isDown && 'cts-width-print'}`}>
             <div className="_breadcrumbContainer_x7nfb_3 mb-6 mr-0 sm:mx-0 flex justify-between items-center pdf-section hide-mod">
               <nav className="_breadcrumbWrapper_x7nfb_38" style={{ margin: 0, alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -3245,47 +3253,50 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="w-full">
             <img src="/downPdf/firstpage.jpg" alt="" />
           </div>
-          <div className="w-full p-10">
+          <div className="w-full p-10 ">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-8 text-3xl font-bold yellow-color'>👋 Xin chào bạn,</p>
+              <p className='pt-8 text-3xl font-bold yellow-color'>👋 {t('Hi there')}</p>
               <div className="flex flex-col gap-3 pt-10">
-                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Thị trường tài chính chưa bao giờ dễ dàng. Mỗi lệnh giao dịch đều là sự kết hợp của <strong>kiến thức, cảm xúc</strong> và <strong>kỷ luật</strong> – và chỉ cần một mắt xích yếu đi, kết quả có thể thay đổi hoàn toàn.</p>
-                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Trong nhiều năm quan sát, chúng tôi nhận thấy phần lớn thất bại không xuất phát từ việc chọn sai chiến lược, mà từ việc <strong>thiếu một hệ thống theo dõi và cảnh báo rõ ràng</strong>. Con người vốn dễ cảm tính; và khi thị trường biến động, cảm xúc thường lấn át lý trí.</p>
-                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Chính vì vậy, chúng tôi đã phát triển <strong>Metrix Rule Report của LUMIR</strong> – một cuốn <strong>playbook</strong> chuẩn hoá <strong>33 chỉ số LIVE METRIX</strong> thành những công cụ rõ ràng, trực quan và hành động được.</p>
+                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>{t('The financial market has never been easy. Every trade is a combination of')} <strong>{t('knowledge, emotions')}</strong> {t('and')} <strong>{t('discipline')}</strong> – {t('and just one weak link can completely change the outcome.')}</p>
+                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>{t('Through years of observation, we have found that most failures do not come from choosing the wrong strategy, but from')} <strong>{t('the lack of a clear tracking and alert system')}</strong>. {t('Humans are naturally emotional; and when the market fluctuates, emotions often override rational judgment')}.</p>
+
+                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>{t('That is why we developed the')} <strong>{t('LUMIR Metrix Rule Report')}</strong> – {t('một cuốn')} <strong>{t('a playbook')}</strong> {t('that standardizes')} <strong>{t('33 LIVE METRIX indicators')}</strong> {t('into clear, visual, and actionable tools.')}</p>
                 <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
-                  Mỗi chỉ số không chỉ là con số khô khan, mà được gắn với ngưỡng <strong>Good/Warning/Danger</strong> và <strong>3 gợi ý hành động thực tế</strong>, giúp bạn biến dữ liệu thành <strong>quyết định đúng lúc</strong>.
+
+                  {t('Each indicator is not just a dry number, but is associated with')} <strong>{t('Good/Warning/Danger thresholds')}</strong> {t('and')} <strong>{t('3 practical action suggestions')}</strong>, {t('helping you turn data into')} <strong>{t('timely decisions')}</strong>.
                 </p>
 
-                <p className='text-2xl m-0 pt-4' style={{ lineHeight: '30px' }}>
-                  Đây không chỉ là một bộ chỉ số, mà là một cuốn <strong>playbook giao dịch</strong> – đồng hành cùng bạn trên hành trình <strong>kiểm soát rủi ro</strong>, duy trì <strong>kỷ luật</strong> và <strong>tối ưu lợi nhuận</strong>.
-                </p>
-
-                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
-                  Đây không phải là <strong>“chiếc chìa khoá vạn năng”</strong> đảm bảo lợi nhuận, nhưng là <strong>bản đồ định hướng</strong>, giúp bạn đi qua những vùng nhiễu loạn với sự <strong>tự tin cao hơn</strong>.
+                <p className='text-2xl m-0 pt-2' style={{ lineHeight: '30px' }}>
+                  {t('This is not just a set of indicators, but a')} <strong>{t('trading playbook')}</strong> – {t('accompanying you on the journey of')} <strong>{t('risk management')}</strong>, {t('maintaining')} <strong>{t('discipline')}</strong> {t('and')} <strong>{t('profit optimization')}</strong>.
                 </p>
 
                 <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
-                  Chúng tôi tin rằng, với sự <strong>kỷ luật</strong> và <strong>hệ thống đo lường đúng</strong>, trader có thể biến những sai lầm thành bài học, biến những con số thành sức mạnh, và biến những giao dịch rời rạc thành một <strong>hành trình bền vững</strong>.
-                </p>
-
-                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>Chúng tôi mong rằng bạn sẽ đón nhận tài liệu này như một <strong>kim chỉ nam</strong>, để mỗi con số không còn khô khan, mà trở thành tín hiệu giúp bạn đưa ra <strong>quyết định chính xác hơn</strong>.
+                  {t('This is not a')} <strong>{t('“magic key”')}</strong> {t('that guarantees profit, but a')} <strong>{t('guiding map')}</strong>, {t('helping you navigate turbulent markets with')} <strong>{t('greater confidence')}</strong>.
                 </p>
 
                 <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
-                  <strong>Metrix Rule Report</strong> – Cuốn playbook cho một hành trình trading bền vững.
+                  {t('We believe that with')} <strong>{t('discipline')}</strong> {t('and the right')} <strong>{t('measurement system')}</strong>, {t('traders can turn mistakes into lessons, numbers into power, and scattered trades into a')} <strong>{t('sustainable journey')}</strong>.
                 </p>
 
                 <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
-                  <strong>Biến dữ liệu thành sức mạnh</strong>
+                  {t('We hope you will embrace this material as a')} <strong>{t('compass')}</strong>, {t('so that each number is no longer dry, but becomes a signal that helps you make')} <strong>{t('more accurate decisions')}</strong>.
+                </p>
+
+                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                  <strong>{t('Metrix Rule Report')}</strong> – {t('The playbook for a sustainable trading journey')}.
+                </p>
+
+                <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
+                  <strong>{t('Turn data into power')}</strong>
                 </p>
 
                 <p className='pt-10 text-2xl' style={{ lineHeight: '30px' }}>
-                  <strong>Trân trọng</strong>
+                  <strong>{t('Regards')}</strong>
                 </p>
 
                 <p className='text-2xl m-0' style={{ lineHeight: '30px' }}>
-                  <strong>Đội ngũ Huấn luyện Hành vi Giao dịch LUMIR (TBI Coach Team)</strong>
+                  <strong>{t('LUMIR Trading Behavior Coaching Team (TBI Coach Team)')}</strong>
                 </p>
               </div>
               <div className="mt-80">
@@ -3293,33 +3304,38 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="w-full p-12">
+          <div className="w-full p-12 ">
             <HeaderPart />
             <div className="my-12 pt-8 flex flex-col items-center">
               <p className='m-0 font-bold text-5xl yellow-color whitespace-nowrap'>LUMIR LIVE METRIX</p>
               <p className='m-0 font-bold text-4xl pt-10 bold-blue-color whitespace-nowrap'>Metrix Rule Report / Playbook – v1</p>
-              <p className='m-0 text-2xl pt-12 whitespace-nowrap'><strong>Metrix Rule Report</strong> – Cuốn playbook cho một hành trình trading bền vững.</p>
-              <p className='m-0 text-[28px] font-bold pt-3 italic whitespace-nowrap bold-blue-color'>Biến dữ liệu thành sức mạnh</p>
+              <p className='m-0 text-2xl pt-12 whitespace-nowrap'>
+                <strong>{t('Metrix Rule Report')}</strong> – {t('The playbook for a sustainable trading journey')}.
+              </p>
+              <p className='m-0 text-[28px] font-bold pt-3 italic whitespace-nowrap bold-blue-color'>{t('Turn data into power')}</p>
             </div>
             <div className="px-20">
               <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
-                <strong>80%</strong> trader thất bại không phải vì thiếu chiến lược, mà vì thiếu kỷ luật và một hệ thống đo lường hiệu quả.
+                <strong>80%</strong> {t('of traders fail not because of a lack of strategy, but because of a lack of discipline and an effective measurement system')}.
               </p>
 
               <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
-                <strong>Metrix Rule Report</strong> của LUMIR ra đời để thay đổi điều đó. Với <strong>33 chỉ số LIVE METRIX</strong> được chuẩn hóa, bạn có thể theo dõi sức khỏe giao dịch như bác sĩ đọc kết quả xét nghiệm.
+                <strong>{t('Metrix Rule Report')}</strong> {t('by LUMIR was created to change that. With')} <strong>{t('33 standardized LIVE METRIX indicators')}</strong>, {t('you can monitor your trading health like a doctor reading test results')}.
               </p>
 
               <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
-                Mỗi chỉ số đi kèm ngưỡng <strong>Good/Warning/Danger</strong> cùng <strong> 3 hành động</strong> gợi ý mỗi ngưỡng, giúp bạn nhận diện kịp thời rủi ro, bảo toàn vốn, và tối ưu lợi nhuận.
+                {t('Each indicator comes with thresholds')} <strong>{t('Good/Warning/Danger')}</strong>
+                {t('along with')} <strong>{t('3 suggested actions')}</strong>
+                {t('for each level, helping you promptly identify risks, preserve capital, and optimize profits.')}
               </p>
 
               <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
-                Đây không chỉ là một tài liệu tham khảo, mà là <strong>playbook thực chiến</strong> – kim chỉ nam để bạn giao dịch kỷ luật, thông minh và bền vững.
+                {t('This is not just a reference document, but a')} <strong>{t('practical playbook')}</strong>
+                {t('– a compass to help you trade with discipline, intelligence, and sustainability.')}
               </p>
 
               <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
-                Cấu trúc bộ chỉ số <strong>Metrix Rule</strong> bao gồm <strong>6 nhóm:</strong>
+                {t('The structure of the')} <strong>{t('Metrix Rule')}</strong> {t('consists of')} <strong>{t('6 groups:')}</strong>
               </p>
 
               <ul className='text-2xl list-decimal mt-3 ml-16'>
@@ -3334,20 +3350,27 @@ const AccountLiveMetriX: React.FC = () => {
               <p className='w-full h-0.5 mt-4 mb-4 bg-black-cts' />
 
               <p className='m-0 mt-3 text-2xl' style={{ lineHeight: '30px' }}>
-                <strong>Quy ước</strong>
+                <strong>{t('Convention')}</strong>
               </p>
 
               <ul className='text-2xl list-disc mt-3 ml-16'>
-                <li className='list-disc mt-3'><strong>Direction:</strong> Higher better / Lower better / Neutral (cao hơn tốt hơn / thấp hơn tốt hơn / trung tính).</li>
-                <li className='list-disc mt-3'><strong>Ranges:</strong> ✅ Good | ⚠ Warning | ❌ Danger.</li>
-                <li className='list-disc mt-3'><strong>Examples:</strong> Value (example) to illustrate typical values.</li>
+                <li className='list-disc mt-3'>
+                  <strong>{t('Direction:')}</strong> {t('Higher better / Lower better / Neutral (cao hơn tốt hơn / thấp hơn tốt hơn / trung tính).')}
+                </li>
+                <li className='list-disc mt-3'>
+                  <strong>{t('Ranges:')}</strong> ✅ {t('Good')} | ⚠ {t('Warning')} | ❌ {t('Danger')}.
+                </li>
+                <li className='list-disc mt-3'>
+                  <strong>{t('Examples:')}</strong> {t('Value (example) to illustrate typical values.')}
+                </li>
               </ul>
+
             </div>
-            <div className="pt-40 px-20">
+            <div className={`${langSetting === 'en' ? 'pt-40' : 'pt-48'} px-20`}>
               <FooterPart page={2} />
             </div>
           </div>
-          <div className="w-full p-12">
+          <div className="w-full p-12 ">
             <HeaderPart />
             <div className="px-18">
               {listData && (
@@ -3357,7 +3380,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   {/* Primary Metrics */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                  <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2'} lg:grid-cols-4 gap-4 mb-6`}>
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                       <div className="flex items-center">
                         <div className="w-8 h-8 bg-cts-indigo-100 rounded-lg flex items-center justify-center mr-3">
@@ -3419,7 +3442,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   {/* Extended Metrics */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+                  <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-4 mb-6`}>
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                       <div className="flex items-center">
                         <div className="w-8 h-8 bg-cts-orange-100 rounded-lg flex items-center justify-center mr-3">
@@ -3546,7 +3569,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   {/* Performance Metrics */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className={`grid ${isDown ? 'grid-cols-3' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'} gap-4`}>
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                       <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Measures stability of your trading performance over time. Higher is more consistent."><span className='text-sm'>{t('consistency_score')}</span></Tooltip></h4>
                       <div className="flex items-center justify-between">
@@ -3692,7 +3715,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
               )}
-              <div className="d-flex column-767 bg-background-secondary rounded-1 no-boder" style={{ marginTop: '8px' }}>
+              <div className={`d-flex ${isDown ? '' : 'column-767'} bg-background-secondary rounded-1 no-boder`} style={{ marginTop: '8px' }}>
                 <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-cts-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
                   <div className="_consistencyScoreContent_1l4jq_12">
                     <div>
@@ -3978,1103 +4001,1054 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="mt-24 px-20">
+            <div className={`${langSetting === 'en' ? 'mt-24' : 'mt-28'} px-20`}>
               <FooterPart page={3} />
             </div>
           </div>
-          <div className="w-full p-12">
+          <div className="w-full p-12 ">
             <HeaderPart />
             <div className="mt-10 px-20">
               <div className="flex justify-center">
                 <img src="/downPdf/icon1.png" className='w-40 h-40' alt="" />
               </div>
               <p className='font-bold text-5xl pt-8 text-center'>Financial Group</p>
-              <p className='pt-14 small-blue-title'>Nhóm 1: Financial – Đo sức khỏe tài chính tổng thể</p>
-              <p className='normal-text'>Nhóm Financial phản ánh tình trạng tài chính tổng thể của tài khoản giao dịch. Đây là nhóm chỉ số cốt lõi, giúp trader nắm bắt sức khỏe vốn, khả năng sinh lời, cũng như chi phí phải bỏ ra để duy trì hoạt động trên thị trường. Khi được theo dõi và phân tích thường xuyên, nhóm Financial đóng vai trò nền tảng cho mọi quyết định quản trị rủi ro và phân bổ vốn.</p>
-              <p className='small-blue-title'>Ý nghĩa đối với trader</p>
+              <p className='pt-14 small-blue-title'>
+                {t('Group 1: Financial – Measuring overall financial health')}
+              </p>
+              <p className='normal-text'>
+                {t('The Financial group reflects the overall financial condition of the trading account. This is the core set of indicators that helps traders capture capital health, profitability, as well as the costs required to sustain market operations. When monitored and analyzed regularly, the Financial group serves as the foundation for all risk management and capital allocation decisions.')}
+              </p>
+
+              <p className='small-blue-title'>
+                {t('Meaning for traders')}
+              </p>
+
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Đo lường sức khỏe vốn hiện tại và biến động giá trị tài khoản.</li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Giúp trader hiểu rõ lợi nhuận ròng và lợi nhuận gộp thực sự.</li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Phát hiện mức độ “ăn mòn” lợi nhuận từ chi phí giao dịch.</li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Phát hiện mức độ “ăn mòn” lợi nhuận từ chi phí giao dịch.</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  {t('Measure current capital health and account value fluctuations.')}
+                </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  {t('Help traders clearly understand real net and gross profit.')}
+                </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  {t('Detect the degree of profit “erosion” from trading costs.')}
+                </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  {t('Detect the degree of profit “erosion” from trading costs.')}
+                </li>
               </ul>
-              <p className='small-blue-title'>Danh mục chỉ số chính</p>
+
+              <p className='small-blue-title'>
+                {t('Main indicator categories')}
+              </p>
               <ul className='text-2xl list-decimal mt-3 ml-8'>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Equity</strong> – Giá trị vốn thực tế nếu đóng toàn bộ lệnh ngay lập tức
+                  <strong>Equity</strong> – {t('The actual capital value if all positions were closed immediately')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Balance</strong> – Số dư tài khoản từ các lệnh đã đóng, chưa tính lãi/lỗ đang treo
+                  <strong>Balance</strong> – {t('The account balance from closed positions, excluding unrealized profit/loss')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Fees/Profit Ratio</strong> – Tỷ lệ phí giao dịch so với lợi nhuận; đo mức “ăn mòn lợi nhuận” từ chi phí
+                  <strong>Fees/Profit Ratio</strong> – {t('The ratio of trading fees to profit; measuring “profit erosion” from costs')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Net Profit</strong> – Lợi nhuận ròng sau khi trừ toàn bộ phí và thua lỗ
+                  <strong>Net Profit</strong> – {t('Net profit after deducting all fees and losses')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Gross Profit</strong> – Tổng lợi nhuận gộp trước khi trừ phí và thua lỗ
+                  <strong>Gross Profit</strong> – {t('Total gross profit before deducting fees and losses')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Total Fees</strong> – Tổng chi phí giao dịch (spread, commission, swap…)
+                  <strong>Total Fees</strong> – {t('Total trading costs (spread, commission, swap…)')}
                 </li>
               </ul>
-              <p className='normal-text'>Nhóm Financial cho trader cái nhìn tổng quát về sức khỏe tài chính của tài khoản. Khi kết hợp với nhóm Performance, trader không chỉ biết vốn có an toàn mà còn hiểu chiến lược đang sử dụng có tạo ra lợi nhuận bền vững hay không.</p>
+
+              <p className='normal-text'>
+                {t('The Financial group gives traders an overview of the account’s financial health. When combined with the Performance group, traders not only know whether their capital is safe but also understand whether the strategy they are using generates sustainable profits.')}
+              </p>
+
             </div>
-            <div className="pt-32 px-20">
+            <div className={`${langSetting === 'vi' ? 'pt-28' : 'pt-16'} px-20`}>
               <FooterPart page={4} />
             </div>
           </div>
-          <div className="w-full px-12 pt-8">
+          <div className="w-full px-12 pt-8 ">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>1. Equity</p>
-              <p className='normal-text'>Equity thể hiện giá trị tài khoản hiện tại nếu tất cả các vị thế đang mở được đóng ngay lập tức. Đây là chỉ số quan trọng nhất vì nó phản ánh <strong>sức khỏe vốn thực tế.</strong></p>
+              <p className='normal-text'>
+                {t('Equity represents the current account value if all open positions were closed immediately. This is the most important metric because it reflects the actual capital health.')}
+              </p>
+
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% so với đầu kỳ</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Đánh giá tăng/giảm vốn trong kỳ (so với opening equity)
+                  <strong>{t('Value (example))')}: </strong>
+                  {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}{t('% compared to the beginning')}
+                </li>
+
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  <strong>{t('Note:')}</strong> {t('Evaluate capital increase/decrease during the period (compared to opening equity)')}
+                </li>
+
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  <strong>{t('Direction:')}</strong> {t('Higher value is better - Higher better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
+                  <strong>{t('Ranges')}:</strong>
                 </li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Ngưỡng: </strong></li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '48px' }}>
-                    ✅ Good: ≥ 0%
+                    ✅ {t('Good: ≥ 0%')}
                   </li>
                   <li style={{ lineHeight: '48px' }}>
-                    ⚠ Warning: -0% đến -5%
+                    ⚠ {t('Warning: -0% to -5%')}
                   </li>
                   <li style={{ lineHeight: '48px' }}>
-                    ❌ Danger: &lt; -5%
+                    ❌ {t('Danger: < -5%')}
                   </li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>
+                Insight {t('suggestion')}
+              </p>
+
               <ul className='text-2xl list-disc ml-8'>
-                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Vốn tăng trưởng ổn định</li>}
-                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    Duy trì chiến lược hiện tại, tuân thủ risk ≤ 1%.
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
+                  <li className='list-disc' style={{ lineHeight: '48px' }}>
+                    <strong>✅ Good (≥ 0%): </strong>{t('Stable capital growth')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Tái đầu tư lợi nhuận một phần để tăng quy mô bền vững.
+                )}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Maintain current strategy, keep risk ≤ 1%.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Reinvest part of profits to scale sustainably.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Journal best trades to replicate success.')}</li>
+                  </ul>
+                )}
+
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
+                  Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
+                    <li className='list-disc' style={{ lineHeight: '48px' }}>
+                      <strong>⚠ Warning (-0% {t('to')} -5%): </strong>{t('Slight capital decrease')}
+                    </li>
+                  )}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
+                  Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
+                    <ul className='text-2xl list-decimal mt-3 ml-14'>
+                      <li style={{ lineHeight: '48px' }}>{t('Reduce trade size by 20–30%.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Review recent losing trades to adjust entry/exit points.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Pause new capital injection until recovery.')}</li>
+                    </ul>
+                  )}
+
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
+                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                    <strong>❌ Danger (&lt;-5%): </strong>{t('Significant capital drawdown > 5%.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Nhật ký các lệnh hiệu quả nhất để nhân rộng.
-                  </li>
-                </ul>}
-                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (-0% đến -5%): </strong>Vốn giảm nhẹ.
-                </li>}
-                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Giảm khối lượng giao dịch 20–30%.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Rà soát lại các lệnh thua gần nhất để điều chỉnh điểm vào/thoát.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Tạm dừng thêm vốn mới cho đến khi phục hồi.
-                  </li>
-                </ul>}
-                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt;-5%): </strong>Vốn giảm mạnh &gt;5%.
-                </li>}
-                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Kích hoạt chế độ bảo toàn vốn: giảm 50% khối lượng.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Ngưng mọi chiến lược thử nghiệm, chỉ giữ core setup.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Đánh giá lại hệ thống quản trị rủi ro ngay.
-                  </li>
-                </ul>}
+                )}
+                {Number(((Number(dataPdf2[0].equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Activate capital preservation mode: cut size by 50%.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Stop experimental strategies, keep only core setup.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Immediately reassess risk management system.')}</li>
+                  </ul>
+                )}
               </ul>
+
             </div>
-            <div className="pt-[570px] px-20">
+            <div className={`${langSetting === 'en' ? 'pt-[490px]' : 'pt-[580px]'} px-20`}>
               <FooterPart page={5} />
             </div>
           </div>
-          <div className="w-full px-12 pt-16">
+          <div className="w-full px-12 pt-16 ">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>2. Balance</p>
-              <p className='normal-text'>Balance là số dư tài khoản sau khi đã tính toàn bộ giao dịch đã đóng (chưa tính lãi/lỗ từ các lệnh đang mở). Đây là cơ sở để so sánh với Equity nhằm đánh giá tác động của floating P/L.</p>
+              <p className='normal-text'>
+                Balance {t('represents the account balance after all closed trades (excluding P/L from open positions). This is used to compare with Equity to assess the impact of floating P/L.')}
+              </p>
+
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% so với đầu kỳ</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Số dư sau khi đóng toàn bộ lệnh (so với opening balance).
+                  <strong>Value ({t('example')}): </strong>{Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% {t('compared to the beginning of the period')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
+                  <strong>{t('Note:')}</strong> {t('Account balance after closing all trades (compared to opening balance).')}
                 </li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Ngưỡng: </strong></li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  <strong>{t('Direction:')}</strong> {t('Higher value is better')} - Higher better
+                </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    ✅ Good: ≥ 0%
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ⚠ Warning: -0% đến -5%
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ❌ Danger: &lt; -5%
-                  </li>
+                  <li style={{ lineHeight: '48px' }}>✅ Good: ≥ 0%</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ Warning: -0% {t('to')} -5%</li>
+                  <li style={{ lineHeight: '48px' }}>❌ Danger: &lt; -5%</li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+
+              <p className='normal-text font-bold'>
+                Insight {t('suggestion')}:
+              </p>
+
               <ul className='text-2xl list-disc ml-8'>
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Số dư tài khoản tăng trưởng tốt.</li>}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    Số dư tài khoản tăng trưởng tốt.
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
+                  <li className='list-disc' style={{ lineHeight: '48px' }}>
+                    <strong>✅ Good (≥ 0%): </strong>{t('Account balance is growing well.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Xem xét tăng trưởng vốn theo tuần/tháng.
+                )}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Account balance is growing well.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Consider tracking capital growth weekly/monthly.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Note periods of favorable market conditions.')}</li>
+                  </ul>
+                )}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
+                  Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
+                    <li className='list-disc' style={{ lineHeight: '48px' }}>
+                      <strong>⚠ Warning (-0% {t('to')} -5%): </strong>{t('Balance decreased slightly.')}
+                    </li>
+                  )}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
+                  Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
+                    <ul className='text-2xl list-decimal mt-3 ml-14'>
+                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Identify the cause: fees, drawdown, or losing streak.')}</li>
+                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Limit daily trades to control losses.')}</li>
+                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Focus on high Win Rate strategies.')}</li>
+                    </ul>
+                  )}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
+                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                    <strong>❌ Danger (&lt;-5%): </strong>{t('Balance dropped sharply.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Ghi chú các giai đoạn thị trường thuận lợi.
-                  </li>
-                </ul>}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (-0% đến -5%): </strong>Balance giảm nhẹ.
-                </li>}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Xác định nguyên nhân: phí, drawdown, hoặc chuỗi lỗ.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Giới hạn lệnh mỗi ngày để kiểm soát suy giảm.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Tập trung vào chiến lược có Win Rate cao.
-                  </li>
-                </ul>}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt;-5%): </strong>Balance giảm sâu.
-                </li>}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Dừng giao dịch ngay 1–2 ngày.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Review top 10 lệnh lỗ để tìm lỗi hệ thống.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Lập lại kế hoạch vốn với max DD cho phép ≤ 20%.
-                  </li>
-                </ul>}
+                )}
+                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Stop trading immediately for 1–2 days.')}</li>
+                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Review top 10 losing trades to find system errors.')}</li>
+                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Replan capital with max allowable DD ≤ 20%.')}</li>
+                  </ul>
+                )}
               </ul>
             </div>
             <div className="pt-[570px] px-20">
               <FooterPart page={6} />
             </div>
           </div>
-          <div className="w-full px-12 pt-20">
+          <div className="w-full px-12 pt-20 ">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>3. Net Profit</p>
-              <p className='normal-text'>Net Profit là tổng lợi nhuận ròng, sau khi trừ đi toàn bộ phí và lỗ. Đây là thước đo hiệu quả cuối cùng của hoạt động giao dịch trong một giai đoạn nhất định.</p>
+              <p className='normal-text'>
+                {t('Net Profit is the total net profit after deducting all fees and losses. This is the ultimate measure of trading performance over a specific period.')}
+              </p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.performance_summary?.net_profit}</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Lợi nhuận ròng trong kỳ (ưu tiên dương).
+                  <strong>Value ({t('example')}): </strong>{listData?.performance_summary?.net_profit}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
+                  <strong>{t('Note:')}</strong>{t('Net profit during the period (preferably positive).')}
                 </li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Ngưỡng: </strong></li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  <strong>{t('Direction:')} </strong>{t('Higher value is better')} - Higher better
+                </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>{t('Ranges')}: </strong></li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    ✅ Good: ≥ 0%
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ⚠ Warning: -2% equity đến &lt; 0
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ❌ Danger: ≤ -2% equity
-                  </li>
+                  <li style={{ lineHeight: '48px' }}>✅ Good: ≥ 0%</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ Warning: -2% equity {t('to')} &lt; 0</li>
+                  <li style={{ lineHeight: '48px' }}>❌ Danger: ≤ -2% equity</li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>Insight {t('suggestion')}:</p>
               <ul className='text-2xl list-disc ml-8'>
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Lợi nhuận ổn định.</li>}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    Giữ chiến lược đang có PF ≥ 1.5.
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && (
+                  <li className='list-disc' style={{ lineHeight: '48px' }}>
+                    <strong>✅ Good (≥ 0%): </strong>{t('Profit is stable.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Nhật ký chi tiết các lệnh lời để nhân bản.
+                )}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Maintain strategy with PF ≥ 1.5.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Log detailed winning trades for replication.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Reinvest part of the profit.')}</li>
+                  </ul>
+                )}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 &&
+                  Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
+                    <li className='list-disc' style={{ lineHeight: '48px' }}>
+                      <strong>⚠ Warning (-2% equity {t('to')} &lt; 0): </strong>{t('Profit decreased slightly (near breakeven).')}
+                    </li>
+                  )}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 &&
+                  Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
+                    <ul className='text-2xl list-decimal mt-3 ml-14'>
+                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Limit experimental trades.')}</li>
+                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Reduce volume until recovery expectation.')}</li>
+                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Reduce volume until recovery expectation.')}</li>
+                    </ul>
+                  )}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && (
+                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                    <strong>❌ Danger (≤ -2% equity): </strong>{t('Significant loss.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Tái đầu tư một phần lợi nhuận.
-                  </li>
-                </ul>}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 && Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (-2% equity đến &lt; 0): </strong>Lợi nhuận giảm nhẹ (gần hòa vốn).
-                </li>}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 && Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Hạn chế số lệnh thử nghiệm.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Giảm khối lượng cho đến khi kỳ vọng phục hồi.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Giảm khối lượng cho đến khi kỳ vọng phục hồi.
-                  </li>
-                </ul>}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (≤ -2% equity): </strong>Thua lỗ rõ rệt.
-                </li>}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Kích hoạt chế độ giảm rủi ro (cut 50% volume).
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Ngưng các chiến lược ngoài core.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Coaching hoặc review lại hệ thống.
-                  </li>
-                </ul>}
+                )}
+                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Activate risk reduction mode (cut 50% volume).')}</li>
+                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Stop non-core strategies.')}</li>
+                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Coaching or review the system.')}</li>
+                  </ul>
+                )}
               </ul>
             </div>
+
             <div className="pt-[582px] px-20">
               <FooterPart page={7} />
             </div>
           </div>
-          <div className="w-full px-12 pt-[85px]">
+          <div className=" w-full px-12 pt-[85px]">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className='small-blue-title'>4. Gross Profit</p>
-              <p className='normal-text'>Gross Profit là tổng lợi nhuận gộp trước khi trừ phí và lỗ. Chỉ số này cho thấy <strong>khả năng tạo lợi nhuận thô</strong> của chiến lược, giúp trader phân biệt giữa hiệu quả chiến lược và chi phí phát sinh.</p>
+              <p className='small-blue-title'>4. <strong>{t('Gross Profit')}</strong></p>
+              <p className='normal-text'>
+                <strong>{t('Gross Profit')}</strong> {t('is the total gross profit before deducting fees and losses. This indicator shows')} <strong>{t('the raw profit potential')}</strong> {t('of the strategy, helping traders distinguish between strategy efficiency and incurred costs.')}
+              </p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.performance_summary?.gross_profit)}</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Tổng lợi nhuận trước khi trừ lỗ/chi phí.
+                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.performance_summary?.gross_profit)}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
+                  <strong>{t('Ghi chú:')}</strong> {t('Total profit before deducting losses/fees.')}
                 </li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Ngưỡng: </strong></li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>
+                  <strong>{t('Chiều hướng:')}</strong> {t('Higher better')}
+                </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    ✅ Good: ≥ 0
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ⚠ Warning: = 0
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ❌ Danger: &lt; 0
-                  </li>
+                  <li style={{ lineHeight: '48px' }}>{t('Good: ≥ 0')}</li>
+                  <li style={{ lineHeight: '48px' }}>{t('Warning: = 0')}</li>
+                  <li style={{ lineHeight: '48px' }}>{t('Danger: < 0')}</li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+
+              <p className='normal-text font-bold'>Insight {t('suggestion')}:</p>
               <ul className='text-2xl list-disc ml-8'>
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <li className='list-disc' style={{ lineHeight: '48px' }}><strong>✅ Good (≥ 0%): </strong>Tổng lợi nhuận dương.</li>}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    Giữ nguyên risk management hiện tại.
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
+                  <li className='list-disc' style={{ lineHeight: '48px' }}>
+                    <strong>✅ {t('Good')} (≥ 0%): </strong> {t('Gross profit is positive.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Tăng dần khối lượng khi equity tăng.
+                )}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Maintain current risk management.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Increase volume gradually when equity rises.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Monitor fees/profit ratio.')}</li>
+                  </ul>
+                )}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && (
+                  <li className='list-disc' style={{ lineHeight: '48px' }}>
+                    <strong>{t('Warning')} (= 0): </strong> {t('Break-even.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Lưu ý tỷ lệ phí/lợi nhuận.
+                )}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Pause strategy expansion.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Reassess RR for each setup.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Prioritize periods with high liquidity.')}</li>
+                  </ul>
+                )}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
+                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
+                    <strong>❌ {t('Danger')} (&lt; 0): </strong> {t('Gross loss.')}
                   </li>
-                </ul>}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Warning (= 0): </strong>Hòa vốn.
-                </li>}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Tạm dừng mở rộng chiến lược.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Phân tích lại RR của từng setup.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Ưu tiên thời điểm thị trường có thanh khoản cao.
-                  </li>
-                </ul>}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt; 0): </strong>Lỗ gộp.
-                </li>}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Ngưng giao dịch ngay.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Rà soát lại chiến lược trong backtest/demo.
-                  </li>
-                  <li className="list-decimal" style={{ lineHeight: '48px' }}>
-                    Loại bỏ setup không hiệu quả.
-                  </li>
-                </ul>}
+                )}
+                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
+                  <ul className='text-2xl list-decimal mt-3 ml-14'>
+                    <li style={{ lineHeight: '48px' }}>{t('Stop trading immediately.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Review strategy in backtest/demo.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Eliminate ineffective setup.')}</li>
+                  </ul>
+                )}
               </ul>
             </div>
+
             <div className="pt-[570px] px-20">
               <FooterPart page={8} />
             </div>
           </div>
-          <div className="w-full px-12 pt-20">
+          <div className=" w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className='small-blue-title'>5. Total Fees</p>
-              <p className='normal-text'>Total Fees là tổng tất cả chi phí giao dịch (spread, commission, swap…). Đây là “giá phải trả” để duy trì hoạt động trên thị trường, và ảnh hưởng trực tiếp đến lợi nhuận ròng.</p>
+              <p className='small-blue-title'>5. <strong>{t('Total Fees')}</strong></p>
+              <p className='normal-text'>
+                <strong>{t('Total Fees')}</strong> {t('is the sum of all trading costs')} (spread, commission, swap…). {t('This is the “price to pay” to operate in the market and directly affects net profit.')}
+              </p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.performance_summary?.total_fees)} (chiếm {Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100).toFixed(2)}% Gross Profit)</li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Tổng chi phí: commission, spread, swap.
+                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.performance_summary?.total_fees)} ({t('accounts for')} {Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit) * 100).toFixed(2)}% {t('Gross Profit')})
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
+                  <strong>{t('Ghi chú:')}</strong> {t('Total cost:')} commission, spread, swap.
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Ngưỡng: </strong>
+                  <strong>{t('Chiều hướng:')}</strong> {t('Lower better')}
                 </li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>{t('Ngưỡng:')}</strong></li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '48px' }}>
-                    ✅ Good: ≤ 15% Gross Profit
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ⚠ Warning: &gt;15% – 25%
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    ❌ Danger: &gt;25%
-                  </li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good')}: ≤ 15% {t('Gross Profit')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning')}: &gt;15% – 25%</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger')}: &gt;25%</li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+
+              <p className='normal-text font-bold'>{t('Insight')} {t('suggestion')}:</p>
+
               {/* Good */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) <= 15 && <ul className="text-2xl list-disc ml-8">
-                <li className="list-disc" style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≤ 15% Gross Profit): </strong>Chi phí giao dịch hợp lý.
-                </li>
-                <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>
-                    Duy trì broker/khung giờ hiện tại.
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) <= 15 && (
+                <ul className="text-2xl list-disc ml-8">
+                  <li className="list-disc" style={{ lineHeight: '48px' }}>
+                    <strong>✅ {t('Good')} (≤ 15% {t('Gross Profit')}): </strong> {t('Trading cost is reasonable.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Ưu tiên trade ít nhưng chất lượng cao.
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Tiếp tục kiểm soát số lệnh nhỏ không cần thiết.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-3 ml-14">
+                    <li style={{ lineHeight: '48px' }}>{t('Maintain current broker/timeframe.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Prioritize fewer but higher-quality trades.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Continue controlling unnecessary small trades.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
 
               {/* Warning */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (&gt;15% – 25%): </strong>Chi phí bắt đầu cao.
-                </li>
-                <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>
-                    Giảm số lượng lệnh nhỏ, tập trung A+ setup.
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 && (
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '48px' }}>
+                    <strong>⚠ {t('Warning')} (&gt;15% – 25%): </strong> {t('Costs are starting to get high.')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Xem xét lại broker, spread, swap.
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Tránh giao dịch phiên kém thanh khoản.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-3 ml-14">
+                    <li style={{ lineHeight: '48px' }}>{t('Reduce small trades, focus on A+ setup.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Reassess broker, spread, swap.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Avoid trading low-liquidity sessions.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
 
               {/* Danger */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) >= 25 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&gt;25%): </strong>Chi phí vượt ngưỡng (&gt;25%).
-                </li>
-
-                <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>
-                    Đàm phán lại phí với broker hoặc đổi sàn.
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) >= 25 && (
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '48px' }}>
+                    <strong>❌ {t('Danger')} (&gt;25%): </strong> {t('Costs exceed threshold (>25%).')}
                   </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Cắt giảm mạnh số lệnh không cần thiết.
-                  </li>
-                  <li style={{ lineHeight: '48px' }}>
-                    Rà soát lại chiến lược scalping quá tốn phí.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-3 ml-14">
+                    <li style={{ lineHeight: '48px' }}>{t('Renegotiate fees with broker or switch broker.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Cut unnecessary trades drastically.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Review scalping strategy with high costs.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
             </div>
             <div className="pt-[585px] px-20">
               <FooterPart page={9} />
             </div>
           </div>
-          <div className="w-full px-12 pt-24">
+          <div className=" w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className='small-blue-title'>6. Fees/Profit Ratio</p>
-              <p className='normal-text'>Fees/Profit Ratio là tỷ lệ giữa <strong>tổng chi phí giao dịch</strong> và <strong>tổng lợi nhuận</strong> tạo ra. Đây là chỉ số thể hiện mức độ “ăn mòn lợi nhuận” của phí. Tỷ lệ càng thấp chứng tỏ chi phí ít ảnh hưởng đến hiệu quả chung; tỷ lệ cao cảnh báo rằng chiến lược có thể đang tiêu tốn quá nhiều phí so với lợi nhuận thu về.</p>
+              <p className='small-blue-title'>{t('6. Fees/Profit Ratio')}</p>
+              <p className='normal-text'>
+                {t('Fees/Profit Ratio is the ratio between')} <strong>{t('total trading costs')}</strong> {t('and')} <strong>{t('total profit')}</strong>. {t('This indicates the level of profit erosion due to fees.')} {t('A lower ratio means fees affect performance less; a high ratio warns that the strategy may be consuming too much in fees relative to profit.')}
+              </p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Lebel: </strong>Fees/Profit Ratio</li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>{t('Lebel:')}</strong> {t('Fees/Profit Ratio')}</li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ghi chú: </strong>Tỷ lệ phí trên lợi nhuận gộp.
+                  <strong>{t('Ghi chú:')}</strong> {t('Ratio of fees to gross profit.')}
                 </li>
-                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Value (ví dụ): </strong>{Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100).toFixed(2)}%</li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100).toFixed(2)}%</li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
+                  <strong>{t('Chiều hướng:')}</strong> {t('Lower better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ngưỡng: </strong>
+                  <strong>{t('Ngưỡng:')}</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '47px' }}>
-                    ✅ Good: ≤ 15%
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ⚠ Warning: &gt;15% đến 25%
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ❌ Danger: &gt;25%
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>✅ {t('Good')}: ≤ 15%</li>
+                  <li style={{ lineHeight: '47px' }}>⚠ {t('Warning')}: &gt;15% – 25%</li>
+                  <li style={{ lineHeight: '47px' }}>❌ {t('Danger')}: &gt;25%</li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>{t('Insight')} {t('suggestion')}:</p>
+
               {/* Good */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) <= 15 && <ul className="text-2xl list-disc ml-8">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>✅ Good (≤ 15%): </strong>Chi phí giao dịch đang kiểm soát tốt.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Duy trì broker và khung giờ có thanh khoản cao.
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) <= 15 &&
+                <ul className="text-2xl list-disc ml-8">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    ✅ {t('Good (≤ 15%):')} {t('Trading costs are under control.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Giữ chiến lược tập trung vào các setup chất lượng cao (A+).
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Tiếp tục kiểm soát số lượng lệnh nhỏ để hạn chế phí.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Maintain brokers and high-liquidity sessions.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Focus on high-quality setups (A+).')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Continue controlling small trades to limit fees.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              }
 
               {/* Warning */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) < 25 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>⚠ Warning (&gt; 15% – 25%): </strong>Chi phí bắt đầu cao, ảnh hưởng lợi nhuận.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Rà soát lại tần suất vào lệnh, giảm overtrading.
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) > 15 &&
+                (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) < 25 &&
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    ⚠ {t('Warning (&gt; 15% – 25%):')} {t('Costs are starting to rise, affecting profit.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Tránh giao dịch trong phiên có spread cao (châu Á/phiên trễ).
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Đàm phán lại mức phí với broker hoặc xem xét thay đổi gói phí.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Review entry frequency, reduce overtrading.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Avoid trading sessions with high spread (Asia/late sessions).')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Renegotiate broker fees or consider changing fee plans.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              }
 
               {/* Danger */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) >= 25 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>❌ Danger (&gt; 25%): </strong>Chi phí chiếm tỉ trọng quá lớn, ăn mòn lợi nhuận.
-                </li>
-
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Cắt giảm mạnh các chiến lược scalping/entry quá nhiều lệnh nhỏ.
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) >= 25 &&
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    ❌ {t('Danger (&gt; 25%):')} {t('Costs take too much share, eroding profit.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Đổi broker hoặc loại tài khoản có phí thấp hơn.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Xây dựng lại chiến lược tập trung ít lệnh nhưng chất lượng cao để giảm phí/lot.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Cut scalping/overly small trade strategies.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Switch broker or use lower-fee account.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Rebuild strategy to focus on fewer trades but higher quality to reduce fees per lot.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
-
+              }
             </div>
+
             <div className="pt-[500px] px-20">
               <FooterPart page={10} />
             </div>
           </div>
-          <div className="w-full p-12 pt-20">
+          <div className=" w-full p-12 pt-20">
             <HeaderPart />
             <div className="mt-10 px-20">
               <div className="flex justify-center">
                 <img src="/downPdf/icon2.png" className='w-40 h-40' alt="" />
               </div>
-              <p className='font-bold text-5xl pt-8 text-center'>Performance Group</p>
-              <p className='pt-14 small-blue-title'>Nhóm 2: Performance – Đo chất lượng và hiệu quả chiến lược</p>
-              <p className='normal-text'>Nhóm Performance phản ánh mức độ ổn định, lợi nhuận kỳ vọng và hiệu quả rủi ro–lợi nhuận của hệ thống giao dịch. Đây là nhóm chỉ số quan trọng để trader biết chiến lược mình đang sử dụng có thật sự đáng tin cậy hay chỉ mang tính may rủi trong ngắn hạn. Khi được theo dõi thường xuyên, nhóm Performance giúp phát hiện sớm dấu hiệu suy giảm hiệu suất, từ đó trader có thể kịp thời điều chỉnh điểm vào/ra, quy mô vị thế và tần suất giao dịch.</p>
-              <p className='small-blue-title'>Ý nghĩa đối với trader</p>
+              <p className='font-bold text-5xl pt-8 text-center'>{t('Performance Group')}</p>
+              <p className='pt-14 small-blue-title'>{t('Group 2: Performance – Measuring strategy quality and effectiveness')}</p>
+              <p className='normal-text'>
+                {t('The Performance group reflects the stability, expected profit, and risk–reward efficiency of the trading system.')}
+                {t('This group of metrics is crucial for traders to know whether their strategy is reliable or just luck in the short term.')}
+                {t('When monitored regularly, the Performance group helps detect early signs of declining performance, allowing traders to adjust entry/exit points, position size, and trading frequency in time.')}
+              </p>
+              <p className='small-blue-title'>{t('Significance for traders')}</p>
               <ul className='text-2xl list-disc ml-8'>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Đánh giá khả năng sinh lời dài hạn của chiến lược.</li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Phát hiện dấu hiệu bất ổn hoặc suy giảm hiệu suất.</li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Giúp tinh chỉnh điểm vào/ra và khối lượng lệnh để tối ưu hóa kết quả.</li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}>Giúp tinh chỉnh điểm vào/ra và khối lượng lệnh để tối ưu hóa kết quả.</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>{t('Assess the long-term profitability of the strategy.')}</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>{t('Detect signs of instability or performance decline.')}</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>{t('Help fine-tune entry/exit points and trade volume to optimize results.')}</li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}>{t('Help fine-tune entry/exit points and trade volume to optimize results.')}</li>
               </ul>
-              <p className='small-blue-title'>Danh mục chỉ số chính</p>
+              <p className='small-blue-title'>{t('Main indicators')}</p>
               <ul className='text-2xl list-decimal mt-3 ml-8'>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Win Rate</strong> – Tỷ lệ phần trăm số lệnh thắng trên tổng số lệnh.
+                  <strong>Win Rate</strong> – {t('Percentage of winning trades out of total trades.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Average Profit</strong> – Lợi nhuận trung bình trên mỗi lệnh thắng.
+                  <strong>Average Profit</strong> – {t('Average profit per winning trade.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Average Loss</strong> – Mức lỗ trung bình trên mỗi lệnh thua.
+                  <strong>Average Loss</strong> – {t('Average loss per losing trade.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Expectancy</strong> – Lợi nhuận kỳ vọng trung bình cho mỗi giao dịch, tính cả tỷ lệ thắng và lời/lỗ.
+                  <strong>Expectancy</strong> – {t('Average expected profit per trade, considering win rate and profit/loss.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Profit Factor</strong> – Tỷ lệ tổng lợi nhuận so với tổng thua lỗ.
+                  <strong>Profit Factor</strong> – {t('Ratio of total profit to total loss.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Sharpe Ratio</strong> – Lợi nhuận điều chỉnh theo rủi ro (profit per unit of volatility).
+                  <strong>Sharpe Ratio</strong> – {t('Profit adjusted for risk (profit per unit of volatility).')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Risk-Reward Ratio (RRR)</strong> – So sánh rủi ro trung bình trên lệnh thua với lợi nhuận trung bình trên lệnh thắng.
+                  <strong>Risk-Reward Ratio (RRR)</strong> – {t('Compare the average risk on losing trades to the average profit on winning trades.')}
                 </li>
               </ul>
             </div>
-            <div className="pt-28 px-20">
+
+            <div className={`${langSetting === 'en' ? 'pt-36' : 'pt-28'} px-20`}>
               <FooterPart page={11} />
             </div>
           </div>
-          <div className="w-full px-12 pt-6">
+          <div className=" w-full px-12 pt-6">
             <HeaderPart />
             <div className="pt-10 px-20">
               <li className='list-none text-2xl ml-20' style={{ lineHeight: '40px' }}>
-                8. <strong>Win/Loss Ratio</strong> – Tỷ lệ lợi nhuận trung bình của lệnh thắng so với mức lỗ trung bình của lệnh thua.
+                8. <strong>Win/Loss Ratio</strong> – {t('Average profit of winning trades compared to average loss of losing trades.')}
               </li>
-              <p className='small-blue-title pt-6'>1. Win Rate</p>
-              <p className='normal-text'>Win Rate là tỷ lệ phần trăm số lệnh thắng trên tổng số lệnh. Đây là chỉ số dễ hiểu nhưng có thể gây ảo tưởng: tỷ lệ thắng cao không đảm bảo lợi nhuận nếu lệnh thua quá lớn.</p>
+              <p className='small-blue-title pt-6'>1. <strong>Win Rate</strong></p>
+              <p className='normal-text'>
+                {t('Win Rate is the percentage of winning trades out of total trades.')}
+                {t('This metric is easy to understand but can be misleading: a high win rate does not guarantee profit if losses are too large.')}
+              </p>
               <ul className='text-2xl list-disc ml-8'>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ghi chú: </strong>Tỷ lệ lệnh thắng trên tổng số lệnh.
-                </li>
-                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>Value (ví dụ): </strong>{(Number(listData?.win_rate) * 100).toFixed(2)}%</li>
-                <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
+                  <strong>{t('Note:')}</strong> {t('Percentage of winning trades out of total trades.')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ngưỡng: </strong>
+                  <strong>Value (ví dụ): </strong>{(Number(listData?.win_rate) * 100).toFixed(2)}%
+                </li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}>
+                  <strong>{t('Trend:')}</strong> {t('Higher value is better')} - Higher better
+                </li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}>
+                  <strong>{t('Threshold:')}</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '47px' }}>
-                    ✅ Good: ≥ 55%
+                    ✅ {t('Good: ≥ 55%')}
                   </li>
                   <li style={{ lineHeight: '47px' }}>
-                    ⚠ Warning: 45% – &lt; 55%
+                    ⚠ {t('Warning: 45% – < 55%')}
                   </li>
                   <li style={{ lineHeight: '47px' }}>
-                    ❌ Danger: &lt; 45%
+                    ❌ {t('Danger: < 45%')}
                   </li>
                 </ul>
               </ul>
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>{t('Insight suggestion:')}</p>
 
               {/* Good */}
               {(Number(listData?.win_rate) * 100) >= 55 && <ul className="text-2xl list-disc ml-8">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>✅ Good (≥ 55%): </strong>Win Rate bền vững.
+                  <strong>✅ Good (≥ 55%): </strong> {t('Win Rate is stable.')}
                 </li>
                 <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Duy trì checklist trước khi vào lệnh.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Tập trung vào setup A+.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Ghi chú các mẫu hình thành công để nhân rộng.
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>{t('Maintain checklist before entering trades.')}</li>
+                  <li style={{ lineHeight: '47px' }}>{t('Focus on A+ setups.')}</li>
+                  <li style={{ lineHeight: '47px' }}>{t('Record successful patterns for replication.')}</li>
                 </ul>
               </ul>}
 
               {/* Warning */}
               {(Number(listData?.win_rate) * 100) < 55 && (Number(listData?.win_rate) * 100) > 45 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>⚠ Warning (45% – &lt; 55%): </strong>Tỷ lệ thắng giảm nhẹ.
+                  <strong>⚠ Warning (45% – &lt; 55%): </strong> {t('Slight decrease in win rate.')}
                 </li>
                 <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Review 20 lệnh gần nhất để tìm nguyên nhân.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Giảm lệnh thử nghiệm.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Điều chỉnh điểm thoát để cải thiện Win Rate.
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>{t('Review last 20 trades to find the cause.')}</li>
+                  <li style={{ lineHeight: '47px' }}>{t('Reduce test trades.')}</li>
+                  <li style={{ lineHeight: '47px' }}>{t('Adjust exit points to improve Win Rate.')}</li>
                 </ul>
               </ul>}
 
               {/* Danger */}
               {(Number(listData?.win_rate) * 100) < 45 && <ul className="text-2xl list-disc ml-8 mt-6">
                 <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>❌ Danger (&lt; 45%): </strong>Win Rate thấp.
+                  <strong>❌ Danger (&lt; 45%): </strong> {t('Low Win Rate.')}
                 </li>
                 <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Tạm ngừng giao dịch tài khoản thật.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Backtest lại chiến lược.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Giảm khối lượng để hạn chế thua lỗ.
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>{t('Temporarily stop real account trading.')}</li>
+                  <li style={{ lineHeight: '47px' }}>{t('Backtest the strategy.')}</li>
+                  <li style={{ lineHeight: '47px' }}>{t('Reduce trade size to limit losses.')}</li>
                 </ul>
               </ul>}
             </div>
-            <div className="pt-[530px] px-20">
+
+            <div className={`${langSetting === 'en' ? 'pt-[480px]' : 'pt-[530px]'} px-20`}>
               <FooterPart page={12} />
             </div>
           </div>
           <div className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className='small-blue-title pt-6'>2. Average Profit</p>
+              <p className='small-blue-title pt-6'>2. {t('Average Profit')}</p>
               <p className='normal-text'>
-                Average Profit đo lường lợi nhuận trung bình trên mỗi lệnh thắng. Nó cho thấy chiến lược có tạo ra “cú ăn dày” hay chỉ lợi nhuận nhỏ lẻ.
+                {t('Average Profit đo lường lợi nhuận trung bình trên mỗi lệnh thắng. Nó cho thấy chiến lược có tạo ra “cú ăn dày” hay chỉ lợi nhuận nhỏ lẻ.')}
               </p>
               <ul className='text-2xl list-disc ml-8'>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ghi chú: </strong>Lợi nhuận trung bình mỗi lệnh thắng (so với độ lớn lỗ trung bình).
+                  <strong>{t('Ghi chú:')}</strong> {t('Lợi nhuận trung bình mỗi lệnh thắng (so với độ lớn lỗ trung bình).')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>+{listData?.performance_summary?.avg_profit_per_win} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)).toFixed(2)}x)
+                  <strong>{t('Value (ví dụ):')}</strong> +{listData?.performance_summary?.avg_profit_per_win} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)).toFixed(2)}x)
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better
+                  <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ngưỡng: </strong>
+                  <strong>{t('Ngưỡng:')}</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '47px' }}>
-                    ✅ Good: ≥ 1.5 × Avg Loss
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ⚠ Warning: 1.0 – &lt; 1.5 × Avg Loss
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ❌ Danger: &lt; 1.0 × Avg Loss
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>✅ {t('Good: ≥ 1.5 × Avg Loss')}</li>
+                  <li style={{ lineHeight: '47px' }}>⚠ {t('Warning: 1.0 – < 1.5 × Avg Loss')}</li>
+                  <li style={{ lineHeight: '47px' }}>❌ {t('Danger: < 1.0 × Avg Loss')}</li>
                 </ul>
               </ul>
 
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>{t('Insight gợi ý:')}</p>
 
               {/* Good */}
-              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) >= 1.5 && <ul className="text-2xl list-disc ml-8">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>✅ Good (≥ 1.5 × Avg Loss): </strong>Lãi trung bình cao hơn lỗ trung bình.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Duy trì mức TP hiện tại.
+              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) >= 1.5 && (
+                <ul className="text-2xl list-disc ml-8">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>✅ {t('Good (≥ 1.5 × Avg Loss):')}</strong> {t('Lãi trung bình cao hơn lỗ trung bình.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Nhật ký các lệnh lời lớn để nhân bản.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Tăng trưởng bền vững với RR tốt.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Duy trì mức TP hiện tại.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Nhật ký các lệnh lời lớn để nhân bản.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Tăng trưởng bền vững với RR tốt.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
 
               {/* Warning */}
-              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) < 1.5 && (Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) > 1 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>⚠ Warning (1.0 – &lt; 1.5 × Avg Loss): </strong>Lãi trung bình chỉ ngang ngửa lỗ trung bình.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Nâng TP tối thiểu ≥ 1.5R.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Tránh chốt lời non.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Tập trung vào setup có biên lợi nhuận rõ ràng.
-                  </li>
-                </ul>
-              </ul>}
+              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) < 1.5 &&
+                (Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) > 1 && (
+                  <ul className="text-2xl list-disc ml-8 mt-6">
+                    <li className="list-disc" style={{ lineHeight: '47px' }}>
+                      <strong>⚠ {t('Warning (1.0 – < 1.5 × Avg Loss):')}</strong> {t('Lãi trung bình chỉ ngang ngửa lỗ trung bình.')}
+                    </li>
+                    <ul className="text-2xl list-decimal mt-1 ml-14">
+                      <li style={{ lineHeight: '47px' }}>{t('Nâng TP tối thiểu ≥ 1.5R.')}</li>
+                      <li style={{ lineHeight: '47px' }}>{t('Tránh chốt lời non.')}</li>
+                      <li style={{ lineHeight: '47px' }}>{t('Tập trung vào setup có biên lợi nhuận rõ ràng.')}</li>
+                    </ul>
+                  </ul>
+                )}
 
               {/* Danger */}
-              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) <= 1 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>❌ Danger (&lt; 1.0 × Avg Loss): </strong>Lãi trung bình thấp hơn lỗ trung bình.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Ngưng chiến lược hiện tại.
+              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) <= 1 && (
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>❌ {t('Danger (< 1.0 × Avg Loss):')}</strong> {t('Lãi trung bình thấp hơn lỗ trung bình.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Rà soát lại setup để tăng TP.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Dùng trailing stop để bảo vệ lãi.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Ngưng chiến lược hiện tại.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Rà soát lại setup để tăng TP.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Dùng trailing stop để bảo vệ lãi.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
             </div>
 
-            <div className="pt-[560px] px-20">
+            <div className={`${langSetting === 'en' ? 'pt-[580px]' : 'pt-[560px]'} px-20`}>
               <FooterPart page={13} />
             </div>
           </div>
+
           <div className="w-full px-12 pt-28">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className='small-blue-title pt-6'>3. Average Loss</p>
+              <p className='small-blue-title pt-6'>3. {t('Average Loss')}</p>
               <p className='normal-text'>
-                Average Loss là mức lỗ trung bình trên mỗi lệnh thua. Khi so sánh với Average Profit, trader có thể đánh giá mức cân bằng giữa rủi ro và lợi nhuận.
+                {t('Average Loss là mức lỗ trung bình trên mỗi lệnh thua. Khi so sánh với Average Profit, trader có thể đánh giá mức cân bằng giữa rủi ro và lợi nhuận.')}
               </p>
               <ul className='text-2xl list-disc ml-8'>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ghi chú: </strong>Mức lỗ trung bình mỗi lệnh thua (so với lãi trung bình).
+                  <strong>{t('Ghi chú:')}</strong> {t('Mức lỗ trung bình mỗi lệnh thua (so với lãi trung bình).')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>{listData?.performance_summary?.avg_loss_per_loss} USD (Avg Profit = +{listData?.performance_summary?.avg_profit_per_win} USD → {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)).toFixed(2)}x)
+                  <strong>{t('Value (ví dụ):')}</strong> {listData?.performance_summary?.avg_loss_per_loss} USD (Avg Profit = +{listData?.performance_summary?.avg_profit_per_win} USD → {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)).toFixed(2)}x)
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
+                  <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ngưỡng: </strong>
+                  <strong>{t('Ngưỡng:')}</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '47px' }}>
-                    ✅ Good: &le; -0.67 &times; Avg Profit
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ⚠ Warning: -0.67 đến -1.0 &times; Avg Profit
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ❌ Danger: &lt; -1.0 &times; Avg Profit
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>✅ {t('Good: ≤ -0.67 × Avg Profit')}</li>
+                  <li style={{ lineHeight: '47px' }}>⚠ {t('Warning: -0.67 đến -1.0 × Avg Profit')}</li>
+                  <li style={{ lineHeight: '47px' }}>❌ {t('Danger: < -1.0 × Avg Profit')}</li>
                 </ul>
               </ul>
 
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>{t('Insight gợi ý:')}</p>
 
               {/* Good */}
-              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) >= -0.67 && <ul className="text-2xl list-disc ml-8">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>✅ Good (&lt; -0.67 &times; Avg Profit): </strong>Lỗ trung bình nhỏ hơn lãi trung bình.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Giữ nguyên nguyên tắc RR ≥ 1.5.
+              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) >= -0.67 && (
+                <ul className="text-2xl list-disc ml-8">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>✅ {t('Good (≤ -0.67 × Avg Profit):')}</strong> {t('Lỗ trung bình nhỏ hơn lãi trung bình.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Duy trì SL hợp lý theo setup.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Ghi chú mẫu lệnh lỗ ít để học.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Giữ nguyên nguyên tắc RR ≥ 1.5.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Duy trì SL hợp lý theo setup.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Ghi chú mẫu lệnh lỗ ít để học.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
 
               {/* Warning */}
-              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) > -0.67 && Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) < -1 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>⚠ Warning (-0.67 đến -1.0 &times; Avg Profit): </strong>Lỗ trung bình gần bằng lãi trung bình.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Điều chỉnh SL để giảm mức lỗ.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Cải thiện entry để tránh false break.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Giới hạn chuỗi lỗ liên tiếp.
-                  </li>
-                </ul>
-              </ul>}
+              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) > -0.67 &&
+                Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) < -1 && (
+                  <ul className="text-2xl list-disc ml-8 mt-6">
+                    <li className="list-disc" style={{ lineHeight: '47px' }}>
+                      <strong>⚠ {t('Warning (-0.67 đến -1.0 × Avg Profit):')}</strong> {t('Lỗ trung bình gần bằng lãi trung bình.')}
+                    </li>
+                    <ul className="text-2xl list-decimal mt-1 ml-14">
+                      <li style={{ lineHeight: '47px' }}>{t('Điều chỉnh SL để giảm mức lỗ.')}</li>
+                      <li style={{ lineHeight: '47px' }}>{t('Cải thiện entry để tránh false break.')}</li>
+                      <li style={{ lineHeight: '47px' }}>{t('Giới hạn chuỗi lỗ liên tiếp.')}</li>
+                    </ul>
+                  </ul>
+                )}
 
               {/* Danger */}
-              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) <= -1 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>❌ Danger (&lt; -1.0 &times; Avg Profit): </strong>Lỗ trung bình lớn hơn lãi trung bình.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Ngưng giao dịch.
+              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) <= -1 && (
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>❌ {t('Danger (< -1.0 × Avg Profit):')}</strong> {t('Lỗ trung bình lớn hơn lãi trung bình.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Review toàn bộ SL placement.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Backtest lại hệ thống quản trị lệnh.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Ngưng giao dịch.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Review toàn bộ SL placement.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Backtest lại hệ thống quản trị lệnh.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
             </div>
+
             <div className="pt-[570px] px-20">
               <FooterPart page={14} />
             </div>
           </div>
+
           <div className="w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className='small-blue-title pt-6'>4. Expectancy ($/trade)</p>
+              <p className='small-blue-title pt-6'>4. {t('Expectancy ($/trade)')}</p>
               <p className='normal-text'>
-                Expectancy thể hiện lợi nhuận kỳ vọng trung bình cho mỗi giao dịch, tính đến cả tỷ lệ thắng và mức lời/lỗ.
-                Đây là “thước đo vàng” cho biết nếu lặp lại chiến lược nhiều lần, trader có khả năng lời hay lỗ.
+                {t('Expectancy thể hiện lợi nhuận kỳ vọng trung bình cho mỗi giao dịch, tính đến cả tỷ lệ thắng và mức lời/lỗ. Đây là “thước đo vàng” cho biết nếu lặp lại chiến lược nhiều lần, trader có khả năng lời hay lỗ.')}
               </p>
               <ul className='text-2xl list-disc ml-8'>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ghi chú: </strong>Giá trị kỳ vọng lợi nhuận trên mỗi lệnh.
+                  <strong>{t('Ghi chú:')}</strong> {t('Giá trị kỳ vọng lợi nhuận trên mỗi lệnh.')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>{Number(listData?.expectancy).toFixed(2)} USD
+                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.expectancy).toFixed(2)} USD
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Direction: </strong>Higher better
+                  <strong>{t('Direction:')}</strong> {t('Higher better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Ngưỡng: </strong>
+                  <strong>{t('Ngưỡng:')}</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
-                  <li style={{ lineHeight: '47px' }}>
-                    ✅ Good: ≥ 5
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ⚠ Warning: 0 – &lt; 5
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    ❌ Danger: &lt; 0
-                  </li>
+                  <li style={{ lineHeight: '47px' }}>✅ {t('Good: ≥ 5')}</li>
+                  <li style={{ lineHeight: '47px' }}>⚠ {t('Warning: 0 – < 5')}</li>
+                  <li style={{ lineHeight: '47px' }}>❌ {t('Danger: < 0')}</li>
                 </ul>
               </ul>
 
-              <p className='normal-text font-bold'>Insight gợi ý:</p>
+              <p className='normal-text font-bold'>{t('Insight gợi ý:')}</p>
 
               {/* Good */}
-              {Number(listData?.expectancy) >= 5 && <ul className="text-2xl list-disc ml-8">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>✅ Good (≥ 5): </strong>Mỗi lệnh kỳ vọng dương.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Duy trì chiến lược hiện tại.
+              {Number(listData?.expectancy) >= 5 && (
+                <ul className="text-2xl list-disc ml-8">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>✅ {t('Good (≥ 5):')}</strong> {t('Mỗi lệnh kỳ vọng dương.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Mở rộng giao dịch với mẫu hình hiệu quả.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Giữ risk per trade ≤ 1%.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Duy trì chiến lược hiện tại.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Mở rộng giao dịch với mẫu hình hiệu quả.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Giữ risk per trade ≤ 1%.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
 
               {/* Warning */}
-              {Number(listData?.expectancy) < 5 && Number(listData?.expectancy) > 0 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>⚠ Warning (0 – &lt; 5): </strong>Expectancy gần bằng 0.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Giảm lệnh noise.
+              {Number(listData?.expectancy) < 5 && Number(listData?.expectancy) > 0 && (
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>⚠ {t('Warning (0 – < 5):')}</strong> {t('Expectancy gần bằng 0.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Chỉ trade trong phiên thanh khoản cao.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Review lại setup chưa hiệu quả.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Giảm lệnh noise.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Chỉ trade trong phiên thanh khoản cao.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Review lại setup chưa hiệu quả.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
 
               {/* Danger */}
-              {Number(listData?.expectancy) < 0 && <ul className="text-2xl list-disc ml-8 mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>❌ Danger (&lt; 0): </strong>Expectancy âm.
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>
-                    Dừng giao dịch tài khoản thật.
+              {Number(listData?.expectancy) < 0 && (
+                <ul className="text-2xl list-disc ml-8 mt-6">
+                  <li className="list-disc" style={{ lineHeight: '47px' }}>
+                    <strong>❌ {t('Danger (< 0):')}</strong> {t('Expectancy âm.')}
                   </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Backtest hệ thống.
-                  </li>
-                  <li style={{ lineHeight: '47px' }}>
-                    Điều chỉnh RR để kéo expectancy về dương.
-                  </li>
+                  <ul className="text-2xl list-decimal mt-1 ml-14">
+                    <li style={{ lineHeight: '47px' }}>{t('Dừng giao dịch tài khoản thật.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Backtest hệ thống.')}</li>
+                    <li style={{ lineHeight: '47px' }}>{t('Điều chỉnh RR để kéo expectancy về dương.')}</li>
+                  </ul>
                 </ul>
-              </ul>}
+              )}
             </div>
+
             <div className="pt-[570px] px-20">
               <FooterPart page={15} />
             </div>
           </div>
 
+
           <div className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">5. Profit Factor</p>
+              <p className="small-blue-title">5. {t('Profit Factor')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Profit Factor là tỷ lệ tổng lợi nhuận so với tổng thua lỗ. PF &gt; 1 cho thấy hệ thống có lợi; PF &lt; 1 cho thấy hệ thống thua lỗ.
-                Đây là chỉ số phổ biến để đánh giá tính khả thi của một chiến lược.
+                {t('Profit Factor là tỷ lệ tổng lợi nhuận so với tổng thua lỗ. PF > 1 cho thấy hệ thống có lợi; PF < 1 cho thấy hệ thống thua lỗ. Đây là chỉ số phổ biến để đánh giá tính khả thi của một chiến lược.')}
               </p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Kích thước lệnh lớn nhất trong kỳ (lots).
+                  <strong>{t('Ghi chú:')}</strong> {t('Kích thước lệnh lớn nhất trong kỳ (lots).')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Value (ví dụ): </strong>{Number(listData?.profit_factor)?.toFixed(2)} lots
+                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.profit_factor)?.toFixed(2)} lots
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
+                  <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>Ngưỡng:</strong>
+                  <strong>{t('Ngưỡng:')}</strong>
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>✅ Good: ≤ 2 lots</li>
-                    <li style={{ lineHeight: '48px' }}>⚠ Warning: &gt; 2 đến 5 lots</li>
-                    <li style={{ lineHeight: '48px' }}>❌ Danger: &gt; 5 lots</li>
+                    <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≤ 2 lots')}</li>
+                    <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: > 2 đến 5 lots')}</li>
+                    <li style={{ lineHeight: '48px' }}>❌ {t('Danger: > 5 lots')}</li>
                   </ul>
                 </li>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Insight gợi ý')}</p>
               <ul className="text-2xl list-disc ml-8">
-                {Number(listData?.profit_factor) >= 1.5 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≥ 1.5): </strong>Hệ thống sinh lời tốt.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Giữ risk per trade ≤ 1%.</li>
-                    <li style={{ lineHeight: '48px' }}>Duy trì setup hiệu quả.</li>
-                    <li style={{ lineHeight: '48px' }}>Theo dõi PF theo tháng để đảm bảo bền vững.</li>
-                  </ul>
-                </li>}
-                {Number(listData?.profit_factor) < 1.5 && Number(listData?.profit_factor) > 1.2 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (1.2 – &lt;1.5): </strong>PF trung bình.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Loại bỏ entry vớ/vnoise.</li>
-                    <li style={{ lineHeight: '48px' }}>Giảm scalping tốn phí.</li>
-                    <li style={{ lineHeight: '48px' }}>Nâng chuẩn lọc setup A+.</li>
-                  </ul>
-                </li>}
-                {Number(listData?.profit_factor) <= 1.2 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger: PF &lt; 1.2.</strong>
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Đừng giao dịch ngay.</li>
-                    <li style={{ lineHeight: '48px' }}>Review 20 lệnh thua lớn nhất.</li>
-                    <li style={{ lineHeight: '48px' }}>Test lại hệ thống ở demo trước khi quay lại real.</li>
-                  </ul>
-                </li>}
+                {Number(listData?.profit_factor) >= 1.5 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>✅ {t('Good (≥ 1.5):')}</strong> {t('Hệ thống sinh lời tốt.')}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Giữ risk per trade ≤ 1%.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Duy trì setup hiệu quả.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Theo dõi PF theo tháng để đảm bảo bền vững.')}</li>
+                    </ul>
+                  </li>
+                )}
+                {Number(listData?.profit_factor) < 1.5 && Number(listData?.profit_factor) > 1.2 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>⚠ {t('Warning (1.2 – <1.5):')}</strong> {t('PF trung bình.')}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Loại bỏ entry vớ/vnoise.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Giảm scalping tốn phí.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Nâng chuẩn lọc setup A+.')}</li>
+                    </ul>
+                  </li>
+                )}
+                {Number(listData?.profit_factor) <= 1.2 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>❌ {t('Danger: PF < 1.2.')}</strong>
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Đừng giao dịch ngay.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Review 20 lệnh thua lớn nhất.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Test lại hệ thống ở demo trước khi quay lại real.')}</li>
+                    </ul>
+                  </li>
+                )}
               </ul>
             </div>
-            <div className="pt-[525px] px-20">
+            <div className={`${langSetting === 'vi' ? 'pt-[550px]' : 'pt-[560px]'}  px-20`}>
               <FooterPart page={16} />
             </div>
           </div>
 
+
           <div className="w-full px-12 pt-18">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">6. Sharpe Ratio (Sharpe-like)</p>
+              <p className="small-blue-title">{t('Sharpe Ratio (Sharpe-like)')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Sharpe Ratio đo lường mức lợi nhuận điều chỉnh theo rủi ro (profit per unit of volatility).
-                Nó cho biết chiến lược có "đáng" với rủi ro bỏ ra hay không.
+                {t('Sharpe Ratio đo lường mức lợi nhuận điều chỉnh theo rủi ro (profit per unit of volatility). Nó cho biết chiến lược có "đáng" với rủi ro bỏ ra hay không.')}
               </p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Lợi nhuận trên đơn vị biến động (proxy Sharpe).</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.sharpe_ratio || 0)?.toFixed(2)}</li>
-                <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
-                <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Lợi nhuận trên đơn vị biến động (proxy Sharpe).')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ngưỡng:')}</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: ≥ 1.0</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: 0.5 - &lt;1.0</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: &lt; 0.5</li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 1.0')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 0.5 - <1.0')}</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger: < 0.5')}</li>
                 </ul>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Insight gợi ý')}</p>
               <ul className="text-2xl list-disc ml-8">
                 {Number(listData?.sharpe_ratio) >= 1 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≥ 1.0): </strong>Hiệu quả lợi nhuận trên rủi ro tốt.
+                  <strong>✅ {t('Good (≥ 1.0):')}</strong> {t('Hiệu quả lợi nhuận trên rủi ro tốt.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Tiếp tục quản trị vốn hiện tại.</li>
-                    <li style={{ lineHeight: '48px' }}>Scale up khi equity tăng.</li>
-                    <li style={{ lineHeight: '48px' }}>Giữ setup RR cao.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Tiếp tục quản trị vốn hiện tại.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Scale up khi equity tăng.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Giữ setup RR cao.')}</li>
                   </ul>
                 </li>}
                 {Number(listData?.sharpe_ratio) > 0.5 && Number(listData?.sharpe_ratio) < 1 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (0.5 – &lt;1.0): </strong>Hiệu quả trung bình.
+                  <strong>⚠ {t('Warning (0.5 – <1.0):')}</strong> {t('Hiệu quả trung bình.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Hạn chế overtrade.</li>
-                    <li style={{ lineHeight: '48px' }}>Giữ lot size nhất quán.</li>
-                    <li style={{ lineHeight: '48px' }}>Ưu tiên khung giờ thị trường rõ xu hướng.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Hạn chế overtrade.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Giữ lot size nhất quán.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Ưu tiên khung giờ thị trường rõ xu hướng.')}</li>
                   </ul>
                 </li>}
                 {Number(listData?.sharpe_ratio) <= 0.5 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt; 0.5): </strong>Hiệu quả kém.
+                  <strong>❌ {t('Danger (< 0.5):')}</strong> {t('Hiệu quả kém.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Ngừng giao dịch thật.</li>
-                    <li style={{ lineHeight: '48px' }}>Rà soát chiến lược gây drawdown.</li>
-                    <li style={{ lineHeight: '48px' }}>Chuyển sang quản trị vốn an toàn hơn.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Ngừng giao dịch thật.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Rà soát chiến lược gây drawdown.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Chuyển sang quản trị vốn an toàn hơn.')}</li>
                   </ul>
                 </li>}
               </ul>
             </div>
-            <div className="pt-[535px] px-20">
+            <div className={`${langSetting === 'vi' ? 'pt-[560px]' : 'pt-[560px]'} px-20`}>
               <FooterPart page={17} />
             </div>
           </div>
 
+
           <div className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">7. Risk-Reward Ratio (RRR)</p>
+              <p className="small-blue-title">7.{t('Risk-Reward Ratio (RRR)')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                RRR so sánh mức rủi ro trung bình trên mỗi lệnh thua với lợi nhuận trung bình trên mỗi lệnh thắng.
-                RRR thấp nghĩa là trader chấp nhận rủi ro nhỏ để tìm kiếm lợi nhuận lớn – đây là đặc điểm của một hệ thống bền vững.
+                {t('RRR so sánh mức rủi ro trung bình trên mỗi lệnh thua với lợi nhuận trung bình trên mỗi lệnh thắng. RRR thấp nghĩa là trader chấp nhận rủi ro nhỏ để tìm kiếm lợi nhuận lớn – đây là đặc điểm của một hệ thống bền vững.')}
               </p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Tỷ lệ lợi nhuận kỳ vọng so với rủi ro.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(listData?.mean_RRR)?.toFixed(2)}</li>
-                <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
-                <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tỷ lệ lợi nhuận kỳ vọng so với rủi ro.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(listData?.mean_RRR)?.toFixed(2)}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ngưỡng:')}</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: ≥ 1.5</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: 1.2 – &lt;1.5</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: &lt; 1.2</li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 1.5')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 1.2 – <1.5')}</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger: < 1.2')}</li>
                 </ul>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Insight gợi ý')}</p>
               <ul className="text-2xl list-disc ml-8">
                 {Number(listData?.mean_RRR) >= 1.5 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≥ 1.5): </strong>RR bền vững.
+                  <strong>✅ {t('Good (≥ 1.5):')}</strong> {t('RR bền vững.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Giữ kỷ luật SL/TP.</li>
-                    <li style={{ lineHeight: '48px' }}>Tập trung setup có RR cao.</li>
-                    <li style={{ lineHeight: '48px' }}>Nhật ký RR tốt nhất để nhân bản.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Giữ kỷ luật SL/TP.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Tập trung setup có RR cao.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Nhật ký RR tốt nhất để nhân bản.')}</li>
                   </ul>
                 </li>}
                 {Number(listData?.mean_RRR) < 1.5 && Number(listData?.mean_RRR) > 1.2 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (1.2 – &lt;1.5): </strong>RR hơi thấp.
+                  <strong>⚠ {t('Warning (1.2 – <1.5):')}</strong> {t('RR hơi thấp.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Điều chỉnh SL/TP để nâng RR.</li>
-                    <li style={{ lineHeight: '48px' }}>Loại bỏ lệnh RR &lt; 1.2.</li>
-                    <li style={{ lineHeight: '48px' }}>Backtest tìm setup tối ưu.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Điều chỉnh SL/TP để nâng RR.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Loại bỏ lệnh RR < 1.2.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Backtest tìm setup tối ưu.')}</li>
                   </ul>
                 </li>}
                 {Number(listData?.mean_RRR) <= 1.2 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt; 1.2): </strong>RR dưới chuẩn.
+                  <strong>❌ {t('Danger (< 1.2):')}</strong> {t('RR dưới chuẩn.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Ngừng chiến lược hiện tại.</li>
-                    <li style={{ lineHeight: '48px' }}>Review toàn bộ entry.</li>
-                    <li style={{ lineHeight: '48px' }}>Giữ lại setup RR ≥ 1.5.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Ngừng chiến lược hiện tại.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Review toàn bộ entry.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Giữ lại setup RR ≥ 1.5.')}</li>
                   </ul>
                 </li>}
               </ul>
@@ -5087,56 +5061,55 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">8. Win/Loss Ratio</p>
+              <p className="small-blue-title">{t('Win/Loss Ratio')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Win/Loss Ratio thể hiện mức lợi nhuận trung bình của lệnh thắng so với mức lỗ trung
-                bình của lệnh thua. Khác với Win Rate, chỉ số này tập trung vào kích thước của việc thắng
-                và thua thay vì số lượng.
+                {t('Win/Loss Ratio thể hiện mức lợi nhuận trung bình của lệnh thắng so với mức lỗ trung bình của lệnh thua. Khác với Win Rate, chỉ số này tập trung vào kích thước của việc thắng và thua thay vì số lượng.')}
               </p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Tỷ số số lệnh thắng / số lệnh thua.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)).toFixed(2)}</li>
-                <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
-                <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tỷ số số lệnh thắng / số lệnh thua.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)).toFixed(2)}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ngưỡng:')}</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: ≥ 1.1</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: 0.9 - &lt;1.1</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: &lt; 0.9</li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 1.1')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 0.9 – <1.1')}</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger: < 0.9')}</li>
                 </ul>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Insight gợi ý')}</p>
               <ul className="text-2xl list-disc ml-8">
                 {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) >= 1.1 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≥ 1.1): </strong>Lệnh thắng nhiều hơn lệnh thua.
+                  <strong>✅ {t('Good (≥ 1.1):')}</strong> {t('Lệnh thắng nhiều hơn lệnh thua.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Duy trì setup A+.</li>
-                    <li style={{ lineHeight: '48px' }}>Quản trị rủi ro ≤ 1% mỗi lệnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Nhân đông mẫu hình thành công.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Duy trì setup A+.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Quản trị rủi ro ≤ 1% mỗi lệnh.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Nhân đông mẫu hình thành công.')}</li>
                   </ul>
                 </li>}
                 {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) < 1.1 && Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) > 0.9 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (0.9 – &lt;1.1): </strong>Tỷ lệ gần hòa.
+                  <strong>⚠ {t('Warning (0.9 – <1.1):')}</strong> {t('Tỷ lệ gần hòa.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Giảm lệnh không có xác suất cao.</li>
-                    <li style={{ lineHeight: '48px' }}>Cải thiện kỹ năng quản lý lệnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Review 10 lệnh gần nhất để điều chỉnh.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Giảm lệnh không có xác suất cao.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Cải thiện kỹ năng quản lý lệnh.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Review 10 lệnh gần nhất để điều chỉnh.')}</li>
                   </ul>
                 </li>}
                 {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)) <= 0.9 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt; 0.9): </strong>Lệnh thua nhiều hơn thắng.
+                  <strong>❌ {t('Danger (< 0.9):')}</strong> {t('Lệnh thua nhiều hơn thắng.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Ngừng giao dịch ngay.</li>
-                    <li style={{ lineHeight: '48px' }}>Rà soát toàn bộ chiến lược.</li>
-                    <li style={{ lineHeight: '48px' }}>Quay về demo cho đến khi ổn định.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Ngừng giao dịch ngay.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Rà soát toàn bộ chiến lược.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Quay về demo cho đến khi ổn định.')}</li>
                   </ul>
                 </li>}
               </ul>
             </div>
-            <div className="pt-[510px] px-20">
+            <div className={`${langSetting === 'en' ? 'pt-[500px]' : 'pt-[510px]'} px-20`}>
               <FooterPart page={19} />
             </div>
           </div>
+
 
           <div className="w-full px-12 pt-16">
             <HeaderPart />
@@ -5146,100 +5119,93 @@ const AccountLiveMetriX: React.FC = () => {
                 <img src="/downPdf/page-20.png" alt="Trade Group Logo" className="w-20 h-20" />
               </div>
 
-              <h1 className="text-4xl font-bold text-center mb-6">Trade Group</h1>
+              <h1 className="text-4xl font-bold text-center mb-6">{t('Trade Group')}</h1>
 
-              <p className="small-blue-title">Nhóm 3: Trades – Đặc điểm hành vi giao dịch</p>
+              <p className="small-blue-title">{t('Nhóm 3: Trades – Đặc điểm hành vi giao dịch')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Nhóm Trades phân tích số lượng và kết quả của các lệnh giao dịch, quan đó cho thấy
-                cách trader thực thi chiến lược và quản lý các lệnh. Những chỉ số trong nhóm này phản
-                ánh mức độ hoạt động, sự cân bằng giữa lệnh thắng và thua, cũng như các điểm cực trị
-                như lệnh có lãi/lỗ chính lớn nhất. Theo đó nhóm Trades giúp trader nhận rõ overtrading, quản lý tâm lý về tỷ lệ thắng và cải thiện tình kỹ luật
-                trong giao dịch.
+                {t('Nhóm Trades phân tích số lượng và kết quả của các lệnh giao dịch, qua đó cho thấy cách trader thực thi chiến lược và quản lý các lệnh. Những chỉ số trong nhóm này phản ánh mức độ hoạt động, sự cân bằng giữa lệnh thắng và thua, cũng như các điểm cực trị như lệnh có lãi/lỗ lớn nhất. Theo đó, nhóm Trades giúp trader nhận rõ overtrading, quản lý tâm lý về tỷ lệ thắng và cải thiện tính kỷ luật trong giao dịch.')}
               </p>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Ý nghĩa với từ trader</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Ý nghĩa với trader')}</p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>Giúp trader hiểu rõ tần suất và cường độ giao dịch.</li>
-                <li style={{ lineHeight: '48px' }}>Cho thấy sự phân bố giữa số lệnh thắng và lệnh thua.</li>
-                <li style={{ lineHeight: '48px' }}>Xác định các giao dịch tốt nhất/worst trade để rút ra bài học kinh nghiệm.</li>
-                <li style={{ lineHeight: '48px' }}>Phát hiện chuỗi thắng/thua bất thường, cảnh báo nguy cơ mất kiểm soát tâm lý.</li>
+                <li style={{ lineHeight: '48px' }}>{t('Giúp trader hiểu rõ tần suất và cường độ giao dịch.')}</li>
+                <li style={{ lineHeight: '48px' }}>{t('Cho thấy sự phân bố giữa số lệnh thắng và lệnh thua.')}</li>
+                <li style={{ lineHeight: '48px' }}>{t('Xác định các giao dịch tốt nhất/worst trade để rút ra bài học kinh nghiệm.')}</li>
+                <li style={{ lineHeight: '48px' }}>{t('Phát hiện chuỗi thắng/thua bất thường, cảnh báo nguy cơ mất kiểm soát tâm lý.')}</li>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Danh mục chỉ số chính</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Danh mục chỉ số chính')}</p>
               <ol className="text-2xl list-decimal ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Number of Trades</strong> – Tổng số lệnh đã thực hiện trong giai đoạn phân tích.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Profitable Trades</strong> – Số lượng lệnh có lãi.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Losing Trades</strong> – Số lượng lệnh thua lỗ.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Best Trade (Profit)</strong> – Lệnh có lợi nhuận cao nhất trong giai đoạn phân tích.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Worst Trade (Loss)</strong> – Lệnh thua lỗ nặng nhất trong giai đoạn phân tích.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Max Consecutive Wins</strong> – Số lệnh thắng liên tiếp nhiều nhất.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Max Consecutive Losses</strong> – Số lệnh thua liên tiếp nhiều nhất.</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Number of Trades')}</strong> – {t('Tổng số lệnh đã thực hiện trong giai đoạn phân tích.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Profitable Trades')}</strong> – {t('Số lượng lệnh có lãi.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Losing Trades')}</strong> – {t('Số lượng lệnh thua lỗ.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Best Trade (Profit)')}</strong> – {t('Lệnh có lợi nhuận cao nhất trong giai đoạn phân tích.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Worst Trade (Loss)')}</strong> – {t('Lệnh thua lỗ nặng nhất trong giai đoạn phân tích.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Max Consecutive Wins')}</strong> – {t('Số lệnh thắng liên tiếp nhiều nhất.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Max Consecutive Losses')}</strong> – {t('Số lệnh thua liên tiếp nhiều nhất.')}</li>
               </ol>
 
               <p className="normal-text mt-8" style={{ lineHeight: '48px' }}>
-                Nhóm Trades tương đối đơn giản, nhưng cung cấp cái nhìn tổng quan hiệu quả về thế
-                của từng lệnh. Khi kết hợp với nhóm Performance, trader sẽa hiểu được chất lượng tổng
+                {t('Nhóm Trades tương đối đơn giản, nhưng cung cấp cái nhìn tổng quan hiệu quả về từng lệnh. Khi kết hợp với nhóm Performance, trader sẽ hiểu rõ hơn về chất lượng tổng thể.')}
               </p>
             </div>
-            <div className="pt-28 px-20">
+            <div className={`${langSetting === 'vi' ? 'pt-20' : 'pt-16'} px-20`}>
               <FooterPart page={20} />
             </div>
           </div>
-      
-          <div className="w-full px-12 pt-12">
+
+          <div className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                thể của chiến lược, với biết cách chiến lược đó được triển khai trong thực tế, từ đó có
-                năng cao khả năng duy trì lợi thế thống kê lâu dài.
+                {t('thể của chiến lược, với biết cách chiến lược đó được triển khai trong thực tế, từ đó có năng cao khả năng duy trì lợi thế thống kê lâu dài.')}
               </p>
 
-              <p className="small-blue-title">1. Number of Trades</p>
+              <p className="small-blue-title">{t('1. Number of Trades')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ
-                hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.
+                {t('Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.')}
               </p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Tổng số lệnh thực hiện so với kế hoạch.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.total_trades} lệnh</li>
-                <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Trung tình - Neutral - không đánh giá theo hướng cao/thấp.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tổng số lệnh thực hiện so với kế hoạch.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {listData?.total_trades} {t('lệnh')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Trung tính - Neutral - không đánh giá theo hướng cao/thấp.')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ngưỡng:')}</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: Trong ±20% kế hoạch</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: Lệch 20-50%</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: Lệch &gt; 50%</li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good: Trong ±20% kế hoạch')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: Lệch 20-50%')}</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger: Lệch > 50%')}</li>
                 </ul>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>{t('Insight gợi ý')}</p>
               <ul className="text-2xl list-disc ml-8">
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (Trong ±20% kế hoạch): </strong>Tần suất giao dịch hợp lý.
+                  <strong>✅ {t('Good (Trong ±20% kế hoạch):')}</strong> {t('Tần suất giao dịch hợp lý.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Tiếp tục bám sát kế hoạch trading.</li>
-                    <li style={{ lineHeight: '48px' }}>Đảm bảo mỗi lệnh có lý do rõ ràng.</li>
-                    <li style={{ lineHeight: '48px' }}>Nhật ký setup hiệu quả để giữ nhịp độ.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Tiếp tục bám sát kế hoạch trading.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Đảm bảo mỗi lệnh có lý do rõ ràng.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Nhật ký setup hiệu quả để giữ nhịp độ.')}</li>
                   </ul>
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (Lệch 20-50%): </strong>Lệch nhẹ so với kế hoạch.
+                  <strong>⚠ {t('Warning (Lệch 20-50%):')}</strong> {t('Lệch nhẹ so với kế hoạch.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Kiểm tra nguyên nhân (overtrade hoặc bỏ lỡ cơ hội).</li>
-                    <li style={{ lineHeight: '48px' }}>Giới hạn số lệnh/ngày.</li>
-                    <li style={{ lineHeight: '48px' }}>Điều chỉnh lại kế hoạch cho sát thực tế.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Kiểm tra nguyên nhân (overtrade hoặc bỏ lỡ cơ hội).')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Giới hạn số lệnh/ngày.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Điều chỉnh lại kế hoạch cho sát thực tế.')}</li>
                   </ul>
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (Lệch &gt; 50%): </strong>Lệch quá xa kế hoạch.
+                  <strong>❌ {t('Danger (Lệch > 50%):')}</strong> {t('Lệch quá xa kế hoạch.')}
                   <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Ngừng giao dịch để tránh rủi ro.</li>
-                    <li style={{ lineHeight: '48px' }}>Rà soát lại kỷ luật vào/thoát lệnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Đặt giới hạn max/min lệnh hàng ngày.</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Ngừng giao dịch để tránh rủi ro.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Rà soát lại kỷ luật vào/thoát lệnh.')}</li>
+                    <li style={{ lineHeight: '48px' }}>{t('Đặt giới hạn max/min lệnh hàng ngày.')}</li>
                   </ul>
                 </li>
               </ul>
             </div>
-            <div className="pt-8 px-20">
+            <div className={`${langSetting === 'en' ? 'pt-8' : 'pt-12'} px-20`}>
               <FooterPart page={21} />
             </div>
           </div>
@@ -5247,265 +5213,313 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="w-full px-12 pt-14">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">2. Profitable Trades</p>
+              <p className="small-blue-title">{t('2. Profitable Trades')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Số lượng lệnh có lãi. Chỉ số này khi kết hợp với Win Rate và Expectancy sẽ cho cái nhìn
-                rõ hơn về mức độ thành công của chiến lược.
+                {t('Số lượng lệnh có lãi. Chỉ số này khi kết hợp với Win Rate và Expectancy sẽ cho cái nhìn rõ hơn về mức độ thành công của chiến lược.')}
               </p>
+
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Số lượng lệnh thắng.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.performance_summary?.profitable_trades} lệnh</li>
-                <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng cao càng tốt - Higher better</li>
-                <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Ghi chú:')}</strong> {t('Số lượng lệnh thắng.')}
+                </li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Value (ví dụ):')}</strong> {listData?.performance_summary?.profitable_trades} {t('lệnh')}
+                </li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}
+                </li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Ngưỡng:')}</strong>
+                </li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: ≥ 55% tổng số lệnh</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: 45 - &lt;55%</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: &lt;45%</li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 55% tổng số lệnh')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 45 - <55%')}</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger: <45%')}</li>
                 </ul>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>
+                {t('Insight gợi ý')}
+              </p>
+
               <ul className="text-2xl list-disc ml-8">
-                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) >= 55 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≥ 55% tổng số lệnh): </strong>Tỷ lệ lệnh thắng cao.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Tiếp tục duy trì hệ thống lọc setup.</li>
-                    <li style={{ lineHeight: '48px' }}>Tăng dần quy mô cho hiệu quả chất lượng cao.</li>
-                    <li style={{ lineHeight: '48px' }}>Nhật ký chi tiết để nhân bản mẫu hình.</li>
-                  </ul>
-                </li>}
-                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) > 45 && (Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) < 55 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (45 - &lt;55%): </strong>Lệnh thắng giảm.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Kiểm tra điểm entry/exit để tối ưu.</li>
-                    <li style={{ lineHeight: '48px' }}>Tránh lệnh thử nghiệm RR thấp.</li>
-                    <li style={{ lineHeight: '48px' }}>Tập trung trade khung giờ thành khóan.</li>
-                  </ul>
-                </li>}
-                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) <= 45 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&lt; 45%): </strong>Lệnh thắng thấp.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Ngừng trading tại khoản thật.</li>
-                    <li style={{ lineHeight: '48px' }}>Backtest lại chiến lược.</li>
-                    <li style={{ lineHeight: '48px' }}>Giảm volume để bảo toàn vốn.</li>
-                  </ul>
-                </li>}
+                {/* Case Good */}
+                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) >= 55 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>✅ {t('Good (≥ 55% tổng số lệnh):')}</strong> {t('Tỷ lệ lệnh thắng cao.')}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Tiếp tục duy trì hệ thống lọc setup.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Tăng dần quy mô cho hiệu quả chất lượng cao.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Nhật ký chi tiết để nhân bản mẫu hình.')}</li>
+                    </ul>
+                  </li>
+                )}
+
+                {/* Case Warning */}
+                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) > 45 &&
+                  (Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) < 55 && (
+                    <li style={{ lineHeight: '48px' }}>
+                      <strong>⚠ {t('Warning (45 - <55%):')}</strong> {t('Lệnh thắng giảm.')}
+                      <ul className="text-2xl list-decimal mt-3 ml-14">
+                        <li style={{ lineHeight: '48px' }}>{t('Kiểm tra điểm entry/exit để tối ưu.')}</li>
+                        <li style={{ lineHeight: '48px' }}>{t('Tránh lệnh thử nghiệm RR thấp.')}</li>
+                        <li style={{ lineHeight: '48px' }}>{t('Tập trung trade khung giờ thành khoản.')}</li>
+                      </ul>
+                    </li>
+                  )}
+
+                {/* Case Danger */}
+                {(Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.total_trades)) * 100) <= 45 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>❌ {t('Danger (< 45%):')}</strong> {t('Lệnh thắng thấp.')}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Ngừng trading tại khoản thật.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Backtest lại chiến lược.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Giảm volume để bảo toàn vốn.')}</li>
+                    </ul>
+                  </li>
+                )}
               </ul>
             </div>
             <div className="pt-[560px] px-20">
               <FooterPart page={22} />
             </div>
           </div>
- 
+
+
           <div className="w-full px-12 pt-18">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">3. Losing Trades</p>
+              <p className="small-blue-title">{t('3. Losing Trades')}</p>
               <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Số lượng lệnh thua lỗ. Nếu tỷ trọng lệnh thua cao hoặc mức lỗ lớn, trader cần đánh giá
-                lại chiến lược hoặc quản lý vốn.
+                {t('Số lượng lệnh thua lỗ. Nếu tỷ trọng lệnh thua cao hoặc mức lỗ lớn, trader cần đánh giá lại chiến lược hoặc quản lý vốn.')}
               </p>
+
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}><strong>Ghi chú: </strong>Số lượng lệnh thua.</li>
-                <li style={{ lineHeight: '48px' }}><strong>Value (ví dụ): </strong>{listData?.performance_summary?.losing_trades} lệnh</li>
-                <li style={{ lineHeight: '48px' }}><strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better</li>
-                <li style={{ lineHeight: '48px' }}><strong>Ngưỡng:</strong></li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Ghi chú:')}</strong> {t('Số lượng lệnh thua.')}
+                </li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Value (ví dụ):')}</strong> {listData?.performance_summary?.losing_trades} {t('lệnh')}
+                </li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
+                </li>
+                <li style={{ lineHeight: '48px' }}>
+                  <strong>{t('Ngưỡng:')}</strong>
+                </li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: ≤ 45% tổng số lệnh</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: 45-55%</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: &gt; 55%</li>
+                  <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≤ 45% tổng số lệnh')}</li>
+                  <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 45-55%')}</li>
+                  <li style={{ lineHeight: '48px' }}>❌ {t('Danger: > 55%')}</li>
                 </ul>
               </ul>
 
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>Insight gợi ý</p>
+              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>
+                {t('Insight gợi ý')}
+              </p>
+
               <ul className="text-2xl list-disc ml-8">
-                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) <= 45 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≤ 45% tổng số lệnh): </strong>Tỷ lệ lệnh thua thấp.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Giữ nguyên kỷ luật SL.</li>
-                    <li style={{ lineHeight: '48px' }}>Duy trì risk ≤ 1% mỗi lệnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Nhật ký lệnh để học cách tránh sai lầm.</li>
-                  </ul>
-                </li>}
-                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) > 45 && (Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) < 55 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (45-55%): </strong>Lệnh thua tăng.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Kiểm tra lại quy trình vào lệnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Giảm tần suất giao dịch.</li>
-                    <li style={{ lineHeight: '48px' }}>Loại bỏ setup kém hiệu quả.</li>
-                  </ul>
-                </li>}
-                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) >= 55 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&gt; 55%): </strong>Lệnh thua quá nhiều.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Tạm ngừng giao dịch.</li>
-                    <li style={{ lineHeight: '48px' }}>Rà soát toàn bộ chiến lược.</li>
-                    <li style={{ lineHeight: '48px' }}>Thử nghiệm lại trên demo.</li>
-                  </ul>
-                </li>}
+                {/* Case Good */}
+                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) <= 45 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>✅ {t('Good (≤ 45% tổng số lệnh):')}</strong> {t('Tỷ lệ lệnh thua thấp.')}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Giữ nguyên kỷ luật SL.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Duy trì risk ≤ 1% mỗi lệnh.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Nhật ký lệnh để học cách tránh sai lầm.')}</li>
+                    </ul>
+                  </li>
+                )}
+
+                {/* Case Warning */}
+                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) > 45 &&
+                  (Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) < 55 && (
+                    <li style={{ lineHeight: '48px' }}>
+                      <strong>⚠ {t('Warning (45-55%):')}</strong> {t('Lệnh thua tăng.')}
+                      <ul className="text-2xl list-decimal mt-3 ml-14">
+                        <li style={{ lineHeight: '48px' }}>{t('Kiểm tra lại quy trình vào lệnh.')}</li>
+                        <li style={{ lineHeight: '48px' }}>{t('Giảm tần suất giao dịch.')}</li>
+                        <li style={{ lineHeight: '48px' }}>{t('Loại bỏ setup kém hiệu quả.')}</li>
+                      </ul>
+                    </li>
+                  )}
+
+                {/* Case Danger */}
+                {(Number(Number(listData?.performance_summary?.losing_trades) / Number(listData?.total_trades)) * 100) >= 55 && (
+                  <li style={{ lineHeight: '48px' }}>
+                    <strong>❌ {t('Danger (> 55%):')}</strong> {t('Lệnh thua quá nhiều.')}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: '48px' }}>{t('Tạm ngừng giao dịch.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Rà soát toàn bộ chiến lược.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Thử nghiệm lại trên demo.')}</li>
+                    </ul>
+                  </li>
+                )}
               </ul>
             </div>
-            <div className="pt-[550px] px-20">
+
+            <div className={`${langSetting === 'en' ? 'pt-[560px]' : 'pt-[550px]'} px-20`}>
               <FooterPart page={23} />
             </div>
           </div>
 
+
           <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>4. Best Trade (Profit)</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Lệnh có lợi nhuận cao nhất trong giai đoạn phân tích. Đây là điểm cực trị dương, phản ánh tiềm năng tối đa mà chiến lược có thể đạt được.</p>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('4. Best Trade (Profit)')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Lệnh có lợi nhuận cao nhất trong giai đoạn phân tích. Đây là điểm cực trị dương, phản ánh tiềm năng tối đa mà chiến lược có thể đạt được.')}
+              </p>
               <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Lợi nhuận cao nhất của một lệnh (so với |Avg Loss|).
+                  <b>{t('Ghi chú:')}</b> {t('Lợi nhuận cao nhất của một lệnh (so với |Avg Loss|).')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> +{listData?.performance_summary?.best_trade?.profit} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
+                  <b>{t('Value (ví dụ):')}</b> +{listData?.performance_summary?.best_trade?.profit} USD
+                  (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD →
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng cao càng tốt –{" "}
-                  <i>Higher better</i>
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt')} – <i>{t('Higher better')}</i>
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≤ 45% tổng số lệnh
+                      <span className="font-bold"> {t('Good')}</span>: {t('≤ 45% tổng số lệnh')}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 45–55%
+                      <span className="font-bold"> {t('Warning')}</span>: {t('45–55%')}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &gt; 55%
+                      <span className="font-bold"> {t('Danger')}</span>: {t('> 55%')}
                     </li>
                   </ul>
-
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) >= 2 && <li>
-                    <span className="font-bold">
-                      ✅ Good (≥ 2 × Avg Loss):
-                    </span>{" "}
-                    <span>Lệnh tốt tạo biên lợi nhuận cao.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Nhân rộng mẫu setup đã đem lại lãi lớn.</li>
-                      <li>Giữ RR tối thiểu 1.5.</li>
-                      <li>Lưu lại chiến lược vào playbook.</li>
-                    </ol>
-                  </li>}
-                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > 1 && Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < 2 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (1 – &lt; 2 × Avg Loss):
-                    </span>{" "}
-                    <span>
-                      Lãi tối đa chỉ ngang lỗ <i>trung bình</i>.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Nâng TP với setup có xác suất cao.</li>
-                      <li>Tránh chốt lời quá sớm.</li>
-                      <li>Chọn khung thời gian có biên dao động lớn.</li>
-                    </ol>
-                  </li>}
-                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= 1 && <li>
-                    <span className="font-bold">
-                      ❌ Danger (&lt; 1 × Avg Loss):
-                    </span>{" "}
-                    <span>
-                      Không có lệnh vượt quá lỗ <i>trung bình</i>.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngừng chiến lược hiện tại.</li>
-                      <li>Xem lại cách chọn TP.</li>
-                      <li>Ưu tiên setup RR ≥ 2.</li>
-                    </ol>
-                  </li>}
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) >= 2 &&
+                    <li>
+                      <span className="font-bold">✅ {t('Good (≥ 2 × Avg Loss):')}</span>{" "}
+                      <span>{t('Lệnh tốt tạo biên lợi nhuận cao.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Nhân rộng mẫu setup đã đem lại lãi lớn.')}</li>
+                        <li>{t('Giữ RR tối thiểu 1.5.')}</li>
+                        <li>{t('Lưu lại chiến lược vào playbook.')}</li>
+                      </ol>
+                    </li>}
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > 1 &&
+                    Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < 2 &&
+                    <li>
+                      <span className="font-bold">⚠ {t('Warning (1 – < 2 × Avg Loss):')}</span>{" "}
+                      <span>{t('Lãi tối đa chỉ ngang lỗ')} <i>{t('trung bình')}</i>.</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Nâng TP với setup có xác suất cao.')}</li>
+                        <li>{t('Tránh chốt lời quá sớm.')}</li>
+                        <li>{t('Chọn khung thời gian có biên dao động lớn.')}</li>
+                      </ol>
+                    </li>}
+                  {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= 1 &&
+                    <li>
+                      <span className="font-bold">❌ {t('Danger (< 1 × Avg Loss):')}</span>{" "}
+                      <span>{t('Không có lệnh vượt quá lỗ')} <i>{t('trung bình')}</i>.</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Ngừng chiến lược hiện tại.')}</li>
+                        <li>{t('Xem lại cách chọn TP.')}</li>
+                        <li>{t('Ưu tiên setup RR ≥ 2.')}</li>
+                      </ol>
+                    </li>}
                 </ul>
               </div>
-              <div className="mt-[640px]">
+              <div className={`${langSetting === 'en' ? 'mt-[660px]' : 'mt-[675px]'}`}>
                 <FooterPart page={24} />
               </div>
             </div>
           </div>
+
+
           <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>5. Worst Trade (Loss)</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Lệnh thua lỗ nặng nhất trong giai đoạn phân tích. Đây là điểm cực trị âm, cảnh báo mức rủi ro tối đa mà trader đã phải chịu.</p>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('5. Worst Trade (Loss)')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Lệnh thua lỗ nặng nhất trong giai đoạn phân tích. Đây là điểm cực trị âm, cảnh báo mức rủi ro tối đa mà trader đã phải chịu.')}
+              </p>
               <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Mức lỗ lớn nhất của một lệnh (so với |Avg Loss|).
+                  <b>{t('Ghi chú:')}</b> {t('Mức lỗ lớn nhất của một lệnh (so với |Avg Loss|).')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> {listData?.performance_summary?.worst_trade.loss} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
+                  <b>{t('Value (ví dụ):')}</b> {listData?.performance_summary?.worst_trade.loss} USD
+                  (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD →
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
-                  <i>Higher better</i>
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt')} - <i>{t('Lower better')}</i>
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≥ -1.5 × Avg Loss
+                      <span className="font-bold"> {t('Good')}</span>: {t('≥ -1.5 × Avg Loss')}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: -2.5 đến -1.5 × Avg Loss
+                      <span className="font-bold"> {t('Warning')}</span>: {t('-2.5 đến -1.5 × Avg Loss')}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &lt; -2.5 × Avg Loss
+                      <span className="font-bold"> {t('Danger')}</span>: {t('< -2.5 × Avg Loss')}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) >= -1.5 && <li>
-                    <span className="font-bold">
-                      ✅Good (≥ -1.5 × Avg Loss):
-                    </span>{" "}
-                    <span>Thua lỗ lớn được kiểm soát.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Tiếp tục duy trì discipline SL.</li>
-                      <li>Giữ risk ≤ 1%.</li>
-                      <li>Nhật ký cách xử lý lệnh lỗ ít.</li>
-                    </ol>
-                  </li>}
-                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > -2.5 && Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < -1.5 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (-2.5 đến -1.5 × Avg Loss):
-                    </span>{" "}
-                    <span>
-                      Lỗ tối đa hơi lớn.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Kiểm tra nguyên nhân: không đặt SL hoặc kéo SL sai.</li>
-                      <li>Giảm khối lượng lệnh rủi ro cao.</li>
-                      <li>Loại bỏ setup dễ tạo lỗ sâu.</li>
-                    </ol>
-                  </li>}
-                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= -2.5 && <li>
-                    <span className="font-bold">
-                      ❌ Danger (&lt; -2.5 × Avg Loss):
-                    </span>{" "}
-                    <span>
-                      Lỗ cực lớn ngoài kiểm soát.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng trading ngay.</li>
-                      <li>Rà soát hệ thống SL.</li>
-                      <li>Reset chiến lược quản trị vốn.</li>
-                    </ol>
-                  </li>}
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) >= -1.5 &&
+                    <li>
+                      <span className="font-bold">✅ {t('Good (≥ -1.5 × Avg Loss):')}</span>{" "}
+                      <span>{t('Thua lỗ lớn được kiểm soát.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Tiếp tục duy trì discipline SL.')}</li>
+                        <li>{t('Giữ risk ≤ 1%.')}</li>
+                        <li>{t('Nhật ký cách xử lý lệnh lỗ ít.')}</li>
+                      </ol>
+                    </li>}
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > -2.5 &&
+                    Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < -1.5 &&
+                    <li>
+                      <span className="font-bold">⚠ {t('Warning (-2.5 đến -1.5 × Avg Loss):')}</span>{" "}
+                      <span>{t('Lỗ tối đa hơi lớn.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Kiểm tra nguyên nhân: không đặt SL hoặc kéo SL sai.')}</li>
+                        <li>{t('Giảm khối lượng lệnh rủi ro cao.')}</li>
+                        <li>{t('Loại bỏ setup dễ tạo lỗ sâu.')}</li>
+                      </ol>
+                    </li>}
+                  {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= -2.5 &&
+                    <li>
+                      <span className="font-bold">❌ {t('Danger (< -2.5 × Avg Loss):')}</span>{" "}
+                      <span>{t('Lỗ cực lớn ngoài kiểm soát.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Ngưng trading ngay.')}</li>
+                        <li>{t('Rà soát hệ thống SL.')}</li>
+                        <li>{t('Reset chiến lược quản trị vốn.')}</li>
+                      </ol>
+                    </li>}
                 </ul>
               </div>
               <div className="pt-[610px]">
@@ -5513,85 +5527,80 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
+
         </div>
 
         <div className="w-full" id="part2">
           <div className="w-full p-12 pt-14">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>6. Max Consecutive Wins</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Số lệnh thắng liên tiếp nhiều nhất. Chỉ số này giúp đánh giá tính ổn định của hệ thống, đồng thời cảnh báo nguy cơ chủ quan sau chuỗi thắng dài.</p>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('6. Max Consecutive Wins')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Số lệnh thắng liên tiếp nhiều nhất. Chỉ số này giúp đánh giá tính ổn định của hệ thống, đồng thời cảnh báo nguy cơ chủ quan sau chuỗi thắng dài.')}
+              </p>
               <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Số lệnh thắng liên tiếp nhiều nhất.
+                  <b>{t('Ghi chú:')}</b> {t('Số lệnh thắng liên tiếp nhiều nhất.')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.max_consecutive_wins} lệnh
+                  <b>{t('Value (ví dụ):')}</b> {listData?.behavioral_analysis.max_consecutive_wins} {t('lệnh')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng cao càng tốt - Higher better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt')} - <i>{t('Higher better')}</i>
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≥ 4
+                      <span className="font-bold"> {t('Good')}</span>: {t('≥ 4')}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>:  2–3
+                      <span className="font-bold"> {t('Warning')}</span>: {t('2–3')}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>:  ≤ 1
+                      <span className="font-bold"> {t('Danger')}</span>: {t('≤ 1')}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
                   {Number(listData?.behavioral_analysis.max_consecutive_wins) >= 4 && <li>
-                    <span className="font-bold">
-                      ✅ Good (≥ 4):
-                    </span>{" "}
-                    <span>Chuỗi thắng ổn định.</span>
+                    <span className="font-bold">✅ {t('Good (≥ 4):')}</span>{" "}
+                    <span>{t('Chuỗi thắng ổn định.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giữ nguyên chiến lược entry.</li>
-                      <li>Tập trung vào các setup đem lại chuỗi chiến thắng.</li>
-                      <li>Nâng dần lot size cho lệnh chất lượng cao.</li>
+                      <li>{t('Giữ nguyên chiến lược entry.')}</li>
+                      <li>{t('Tập trung vào các setup đem lại chuỗi chiến thắng.')}</li>
+                      <li>{t('Nâng dần lot size cho lệnh chất lượng cao.')}</li>
                     </ol>
                   </li>}
-                  {Number(listData?.behavioral_analysis.max_consecutive_wins) === 3 && Number(listData?.behavioral_analysis.max_consecutive_wins) === 2 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (2–3):
-                    </span>{" "}
-                    <span>
-                      Chuỗi thắng ngắn.
-                    </span>
+                  {(Number(listData?.behavioral_analysis.max_consecutive_wins) === 3 || Number(listData?.behavioral_analysis.max_consecutive_wins) === 2) && <li>
+                    <span className="font-bold">⚠ {t('Warning (2–3):')}</span>{" "}
+                    <span>{t('Chuỗi thắng ngắn.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Xem lại xác suất từng setup.</li>
-                      <li>Giảm số lệnh không đạt tiêu chuẩn.</li>
-                      <li>Ưu tiên setup có Win Rate cao.</li>
+                      <li>{t('Xem lại xác suất từng setup.')}</li>
+                      <li>{t('Giảm số lệnh không đạt tiêu chuẩn.')}</li>
+                      <li>{t('Ưu tiên setup có Win Rate cao.')}</li>
                     </ol>
                   </li>}
                   {Number(listData?.behavioral_analysis.max_consecutive_wins) <= 1 && <li>
-                    <span className="font-bold">
-                      ❌ Danger (≤ 1):
-                    </span>{" "}
-                    <span>
-                      Không duy trì được chuỗi thắng.
-                    </span>
+                    <span className="font-bold">❌ {t('Danger (≤ 1):')}</span>{" "}
+                    <span>{t('Không duy trì được chuỗi thắng.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng trading thật</li>
-                      <li>Backtest để tìm setup mạnh.</li>
-                      <li>Chỉ giữ các mô hình đã chứng minh hiệu quả.</li>
+                      <li>{t('Ngưng trading thật')}</li>
+                      <li>{t('Backtest để tìm setup mạnh.')}</li>
+                      <li>{t('Chỉ giữ các mô hình đã chứng minh hiệu quả.')}</li>
                     </ol>
                   </li>}
                 </ul>
               </div>
-              <div className="pt-[620px]">
+              <div className={`${langSetting === 'vi' ? 'pt-[650px]' : 'pt-[625px]'}`}>
                 <FooterPart page={26} />
               </div>
             </div>
@@ -5599,83 +5608,92 @@ const AccountLiveMetriX: React.FC = () => {
           <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>7. Max Consecutive Losses</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Số lệnh thua liên tiếp nhiều nhất. Đây là chỉ số quan trọng để kiểm tra khả năng chịu đựng rủi ro và đánh giá xem vốn có đủ để vượt qua giai đoạn drawdown hay không.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('7. Max Consecutive Losses')}
+              </p>
+
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Số lệnh thua liên tiếp nhiều nhất. Đây là chỉ số quan trọng để kiểm tra khả năng chịu đựng rủi ro và đánh giá xem vốn có đủ để vượt qua giai đoạn drawdown hay không.')}
+              </p>
+
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Chuỗi lệnh thua liên tiếp nhiều nhất.
+                  <b>{t('Ghi chú:')}</b> {t('Chuỗi lệnh thua liên tiếp nhiều nhất.')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.max_consecutive_losses} lệnh
+                  <b>{t('Value (ví dụ):')}</b> {listData?.behavioral_analysis.max_consecutive_losses} {t('lệnh')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≤ 3
+                      <span className="font-bold"> {t('Good')}</span>: ≤ 3
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>:  4–5
+                      <span className="font-bold"> {t('Warning')}</span>: 4–5
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: ≥ 6
+                      <span className="font-bold"> {t('Danger')}</span>: ≥ 6
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
+
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  {Number(listData?.behavioral_analysis.max_consecutive_losses) <= 3 && <li>
-                    <span className="font-bold">
-                      ✅ Good (≤ 3):
-                    </span>{" "}
-                    <span>Chuỗi thua ngắn, kiểm soát tốt.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Tiếp tục giữ discipline SL.</li>
-                      <li>Nhật ký nguyên nhân lỗ để học.</li>
-                      <li>Giữ rủi ro nhỏ mỗi lệnh.</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.behavioral_analysis.max_consecutive_losses) === 4 && Number(listData?.behavioral_analysis.max_consecutive_losses) === 5 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (4–5):
-                    </span>{" "}
-                    <span>
-                      Chuỗi thua dài.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giảm tần suất giao dịch.</li>
-                      <li>Tạm dừng khi thua 3 lệnh liên tiếp.</li>
-                      <li>Review setup gây drawdown.</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.behavioral_analysis.max_consecutive_losses) >= 6 && <li>
-                    <span className="font-bold">
-                      ❌ Danger (≥ 6):
-                    </span>{" "}
-                    <span>
-                      Chuỗi thua kéo dài.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng giao dịch ngay.</li>
-                      <li>Rà soát toàn bộ chiến lược.</li>
-                      <li>Quay lại demo để phục hồi kỷ luật.</li>
-                    </ol>
-                  </li>}
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
+                  {Number(listData?.behavioral_analysis.max_consecutive_losses) <= 3 && (
+                    <li>
+                      <span className="font-bold">✅ {t('Good (≤ 3):')}</span>{" "}
+                      <span>{t('Chuỗi thua ngắn, kiểm soát tốt.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Tiếp tục giữ discipline SL.')}</li>
+                        <li>{t('Nhật ký nguyên nhân lỗ để học.')}</li>
+                        <li>{t('Giữ rủi ro nhỏ mỗi lệnh.')}</li>
+                      </ol>
+                    </li>
+                  )}
+
+                  {(Number(listData?.behavioral_analysis.max_consecutive_losses) === 4 ||
+                    Number(listData?.behavioral_analysis.max_consecutive_losses) === 5) && (
+                      <li>
+                        <span className="font-bold">⚠ {t('Warning (4–5):')}</span>{" "}
+                        <span>{t('Chuỗi thua dài.')}</span>
+                        <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                          <li>{t('Giảm tần suất giao dịch.')}</li>
+                          <li>{t('Tạm dừng khi thua 3 lệnh liên tiếp.')}</li>
+                          <li>{t('Review setup gây drawdown.')}</li>
+                        </ol>
+                      </li>
+                    )}
+
+                  {Number(listData?.behavioral_analysis.max_consecutive_losses) >= 6 && (
+                    <li>
+                      <span className="font-bold">❌ {t('Danger (≥ 6):')}</span>{" "}
+                      <span>{t('Chuỗi thua kéo dài.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Ngưng giao dịch ngay.')}</li>
+                        <li>{t('Rà soát toàn bộ chiến lược.')}</li>
+                        <li>{t('Quay lại demo để phục hồi kỷ luật.')}</li>
+                      </ol>
+                    </li>
+                  )}
                 </ul>
               </div>
-              <div className="pt-[615px]">
+
+              <div className={`${langSetting === 'vi' ? 'pt-[640px]' : 'pt-[625px]'}`}>
                 <FooterPart page={27} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
@@ -5687,364 +5705,388 @@ const AccountLiveMetriX: React.FC = () => {
                     className="w-40 h-40"
                   />
                 </div>
-                <h1 className="text-4xl font-bold text-center mb-16">Financial Group</h1>
+
+                <h1 className="text-4xl font-bold text-center mb-16">
+                  {t('Financial Group')}
+                </h1>
+
                 <p className="font-semibold text-cts-cyan-700 mb-2 mt-4 text-2xl">
-                  Nhóm 4: Volume – Quy mô và nhất quán vốn giao dịch
-                </p>
-                <p className=" mb-4 text-2xl" style={{ lineHeight: '34px' }}>
-                  Nhóm Volume phản ánh quy mô giao dịch và cách trader quản lý khối lượng vốn cho từng lệnh.
-                  Đây là nhóm chỉ số quan trọng để đánh giá mức độ cam kết vốn, sự nhất quán trong việc quản
-                  lý vị thế, cũng như nguy cơ tiềm ẩn từ việc sử dụng lot size quá lớn hoặc quá nhỏ. Quản lý
-                  khối lượng hiệu quả là nền tảng của quản trị rủi ro, giúp trader duy trì sự ổn định và tránh
-                  tình trạng over-leverage.
+                  {t('Nhóm 4: Volume – Quy mô và nhất quán vốn giao dịch')}
                 </p>
 
-                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">Ý nghĩa đối với trader</p>
-                <ul className="list-disc pl-6 space-y-3 mb-4 text-2xl ">
-                  <li>Đo lường tổng quy mô vốn được sử dụng trong giai đoạn phân tích.</li>
-                  <li>Kiểm tra sự nhất quán trong quản lý vị thế giữa các lệnh.</li>
-                  <li>
-                    Xác định điểm cực trị khối lượng (lớn nhất/nhỏ nhất) để nhận diện rủi ro tiềm ẩn.
-                  </li>
-                  <li>Giúp cân đối khối lượng nhằm đảm bảo tính bền vững của hệ thống giao dịch.</li>
+                <p className="mb-4 text-2xl" style={{ lineHeight: '34px' }}>
+                  {t('Nhóm Volume phản ánh quy mô giao dịch và cách trader quản lý khối lượng vốn cho từng lệnh. Đây là nhóm chỉ số quan trọng để đánh giá mức độ cam kết vốn, sự nhất quán trong việc quản lý vị thế, cũng như nguy cơ tiềm ẩn từ việc sử dụng lot size quá lớn hoặc quá nhỏ. Quản lý khối lượng hiệu quả là nền tảng của quản trị rủi ro, giúp trader duy trì sự ổn định và tránh tình trạng over-leverage.')}
+                </p>
+
+                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
+                  {t('Ý nghĩa đối với trader')}
+                </p>
+                <ul className="list-disc pl-6 space-y-3 mb-4 text-2xl">
+                  <li>{t('Đo lường tổng quy mô vốn được sử dụng trong giai đoạn phân tích.')}</li>
+                  <li>{t('Kiểm tra sự nhất quán trong quản lý vị thế giữa các lệnh.')}</li>
+                  <li>{t('Xác định điểm cực trị khối lượng (lớn nhất/nhỏ nhất) để nhận diện rủi ro tiềm ẩn.')}</li>
+                  <li>{t('Giúp cân đối khối lượng nhằm đảm bảo tính bền vững của hệ thống giao dịch.')}</li>
                 </ul>
 
-                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl" >Danh mục chỉ số chính</p>
+                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
+                  {t('Danh mục chỉ số chính')}
+                </p>
                 <ol className="list-decimal pl-6 space-y-3 text-2xl mb-6">
                   <li>
-                    <span className="font-bold">Lots Traded</span> – Tổng số lot đã giao dịch trong giai đoạn
-                    phân tích.
+                    <span className="font-bold">{t('Lots Traded')}</span> – {t('Tổng số lot đã giao dịch trong giai đoạn phân tích.')}
                   </li>
                   <li>
-                    <span className="font-bold">Average Volume</span> – Khối lượng trung bình của mỗi lệnh.
+                    <span className="font-bold">{t('Average Volume')}</span> – {t('Khối lượng trung bình của mỗi lệnh.')}
                   </li>
                   <li>
-                    <span className="font-bold">Max Volume</span> – Khối lượng lớn nhất được sử dụng trong một
-                    lệnh.
+                    <span className="font-bold">{t('Max Volume')}</span> – {t('Khối lượng lớn nhất được sử dụng trong một lệnh.')}
                   </li>
                   <li>
-                    <span className="font-bold">Min Volume</span> – Khối lượng nhỏ nhất được sử dụng trong một
-                    lệnh.
+                    <span className="font-bold">{t('Min Volume')}</span> – {t('Khối lượng nhỏ nhất được sử dụng trong một lệnh.')}
                   </li>
                 </ol>
-                <p className="text-2xl " style={{ lineHeight: '34px' }}>
-                  Nhóm Volume giúp trader có cái nhìn toàn diện về cách sử dụng vốn trong từng giao dịch. Khi
-                  kết hợp với nhóm Financial, trader có khả năng đánh giá được bức tranh tài chính tổng thể và
-                  mức độ cam kết vốn để vận hành từng lệnh, từ đó tối ưu hóa việc quản lý rủi ro và gia tăng sự
-                  ổn định trong giao dịch dài hạn.
+
+                <p className="text-2xl" style={{ lineHeight: '34px' }}>
+                  {t('Nhóm Volume giúp trader có cái nhìn toàn diện về cách sử dụng vốn trong từng giao dịch. Khi kết hợp với nhóm Financial, trader có khả năng đánh giá được bức tranh tài chính tổng thể và mức độ cam kết vốn để vận hành từng lệnh, từ đó tối ưu hóa việc quản lý rủi ro và gia tăng sự ổn định trong giao dịch dài hạn.')}
                 </p>
               </div>
             </div>
-            <div className="mt-72">
+            <div className={`${langSetting === 'en' ? 'mt-64' : 'mt-72'} px-20`}>
               <FooterPart page={28} />
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>1. Lots Traded vs Plan</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Tổng số lot đã giao dịch trong giai đoạn phân tích. Con số này cho thấy quy mô tổng thể của hoạt động giao dịch và mức độ sử dụng vốn.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className="pt-10 text-2xl font-semibold" style={{ color: "#00789D" }}>
+                {t("1. Lots Traded vs Plan")}
+              </p>
+              <p className="pt-3 text-2xl" style={{ lineHeight: "34px" }}>
+                {t("Tổng số lot đã giao dịch trong giai đoạn phân tích. Con số này cho thấy quy mô tổng thể của hoạt động giao dịch và mức độ sử dụng vốn.")}
+              </p>
+
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: "34px" }}>
                 <li>
-                  <b>Ghi chú:</b> Tổng khối lượng lot giao dịch so với kế hoạch đề ra.
+                  <b>{t("Ghi chú:")}</b> {t("Tổng khối lượng lot giao dịch so với kế hoạch đề ra.")}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 52 lots (plan = 50 lots → +4%)
+                  <b>{t("Value (ví dụ):")}</b> {t("52 lots (plan = 50 lots → +4%)")}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Trung tính - Neutral - không đánh giá theo hướng cao/thấp.
+                  <b>{t("Chiều hướng:")}</b> {t("Trung tính - Neutral - không đánh giá theo hướng cao/thấp.")}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t("Ngưỡng:")}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: Trong ±20% kế hoạch
+                      <span className="font-bold"> {t("Good")}</span>: {t("Trong ±20% kế hoạch")}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: Lệch 20–50%
+                      <span className="font-bold"> {t("Warning")}</span>: {t("Lệch 20–50%")}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: Lệch &gt; 50%
+                      <span className="font-bold"> {t("Danger")}</span>: {t("Lệch > 50%")}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className="pt-3 text-2xl font-bold">{t("Insight gợi ý")}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: "34px" }}>
                   <li>
-                    <span className="font-bold">
-                      ✅ Good  (Trong ±20% kế hoạch):
-                    </span>{" "}
-                    <span>Khối lượng phù hợp với kế hoạch.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }} >
-                      <li>Tiếp tục giữ nhịp độ khối lượng giao dịch.</li>
-                      <li>Điều chỉnh nhẹ theo vốn tăng/giảm.</li>
-                      <li>Duy trì quản trị vốn ổn định.</li>
+                    <span className="font-bold">✅ {t("Good (Trong ±20% kế hoạch):")}</span>{" "}
+                    <span>{t("Khối lượng phù hợp với kế hoạch.")}</span>
+                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                      <li>{t("Tiếp tục giữ nhịp độ khối lượng giao dịch.")}</li>
+                      <li>{t("Điều chỉnh nhẹ theo vốn tăng/giảm.")}</li>
+                      <li>{t("Duy trì quản trị vốn ổn định.")}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ⚠ Warning (Lệch 20–50%):
-                    </span>{" "}
-                    <span>
-                      Khối lượng lệch nhẹ.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Kiểm tra nguyên nhân (overtrade hoặc bỏ lỡ cơ hội).</li>
-                      <li>Giới hạn lots/ngày theo khung quản trị vốn.</li>
-                      <li>Cập nhật lại kế hoạch sát với thực tế thị trường.</li>
+                    <span className="font-bold">⚠ {t("Warning (Lệch 20–50%):")}</span>{" "}
+                    <span>{t("Khối lượng lệch nhẹ.")}</span>
+                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                      <li>{t("Kiểm tra nguyên nhân (overtrade hoặc bỏ lỡ cơ hội).")}</li>
+                      <li>{t("Giới hạn lots/ngày theo khung quản trị vốn.")}</li>
+                      <li>{t("Cập nhật lại kế hoạch sát với thực tế thị trường.")}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ❌ Danger (Lệch &gt; 50%):
-                    </span>{" "}
-                    <span>
-                      Khối lượng lệch xa kế hoạch.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngừng trading để tránh rủi ro.</li>
-                      <li>Reset kế hoạch lot phù hợp equity.</li>
-                      <li>Rà soát lại tâm lý gây over/under trade</li>
+                    <span className="font-bold">❌ {t("Danger (Lệch > 50%):")}</span>{" "}
+                    <span>{t("Khối lượng lệch xa kế hoạch.")}</span>
+                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                      <li>{t("Ngừng trading để tránh rủi ro.")}</li>
+                      <li>{t("Reset kế hoạch lot phù hợp equity.")}</li>
+                      <li>{t("Rà soát lại tâm lý gây over/under trade")}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+
+              <div className={`${langSetting === 'vi' ? 'pt-[350px]' : 'pt-[350px]'}`}>
                 <FooterPart page={29} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-10">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>2. Average Volume</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Khối lượng trung bình mỗi lệnh. Chỉ số này phản ánh tính nhất quán trong quản lý vị thế; dao động quá lớn giữa các lệnh có thể là dấu hiệu thiếu kỷ luật.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className="pt-10 text-2xl font-semibold" style={{ color: "#00789D" }}>
+                {t("2. Average Volume")}
+              </p>
+              <p className="pt-3 text-2xl" style={{ lineHeight: "34px" }}>
+                {t("Khối lượng trung bình mỗi lệnh. Chỉ số này phản ánh tính nhất quán trong quản lý vị thế; dao động quá lớn giữa các lệnh có thể là dấu hiệu thiếu kỷ luật.")}
+              </p>
+
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: "34px" }}>
                 <li>
-                  <b>Ghi chú:</b> Độ ổn định kích thước lệnh (CV = sd/mean).
+                  <b>{t("Ghi chú:")}</b> {t("Độ ổn định kích thước lệnh (CV = sd/mean).")}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> CV = 120%
+                  <b>{t("Value (ví dụ):")}</b> {t("CV = 120%")}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Trung tính - Neutral - không đánh giá theo hướng cao/thấp.
+                  <b>{t("Chiều hướng:")}</b> {t("Trung tính - Neutral - không đánh giá theo hướng cao/thấp.")}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t("Ngưỡng:")}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>:  CV ≤ 100%
+                      <span className="font-bold"> {t("Good")}</span>: {t("CV ≤ 100%")}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 100% &lt; CV ≤ 300%
+                      <span className="font-bold"> {t("Warning")}</span>: {t("100% < CV ≤ 300%")}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &gt; 300%
+                      <span className="font-bold"> {t("Danger")}</span>: {t("> 300%")}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className="pt-3 text-2xl font-bold">{t("Insight gợi ý")}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: "34px" }}>
                   <li>
-                    <span className="font-bold">
-                      ✅ Good  (CV ≤ 100%):
-                    </span>{" "}
-                    <span>Volume ổn định.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giữ lot size nhất quán</li>
-                      <li>Duy trì risk cố định ≤ 1%/lệnh.</li>
-                      <li>Nhật ký volume cho từng setup.</li>
+                    <span className="font-bold">✅ {t("Good (CV ≤ 100%):")}</span>{" "}
+                    <span>{t("Volume ổn định.")}</span>
+                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                      <li>{t("Giữ lot size nhất quán")}</li>
+                      <li>{t("Duy trì risk cố định ≤ 1%/lệnh.")}</li>
+                      <li>{t("Nhật ký volume cho từng setup.")}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ⚠ Warning (100% &lt; CV ≤ 300%):
-                    </span>{" "}
-                    <span>
-                      Volume biến động trung bình.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Kiểm tra việc tăng hoặc giảm khối lượng giao dịch dựa trên cảm nhận của bạn.</li>
-                      <li>Chuẩn hóa quy tắc chọn LOT cho từng chiến lược.</li>
-                      <li>Tránh mở rộng khối lượng giao dịch khi giao dịch trả thù.</li>
+                    <span className="font-bold">⚠ {t("Warning (100% < CV ≤ 300%):")}</span>{" "}
+                    <span>{t("Volume biến động trung bình.")}</span>
+                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                      <li>{t("Kiểm tra việc tăng hoặc giảm khối lượng giao dịch dựa trên cảm nhận của bạn.")}</li>
+                      <li>{t("Chuẩn hóa quy tắc chọn LOT cho từng chiến lược.")}</li>
+                      <li>{t("Tránh mở rộng khối lượng giao dịch khi giao dịch trả thù.")}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ❌ Danger (&gt; 300%):
-                    </span>{" "}
-                    <span>
-                      Volume quá biến động.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng trading để tránh rủi ro vốn.</li>
-                      <li>Đặt cố định max lot/ trade</li>
-                      <li>Reset chiến lược quản trị vốn.</li>
+                    <span className="font-bold">❌ {t("Danger (> 300%):")}</span>{" "}
+                    <span>{t("Volume quá biến động.")}</span>
+                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                      <li>{t("Ngưng trading để tránh rủi ro vốn.")}</li>
+                      <li>{t("Đặt cố định max lot/ trade")}</li>
+                      <li>{t("Reset chiến lược quản trị vốn.")}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+
+              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[320px]'}`}>
                 <FooterPart page={30} />
               </div>
             </div>
           </div>
 
+
           <div className="w-full px-12 pt-14">
             <HeaderPart />
             <div className="pt-10 px-20">
-              <p className="small-blue-title">3. Max Volume</p>
-              <p className="normal-text" style={{ lineHeight: '48px' }}>
-                Khối lượng lớn nhất được sử dụng trong một lệnh. Đây là thước đo mức cam kết rủi ro cao nhất,
-                giúp trader nhận diện điểm cực trị và kiểm soát over-leverage.
+              <p className="small-blue-title">3. {t("Max Volume")}</p>
+              <p className="normal-text" style={{ lineHeight: "48px" }}>
+                {t(
+                  "Khối lượng lớn nhất được sử dụng trong một lệnh. Đây là thước đo mức cam kết rủi ro cao nhất, giúp trader nhận diện điểm cực trị và kiểm soát over-leverage."
+                )}
               </p>
               <ul className="text-2xl list-disc ml-8">
-                <li style={{ lineHeight: '48px' }}>
-                  <strong>Ghi chú: </strong>Kích thước lệnh lớn nhất trong kỳ (lots).
+                <li style={{ lineHeight: "48px" }}>
+                  <strong>{t("Ghi chú:")}</strong>{" "}
+                  {t("Kích thước lệnh lớn nhất trong kỳ (lots).")}
                 </li>
-                <li style={{ lineHeight: '48px' }}>
-                  <strong>Value (ví dụ): </strong>{Number(listData?.risk_management.max_volume).toFixed(2)} lots
+                <li style={{ lineHeight: "48px" }}>
+                  <strong>{t("Value (ví dụ):")}</strong>{" "}
+                  {Number(listData?.risk_management.max_volume).toFixed(2)} {t("lots")}
                 </li>
-                <li style={{ lineHeight: '48px' }}>
-                  <strong>Chiều hướng: </strong>Giá trị càng thấp càng tốt - Lower better
+                <li style={{ lineHeight: "48px" }}>
+                  <strong>{t("Chiều hướng:")}</strong>{" "}
+                  {t("Giá trị càng thấp càng tốt - Lower better")}
                 </li>
-                <li style={{ lineHeight: '48px' }}>
-                  <strong>Ngưỡng:</strong>
+                <li style={{ lineHeight: "48px" }}>
+                  <strong>{t("Ngưỡng:")}</strong>
                 </li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
-                  <li style={{ lineHeight: '48px' }}>✅ Good: ≤ 2 lots</li>
-                  <li style={{ lineHeight: '48px' }}>⚠ Warning: &gt; 2 đến 5 lots</li>
-                  <li style={{ lineHeight: '48px' }}>❌ Danger: &gt; 5 lots</li>
+                  <li style={{ lineHeight: "48px" }}>
+                    ✅ {t("Good: ≤ 2 lots")}
+                  </li>
+                  <li style={{ lineHeight: "48px" }}>
+                    ⚠ {t("Warning: > 2 đến 5 lots")}
+                  </li>
+                  <li style={{ lineHeight: "48px" }}>
+                    ❌ {t("Danger: > 5 lots")}
+                  </li>
                 </ul>
               </ul>
-              <p className="normal-text font-bold mt-8" style={{ lineHeight: '48px' }}>
-                Insight gợi ý
+
+              <p
+                className="normal-text font-bold mt-8"
+                style={{ lineHeight: "48px" }}
+              >
+                {t("Insight gợi ý")}
               </p>
               <ul className="text-2xl list-disc ml-8">
-                {Number(listData?.risk_management.max_volume) <= 2 && <li style={{ lineHeight: '48px' }}>
-                  <strong>✅ Good (≤ 2 lots): </strong>Lệnh lớn trong kiểm soát.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Tiếp tục giữ risk ≤ 1%/lệnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Tăng lot theo vốn, không vượt giới hạn.</li>
-                    <li style={{ lineHeight: '48px' }}>Duy trì nhất quán khối lượng giao dịch (consistency size)</li>
-                  </ul>
-                </li>}
-                {Number(listData?.risk_management.max_volume) > 2 && Number(listData?.risk_management.max_volume) < 5 && <li style={{ lineHeight: '48px' }}>
-                  <strong>⚠ Warning (&gt; 2 đến 5 lots): </strong>Lot tối đa hơi cao.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Giới hạn max lot = 2% vốn.</li>
-                    <li style={{ lineHeight: '48px' }}>Tránh all-in khi có tín hiệu mạnh.</li>
-                    <li style={{ lineHeight: '48px' }}>Chuẩn hóa quy tắc scale-in.</li>
-                  </ul>
-                </li>}
-                {Number(listData?.risk_management.max_volume) >= 5 && <li style={{ lineHeight: '48px' }}>
-                  <strong>❌ Danger (&gt; 5 lots): </strong>Lot cực lớn ngoài chuẩn.
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>Ngừng ngay hành vi phóng lot.</li>
-                    <li style={{ lineHeight: '48px' }}>Rà soát lại kỷ luật quản trị vốn.</li>
-                    <li style={{ lineHeight: '48px' }}>Giảm max lot xuống mức an toàn.</li>
-                  </ul>
-                </li>}
+                {Number(listData?.risk_management.max_volume) <= 2 && (
+                  <li style={{ lineHeight: "48px" }}>
+                    <strong>✅ {t("Good (≤ 2 lots):")}</strong>{" "}
+                    {t("Lệnh lớn trong kiểm soát.")}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: "48px" }}>
+                        {t("Tiếp tục giữ risk ≤ 1%/lệnh.")}
+                      </li>
+                      <li style={{ lineHeight: "48px" }}>
+                        {t("Tăng lot theo vốn, không vượt giới hạn.")}
+                      </li>
+                      <li style={{ lineHeight: "48px" }}>
+                        {t("Duy trì nhất quán khối lượng giao dịch (consistency size)")}
+                      </li>
+                    </ul>
+                  </li>
+                )}
+
+                {Number(listData?.risk_management.max_volume) > 2 &&
+                  Number(listData?.risk_management.max_volume) < 5 && (
+                    <li style={{ lineHeight: "48px" }}>
+                      <strong>⚠ {t("Warning (> 2 đến 5 lots):")}</strong>{" "}
+                      {t("Lot tối đa hơi cao.")}
+                      <ul className="text-2xl list-decimal mt-3 ml-14">
+                        <li style={{ lineHeight: "48px" }}>
+                          {t("Giới hạn max lot = 2% vốn.")}
+                        </li>
+                        <li style={{ lineHeight: "48px" }}>
+                          {t("Tránh all-in khi có tín hiệu mạnh.")}
+                        </li>
+                        <li style={{ lineHeight: "48px" }}>
+                          {t("Chuẩn hóa quy tắc scale-in.")}
+                        </li>
+                      </ul>
+                    </li>
+                  )}
+
+                {Number(listData?.risk_management.max_volume) >= 5 && (
+                  <li style={{ lineHeight: "48px" }}>
+                    <strong>❌ {t("Danger (> 5 lots):")}</strong>{" "}
+                    {t("Lot cực lớn ngoài chuẩn.")}
+                    <ul className="text-2xl list-decimal mt-3 ml-14">
+                      <li style={{ lineHeight: "48px" }}>
+                        {t("Ngừng ngay hành vi phóng lot.")}
+                      </li>
+                      <li style={{ lineHeight: "48px" }}>
+                        {t("Rà soát lại kỷ luật quản trị vốn.")}
+                      </li>
+                      <li style={{ lineHeight: "48px" }}>
+                        {t("Giảm max lot xuống mức an toàn.")}
+                      </li>
+                    </ul>
+                  </li>
+                )}
               </ul>
             </div>
-            <div className="pt-[550px] px-20">
+
+            <div className={`${langSetting === 'en' ? 'pt-[540px]' : 'pt-[550px]'} px-20`}>
               <FooterPart page={31} />
             </div>
           </div>
 
+
           <div className="w-full p-12 pt-24">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-6 text-2xl font-semibold' style={{ color: '#00789D' }}>4. Min Volume</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Khối lượng nhỏ nhất được sử dụng trong một lệnh. Chỉ số này phản ánh mức tối thiểu
-                mà trader chấp nhận vào lệnh; khoảng cách quá xa so với Max Volume có thể cho thấy
-                sự thiếu đồng nhất trong quản lý vốn.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-6 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t("4. Min Volume")}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t("Khối lượng nhỏ nhất được sử dụng trong một lệnh. Chỉ số này phản ánh mức tối thiểu mà trader chấp nhận vào lệnh; khoảng cách quá xa so với Max Volume có thể cho thấy sự thiếu đồng nhất trong quản lý vốn.")}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
+                <li><b>{t("Ghi chú:")}</b> {t("Kích thước lệnh nhỏ nhất trong kỳ (lots).")}</li>
+                <li><b>{t("Value (ví dụ):")}</b> {Number(listData?.risk_management.min_volume).toFixed(2)} {t("lots")}</li>
+                <li><b>{t("Chiều hướng:")}</b> {t("Trung tính - Neutral - không đánh giá theo hướng cao/thấp. (quá nhỏ → phí cao, quá lớn → risk cao)")}</li>
                 <li>
-                  <b>Ghi chú:</b>  Kích thước lệnh nhỏ nhất trong kỳ (lots).
-                </li>
-                <li>
-                  <b>Value (ví dụ):</b> {Number(listData?.risk_management.min_volume).toFixed(2)} lots
-                </li>
-                <li>
-                  <b>Chiều hướng:</b> Trung tính - Neutral - không đánh giá theo hướng cao/thấp. (quá
-                  nhỏ → phí cao, quá lớn → risk cao)
-                </li>
-                <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t("Ngưỡng:")}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
-                    <li>
-                      <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≥ 0.1 lots và phù hợp kế hoạch vốn
-                    </li>
-                    <li>
-                      <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: &lt; 0.1 lots hoặc lệch khỏi chuẩn risk
-                    </li>
-                    <li>
-                      <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: hông nhất quán, min volume chênh quá xa max volume (&gt;10×)
-                    </li>
+                    <li><span className="text-cts-green-600 text-lg">✅</span><span className="font-bold"> {t("Good")}</span>: {t("≥ 0.1 lots và phù hợp kế hoạch vốn")}</li>
+                    <li><span className="text-cts-yellow-600 text-lg">⚠</span><span className="font-bold"> {t("Warning")}</span>: {t("< 0.1 lots hoặc lệch khỏi chuẩn risk")}</li>
+                    <li><span className="text-cts-red-600 text-lg">❌</span><span className="font-bold"> {t("Danger")}</span>: {t("Không nhất quán, min volume chênh quá xa max volume (>10×)")}</li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className='pt-3 text-2xl font-bold'>{t("Insight gợi ý")}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  {Number(listData?.risk_management.min_volume) >= 0.1 && <li>
-                    <span className="font-bold">
-                      ✅ Good  (≥ 0.1 lots và phù hợp kế hoạch vốn):
-                    </span>{" "}
-                    <span>Min lot hợp lý.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giữ nhất quán min lot với quản trị vốn.</li>
-                      <li>Sử dụng min lot khi thử nghiệm setup mới.</li>
-                      <li>Tiếp tục tối ưu phí/lot.</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.risk_management.min_volume) <= 0.1 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (&lt; 0.1 lots hoặc lệch khỏi chuẩn risk):
-                    </span>{" "}
-                    <span>
-                      Min lot quá nhỏ hoặc bất thường.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Tránh chia nhỏ lệnh quá mức gây phí cao.</li>
-                      <li>Cân đối min lot ≥ 0.1 cho tài khoản tiêu chuẩn.</li>
-                      <li>Chuẩn hóa min lot trong kế hoạch rủi ro</li>
-                    </ol>
-                  </li>}
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
+                  {Number(listData?.risk_management.min_volume) >= 0.1 && (
+                    <li>
+                      <span className="font-bold">✅ {t("Good (≥ 0.1 lots và phù hợp kế hoạch vốn):")}</span>{" "}
+                      <span>{t("Min lot hợp lý.")}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t("Giữ nhất quán min lot với quản trị vốn.")}</li>
+                        <li>{t("Sử dụng min lot khi thử nghiệm setup mới.")}</li>
+                        <li>{t("Tiếp tục tối ưu phí/lot.")}</li>
+                      </ol>
+                    </li>
+                  )}
+                  {Number(listData?.risk_management.min_volume) <= 0.1 && (
+                    <li>
+                      <span className="font-bold">⚠ {t("Warning (< 0.1 lots hoặc lệch khỏi chuẩn risk):")}</span>{" "}
+                      <span>{t("Min lot quá nhỏ hoặc bất thường.")}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t("Tránh chia nhỏ lệnh quá mức gây phí cao.")}</li>
+                        <li>{t("Cân đối min lot ≥ 0.1 cho tài khoản tiêu chuẩn.")}</li>
+                        <li>{t("Chuẩn hóa min lot trong kế hoạch rủi ro")}</li>
+                      </ol>
+                    </li>
+                  )}
                   <li>
-                    <span className="font-bold">
-                      ❌ Danger (Không nhất quán, min volume chênh quá xa max volume (&gt; 10×):
-                    </span>{" "}
-                    <span>
-                      Min lot cực thấp, không nhất quán với max lot.
-                    </span>
+                    <span className="font-bold">❌ {t("Danger (Không nhất quán, min volume chênh quá xa max volume (>10×):")}</span>{" "}
+                    <span>{t("Min lot cực thấp, không nhất quán với max lot.")}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngừng việc mở lệnh micro không cần thiết.</li>
-                      <li>Reset lại size chuẩn theo vốn.</li>
-                      <li>Giữ nhất quán để tính toán rủi ro chính xác.</li>
+                      <li>{t("Ngừng việc mở lệnh micro không cần thiết.")}</li>
+                      <li>{t("Reset lại size chuẩn theo vốn.")}</li>
+                      <li>{t("Giữ nhất quán để tính toán rủi ro chính xác.")}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="pt-[340px]">
+
+              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[390px]'}`}>
                 <FooterPart page={32} />
               </div>
             </div>
           </div>
+
 
           <div className="w-full p-12 pt-12">
             <HeaderPart />
@@ -6053,463 +6095,478 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="flex justify-center mt-10 mb-4">
                   <img
                     src="/downPdf/ftmo5.png"
-                    alt="Group 4"
+                    alt="Group 5"
                     className="w-40 h-40"
                   />
                 </div>
-                <h1 className="text-4xl font-bold text-center mb-16">Behavioral Group</h1>
+                <h1 className="text-4xl font-bold text-center mb-16">
+                  {t("Behavioral Group")}
+                </h1>
                 <p className="font-semibold text-cts-cyan-700 mb-2 mt-4 text-2xl">
-                  Nhóm 5: Behavioral – Hành vi và tâm lý giao dịch
+                  {t("Nhóm 5: Behavioral – Hành vi và tâm lý giao dịch")}
                 </p>
-                <p className=" mb-4 text-2xl" style={{ lineHeight: '34px' }}>
-                  Nhóm Behavioral phản ánh các thói quen và mẫu hành vi của trader trong quá trình giao
-                  dịch, đặc biệt là những hành vi tiêu cực có thể phá hỏng hiệu quả của chiến lược. Đây là
-                  nhóm chỉ số quan trọng để phát hiện các tình huống như giao dịch bốc đồng, trả thù thị
-                  trường (revenge trade), tần suất quá cao bất thường, hay rơi vào chuỗi thua kéo dài. Việc
-                  kiểm soát nhóm Behavioral giúp trader nâng cao tính kỷ luật, giữ tâm lý vững vàng và
-                  tránh được các sai lầm thường gặp.
+                <p className="mb-4 text-2xl" style={{ lineHeight: "34px" }}>
+                  {t(
+                    "Nhóm Behavioral phản ánh các thói quen và mẫu hành vi của trader trong quá trình giao dịch, đặc biệt là những hành vi tiêu cực có thể phá hỏng hiệu quả của chiến lược. Đây là nhóm chỉ số quan trọng để phát hiện các tình huống như giao dịch bốc đồng, trả thù thị trường (revenge trade), tần suất quá cao bất thường, hay rơi vào chuỗi thua kéo dài. Việc kiểm soát nhóm Behavioral giúp trader nâng cao tính kỷ luật, giữ tâm lý vững vàng và tránh được các sai lầm thường gặp."
+                  )}
                 </p>
 
-                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">Ý nghĩa đối với trader</p>
+                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
+                  {t("Ý nghĩa đối với trader")}
+                </p>
                 <ul className="list-disc pl-6 space-y-3 mb-4 text-2xl ">
-                  <li>Phát hiện sớm các hành vi rủi ro cao như overtrading hay revenge trading.</li>
-                  <li>Giúp trader tự nhận diện và điều chỉnh thói quen giao dịch thiếu kỷ luật.</li>
-                  <li>
-                    Cảnh báo những giai đoạn tâm lý bất ổn dễ dẫn đến thua lỗ liên tục.
-                  </li>
-                  <li>Tạo nền tảng để phát triển phong cách giao dịch ổn định, bền vững hơn.</li>
+                  <li>{t("Phát hiện sớm các hành vi rủi ro cao như overtrading hay revenge trading.")}</li>
+                  <li>{t("Giúp trader tự nhận diện và điều chỉnh thói quen giao dịch thiếu kỷ luật.")}</li>
+                  <li>{t("Cảnh báo những giai đoạn tâm lý bất ổn dễ dẫn đến thua lỗ liên tục.")}</li>
+                  <li>{t("Tạo nền tảng để phát triển phong cách giao dịch ổn định, bền vững hơn.")}</li>
                 </ul>
 
-                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl" >Danh mục chỉ số chính</p>
-                <ol className="list-decimal pl-6 space-y-3 text-2xl mb-6" style={{ lineHeight: '34px' }}>
+                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
+                  {t("Danh mục chỉ số chính")}
+                </p>
+                <ol
+                  className="list-decimal pl-6 space-y-3 text-2xl mb-6"
+                  style={{ lineHeight: "34px" }}
+                >
                   <li>
-                    <span className="font-bold">Rapid Fire Trades</span> – Số lượng lệnh được mở/đóng liên tục trong thời gian ngắn.
+                    <span className="font-bold">{t("Rapid Fire Trades")}</span> – {t("Số lượng lệnh được mở/đóng liên tục trong thời gian ngắn.")}
                   </li>
                   <li>
-                    <span className="font-bold">Revenge Trades</span> – Các lệnh mở ngay sau thua lỗ với mục đích “gỡ lại”.
+                    <span className="font-bold">{t("Revenge Trades")}</span> – {t("Các lệnh mở ngay sau thua lỗ với mục đích “gỡ lại”.")}
                   </li>
                   <li>
-                    <span className="font-bold">High Frequency Trading </span>–Giao dịch với tần suất cực cao trong khoảng thời gian ngắn.
+                    <span className="font-bold">{t("High Frequency Trading")}</span> – {t("Giao dịch với tần suất cực cao trong khoảng thời gian ngắn.")}
                   </li>
                   <li>
-                    <span className="font-bold">Revenge Trading Detected</span> – Cảnh báo khi phát hiện hành vi trả thù thị trường lặp lại.
-
+                    <span className="font-bold">{t("Revenge Trading Detected")}</span> – {t("Cảnh báo khi phát hiện hành vi trả thù thị trường lặp lại.")}
                   </li>
                   <li>
-                    <span className="font-bold">Long Losing Streaks</span> – Chuỗi thua kéo dài bất thường.
-
+                    <span className="font-bold">{t("Long Losing Streaks")}</span> – {t("Chuỗi thua kéo dài bất thường.")}
                   </li>
                 </ol>
-                <p className="text-2xl " style={{ lineHeight: '34px' }}>
-                  Nhóm Behavioral giúp trader hiểu rõ hơn về mặt tâm lý và hành vi trong giao dịch, yếu tố vốn thường gây ra thua lỗ nặng nề hơn cả bản thân chiến lược. Khi kết hợp với nhóm Risk, trader có thể xây dựng một hệ thống không chỉ mạnh về vốn và chiến lược, mà cònvững chắc về kỷ luật và tâm lý.
+                <p className="text-2xl" style={{ lineHeight: "34px" }}>
+                  {t(
+                    "Nhóm Behavioral giúp trader hiểu rõ hơn về mặt tâm lý và hành vi trong giao dịch, yếu tố vốn thường gây ra thua lỗ nặng nề hơn cả bản thân chiến lược. Khi kết hợp với nhóm Risk, trader có thể xây dựng một hệ thống không chỉ mạnh về vốn và chiến lược, mà còn vững chắc về kỷ luật và tâm lý."
+                  )}
                 </p>
               </div>
             </div>
-            <div className="mt-48 px-20">
+            <div className={`${langSetting === 'vi' ? 'pt-[190px]' : 'pt-[220px]'} px-20`}>
               <FooterPart page={33} />
             </div>
           </div>
 
+
           <div className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>1. Rapid Fire Trades</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Số lượng lệnh được mở/đóng liên tục trong thời gian ngắn, thường mang tính bốc đồng.Đây là dấu hiệu cảnh báo overtrading và mất kiểm soát cảm xúc.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t("1. Rapid Fire Trades")}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t("Số lượng lệnh được mở/đóng liên tục trong thời gian ngắn, thường mang tính bốc đồng. Đây là dấu hiệu cảnh báo overtrading và mất kiểm soát cảm xúc.")}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b>  Chuỗi lệnh mở liên tiếp trong thời gian ngắn sau thua lỗ.
+                  <b>{t("Ghi chú:")}</b> {t("Chuỗi lệnh mở liên tiếp trong thời gian ngắn sau thua lỗ.")}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.rapid_fire_trades} lệnh liên tục trong 30 phút
+                  <b>{t("Value (ví dụ):")}</b> {listData?.behavioral_analysis.rapid_fire_trades} {t("lệnh liên tục trong 30 phút")}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t("Chiều hướng:")}</b> {t("Giá trị càng thấp càng tốt - Lower better")}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t("Ngưỡng:")}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: 0
+                      <span className="font-bold"> {t("Good")}</span>: {t("0")}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>:  1 – 5risk
+                      <span className="font-bold"> {t("Warning")}</span>: {t("1 – 5")}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &gt; 5
+                      <span className="font-bold"> {t("Danger")}</span>: {t("> 5")}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className='pt-3 text-2xl font-bold'>{t("Insight gợi ý")}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  {Number(listData?.behavioral_analysis.rapid_fire_trades) === 0 && <li>
-                    <span className="font-bold">
-                      ✅ Good  (0):
-                    </span>{" "}
-                    <span> Không có hành vi vào lệnh bốc đồng.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Duy trì kỷ luật vào lệnh theo kế hoạch.</li>
-                      <li>Tiếp tục kiểm soát tâm lý sau lệnh thua.</li>
-                      <li>Giữ quy định tối thiểu 15 phút giữa các lệnh.</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 1 && Number(listData?.behavioral_analysis.rapid_fire_trades) <= 5 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (1 – 5)
-                    </span>{" "}
-                    <span>
-                      Có vài lệnh nhanh sau thua.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Đặt quy định “cooldown” sau lệnh lỗ.</li>
-                      <li>Giới hạn max 2 lệnh/phiên.</li>
-                      <li>Ghi lại nhật ký cảm xúc khi giao dịch.</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 6 && <li>
-                    <span className="font-bold">
-                      ❌ Danger (&gt; 5):
-                    </span>{" "}
-                    <span>
-                      Chuỗi lệnh liên tục vượt kiểm soát.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li> Ngưng giao dịch ngay.</li>
-                      <li>Đặt cơ chế khoá tài khoản sau X lệnh.</li>
-                      <li>Tìm huấn luyện tâm lý để kiểm soát bốc đồng</li>
-                    </ol>
-                  </li>}
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) === 0 && (
+                    <li>
+                      <span className="font-bold">✅ {t("Good (0):")}</span>{" "}
+                      <span>{t("Không có hành vi vào lệnh bốc đồng.")}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t("Duy trì kỷ luật vào lệnh theo kế hoạch.")}</li>
+                        <li>{t("Tiếp tục kiểm soát tâm lý sau lệnh thua.")}</li>
+                        <li>{t("Giữ quy định tối thiểu 15 phút giữa các lệnh.")}</li>
+                      </ol>
+                    </li>
+                  )}
+
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 1 &&
+                    Number(listData?.behavioral_analysis.rapid_fire_trades) <= 5 && (
+                      <li>
+                        <span className="font-bold">⚠ {t("Warning (1 – 5):")}</span>{" "}
+                        <span>{t("Có vài lệnh nhanh sau thua.")}</span>
+                        <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                          <li>{t("Đặt quy định “cooldown” sau lệnh lỗ.")}</li>
+                          <li>{t("Giới hạn max 2 lệnh/phiên.")}</li>
+                          <li>{t("Ghi lại nhật ký cảm xúc khi giao dịch.")}</li>
+                        </ol>
+                      </li>
+                    )}
+
+                  {Number(listData?.behavioral_analysis.rapid_fire_trades) >= 6 && (
+                    <li>
+                      <span className="font-bold">❌ {t("Danger (> 5):")}</span>{" "}
+                      <span>{t("Chuỗi lệnh liên tục vượt kiểm soát.")}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t("Ngưng giao dịch ngay.")}</li>
+                        <li>{t("Đặt cơ chế khoá tài khoản sau X lệnh.")}</li>
+                        <li>{t("Tìm huấn luyện tâm lý để kiểm soát bốc đồng.")}</li>
+                      </ol>
+                    </li>
+                  )}
                 </ul>
               </div>
-              <div className="pt-[600px]">
+
+              <div className={`${langSetting === 'vi' ? 'pt-[645px]' : 'pt-[650px]'}`}>
                 <FooterPart page={34} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>2. Revenge Trades</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Những lệnh được thực hiện ngay sau khi thua lỗ với mục đích “gỡ lại”. Đây là hành vi nguy hiểm vì thường dẫn đến tăng rủi ro không hợp lý.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('2. Revenge Trades')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Những lệnh được thực hiện ngay sau khi thua lỗ với mục đích “gỡ lại”. Đây là hành vi nguy hiểm vì thường dẫn đến tăng rủi ro không hợp lý.')}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b>  Lệnh mở ngay sau thua với khối lượng lớn hơn.
+                  <b>{t('Ghi chú:')}</b> {t('Lệnh mở ngay sau thua với khối lượng lớn hơn.')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> {listData?.behavioral_analysis.revenge_trades} lần/tuần
+                  <b>{t('Value (ví dụ):')}</b> {listData?.behavioral_analysis.revenge_trades} {t('lần/tuần')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: 0
+                      <span className="font-bold"> {t('Good')}</span>: 0
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 1
+                      <span className="font-bold"> {t('Warning')}</span>: 1
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: ≥ 2
+                      <span className="font-bold"> {t('Danger')}</span>: ≥ 2
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
-                  {Number(listData?.behavioral_analysis.revenge_trades) === 0 && <li>
-                    <span className="font-bold">
-                      ✅ Good  (0):
-                    </span>{" "}
-                    <span> Không có giao dịch trả thù.</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Duy trì kỷ luật quản trị vốn.</li>
-                      <li>Tiếp tục viết nhật ký giao dịch để kiểm soát tâm lý.</li>
-                      <li>Giữ nguyên khối lượng giao dịch nhất quán.</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.behavioral_analysis.revenge_trades) === 1 && <li>
-                    <span className="font-bold">
-                      ⚠ Warning (1)
-                    </span>{" "}
-                    <span>
-                      Xuất hiện giao dịch trả thù.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Đặt nguyên tắc cứng (hard rule) không tăng lot sau lỗ.</li>
-                      <li>Ghi chú nguyên nhân tâm lý.</li>
-                      <li>Tạm dừng giao dịch khi bực tức</li>
-                    </ol>
-                  </li>}
-                  {Number(listData?.behavioral_analysis.revenge_trades) >= 2 && <li>
-                    <span className="font-bold">
-                      ❌ Danger (≥ 2):
-                    </span>{" "}
-                    <span>
-                      Giao dịch trả thù nhiều lần.
-                    </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li> Dừng trading ngay.</li>
-                      <li>Giới hạn max lot cố định.</li>
-                      <li>Thực hiện kiểm soát tâm lý bắt buộc.</li>
-                    </ol>
-                  </li>}
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
+                  {Number(listData?.behavioral_analysis.revenge_trades) === 0 && (
+                    <li>
+                      <span className="font-bold">
+                        ✅ {t('Good (0):')}
+                      </span>{" "}
+                      <span>{t('Không có giao dịch trả thù.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Duy trì kỷ luật quản trị vốn.')}</li>
+                        <li>{t('Tiếp tục viết nhật ký giao dịch để kiểm soát tâm lý.')}</li>
+                        <li>{t('Giữ nguyên khối lượng giao dịch nhất quán.')}</li>
+                      </ol>
+                    </li>
+                  )}
+                  {Number(listData?.behavioral_analysis.revenge_trades) === 1 && (
+                    <li>
+                      <span className="font-bold">
+                        ⚠ {t('Warning (1)')}
+                      </span>{" "}
+                      <span>{t('Xuất hiện giao dịch trả thù.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Đặt nguyên tắc cứng (hard rule) không tăng lot sau lỗ.')}</li>
+                        <li>{t('Ghi chú nguyên nhân tâm lý.')}</li>
+                        <li>{t('Tạm dừng giao dịch khi bực tức')}</li>
+                      </ol>
+                    </li>
+                  )}
+                  {Number(listData?.behavioral_analysis.revenge_trades) >= 2 && (
+                    <li>
+                      <span className="font-bold">
+                        ❌ {t('Danger (≥ 2):')}
+                      </span>{" "}
+                      <span>{t('Giao dịch trả thù nhiều lần.')}</span>
+                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <li>{t('Dừng trading ngay.')}</li>
+                        <li>{t('Giới hạn max lot cố định.')}</li>
+                        <li>{t('Thực hiện kiểm soát tâm lý bắt buộc.')}</li>
+                      </ol>
+                    </li>
+                  )}
                 </ul>
               </div>
-              <div className="pt-[620px]">
+              <div className={`${langSetting === 'vi' ? 'pt-[650px]' : 'pt-[640px]'}`}>
                 <FooterPart page={35} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12 pt-14">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>3. High Frequency Trading</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Giao dịch với tần suất cực cao trong khoảng thời gian ngắn, vượt quá mức bình thường của chiến lược. Nếu không nằm trong kế hoạch, đây có thể là dấu hiệu mất kỷ luật.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('3. High Frequency Trading')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Giao dịch với tần suất cực cao trong khoảng thời gian ngắn, vượt quá mức bình thường của chiến lược. Nếu không nằm trong kế hoạch, đây có thể là dấu hiệu mất kỷ luật.')}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Số lệnh quá nhiều trong ngày (không theo chiến lược).
+                  <b>{t('Ghi chú:')}</b> {t('Số lệnh quá nhiều trong ngày (không theo chiến lược).')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 120 lệnh/ngày
+                  <b>{t('Value (ví dụ):')}</b> {t('120 lệnh/ngày')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≤ 50 lệnh/ngày (tùy plan)
+                      <span className="font-bold"> {t('Good')}</span>: {t('≤ 50 lệnh/ngày (tùy plan)')}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 51 – 100
+                      <span className="font-bold"> {t('Warning')}</span>: {t('51 – 100')}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &gt; 100
+                      <span className="font-bold"> {t('Danger')}</span>: {t('> 100')}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
                     <span className="font-bold">
-                      ✅ Good  (≤ 50 lệnh/ngày - tùy kế hoạch):
+                      ✅ {t('Good (≤ 50 lệnh/ngày - tùy kế hoạch):')}
                     </span>{" "}
-                    <span> Tần suất giao dịch hợp lý.</span>
+                    <span>{t('Tần suất giao dịch hợp lý.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giữ khối lượng lệnh trong plan.</li>
-                      <li>Duy trì setup ít nhưng chất lượng.</li>
-                      <li>Tập trung vào phiên có thanh khoản.</li>
+                      <li>{t('Giữ khối lượng lệnh trong plan.')}</li>
+                      <li>{t('Duy trì setup ít nhưng chất lượng.')}</li>
+                      <li>{t('Tập trung vào phiên có thanh khoản.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ⚠ Warning (51 – 100)
+                      ⚠ {t('Warning (51 – 100)')}
                     </span>{" "}
-                    <span>
-                      Số lệnh tăng cao.
-                    </span>
+                    <span>{t('Số lệnh tăng cao.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giới hạn max lệnh/ngày.</li>
-                      <li>Lọc bỏ setup không đủ tiêu chuẩn.</li>
-                      <li>Theo dõi phí/lot để tránh ăn mòn lãi.</li>
+                      <li>{t('Giới hạn max lệnh/ngày.')}</li>
+                      <li>{t('Lọc bỏ setup không đủ tiêu chuẩn.')}</li>
+                      <li>{t('Theo dõi phí/lot để tránh ăn mòn lãi.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ❌ Danger (&gt; 100):
+                      ❌ {t('Danger (> 100):')}
                     </span>{" "}
-                    <span>
-                      Over-trading nghiêm trọng.
-                    </span>
+                    <span>{t('Over-trading nghiêm trọng.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li> Ngưng trading ngay.</li>
-                      <li>Reset lại kế hoạch giao dịch theo tần suất.</li>
-                      <li>Sử dụng cài đặt quy định giới hạn (max trade/day).</li>
+                      <li>{t('Ngưng trading ngay.')}</li>
+                      <li>{t('Reset lại kế hoạch giao dịch theo tần suất.')}</li>
+                      <li>{t('Sử dụng cài đặt quy định giới hạn (max trade/day).')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[320px]'}`}>
                 <FooterPart page={36} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>4. Revenge Trading Detected</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Chỉ số cảnh báo khi hệ thống phát hiện mẫu hành vi lặp lại của revenge trading. Đây là tín hiệu cho thấy trader cần dừng giao dịch và đánh giá lại tâm lý.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('4. Revenge Trading Detected')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Chỉ số cảnh báo khi hệ thống phát hiện mẫu hành vi lặp lại của revenge trading. Đây là tín hiệu cho thấy trader cần dừng giao dịch và đánh giá lại tâm lý.')}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b>  Hành vi trả thù sau chuỗi lỗ (pattern AI detect).
+                  <b>{t('Ghi chú:')}</b> {t('Hành vi trả thù sau chuỗi lỗ (pattern AI detect).')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 2 lần trong tháng
+                  <b>{t('Value (ví dụ):')}</b> {t('2 lần trong tháng')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: 0
+                      <span className="font-bold"> {t('Good')}</span>: 0
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 1
+                      <span className="font-bold"> {t('Warning')}</span>: 1
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: ≥ 2
+                      <span className="font-bold"> {t('Danger')}</span>: ≥ 2
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
                     <span className="font-bold">
-                      ✅ Good   (0):
+                      ✅ {t('Good (0):')}
                     </span>{" "}
-                    <span> Tần suất giao dịch hợp lý.Không phát hiện giao dịch trả thù.</span>
+                    <span>{t('Tần suất giao dịch hợp lý. Không phát hiện giao dịch trả thù.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Tiếp tục tuân thủ quản lý rủi ro.</li>
-                      <li>Giữ việc viết nhật ký chi tiết.</li>
-                      <li>Duy trì tâm lý bình ổn.</li>
+                      <li>{t('Tiếp tục tuân thủ quản lý rủi ro.')}</li>
+                      <li>{t('Giữ việc viết nhật ký chi tiết.')}</li>
+                      <li>{t('Duy trì tâm lý bình ổn.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ⚠ Warning (1)
+                      ⚠ {t('Warning (1)')}
                     </span>{" "}
-                    <span>
-                      Có dấu hiệu trả thù thị trường.
-                    </span>
+                    <span>{t('Có dấu hiệu trả thù thị trường.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Tạm dừng giao dịch 1–2 ngày.</li>
-                      <li>Rà soát chuỗi lệnh lỗ để rút kinh nghiệm</li>
-                      <li>Áp dụng giới hạn max lot cố định.</li>
+                      <li>{t('Tạm dừng giao dịch 1–2 ngày.')}</li>
+                      <li>{t('Rà soát chuỗi lệnh lỗ để rút kinh nghiệm')}</li>
+                      <li>{t('Áp dụng giới hạn max lot cố định.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ❌ Danger (≥ 2):
+                      ❌ {t('Danger (≥ 2):')}
                     </span>{" "}
-                    <span>
-                      Trả thù thị trường lặp lại nhiều lần.
-                    </span>
+                    <span>{t('Trả thù thị trường lặp lại nhiều lần.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li> Ngưng toàn bộ hoạt động giao dịch.</li>
-                      <li>Tìm coaching tâm lý trading.</li>
-                      <li>Chỉ quay lại khi kỷ luật được phục hồi.</li>
+                      <li>{t('Ngưng toàn bộ hoạt động giao dịch.')}</li>
+                      <li>{t('Tìm coaching tâm lý trading.')}</li>
+                      <li>{t('Chỉ quay lại khi kỷ luật được phục hồi.')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[360px]'}`}>
                 <FooterPart page={37} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>5. Long Losing Streaks</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Chuỗi thua kéo dài bất thường. Đây là tín hiệu tâm lý nguy hiểm vì dễ dẫn đến tuyệt vọng, tăng gấp khối lượng, hoặc bỏ kỷ luật.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('5. Long Losing Streaks')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Chuỗi thua kéo dài bất thường. Đây là tín hiệu tâm lý nguy hiểm vì dễ dẫn đến tuyệt vọng, tăng gấp khối lượng, hoặc bỏ kỷ luật.')}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Chuỗi thua kéo dài, gây tâm lý tiêu cực.
+                  <b>{t('Ghi chú:')}</b> {t('Chuỗi thua kéo dài, gây tâm lý tiêu cực.')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 8 lệnh thua liên tiếp
+                  <b>{t('Value (ví dụ):')}</b> {t('8 lệnh thua liên tiếp')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b>  Giá trị càng thấp càng tốt - Lower better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≤ 3
+                      <span className="font-bold"> {t('Good')}</span>: ≤ 3
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 4 – 5
+                      <span className="font-bold"> {t('Warning')}</span>: 4 – 5
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: ≥ 6
+                      <span className="font-bold"> {t('Danger')}</span>: ≥ 6
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
-                    <span className="font-bold">
-                      ✅ Good (≤ 3):
-                    </span>{" "}
-                    <span> Chuỗi thua ngắn, kiểm soát tốt.</span>
+                    <span className="font-bold">✅ {t('Good (≤ 3):')}</span>{" "}
+                    <span>{t('Chuỗi thua ngắn, kiểm soát tốt.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giữ kỷ luật SL/TP</li>
-                      <li>Tiếp tục quản trị vốn ≤ 1%</li>
-                      <li>Viết nhật ký để phân tích nguyên nhân lỗ.</li>
+                      <li>{t('Giữ kỷ luật SL/TP')}</li>
+                      <li>{t('Tiếp tục quản trị vốn ≤ 1%')}</li>
+                      <li>{t('Viết nhật ký để phân tích nguyên nhân lỗ.')}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ⚠ Warning (4 – 5)
-                    </span>{" "}
-                    <span>
-                      Chuỗi thua bắt đầu kéo dài.
-                    </span>
+                    <span className="font-bold">⚠ {t('Warning (4 – 5)')}</span>{" "}
+                    <span>{t('Chuỗi thua bắt đầu kéo dài.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giảm khối lượng xuống 50%.</li>
-                      <li>Tạm dừng sau 3 lệnh thua liên tiếp.</li>
-                      <li>Đánh giá setup và thị trường hiện tại.</li>
+                      <li>{t('Giảm khối lượng xuống 50%.')}</li>
+                      <li>{t('Tạm dừng sau 3 lệnh thua liên tiếp.')}</li>
+                      <li>{t('Đánh giá setup và thị trường hiện tại.')}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ❌ Danger (≥ 6):
-                    </span>{" "}
-                    <span>
-                      Chuỗi thua quá dài.
-                    </span>
+                    <span className="font-bold">❌ {t('Danger (≥ 6):')}</span>{" "}
+                    <span>{t('Chuỗi thua quá dài.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li> Ngưng trading ngay</li>
-                      <li>Đánh giá lại toàn bộ hệ thống.</li>
-                      <li>Chỉ quay lại khi có bằng chứng setup ổn định (demo/backtest).</li>
+                      <li>{t('Ngưng trading ngay')}</li>
+                      <li>{t('Đánh giá lại toàn bộ hệ thống.')}</li>
+                      <li>{t('Chỉ quay lại khi có bằng chứng setup ổn định (demo/backtest).')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[360px]'}`}>
                 <FooterPart page={38} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-10">
             <HeaderPart />
             <div className="px-20">
@@ -6517,480 +6574,493 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="flex justify-center mt-10 mb-4">
                   <img
                     src="/downPdf/ftmo6.png"
-                    alt="Group 4"
+                    alt={t("Group 6")}
                     className="w-40 h-40"
                   />
                 </div>
-                <h1 className="text-4xl font-bold text-center mb-10">Risk Management & DisciplineGroup</h1>
+                <h1 className="text-4xl font-bold text-center mb-10">
+                  {t("Risk Management & Discipline Group")}
+                </h1>
                 <p className="font-semibold text-cts-cyan-700 mb-2 mt-4 text-2xl">
-                  Nhóm 6: Risk – Quản trị rủi ro và kỷ luật
+                  {t("Nhóm 6: Risk – Quản trị rủi ro và kỷ luật")}
                 </p>
-                <p className=" mb-4 text-2xl" style={{ lineHeight: '34px' }}>
-                  Nhóm Risk phản ánh khả năng quản trị rủi ro và mức độ kỷ luật của trader trong quá
-                  trình giao dịch. Đây là nhóm chỉ số đóng vai trò như hệ thống cảnh báo sớm, giúp trader
-                  không vượt quá ngưỡng chịu đựng vốn và duy trì sự an toàn dài hạn. Nếu như các nhóm
-                  Financial, Performance, Trades và Volume cho thấy kết quả tài chính và cách vận hành
-                  chiến lược, nhóm Behavioral cho thấy mặt tâm lý, thì nhóm Risk chính là “hàng rào bảo
-                  vệ cuối cùng” để ngăn ngừa rủi ro vượt kiểm soát.
+                <p className="mb-4 text-2xl" style={{ lineHeight: '34px' }}>
+                  {t(
+                    "Nhóm Risk phản ánh khả năng quản trị rủi ro và mức độ kỷ luật của trader trong quá trình giao dịch. Đây là nhóm chỉ số đóng vai trò như hệ thống cảnh báo sớm, giúp trader không vượt quá ngưỡng chịu đựng vốn và duy trì sự an toàn dài hạn. Nếu như các nhóm Financial, Performance, Trades và Volume cho thấy kết quả tài chính và cách vận hành chiến lược, nhóm Behavioral cho thấy mặt tâm lý, thì nhóm Risk chính là “hàng rào bảo vệ cuối cùng” để ngăn ngừa rủi ro vượt kiểm soát."
+                  )}
                 </p>
 
-                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">Ý nghĩa đối với trader</p>
-                <ul className="list-disc pl-6 space-y-3 mb-4 text-2xl ">
-                  <li>Theo dõi mức sụt giảm vốn cực đại để kiểm soát khả năng chịu đựng drawdown.</li>
-                  <li>Quản lý việc sử dụng đòn bẩy và margin để tránh margin call</li>
-                  <li>
-                    Đảm bảo tính kỷ luật trong việc sử dụng stop-loss nhằm bảo vệ vốn.
-                  </li>
-                  <li>Đánh giá sự tuân thủ hệ thống giao dịch thông qua điểm kỷ luật tổng hợp.</li>
+                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
+                  {t("Ý nghĩa đối với trader")}
+                </p>
+                <ul className="list-disc pl-6 space-y-3 mb-4 text-2xl">
+                  <li>{t("Theo dõi mức sụt giảm vốn cực đại để kiểm soát khả năng chịu đựng drawdown.")}</li>
+                  <li>{t("Quản lý việc sử dụng đòn bẩy và margin để tránh margin call")}</li>
+                  <li>{t("Đảm bảo tính kỷ luật trong việc sử dụng stop-loss nhằm bảo vệ vốn.")}</li>
+                  <li>{t("Đánh giá sự tuân thủ hệ thống giao dịch thông qua điểm kỷ luật tổng hợp.")}</li>
                 </ul>
 
-                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl" >Danh mục chỉ số chính</p>
+                <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
+                  {t("Danh mục chỉ số chính")}
+                </p>
                 <ol className="list-decimal pl-6 space-y-3 text-2xl mb-6">
                   <li>
-                    <span className="font-bold">Max Drawdown</span> – Số lượng lệnh được mở/đóng liên tục trong thời gian ngắn.
+                    <span className="font-bold">{t("Max Drawdown")}</span> – {t("Số lượng lệnh được mở/đóng liên tục trong thời gian ngắn.")}
                   </li>
                   <li>
-                    <span className="font-bold">Revenge Trades</span> – Mức sụt giảm vốn lớn nhất so với đỉnh trong giai đoạn phân tích.
+                    <span className="font-bold">{t("Revenge Trades")}</span> – {t("Mức sụt giảm vốn lớn nhất so với đỉnh trong giai đoạn phân tích.")}
                   </li>
                   <li>
-                    <span className="font-bold">Leverage Ratio / Margin Usage </span> – Tỷ lệ đòn bẩy hoặc phần trăm margin sử dụng so với vốn.
+                    <span className="font-bold">{t("Leverage Ratio / Margin Usage")}</span> – {t("Tỷ lệ đòn bẩy hoặc phần trăm margin sử dụng so với vốn.")}
                   </li>
                   <li>
-                    <span className="font-bold">Stop-loss Compliance</span> – Tỷ lệ lệnh có stop-loss hợp lệ (server-side).
+                    <span className="font-bold">{t("Stop-loss Compliance")}</span> – {t("Tỷ lệ lệnh có stop-loss hợp lệ (server-side).")}
                   </li>
                   <li>
-                    <span className="font-bold">Discipline Score</span> – CĐiểm tổng hợp kỷ luật dựa trên checklist, nhật ký và hành vi giao dịch.
+                    <span className="font-bold">{t("Discipline Score")}</span> – {t("Điểm tổng hợp kỷ luật dựa trên checklist, nhật ký và hành vi giao dịch.")}
                   </li>
                 </ol>
-                <p className="text-2xl " style={{ lineHeight: '30px' }}>
-                  Nhóm Risk cho trader cái nhìn rõ ràng về mức độ an toàn và tính bền vững của hệ thống
-                  giao dịch. Khi kết hợp với 5 nhóm trước, trader không chỉ thấy hiệu quả tài chính, chất
-                  lượng chiến lược, hành vi và quy mô vốn, mà còn nắm trong tay công cụ quan trọng để
-                  bảo vệ tài khoản và duy trì sự ổn định lâu dài.
+
+                <p className="text-2xl" style={{ lineHeight: '30px' }}>
+                  {t(
+                    "Nhóm Risk cho trader cái nhìn rõ ràng về mức độ an toàn và tính bền vững của hệ thống giao dịch. Khi kết hợp với 5 nhóm trước, trader không chỉ thấy hiệu quả tài chính, chất lượng chiến lược, hành vi và quy mô vốn, mà còn nắm trong tay công cụ quan trọng để bảo vệ tài khoản và duy trì sự ổn định lâu dài."
+                  )}
                 </p>
               </div>
             </div>
-            <div className="mt-44 px-20">
+            <div className={`${langSetting === 'en' ? 'pt-[175px]' : 'pt-[175px]'} px-20`}>
               <FooterPart page={39} />
             </div>
           </div>
+
           <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>1. Max Drawdown</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Mức sụt giảm vốn lớn nhất so với đỉnh trong giai đoạn phân tích. Đây là thước đo quan trọng để trader biết vốn có thể chịu được mức lỗ sâu đến đâu.</p>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t("1. Max Drawdown")}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t("Mức sụt giảm vốn lớn nhất so với đỉnh trong giai đoạn phân tích. Đây là thước đo quan trọng để trader biết vốn có thể chịu được mức lỗ sâu đến đâu.")}
+              </p>
               <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b>  Mức sụt giảm vốn lớn nhất so với đỉnh.
+                  <b>{t("Ghi chú:")}</b> {t("Mức sụt giảm vốn lớn nhất so với đỉnh.")}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> {listData?.risk_management.max_drawdown_percent}%
+                  <b>{t("Value (ví dụ):")}</b> {listData?.risk_management.max_drawdown_percent}%
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t("Chiều hướng:")}</b> {t("Giá trị càng thấp càng tốt - Lower better")}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t("Ngưỡng:")}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≤ 10%
+                      <span className="font-bold"> {t("Good")}</span>: ≤ 10%
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 10–20%
+                      <span className="font-bold"> {t("Warning")}</span>: 10–20%
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &gt; 20%
+                      <span className="font-bold"> {t("Danger")}</span>: &gt; 20%
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className='pt-3 text-2xl font-bold'>{t("Insight gợi ý")}</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
                   {Number(listData?.risk_management.max_drawdown_percent) <= 10 && <li>
                     <span className="font-bold">
-                      ✅ Good (≤ 10%):
+                      ✅ {t("Good (≤ 10%):")}
                     </span>{" "}
-                    <span>  Drawdown nhỏ, vốn an toàn.</span>
+                    <span>{t("Drawdown nhỏ, vốn an toàn.")}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giữ risk/lệnh ≤ 1%.</li>
-                      <li>Duy trì giới hạn lỗ/ngày.</li>
-                      <li>Ghi nhận chuỗi drawdown ngắn để học kinh nghiệm.</li>
+                      <li>{t("Giữ risk/lệnh ≤ 1%.")}</li>
+                      <li>{t("Duy trì giới hạn lỗ/ngày.")}</li>
+                      <li>{t("Ghi nhận chuỗi drawdown ngắn để học kinh nghiệm.")}</li>
                     </ol>
                   </li>}
                   {Number(listData?.risk_management.max_drawdown_percent) > 10 && Number(listData?.risk_management.max_drawdown_percent) < 20 && <li>
                     <span className="font-bold">
-                      ⚠ Warning (10–20%)
+                      ⚠ {t("Warning (10–20%)")}
                     </span>{" "}
                     <span>
-                      Drawdown bắt đầu cao.
+                      {t("Drawdown bắt đầu cao.")}
                     </span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giảm khối lượng xuống 50–70%.</li>
-                      <li>Tạm dừng khi lỗ ≥ 3R/ngày.</li>
-                      <li>Review chiến lược gây drawdown.</li>
+                      <li>{t("Giảm khối lượng xuống 50–70%.")}</li>
+                      <li>{t("Tạm dừng khi lỗ ≥ 3R/ngày.")}</li>
+                      <li>{t("Review chiến lược gây drawdown.")}</li>
                     </ol>
                   </li>}
                   {Number(listData?.risk_management.max_drawdown_percent) >= 20 && <li>
                     <span className="font-bold">
-                      ❌ Danger (&gt; 20%):
+                      ❌ {t("Danger (> 20%):")}
                     </span>{" "}
                     <span>
-                      Drawdown quá sâu.
+                      {t("Drawdown quá sâu.")}
                     </span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng trading ngay</li>
-                      <li>Đánh giá lại toàn bộ hệ thống.</li>
-                      <li>Quay lại demo/backtest trước khi giao dịch thật.</li>
+                      <li>{t("Ngưng trading ngay")}</li>
+                      <li>{t("Đánh giá lại toàn bộ hệ thống.")}</li>
+                      <li>{t("Quay lại demo/backtest trước khi giao dịch thật.")}</li>
                     </ol>
                   </li>}
                 </ul>
               </div>
-              <div className="pt-[620px]">
+
+              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[610px]'}`}>
                 <FooterPart page={40} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12 pt-14">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>2. Leverage Ratio / Margin Usage</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Tỷ lệ đòn bẩy hoặc phần trăm margin sử dụng trên vốn. Đây là chỉ số đánh giá mức độ rủi ro tài chính mỗi khi vào lệnh; sử dụng quá mức có thể dẫn đến margin call.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('2. Leverage Ratio / Margin Usage')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Tỷ lệ đòn bẩy hoặc phần trăm margin sử dụng trên vốn. Đây là chỉ số đánh giá mức độ rủi ro tài chính mỗi khi vào lệnh; sử dụng quá mức có thể dẫn đến margin call.')}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Mức sử dụng đòn bẩy hoặc margin so với vốn.
+                  <b>{t('Ghi chú:')}</b> {t('Mức sử dụng đòn bẩy hoặc margin so với vốn.')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b> 1:35 (Margin Used = 30%)
+                  <b>{t('Value (ví dụ):')}</b> 1:35 (Margin Used = 30%)
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng thấp càng tốt - Lower better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: Leverage ≤ 1:20 hoặc Margin ≤ 20%
+                      <span className="font-bold"> {t('Good')}</span>: {t('Leverage ≤ 1:20 hoặc Margin ≤ 20%')}
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 1:20 – 1:50 hoặc 20–50% margin
+                      <span className="font-bold"> {t('Warning')}</span>: {t('1:20 – 1:50 hoặc 20–50% margin')}
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &gt; 1:50 hoặc Margin &gt; 50%
-
+                      <span className="font-bold"> {t('Danger')}</span>: {t('> 1:50 hoặc Margin > 50%')}
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
                     <span className="font-bold">
-                      ✅ Good (Leverage ≤ 1:20 hoặc Margin ≤ 20%):
+                      ✅ {t('Good (Leverage ≤ 1:20 hoặc Margin ≤ 20%):')}
                     </span>{" "}
-                    <span> Đòn bẩy ở mức an toàn.</span>
+                    <span>{t('Đòn bẩy ở mức an toàn.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Duy trì risk/lệnh ≤ 1%.</li>
-                      <li>Giữ margin free ≥ 80%.</li>
-                      <li> Chỉ tăng lot khi vốn tăng.</li>
+                      <li>{t('Duy trì risk/lệnh ≤ 1%.')}</li>
+                      <li>{t('Giữ margin free ≥ 80%.')}</li>
+                      <li>{t('Chỉ tăng lot khi vốn tăng.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ⚠ Warning (1:20 – 1:50 hoặc 20–50% margin)
+                      ⚠ {t('Warning (1:20 – 1:50 hoặc 20–50% margin)')}
                     </span>{" "}
-                    <span>
-                      Đòn bẩy trung bình cao.
-                    </span>
+                    <span>{t('Đòn bẩy trung bình cao.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Giảm số lệnh mở cùng lúc.</li>
-                      <li>Tăng vốn hoặc giảm lot size.</li>
-                      <li>Tránh trade khi tin tức biến động mạnh.</li>
+                      <li>{t('Giảm số lệnh mở cùng lúc.')}</li>
+                      <li>{t('Tăng vốn hoặc giảm lot size.')}</li>
+                      <li>{t('Tránh trade khi tin tức biến động mạnh.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ❌ Danger (&gt; 1:50 hoặc Margin &gt; 50%):
+                      ❌ {t('Danger (> 1:50 hoặc Margin > 50%):')}
                     </span>{" "}
-                    <span>
-                      Đòn bẩy cực cao.
-                    </span>
+                    <span>{t('Đòn bẩy cực cao.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Đóng ngay các lệnh dư thừa.</li>
-                      <li>Reset kế hoạch quản trị vốn.</li>
-                      <li>Giữ leverage ≤ 1:20 để tránh margin call.</li>
+                      <li>{t('Đóng ngay các lệnh dư thừa.')}</li>
+                      <li>{t('Reset kế hoạch quản trị vốn.')}</li>
+                      <li>{t('Giữ leverage ≤ 1:20 để tránh margin call.')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[350px]'}`}>
                 <FooterPart page={41} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>3. Stop-loss Compliance</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Tỷ lệ lệnh có đặt stop-loss hợp lệ (server-side). Đây là chỉ số then chốt phản ánh mức độ tuân thủ kỷ luật cắt lỗ để bảo vệ vốn.</p>
-              <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('3. Stop-loss Compliance')} / Stop-loss Compliance
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Tỷ lệ lệnh có đặt stop-loss hợp lệ (server-side). Đây là chỉ số then chốt phản ánh mức độ tuân thủ kỷ luật cắt lỗ để bảo vệ vốn.')}
+                <br />
+                {t('The ratio of trades with valid stop-loss (server-side). This key metric reflects how well traders follow stop-loss rules to protect capital.')}
+              </p>
+              <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b>Tỷ lệ lệnh có SL hợp lệ (server-side).
+                  <b>{t('Ghi chú / Note:')}</b> {t('Tỷ lệ lệnh có SL hợp lệ (server-side) / Ratio of trades with valid stop-loss (server-side)')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b>85% lệnh có SL
+                  <b>{t('Value (ví dụ / Example):')}</b> 85% {t('lệnh có SL / trades with SL')}
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng cao càng tốt - Higher better
+                  <b>{t('Chiều hướng / Direction:')}</b> {t('Giá trị càng cao càng tốt - Higher better / Higher value is better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng / Thresholds:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≥ 95%
+                      <span className="font-bold"> {t('Good')}</span>: ≥ 95%
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>:  80–95%
+                      <span className="font-bold"> {t('Warning')}</span>: 80–95%
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &lt; 80%
-
+                      <span className="font-bold"> {t('Danger')}</span>: &lt; 80%
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý / Suggested Insight')}</p>
               <div className="p-4">
-                <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
+                <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
-                    <span className="font-bold">
-                      ✅ Good (≥ 95%):
-                    </span>{" "}
-                    <span>SL đặt đầy đủ.</span>
+                    <span className="font-bold">✅ {t('Good (≥ 95%):')}</span>{" "}
+                    <span>{t('SL đặt đầy đủ / All stop-loss are set.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Tiếp tục tuân thủ OCO (SL/TP cùng lúc)</li>
-                      <li>Giữ RR ≥ 1.5 khi đặt SL/TP.</li>
-                      <li> Nhật ký cách SL bảo vệ vốn</li>
+                      <li>{t('Tiếp tục tuân thủ OCO (SL/TP cùng lúc) / Continue following OCO (SL/TP at the same time)')}</li>
+                      <li>{t('Giữ RR ≥ 1.5 khi đặt SL/TP / Keep RR ≥ 1.5 when setting SL/TP')}</li>
+                      <li>{t('Nhật ký cách SL bảo vệ vốn / Keep journal of SL protecting capital')}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ⚠ Warning (80–95%)
-                    </span>{" "}
-                    <span>
-                      Một số lệnh không có SL.
-                    </span>
+                    <span className="font-bold">⚠ {t('Warning (80–95%):')}</span>{" "}
+                    <span>{t('Một số lệnh không có SL / Some trades without SL.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Bắt buộc check-list SL trước khi vào lệnh.</li>
-                      <li>Tự động hóa SL qua EA/Script.</li>
-                      <li>Review lệnh thiếu SL và lý do.</li>
+                      <li>{t('Bắt buộc check-list SL trước khi vào lệnh / Mandatory SL checklist before entering trades')}</li>
+                      <li>{t('Tự động hóa SL qua EA/Script / Automate SL via EA/Script')}</li>
+                      <li>{t('Review lệnh thiếu SL và lý do / Review trades missing SL and reasons')}</li>
                     </ol>
                   </li>
                   <li>
-                    <span className="font-bold">
-                      ❌ Danger (&lt; 80%):
-                    </span>{" "}
-                    <span>
-                      Phần lớn lệnh không có SL.
-                    </span>
+                    <span className="font-bold">❌ {t('Danger (< 80%):')}</span>{" "}
+                    <span>{t('Phần lớn lệnh không có SL / Majority of trades without SL.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng trading ngay.</li>
-                      <li>Bật rule bắt buộc SL server-side.</li>
-                      <li>Reset toàn bộ quy trình vào lệnh.</li>
+                      <li>{t('Ngưng trading ngay / Stop trading immediately')}</li>
+                      <li>{t('Bật rule bắt buộc SL server-side / Enable mandatory server-side SL rule')}</li>
+                      <li>{t('Reset toàn bộ quy trình vào lệnh / Reset the entire trade entry process')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-80">
+
+              <div className={`${langSetting === 'en' ? 'pt-[134px]' : 'pt-[125px]'}`}>
                 <FooterPart page={42} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
-              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>4. Discipline Score</p>
-              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>Điểm tổng hợp kỷ luật, được xây dựng dựa trên checklist, journaling và hành vi vào/ra lệnh. Đây là chỉ số mang tính tổng quát, đánh giá trader có tuân thủ hệ thống của chính mình hay không.</p>
+              <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
+                {t('4. Discipline Score')}
+              </p>
+              <p className='pt-3 text-2xl' style={{ lineHeight: '34px' }}>
+                {t('Điểm tổng hợp kỷ luật, được xây dựng dựa trên checklist, journaling và hành vi vào/ra lệnh. Đây là chỉ số mang tính tổng quát, đánh giá trader có tuân thủ hệ thống của chính mình hay không.')}
+              </p>
               <ul className="list-disc pl-6 space-y-2 mb-6  text-2xl " style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>Ghi chú:</b> Điểm tổng hợp kỷ luật (dựa trên checklist, journaling, hành vi).
+                  <b>{t('Ghi chú:')}</b> {t('Điểm tổng hợp kỷ luật (dựa trên checklist, journaling, hành vi).')}
                 </li>
                 <li>
-                  <b>Value (ví dụ):</b>72/100
+                  <b>{t('Value (ví dụ):')}</b>72/100
                 </li>
                 <li>
-                  <b>Chiều hướng:</b> Giá trị càng cao càng tốt - Higher better
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt - Higher better')}
                 </li>
                 <li>
-                  <b className="block pb-2">Ngưỡng:</b>
+                  <b className="block pb-2">{t('Ngưỡng:')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
-                      <span className="font-bold"> Good</span>: ≥ 80
+                      <span className="font-bold"> {t('Good')}</span>: ≥ 80
                     </li>
                     <li>
                       <span className="text-cts-yellow-600 text-lg">⚠</span>
-                      <span className="font-bold"> Warning</span>: 60–79
+                      <span className="font-bold"> {t('Warning')}</span>: 60–79
                     </li>
                     <li>
                       <span className="text-cts-red-600 text-lg">❌</span>
-                      <span className="font-bold"> Danger</span>: &lt; 60
-
+                      <span className="font-bold"> {t('Danger')}</span>: &lt; 60
                     </li>
                   </ul>
                 </li>
               </ul>
-              <p className='pt-3 text-2xl font-bold'>Insight gợi ý</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}</p>
               <div className="p-4">
                 <ul className="list-disc pl-6  mb-6  text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
                     <span className="font-bold">
-                      ✅ Good (≥ 80):
+                      ✅ {t('Good (≥ 80):')}
                     </span>{" "}
-                    <span>Kỷ luật tốt.</span>
+                    <span>{t('Kỷ luật tốt.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Duy trì checklist sáng/tối.</li>
-                      <li>Tiếp tục journaling mỗi lệnh.</li>
-                      <li>Giữ 3 mục tiêu kỷ luật/ngày.</li>
+                      <li>{t('Duy trì checklist sáng/tối.')}</li>
+                      <li>{t('Tiếp tục journaling mỗi lệnh.')}</li>
+                      <li>{t('Giữ 3 mục tiêu kỷ luật/ngày.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ⚠ Warning (60–79)
+                      ⚠ {t('Warning (60–79)')}
                     </span>{" "}
                     <span>
-                      Kỷ luật giảm.
+                      {t('Kỷ luật giảm.')}
                     </span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Rà soát lý do bỏ checklist.</li>
-                      <li>Tham gia coaching/kỷ luật nhóm.</li>
-                      <li>Tăng cường ghi chú cảm xúc khi trade.</li>
+                      <li>{t('Rà soát lý do bỏ checklist.')}</li>
+                      <li>{t('Tham gia coaching/kỷ luật nhóm.')}</li>
+                      <li>{t('Tăng cường ghi chú cảm xúc khi trade.')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">
-                      ❌ Danger (&lt; 60):
+                      ❌ {t('Danger (< 60):')}
                     </span>{" "}
                     <span>
-                      Điểm kỷ luật thấp.
+                      {t('Điểm kỷ luật thấp.')}
                     </span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>Ngưng giao dịch thật.</li>
-                      <li>Tham gia thử thách 13 tuần hoặc huấn luyện 1–1.</li>
-                      <li>Chỉ trở lại khi Discipline Score ≥ 80.</li>
+                      <li>{t('Ngưng giao dịch thật.')}</li>
+                      <li>{t('Tham gia thử thách 13 tuần hoặc huấn luyện 1–1.')}</li>
+                      <li>{t('Chỉ trở lại khi Discipline Score ≥ 80.')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
-              <div className="mt-72">
+              <div className={`${langSetting === 'en' ? 'pt-[320px]' : 'pt-[310px]'}`}>
                 <FooterPart page={43} />
               </div>
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <div className="text-center mb-8 mt-10">
-                <h1 className="text-3xl font-bold text-cts-blue-900">TỔNG KẾT</h1>
+                <h1 className="text-3xl font-bold text-cts-blue-900">{t('TỔNG KẾT')}</h1>
               </div>
               <div className="space-y-6 text-2xl leading-[34px]">
                 <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                  Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm
-                  soát tốt nhất. <strong>Metrix Rule Report</strong> của LUMIR không hứa hẹn một “chiếc đũa thần”,
-                  nhưng mang đến một hệ thống: đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ
-                  luật.
+                  {t('Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm soát tốt nhất.')} <strong>{t('Metrix Rule Report')}</strong> {t('của LUMIR không hứa hẹn một “chiếc đũa thần”, nhưng mang đến một hệ thống: đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ luật.')}
                 </p>
                 <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                  Toàn bộ hệ thống 6 nhóm chỉ số đã tạo nên một <strong>bức tranh toàn diện</strong> về hoạt động giao
-                  dịch, từ sức khỏe tài chính, chất lượng chiến lược, hành vi thực thi, quy mô vốn, tâm lý
-                  đến kỷ luật và quản trị rủi ro. Mỗi nhóm có vai trò riêng, nhưng khi kết hợp lại, chúng tạo
-                  thành một khung tham chiếu đầy đủ để trader vừa có thể<strong> đo lường, vừa điều chỉnh,
-                    vừa tối ưu</strong>  phong cách giao dịch của mình.
+                  {t('Toàn bộ hệ thống 6 nhóm chỉ số đã tạo nên một')} <strong>{t('bức tranh toàn diện')}</strong> {t('về hoạt động giao dịch, từ sức khỏe tài chính, chất lượng chiến lược, hành vi thực thi, quy mô vốn, tâm lý đến kỷ luật và quản trị rủi ro. Mỗi nhóm có vai trò riêng, nhưng khi kết hợp lại, chúng tạo thành một khung tham chiếu đầy đủ để trader vừa có thể')} <strong>{t('đo lường, vừa điều chỉnh, vừa tối ưu')}</strong> {t('phong cách giao dịch của mình.')}
                 </p>
                 <ul className="list-disc pl-6 space-y-2 leading-[34px]">
-                  <li><strong>Financial:</strong> Cho thấy sức khỏe tài chính cốt lõi và mức “ăn mòn” từ chi phí.</li>
-                  <li><strong>Performance:</strong> Đo lường hiệu quả, độ ổn định và lợi thế thống kê của chiến lược.</li>
-                  <li><strong>Trades:</strong>Phản ánh thói quen triển khai và các điểm cực trị trong thực tế giao dịch.</li>
-                  <li><strong>Volume:</strong>  Kiểm soát quy mô vốn, sự nhất quán trong khối lượng và rủi ro overleverage.</li>
-                  <li><strong>Behavioral:</strong> Phát hiện hành vi và tâm lý tiêu cực, từ overtrading đến revengetrading.</li>
-                  <li><strong>Risk:</strong> Hệ thống cảnh báo sớm về rủi ro, kỷ luật và khả năng bảo vệ tài khoản.</li>
+                  <li><strong>{t('Financial:')}</strong> {t('Cho thấy sức khỏe tài chính cốt lõi và mức “ăn mòn” từ chi phí.')}</li>
+                  <li><strong>{t('Performance:')}</strong> {t('Đo lường hiệu quả, độ ổn định và lợi thế thống kê của chiến lược.')}</li>
+                  <li><strong>{t('Trades:')}</strong> {t('Phản ánh thói quen triển khai và các điểm cực trị trong thực tế giao dịch.')}</li>
+                  <li><strong>{t('Volume:')}</strong> {t('Kiểm soát quy mô vốn, sự nhất quán trong khối lượng và rủi ro overleverage.')}</li>
+                  <li><strong>{t('Behavioral:')}</strong> {t('Phát hiện hành vi và tâm lý tiêu cực, từ overtrading đến revengetrading.')}</li>
+                  <li><strong>{t('Risk:')}</strong> {t('Hệ thống cảnh báo sớm về rủi ro, kỷ luật và khả năng bảo vệ tài khoản.')}</li>
                 </ul>
 
                 <div className="space-y-4">
-                  <h2 className="text-2xl font-bold mb-3" style={{ color: '#00789D' }}>Cách sử dụng</h2>
+                  <h2 className="text-2xl font-bold mb-3" style={{ color: '#00789D' }}>{t('Cách sử dụng')}</h2>
                   <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                    Bộ khung <strong>6 nhóm chỉ số Matrix Rule Report</strong> không chỉ là báo cáo số liệu, , mà là bản đồ
-                    định hướng để mỗi trader xây dựng sự nghiệp giao dịch bền vững, kỷ luật và hiệu quả.
+                    {t('Bộ khung')} <strong>{t('6 nhóm chỉ số Matrix Rule Report')}</strong> {t('không chỉ là báo cáo số liệu, mà là bản đồ định hướng để mỗi trader xây dựng sự nghiệp giao dịch bền vững, kỷ luật và hiệu quả.')}
                   </p>
                   <ul className="list-disc pl-6 space-y-2 leading-[34px]">
-                    <li><strong style={{ color: '#00789D' }}>Đối với trader mới:</strong> bắt đầu từ nhóm <strong>Financial</strong> và <strong>Risk</strong> để đảm bảo an toàn vốn.</li>
-                    <li><strong style={{ color: '#00789D' }}>Trader có kinh nghiệm:</strong> tập trung vào <strong>Performance</strong> và <strong>Behavioral</strong>, dùng Risk như "hàng rào cuối cùng".</li>
-                    <li><strong style={{ color: '#00789D' }}>Tổ chức/quỹ giao dịch:</strong> dùng toàn bộ khung 6 nhóm như dashboard chuẩn hóa.</li>
+                    <li><strong style={{ color: '#00789D' }}>{t('Đối với trader mới:')}</strong> {t('bắt đầu từ nhóm')} <strong>{t('Financial')}</strong> {t('và')} <strong>{t('Risk')}</strong> {t('để đảm bảo an toàn vốn.')}</li>
+                    <li><strong style={{ color: '#00789D' }}>{t('Trader có kinh nghiệm:')}</strong> {t('tập trung vào')} <strong>{t('Performance')}</strong> {t('và')} <strong>{t('Behavioral')}</strong>, {t('dùng Risk như "hàng rào cuối cùng".')}</li>
+                    <li><strong style={{ color: '#00789D' }}>{t('Tổ chức/quỹ giao dịch:')}</strong> {t('dùng toàn bộ khung 6 nhóm như dashboard chuẩn hóa.')}</li>
                   </ul>
                 </div>
               </div>
             </div>
-            <div className="mt-80">
+            <div className="mt-80 px-20">
               <FooterPart page={44} />
             </div>
           </div>
+
 
           <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
               <div className="space-y-6 text-2xl  leading-[34px]">
                 <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                  Đây là cuốn cẩm nang để bạn biến thống kê thành <strong>lợi thế</strong> biến thua lỗ thành <strong>bài học</strong>  và
-                  biến sự kiên định thành <strong> lợi nhuận bền vững.</strong> Tương lai giao dịch của bạn bắt đầu từ
-                  những quy tắc kỷ luật bạn thực hiện hôm nay.
+                  {t('Đây là cuốn cẩm nang để bạn biến thống kê thành ')}
+                  <strong>{t('lợi thế')}</strong>
+                  {t(' biến thua lỗ thành ')}
+                  <strong>{t('bài học')}</strong>
+                  {t('  và biến sự kiên định thành ')}
+                  <strong>{t(' lợi nhuận bền vững.')}</strong>
+                  {t(' Tương lai giao dịch của bạn bắt đầu từ những quy tắc kỷ luật bạn thực hiện hôm nay.')}
                 </p>
                 <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
                 <ol className="text-3xl leading-[32px] font-medium text-cts-gray-800 space-y-3 list-decimal pl-5">
                   <li className="text-cts-blue-600">
-                    Mỗi cuối ngày/tuần: cập nhật{" "}
-                    <span className="text-cts-orange-500 font-bold">33 chỉ số</span>, tick trạng thái (
+                    {t('Mỗi cuối ngày/tuần: cập nhật ')}{" "}
+                    <span className="text-cts-orange-500 font-bold">{t('33 chỉ số')}</span>{t(', tick trạng thái (')} (
                     <span className="text-cts-green-600">✅</span>{" "}
                     <span className="text-cts-yellow-500">⚠️</span>{" "}
                     <span className="text-cts-red-600">❌</span>).
                   </li>
 
                   <li className="text-cts-blue-600">
-                    Khi có hệ thống cảnh báo khuyến nghị{" "}
-                    <span className="text-cts-yellow-500">⚠️</span> hoặc{" "}
-                    <span className="text-cts-blue-600">❌</span>: thực thi{" "}
-                    <span className="text-cts-orange-500 font-bold">3 insight</span> ngay trong{" "}
-                    <span className="text-cts-blue-600 font-bold">phiên kế tiếp</span>.
+                    {t('Khi có hệ thống cảnh báo khuyến nghị ')}{" "}
+                    <span className="text-cts-yellow-500">⚠️</span> {t('hoặc')}{" "}
+                    <span className="text-cts-blue-600">❌</span>: {t('thực thi ')}
+                    <span className="text-cts-orange-500 font-bold">{t('3 insight')}</span> {t(' ngay trong ')}
+                    <span className="text-cts-blue-600 font-bold">{t('phiên kế tiếp')}</span>.
                   </li>
 
                   <li className="text-cts-blue-600">
-                    Kích hoạt{" "}
-                    <span className="text-cts-orange-500 font-bold">Rules R1–R14</span> để bật cảnh báo
-                    tự động trên <span className="text-cts-blue-600 font-bold">dashboard</span>.
+                    {t('Kích hoạt ')}
+                    <span className="text-cts-orange-500 font-bold">{t('Rules R1–R14')}</span> {t(' để bật cảnh báo tự động trên ')}
+                    <span className="text-cts-blue-600 font-bold">{t('dashboard')}</span>.
                   </li>
                 </ol>
               </div>
               <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                Giao dịch không chỉ là cuộc chơi của chiến lược, mà là bài kiểm tra của kỷ luật và quản trị rủi ro.
+                {t('Giao dịch không chỉ là cuộc chơi của chiến lược, mà là bài kiểm tra của kỷ luật và quản trị rủi ro.')}
               </p>
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                Với <strong> 33 chỉ số LIVE METRIX</strong> và <strong> 14 rule cảnh báo trên nền tảng BeQ Ops LUMIR,</strong> , bạn đã
-                có trong tay một <strong> playbook</strong> hoàn chỉnh – nơi dữ liệu dẫn đường, và hành động tạo ra kết
-                quả.
+                {t('Với ')}
+                <strong>{t('33 chỉ số LIVE METRIX')}</strong>
+                {t(' và ')}
+                <strong>{t('14 rule cảnh báo trên nền tảng BeQ Ops LUMIR,')}</strong>
+                {t(' bạn đã có trong tay một ')}
+                <strong>{t('playbook')}</strong>
+                {t(' hoàn chỉnh – nơi dữ liệu dẫn đường, và hành động tạo ra kết quả.')}
               </p>
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                Hãy cập nhật tại <a href="#" className="text-cts-blue-600 underline">www.lumir.finance</a> để theo dõi và thực thi từng rule.Từng bước nhỏ kỷ
-                luật hôm nay sẽ tạo nên thành quả lớn ngày mai.
+                {t('Hãy cập nhật tại ')}
+                <a href="#" className="text-cts-blue-600 underline">{t('www.lumir.finance')}</a>
+                {t(' để theo dõi và thực thi từng rule.Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
               </p>
               {listData?.behavioral_analysis && (
                 <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
@@ -7158,7 +7228,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>)}
             </div>
-            <div className="mt-40">
+            <div className={`${langSetting === 'en' ? 'pt-[160px]' : 'pt-[130px]'} px-20`}>
               <FooterPart page={45} />
             </div>
           </div>
@@ -7166,56 +7236,41 @@ const AccountLiveMetriX: React.FC = () => {
             <HeaderPart />
             <div className="px-20">
               <p className="text-2xl mt-30" style={{ color: '#00789D' }}>
-                Khuyến cáo & Miễn trừ trách nhiệm
+                {t('Khuyến cáo & Miễn trừ trách nhiệm')}
               </p>
-              <p className="text-2xl  mb-4" style={{ color: '#00789D', lineHeight: '34px' }}>
-                Tài liệu này chỉ mang tính chất <strong> hướng dẫn tham khảo</strong>cho trader trong việc quản lý rủi ro
-                và tối ưu giao dịch. Các ngưỡng, chỉ số, và rule cảnh báo được xây dựng dựa trên dữ liệu
-                thống kê và thực tiễn nhưng <strong> không đảm bảo lợi nhuận </strong> hay loại trừ hoàn toàn rủi ro.
+              <p className="text-2xl mb-4" style={{ color: '#00789D', lineHeight: '34px' }}>
+                {t('Tài liệu này chỉ mang tính chất ')}
+                <strong>{t('hướng dẫn tham khảo')}</strong>
+                {t(' cho trader trong việc quản lý rủi ro và tối ưu giao dịch. Các ngưỡng, chỉ số, và rule cảnh báo được xây dựng dựa trên dữ liệu thống kê và thực tiễn nhưng ')}
+                <strong>{t('không đảm bảo lợi nhuận')}</strong>
+                {t(' hay loại trừ hoàn toàn rủi ro.')}
               </p>
-              <p className="text-2xl mb-2" style={{ color: '#00789D' }}>Người sử dụng cần:</p>
+              <p className="text-2xl mb-2" style={{ color: '#00789D' }}>
+                {t('Người sử dụng cần:')}
+              </p>
               <ul className="list-disc list-inside text-2xl space-y-2 mb-4" style={{ color: '#00789D' }}>
-                <li>Tự chịu trách nhiệm với quyết định giao dịch của mình.</li>
-                <li>
-                  Điều chỉnh chỉ số/ngưỡng phù hợp với tài khoản, chiến lược, và khẩu vị
-                  rủi ro riêng.
-                </li>
-                <li>
-                  Hiểu rằng giao dịch ký quỹ/CFD/forex luôn tiềm ẩn nguy cơ mất mát vốn
-                  cao, có thể thua lỗ toàn bộ.
-                </li>
+                <li>{t('Tự chịu trách nhiệm với quyết định giao dịch của mình.')}</li>
+                <li>{t('Điều chỉnh chỉ số/ngưỡng phù hợp với tài khoản, chiến lược, và khẩu vị rủi ro riêng.')}</li>
+                <li>{t('Hiểu rằng giao dịch ký quỹ/CFD/forex luôn tiềm ẩn nguy cơ mất mát vốn cao, có thể thua lỗ toàn bộ.')}</li>
               </ul>
               <p className="text-2xl leading-relaxed" style={{ color: '#00789D', lineHeight: '34px' }}>
                 <span className="font-semibold text-cts-cyan-700" style={{ color: '#00789D' }}>
-                  Nhà phát triển và LUMIR không chịu trách nhiệm
-                </span>{" "}
-                với bất kỳ thiệt hại trực tiếp, gián tiếp, hay hệ quả nào phát sinh từ
-                việc sử dụng tài liệu hoặc hệ thống rule tự động.
+                  {t('Nhà phát triển và LUMIR không chịu trách nhiệm')}
+                </span>{' '}
+                {t('với bất kỳ thiệt hại trực tiếp, gián tiếp, hay hệ quả nào phát sinh từ việc sử dụng tài liệu hoặc hệ thống rule tự động.')}
               </p>
-              <div className=" mt-10 mb-4">
-                <img
-                  src="/downPdf/ftmo8.png"
-                  alt="Group 4"
-                  className="w-100 h-100"
-                />
+              <div className="mt-10 mb-4">
+                <img src="/downPdf/ftmo8.png" alt={t('Group 4')} className="w-100 h-100" />
               </div>
               <div className="text-center my-8">
-                <p className="font-bold text-2xl mb-2">
-                  Cảm ơn bạn đã dành thời gian đọc báo cáo.
-                </p>
-                <p className="font-bold text-2xl">
-                  Chúc bạn luôn giữ vững bản lĩnh và tiến xa trên con đường trở thành Elite Trader. 🚀
-                </p>
+                <p className="font-bold text-2xl mb-2">{t('Cảm ơn bạn đã dành thời gian đọc báo cáo.')}</p>
+                <p className="font-bold text-2xl">{t('Chúc bạn luôn giữ vững bản lĩnh và tiến xa trên con đường trở thành Elite Trader. 🚀')}</p>
               </div>
               <div className="flex justify-center mt-10 mb-4">
-                <img
-                  src="/downPdf/logo.png"
-                  alt="Group 4"
-                  className="w-40 h-40"
-                />
+                <img src="/downPdf/logo.png" alt={t('Group 4')} className="w-40 h-40" />
               </div>
             </div>
-            <div className="mt-24">
+            <div className="mt-24 px-20">
               <FooterPart page={46} />
             </div>
           </div>
