@@ -906,6 +906,65 @@ const AccountLiveMetriX: React.FC = () => {
     handleDownloadPdf()
   }, [checkDownPdf])
 
+  const fixListItems = (element: HTMLElement) => {
+    // Xử lý từ trong ra ngoài (nested lists trước)
+    const lists = Array.from(element.querySelectorAll('ol, ul')).reverse();
+
+    lists.forEach((list) => {
+      const items = Array.from(list.children).filter(child => child.tagName === 'LI');
+
+      items.forEach((item, index) => {
+        const li = item as HTMLElement;
+
+        // SKIP nếu đã được xử lý (có wrapper rồi)
+        if (li.querySelector('.list-item-wrapper')) {
+          return;
+        }
+
+        const isOrdered = list.tagName === 'OL';
+
+        // Lưu innerHTML gốc
+        const originalContent = li.innerHTML;
+
+        // Tạo wrapper
+        const wrapper = document.createElement('div');
+        wrapper.className = 'list-item-wrapper'; // Đánh dấu đã xử lý
+        wrapper.style.display = 'flex';
+        wrapper.style.alignItems = 'flex-start';
+        wrapper.style.marginBottom = '8px';
+
+        // Tạo marker (bullet/number)
+        const marker = document.createElement('span');
+        marker.style.marginRight = '8px';
+        marker.style.minWidth = '20px';
+        marker.style.lineHeight = '1.5';
+        marker.style.flexShrink = '0';
+        marker.textContent = isOrdered ? `${index + 1}.` : '•';
+
+        // Tạo content
+        const content = document.createElement('div');
+        content.innerHTML = originalContent;
+        content.style.flex = '1';
+        content.style.lineHeight = '1.5';
+
+        wrapper.appendChild(marker);
+        wrapper.appendChild(content);
+
+        // Clear và append wrapper
+        li.innerHTML = '';
+        li.style.listStyle = 'none';
+        li.style.listStyleType = 'none';
+        li.style.display = 'block';
+        li.style.paddingLeft = '0';
+        li.appendChild(wrapper);
+      });
+
+      // Remove list-style của chính list
+      (list as HTMLElement).style.listStyle = 'none';
+      (list as HTMLElement).style.listStyleType = 'none';
+    });
+  };
+
   const handleDownloadPdf = useCallback(async () => {
     try {
       const element = printRef.current;
@@ -935,7 +994,7 @@ const AccountLiveMetriX: React.FC = () => {
         html2canvas: {
           useCORS: true,
           allowTaint: true,
-          scale: 2.5,
+          scale: 3.5,
           logging: false,
           backgroundColor: "#ffffff",
           removeContainer: true,
@@ -968,6 +1027,9 @@ const AccountLiveMetriX: React.FC = () => {
       part4.style.display = "none";
       part5.style.display = "none";
       part1.style.display = "block";
+
+      fixListItems(part1)
+
       await new Promise((r) => setTimeout(r, 3000)); // Tăng thời gian chờ
 
       const buffer1 = await generatePdfBuffer(htmlElement, commonOptions);
@@ -980,6 +1042,9 @@ const AccountLiveMetriX: React.FC = () => {
       part4.style.display = "none";
       part5.style.display = "none";
       part2.style.display = "block";
+
+      fixListItems(part2)
+
       await new Promise((r) => setTimeout(r, 3000));
 
       const buffer2 = await generatePdfBuffer(htmlElement, commonOptions);
@@ -992,6 +1057,9 @@ const AccountLiveMetriX: React.FC = () => {
       part4.style.display = "none";
       part5.style.display = "none";
       part2.style.display = "none";
+
+      fixListItems(part3)
+
       await new Promise((r) => setTimeout(r, 3000));
 
       const buffer3 = await generatePdfBuffer(htmlElement, commonOptions);
@@ -1004,6 +1072,9 @@ const AccountLiveMetriX: React.FC = () => {
       part4.style.display = "block";
       part5.style.display = "none";
       part2.style.display = "none";
+
+      fixListItems(part4)
+
       await new Promise((r) => setTimeout(r, 3000));
 
       const buffer4 = await generatePdfBuffer(htmlElement, commonOptions);
@@ -1016,6 +1087,9 @@ const AccountLiveMetriX: React.FC = () => {
       part4.style.display = "none";
       part5.style.display = "block";
       part2.style.display = "none";
+
+      fixListItems(part5)
+
       await new Promise((r) => setTimeout(r, 3000));
 
       const buffer5 = await generatePdfBuffer(htmlElement, commonOptions);
@@ -4698,7 +4772,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={12} />
             </div>
           </div>
-          
+
           <div className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
