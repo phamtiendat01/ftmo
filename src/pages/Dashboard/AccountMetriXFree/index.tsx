@@ -1012,7 +1012,7 @@ const AccountLiveMetriX: React.FC = () => {
         html2canvas: {
           useCORS: true,
           allowTaint: true,
-          scale: 2,
+          scale: 2.5,
           logging: false,
           backgroundColor: "#ffffff",
           removeContainer: true,
@@ -3485,7 +3485,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Direction:')}</strong> {t('Higher better / Lower better / Neutral (cao hơn tốt hơn / thấp hơn tốt hơn / trung tính).')}
                 </li>
                 <li className='list-disc mt-3'>
-                  <strong>{t('Ranges')}</strong> ✅ {t('Good')} | ⚠ {t('Warning')} | ❌ {t('Danger')}.
+                  <strong>{t('Ranges')}:</strong> ✅ {t('Good')} | ⚠ {t('Warning')} | ❌ {t('Danger')}.
                 </li>
                 <li className='list-disc mt-3'>
                   <strong>{t('Examples:')}</strong> {t('Value (example) to illustrate typical values.')}
@@ -3493,7 +3493,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
 
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-40' : 'pt-40'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-32' : 'pt-40'} px-20`}>
               <FooterPart page={2} />
             </div>
           </div>
@@ -4128,7 +4128,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className={`${langSetting === 'en' ? 'mt-24' : 'mt-28'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'mt-32' : 'mt-28'} px-20`}>
               <FooterPart page={3} />
             </div>
           </div>
@@ -4194,7 +4194,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
 
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-40' : 'pt-16'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-40' : 'pt-24'} px-20`}>
               <FooterPart page={4} />
             </div>
           </div>
@@ -4282,7 +4282,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
 
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[490px]' : 'pt-[670px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[600px]' : 'pt-[670px]'} px-20`}>
               <FooterPart page={5} />
             </div>
           </div>
@@ -4357,7 +4357,7 @@ const AccountLiveMetriX: React.FC = () => {
                 )}
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[570px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[630px]' : 'pt-[640px]'} px-20`}>
               <FooterPart page={6} />
             </div>
           </div>
@@ -4428,7 +4428,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[582px]' : 'pt-[670px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[670px]' : 'pt-[670px]'} px-20`}>
               <FooterPart page={7} />
             </div>
           </div>
@@ -4498,7 +4498,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[570px]' : 'pt-[650px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[650px]' : 'pt-[650px]'} px-20`}>
               <FooterPart page={8} />
             </div>
           </div>
@@ -4519,7 +4519,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Lower better')}
                 </li>
-                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>{t('Ranges')}</strong></li>
+                <li className='list-disc' style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good')}: ≤ 15% {t('Gross Profit')}</li>
                   <li style={{ lineHeight: '48px' }}>⚠ {t('Warning')}: &gt;15% – 25%</li>
@@ -4571,14 +4571,14 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               )}
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[585px]' : 'pt-[660px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[660px]'} px-20`}>
               <FooterPart page={9} />
             </div>
           </div>
         </div>
 
         <div className="w-full" id="part2">
-          <div className=" w-full px-12 pt-12">
+          <div className={`w-full px-12 ${langSetting === 'en' ? 'pt-12' : 'pt-12'}`}>
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>{t('6. Fees/Profit Ratio')}</p>
@@ -4649,7 +4649,7 @@ const AccountLiveMetriX: React.FC = () => {
               }
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[500px]' : 'pt-[560px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[580px]' : 'pt-[560px]'} px-20`}>
               <FooterPart page={10} />
             </div>
           </div>
@@ -4699,7 +4699,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-36' : 'pt-48'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-48' : 'pt-48'} px-20`}>
               <FooterPart page={11} />
             </div>
           </div>
@@ -4778,7 +4778,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[480px]' : 'pt-[580px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[560px]' : 'pt-[580px]'} px-20`}>
               <FooterPart page={12} />
             </div>
           </div>
@@ -4856,7 +4856,7 @@ const AccountLiveMetriX: React.FC = () => {
               )}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[580px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[640px]'} px-20`}>
               <FooterPart page={13} />
             </div>
           </div>
@@ -4879,7 +4879,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>{t('Ranges')}</strong>
+                  <strong>{t('Ranges')}:</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '47px' }}>✅ {t('Good: ≤ -0.67 × Avg Profit')}</li>
@@ -4934,7 +4934,7 @@ const AccountLiveMetriX: React.FC = () => {
               )}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[570px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[640px]'} px-20`}>
               <FooterPart page={14} />
             </div>
           </div>
@@ -4957,7 +4957,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Direction:')}</strong> {t('Higher better')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>{t('Ranges')}</strong>
+                  <strong>{t('Ranges')}:</strong>
                 </li>
                 <ul className='text-2xl list-decimal mt-3 ml-14'>
                   <li style={{ lineHeight: '47px' }}>✅ {t('Good: ≥ 5')}</li>
@@ -5011,7 +5011,7 @@ const AccountLiveMetriX: React.FC = () => {
               )}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[570px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[640px]'} px-20`}>
               <FooterPart page={15} />
             </div>
           </div>
@@ -5035,7 +5035,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>{t('Ranges')}</strong>
+                  <strong>{t('Ranges')}:</strong>
                   <ul className="text-2xl list-decimal mt-3 ml-14">
                     <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≤ 2 lots')}</li>
                     <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: > 2 đến 5 lots')}</li>
@@ -5078,7 +5078,7 @@ const AccountLiveMetriX: React.FC = () => {
                 )}
               </ul>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[560px]' : 'pt-[660px]'}  px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[560px]' : 'pt-[560px]'}  px-20`}>
               <FooterPart page={16} />
             </div>
           </div>
@@ -5095,7 +5095,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Lợi nhuận trên đơn vị biến động (proxy Sharpe).')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 1.0')}</li>
                   <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 0.5 - <1.0')}</li>
@@ -5131,7 +5131,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>}
               </ul>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[620px]' : 'pt-[660px]'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[620px]' : 'pt-[620px]'} px-20`}>
               <FooterPart page={17} />
             </div>
           </div>
@@ -5147,7 +5147,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tỷ lệ lợi nhuận kỳ vọng so với rủi ro.')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(listData?.mean_RRR)?.toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 1.5')}</li>
                   <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 1.2 – <1.5')}</li>
@@ -5183,7 +5183,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>}
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[510px]' : 'pt-[570px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[570px]' : 'pt-[570px]'} px-20`}>
               <FooterPart page={18} />
             </div>
           </div>
@@ -5199,7 +5199,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tỷ số số lệnh thắng / số lệnh thua.')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)).toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 1.1')}</li>
                   <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: 0.9 – <1.1')}</li>
@@ -5235,14 +5235,14 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>}
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[500px]' : 'pt-[520px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[520px]' : 'pt-[520px]'} px-20`}>
               <FooterPart page={19} />
             </div>
           </div>
         </div>
 
         <div className="w-full" id="part3">
-          <div className="w-full px-12 pt-16">
+          <div className={`w-full px-12 ${langSetting === 'en' ? 'pt-10' : 'pt-16'}`}>
             <HeaderPart />
             <div className="pt-10 px-20">
               {/* Logo trên đầu */}
@@ -5280,7 +5280,7 @@ const AccountLiveMetriX: React.FC = () => {
                 {t('Nhóm Trades tương đối đơn giản, nhưng cung cấp cái nhìn tổng quan hiệu quả về từng lệnh. Khi kết hợp với nhóm Performance, trader sẽ hiểu rõ hơn về chất lượng tổng thể.')}
               </p>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-16' : 'pt-16'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-16' : 'pt-2'} px-20`}>
               <FooterPart page={20} />
             </div>
           </div>
@@ -5300,7 +5300,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tổng số lệnh thực hiện so với kế hoạch.')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {listData?.total_trades} {t('lệnh')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Trung tính - Neutral - không đánh giá theo hướng cao/thấp.')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}</strong></li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good: Trong ±20% kế hoạch')}</li>
                   <li style={{ lineHeight: '48px' }}>⚠ {t('Warning: Lệch 20-50%')}</li>
@@ -5336,7 +5336,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-8' : 'pt-44'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-32' : 'pt-44'} px-20`}>
               <FooterPart page={21} />
             </div>
           </div>
@@ -5360,7 +5360,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>{t('Ranges')}</strong>
+                  <strong>{t('Ranges')}:</strong>
                 </li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≥ 55% tổng số lệnh')}</li>
@@ -5412,7 +5412,7 @@ const AccountLiveMetriX: React.FC = () => {
                 )}
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[560px]' : 'pt-[610px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[610px]'} px-20`}>
               <FooterPart page={22} />
             </div>
           </div>
@@ -5436,7 +5436,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>{t('Ranges')}</strong>
+                  <strong>{t('Ranges')}:</strong>
                 </li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
                   <li style={{ lineHeight: '48px' }}>✅ {t('Good: ≤ 45% tổng số lệnh')}</li>
@@ -5489,7 +5489,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[560px]' : 'pt-[620px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[620px]' : 'pt-[620px]'} px-20`}>
               <FooterPart page={23} />
             </div>
           </div>
@@ -5516,7 +5516,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt')} – <i>{t('Higher better')}</i>
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -5569,7 +5569,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'mt-[660px]' : 'mt-[630px]'}`}>
+              <div className={`${langSetting === 'en' ? 'mt-[630px]' : 'mt-[630px]'}`}>
                 <FooterPart page={24} />
               </div>
             </div>
@@ -5597,7 +5597,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt')} - <i>{t('Lower better')}</i>
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -5650,7 +5650,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[600px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[600px]' : 'pt-[600px]'}`}>
                 <FooterPart page={25} />
               </div>
             </div>
@@ -5676,7 +5676,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt')} - <i>{t('Higher better')}</i>
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -5725,7 +5725,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[625px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[570px]'}`}>
                 <FooterPart page={26} />
               </div>
             </div>
@@ -5752,7 +5752,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -5813,7 +5813,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[625px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[560px]'}`}>
                 <FooterPart page={27} />
               </div>
             </div>
@@ -5953,7 +5953,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'vi' ? 'pt-[190px]' : 'pt-[350px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[190px]' : 'pt-[190px]'}`}>
                 <FooterPart page={29} />
               </div>
             </div>
@@ -6033,7 +6033,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[220px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[240px]' : 'pt-[220px]'}`}>
                 <FooterPart page={30} />
               </div>
             </div>
@@ -6141,7 +6141,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[540px]' : 'pt-[580px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[600px]' : 'pt-[580px]'} px-20`}>
               <FooterPart page={31} />
             </div>
           </div>
@@ -6206,7 +6206,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[315px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[310px]' : 'pt-[315px]'}`}>
                 <FooterPart page={32} />
               </div>
             </div>
@@ -6275,7 +6275,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[90px]' : 'pt-[220px]'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[90px]' : 'pt-[130px]'} px-20`}>
               <FooterPart page={33} />
             </div>
           </div>
@@ -6360,7 +6360,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'vi' ? 'pt-[600px]' : 'pt-[650px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[600px]' : 'pt-[600px]'}`}>
                 <FooterPart page={34} />
               </div>
             </div>
@@ -6386,7 +6386,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -6447,7 +6447,7 @@ const AccountLiveMetriX: React.FC = () => {
                   )}
                 </ul>
               </div>
-              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[640px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[590px]'}`}>
                 <FooterPart page={35} />
               </div>
             </div>
@@ -6473,7 +6473,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -6528,7 +6528,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[310px]' : 'pt-[250px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[250px]' : 'pt-[250px]'}`}>
                 <FooterPart page={36} />
               </div>
             </div>
@@ -6554,7 +6554,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -6609,7 +6609,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[300px]' : 'pt-[250px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[250px]' : 'pt-[250px]'}`}>
                 <FooterPart page={37} />
               </div>
             </div>
@@ -6635,7 +6635,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -6684,7 +6684,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[250px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[250px]' : 'pt-[250px]'}`}>
                 <FooterPart page={38} />
               </div>
             </div>
@@ -6751,7 +6751,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[175px]' : 'pt-[120px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[120px]' : 'pt-[120px]'} px-20`}>
               <FooterPart page={39} />
             </div>
           </div>
@@ -6839,7 +6839,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[580px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[580px]' : 'pt-[580px]'}`}>
                 <FooterPart page={40} />
               </div>
             </div>
@@ -6865,7 +6865,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -6920,7 +6920,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[240px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[240px]' : 'pt-[240px]'}`}>
                 <FooterPart page={41} />
               </div>
             </div>
@@ -6999,7 +6999,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[134px]' : 'pt-[30px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[30px]' : 'pt-[30px]'}`}>
                 <FooterPart page={42} />
               </div>
             </div>
@@ -7025,7 +7025,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt - Higher better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges')}</b>
+                  <b className="block pb-2">{t('Ranges')}:</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -7084,7 +7084,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[320px]' : 'pt-[210px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[210px]' : 'pt-[210px]'}`}>
                 <FooterPart page={43} />
               </div>
             </div>
@@ -7125,7 +7125,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[300px]' : 'pt-[330px]'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[300px]' : 'pt-[350px]'} px-20`}>
               <FooterPart page={44} />
             </div>
           </div>
@@ -7352,7 +7352,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>)}
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[160px]' : 'pt-[20px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[20px]' : 'pt-[20px]'} px-20`}>
               <FooterPart page={45} />
             </div>
           </div>
