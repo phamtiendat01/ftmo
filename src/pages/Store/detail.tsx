@@ -14,47 +14,55 @@ import { useTranslation } from "react-i18next";
 
 const tempProductDetail: StoreProductDetailtype = {
     id: 1,
-    image: "https://placehold.co/600x400",
-    platform: "MT4",
+    image: "/images/bot-store/ct_demo_time_marker.png",
+    platform: "cTrader",
     indicator: "New",
-    name: "Super Bot Pro",
+    name: "Time Marker",
     star: 4.5,
     review: 120,
-    description: "A high-performance trading bot for Forex markets.",
+    description: "Have you ever found it difficult to remember important time layers on your chart? Asian session, European session, American session… or the time periods you trade — all are easy to miss. 👉 Time Marker is an indicator that helps you mark time right on your cTrader chart, extremely intuitive and easy to use.",
     price: "$299",
     discount: "$100",
     finalPrice: "$199",
     numBuyer: 500,
     features: {
         mainFeature: [
-            "High-frequency trading",
-            "Risk management tools",
-            "Customizable strategies",
+            "Custom Marker: enter the list of hours/minutes you want in HH:mm format (e.g. 7:10, 8:30, 9:20).",
+            "Timezone option (Timezone)",
+            "Display date + time label right below the chart (e.g. 08:30 Mon)",
+            "User-friendly: color, line thickness, margin label… can all be adjusted",
+            "No clutter in the chart: line is displayed in dots, neat but still prominent"
         ],
         detail: `<div className="prose prose-gray max-w-none">
                     <div className="bg-blue-50 p-4 rounded-lg mb-4">
-                        <h4 className="font-semibold text-blue-900 mb-2">🎯 Mục đích sử dụng</h4>
+                        <h4 className="font-semibold text-blue-900 mb-2">🎯 Purpose and Use Case</h4>
                         <p className="text-blue-800">
-                            Bot hedging giúp bảo vệ danh mục đầu tư bằng cách mở các vị thế đối lập để giảm thiểu rủi ro.
+                            Mark the opening/closing times of trading sessions (London Open, NY Open, Tokyo Open). <br />
+                            Reminders of moments with important economic news. <br />
+                            Track separate time zones in your personal strategy.    
                         </p>
                     </div>
                     <div className="bg-green-50 p-4 rounded-lg mb-4">
-                        <h4 className="font-semibold text-green-900 mb-2">💰 Lợi ích kinh tế</h4>
+                        <h4 className="font-semibold text-green-900 mb-2">💰 Economic Benefits</h4>
                         <ul className="text-green-800 space-y-1">
-                            <li>• Giao dịch tự động 24/7 không cần giám sát</li>
-                            <li>• Loại bỏ cảm xúc trong giao dịch</li>
-                            <li>• Tối ưu hóa thời gian entry và exit</li>
-                            <li>• Quản lý rủi ro chuyên nghiệp</li>
-                            <li>• Backtest với dữ liệu lịch sử đã được kiểm chứng</li>
+                            <li>• cTrader custom indicator</li>
+                            <li>• Time Marker</li>
+                            <li>• Forex session marker</li>
+                            <li>• Trading time zone indicator</li>
+                            <li>• Session open indicator</li>
+                            <li>• Time marker cAlgo</li>
+                            <li>• Vertical line indicator</li>
+                            <li>• Market session lines</li>
+                            <li>• Trading Session Hour Marker Indicator</li>
                         </ul>
                     </div>
                     <div className="bg-yellow-50 p-4 rounded-lg">
-                        <h4 className="font-semibold text-yellow-900 mb-2">⚠️ Lưu ý quan trọng</h4>
+                        <h4 className="font-semibold text-yellow-900 mb-2">⚠️ Important Notes</h4>
                         <ul className="text-yellow-800 space-y-1">
-                            <li>• Luôn test trên tài khoản demo trước khi sử dụng real money</li>
-                            <li>• Điều chỉnh lot size phù hợp với tài khoản của bạn</li>
-                            <li>• Theo dõi hiệu suất và điều chỉnh setting khi cần</li>
-                            <li>• Không đầu tư quá 5% tài khoản vào một bot</li>
+                            <li>• Always test on a demo account before using real money</li>
+                            <li>• Adjust lot size according to your account</li>
+                            <li>• Monitor performance and adjust settings as needed</li>
+                            <li>• Do not invest more than 5% of your account in one bot</li>
                         </ul>
                     </div>
                 </div>`,
@@ -113,9 +121,8 @@ const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
             icon: "🚀",
             description: "Nền tảng giao dịch hiện đại với giao diện trực quan và các công cụ giao dịch tiên tiến.",
             features: [
-                "Giao diện người dùng thân thiện",
-                "Hỗ trợ giao dịch thuật toán với cAlgo",
-                "Công cụ phân tích kỹ thuật chuyên sâu",
+                "Tương thích với Windows & Mac",
+                "Hỗ trợ VPS và Local PC",
             ],
             downloadLink: "https://www.spotware.com/downloads/ctrader",
         }
@@ -151,9 +158,8 @@ const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
             icon: "🚀",
             description: "A modern trading platform with an intuitive interface and advanced trading tools.",
             features: [
-                "User-friendly interface",
-                "Supports algorithmic trading with cAlgo",
-                "In-depth technical analysis tools",
+                "Compatible with Windows & Mac",
+                "Supports VPS and Local PC",
             ],
             downloadLink: "https://www.spotware.com/downloads/ctrader",
         }
@@ -222,6 +228,7 @@ const StoreProductDetail = () => {
                     {/* Left column  */}
                     <div className="lg:col-span-2 space-y-8">
                         <DetailProductInfo
+                            image={tempProductDetail.image}
                             name={tempProductDetail.name}
                             star={tempProductDetail.star}
                             review={tempProductDetail.review}

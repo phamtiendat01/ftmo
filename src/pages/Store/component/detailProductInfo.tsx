@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 type DetailProductInfoProps = {
+    image?: string;
     name: string;
     star: number;
     review: number;
@@ -14,7 +15,7 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
         <div className="bg-white rounded-[3px] shadow-lg overflow-hidden">
             <div className="relative">
                 <img
-                    src="https://images.pexels.com/photos/7567556/pexels-photo-7567556.jpeg"
+                    src={props.image || "https://images.pexels.com/photos/7567556/pexels-photo-7567556.jpeg"}
                     alt="HedgeBot Elite"
                     className="w-full h-80 object-cover"
                 />
