@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { useAccountNumber } from '../hooks/useAccountNumber';
 import { CHAT_WIDGET_CONFIG } from './ChatWidget.config';
 
 interface ChatWidgetProps {
@@ -29,6 +30,7 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
   buttonIcon = CHAT_WIDGET_CONFIG.buttonIcon
 }) => {
   const { user, isAuthenticated, loading } = useAuth();
+  const accountNumber = useAccountNumber();
   const scriptLoadedRef = useRef(false);
   const sentDataRef = useRef(false);
 
@@ -77,19 +79,21 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
         role: user.role,
         phone: user.phone,
         country: user.country,
-        city: user.city
+        city: user.city,
+        account_number: accountNumber || null
       }
     };
 
     try {
-      const targetOrigin = 'https://flutter-iframe.vercel.app';
+      // const targetOrigin = 'https://flutter-iframe.vercel.app';
+      const targetOrigin = 'https://flutter-interflow.vercel.app'; 
       iframe.contentWindow?.postMessage(userData, targetOrigin);
       sentDataRef.current = true;
       return true;
     } catch (error) {
       return false;
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, accountNumber]);
 
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
@@ -123,7 +127,8 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== 'https://flutter-iframe.vercel.app') return;
+      // if (event.origin !== 'https://flutter-iframe.vercel.app') return;
+      if (event.origin !== 'https://flutter-interflow.vercel.app') return;
 
       if (event.data?.type === 'IFRAME_READY') {
         setTimeout(() => {
@@ -151,7 +156,7 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
 
   useEffect(() => {
     sentDataRef.current = false;
-  }, [user?.id]);
+  }, [user?.id, accountNumber]);
 
   if (!isAuthenticated || loading) {
     return null;
