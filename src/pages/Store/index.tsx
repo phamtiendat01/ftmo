@@ -21,87 +21,137 @@ const platformColorTemplate = [
 const tempPointInfo: StoreProductCardtype[] = [
     {
         id: 1,
-        image: "https://placehold.co/600x400",
-        platform: "MT4",
+        image: "images/bot-store/mt5_auto_pips.png",
+        platform: "MT5",
         indicator: "New",
-        name: "Super Bot Pro",
+        name: "Auto SL TP pips",
         star: 4.5,
         review: 120,
-        description: "A high-performance trading bot for Forex markets.",
+        description: "Expert Advisor (EA) for MetaTrader 5 helps you automatically set Stop Loss (SL) and Take Profit (TP) in preset pips as soon as you open a new order.",
         price: "$199",
         discount: "$299",
         finalPrice: "$199",
     },
     {
         id: 2,
-        image: "https://placehold.co/600x400",
+        image: "images/bot-store/mt5_bull_bear.png",
         platform: "MT5",
         indicator: "Bestseller",
-        name: "Crypto Trader X",
+        name: "Bull Bear Splitter",
         star: 4.8,
         review: 250,
-        description: "Automated trading bot optimized for cryptocurrency markets.",
+        description: "Bull Bear Splitter is an Expert Advisor for MT5 that helps you automatically open additional tracks on the chart based on the symbol you are trading.",
         price: "$249",
         finalPrice: "$249",
     },
     {
         id: 3,
-        image: "https://placehold.co/600x400",
+        image: "images/bot-store/ct_bar_explosion.png",
         platform: "cTrader",
-        indicator: "",
-        name: "Scalper Elite",
+        indicator: "New",
+        name: "Bar Explosion",
         star: 4.2,
         review: 80,
-        description: "A fast and efficient scalping bot for short-term trades.",
+        description: "Unleash the power of Bars Explosion, a top-tier cTrader indicator designed to dominate your trading game.",
         price: "$149",
         discount: "$199",
         finalPrice: "$149",
     },
     {
         id: 4,
-        image: "https://placehold.co/600x400",
-        platform: "MT4",
-        indicator: "Hot",
-        name: "Trend Master Pro",
-        star: 4.7,
-        review: 180,
-        description: "An advanced trend-following bot for Forex and commodities trading.",
-        price: "$229",
-        discount: "$299",
-        finalPrice: "$229",
-    },
-    {
-        id: 5,
-        image: "https://placehold.co/600x400",
-        platform: "MT5",
+        image: "images/bot-store/ct_high_tf_plotter.png",
+        platform: "cTrader",
         indicator: "New",
-        name: "Quantum Crypto Bot",
+        name: "High TF Plotter",
         star: 4.9,
         review: 320,
-        description: "AI-powered trading bot specialized in high-volatility crypto markets. AI-powered trading bot specialized in high-volatility crypto markets.",
+        description: "Plots high TF price action on lower TF charts. Shows open/close, wicks, and key zones with bull/bear colors. Customizable.",
         price: "$299",
         finalPrice: "$299",
     },
     {
-        id: 6,
-        image: "https://placehold.co/600x400",
+        id: 5,
+        image: "images/bot-store/ct_pivot_classic.png",
         platform: "cTrader",
         indicator: "Popular",
-        name: "Scalper Ultra",
+        name: "Pivot Classic",
         star: 4.3,
         review: 95,
-        description: "Next-generation scalping bot with improved risk management.",
+        description: "Pivot Points (also known as pivot points) is a technical analysis tool used to identify support (Support) and resistance (Resistance) forces on a price chart.",
         price: "$179",
         discount: "$249",
         finalPrice: "$179",
-    }
+    },
+    {
+        id: 6,
+        image: "images/bot-store/ct_risk_flow_bands.png",
+        platform: "cTrader",
+        indicator: "Popular",
+        name: "Risk Flow Bands",
+        star: 4.3,
+        review: 95,
+        description: "RISK BANDS is a technical indicator that displays two main bands (bands) around price to measure volatility and identify dynamic support/resistance zones.",
+        price: "$179",
+        discount: "$249",
+        finalPrice: "$179",
+    },
+    {
+        id: 7,
+        image: "images/bot-store/ct_swing_point.png",
+        platform: "cTrader",
+        indicator: "Popular",
+        name: "Swing Point",
+        star: 4.3,
+        review: 95,
+        description: "Do you want to quickly identify Swing High – Swing Low on the chart without having to strain your eyes to scan each candle?",
+        price: "$179",
+        discount: "$249",
+        finalPrice: "$179",
+    },
+    {
+        id: 8,
+        image: "images/bot-store/ct_time_marker.png",
+        platform: "cTrader",
+        indicator: "Popular",
+        name: "Time Marker",
+        star: 4.3,
+        review: 95,
+        description: "Time Marker is an indicator that helps you mark time right on the cTrader chart, extremely intuitive and easy to use.",
+        price: "$179",
+        discount: "$249",
+        finalPrice: "$179",
+    },
+    {
+        id: 9,
+        image: "images/bot-store/ct_zigzag.png",
+        platform: "cTrader",
+        indicator: "Popular",
+        name: "ZigZag",
+        star: 4.3,
+        review: 95,
+        description: "ZigZag is a technical analysis tool used to filter out “noise” (market noise) on price charts.",
+        price: "$179",
+        discount: "$249",
+        finalPrice: "$179",
+    },
 ]
 
 const MainStorePage = () => {
     const { t } = useTranslation();
     const [products, setProducts] = useState(tempPointInfo);
     const [fillterPlatform, setFillterPlatform] = useState("all");
-    const [sortBy, setSortBy] = useState("popularity");
+
+    const filteredProducts = products.filter(product => {
+        if (fillterPlatform === "all") return true;
+        
+        const platformMap: { [key: string]: string } = {
+            "mt4": "MT4",
+            "mt5": "MT5", 
+            "ctrader": "cTrader"
+        };
+        const targetPlatform = platformMap[fillterPlatform];
+        return product.platform === targetPlatform;
+    });
     return (
         <Layout>
             <Helmet>
@@ -115,12 +165,12 @@ const MainStorePage = () => {
                 <meta property="og:type" content="website" />
             </Helmet>
             <div className="flex flex-col gap-4 p-4 items-center bg-white min-h-[90vh] rounded-[6px]">
-                <div className="text-center mb-6 px-4">
+                {/* <div className="text-center mb-6 px-4">
                     <h2 className="text-3xl font-bold mb-8 text-gray-900">{t('store_title')}</h2>
                     <p className="text-gray-600 max-w-3xl text-center">
                         {t('store_desc')}
                     </p>
-                </div>
+                </div> */}
                 <div className="w-full max-w-7xl">
                     <div className="mb-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div className="text-gray-700">
@@ -128,39 +178,31 @@ const MainStorePage = () => {
                         </div>
                         <div className="flex items-center gap-4">
                             <select
-                                onChange={(e) => setFillterPlatform(
-                                    e.target.value
-                                )}
+                                value={fillterPlatform}
+                                onChange={(e) => setFillterPlatform(e.target.value)}
                                 className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="all">{t('store_all')}</option>
                                 <option value="mt4">MetaTrader 4 (MT4)</option>
                                 <option value="mt5">MetaTrader 5 (MT5)</option>
                                 <option value="ctrader">cTrader</option>
                             </select>
-                            <select
-                                onChange={(e) => setSortBy(
-                                    e.target.value
-                                )}
-                                className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="popularity">{t('store_filter_popular')}</option>
-                                <option value="rating">{t('store_filter_rating')}</option>
-                                <option value="newest">{t('store_filter_newest')}</option>
-                                <option value="price_low_high">{t('store_filter_price_low')}</option>
-                                <option value="price_high_low">{t('store_filter_price_high')}</option>
-                            </select>
                         </div>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
                     {
-                        products.map((product) => (
-                            (fillterPlatform === "all" || product.platform.toLowerCase() === fillterPlatform) && (
+                        (filteredProducts.length > 0) ? (
+                            filteredProducts.map((product) => (
                                 <StoreProductCard
                                     key={product.id}
                                     {...product}
                                 />
-                            )
-                        ))
+                            ))
+                        ) : (
+                            <div className="col-span-3 text-center text-gray-500">
+                                No products found.
+                            </div>
+                        )
                     }
                 </div>
             </div >
