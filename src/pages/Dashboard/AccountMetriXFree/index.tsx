@@ -585,8 +585,6 @@ const AccountLiveMetriX: React.FC = () => {
     // const res2 = await mixGetV2(`/${tradePlatform?.toLocaleLowerCase().replace('4', '5')}/live-trading?account_number=${id}`)
     const res2 = await mixGetV1(`/api/v1/live-trading?account_number=${id}`)
 
-    console.log(res2.data.data)
-
     if (res2.status) {
       setListData2(res2.data)
       setDataPdf2(res2.data.data)
@@ -908,6 +906,65 @@ const AccountLiveMetriX: React.FC = () => {
     handleDownloadPdf()
   }, [checkDownPdf])
 
+  const fixListItems = (element: HTMLElement) => {
+    // Xử lý từ trong ra ngoài (nested lists trước)
+    const lists = Array.from(element.querySelectorAll('ol, ul')).reverse();
+
+    lists.forEach((list) => {
+      const items = Array.from(list.children).filter(child => child.tagName === 'LI');
+
+      items.forEach((item, index) => {
+        const li = item as HTMLElement;
+
+        // SKIP nếu đã được xử lý (có wrapper rồi)
+        if (li.querySelector('.list-item-wrapper')) {
+          return;
+        }
+
+        const isOrdered = list.tagName === 'OL';
+
+        // Lưu innerHTML gốc
+        const originalContent = li.innerHTML;
+
+        // Tạo wrapper
+        const wrapper = document.createElement('div');
+        wrapper.className = 'list-item-wrapper'; // Đánh dấu đã xử lý
+        wrapper.style.display = 'flex';
+        wrapper.style.alignItems = 'flex-start';
+        wrapper.style.marginBottom = '8px';
+
+        // Tạo marker (bullet/number)
+        const marker = document.createElement('span');
+        marker.style.marginRight = '8px';
+        marker.style.minWidth = '20px';
+        marker.style.lineHeight = '1.5';
+        marker.style.flexShrink = '0';
+        marker.textContent = isOrdered ? `${index + 1}.` : '•';
+
+        // Tạo content
+        const content = document.createElement('div');
+        content.innerHTML = originalContent;
+        content.style.flex = '1';
+        content.style.lineHeight = '1.5';
+
+        wrapper.appendChild(marker);
+        wrapper.appendChild(content);
+
+        // Clear và append wrapper
+        li.innerHTML = '';
+        li.style.listStyle = 'none';
+        li.style.listStyleType = 'none';
+        li.style.display = 'block';
+        li.style.paddingLeft = '0';
+        li.appendChild(wrapper);
+      });
+
+      // Remove list-style của chính list
+      (list as HTMLElement).style.listStyle = 'none';
+      (list as HTMLElement).style.listStyleType = 'none';
+    });
+  };
+
   const handleDownloadPdf = useCallback(async () => {
     try {
       const element = printRef.current;
@@ -919,8 +976,11 @@ const AccountLiveMetriX: React.FC = () => {
       const htmlElement = element as HTMLElement;
       const part1 = htmlElement.querySelector<HTMLDivElement>("#part1");
       const part2 = htmlElement.querySelector<HTMLDivElement>("#part2");
+      const part3 = htmlElement.querySelector<HTMLDivElement>("#part3");
+      const part4 = htmlElement.querySelector<HTMLDivElement>("#part4");
+      const part5 = htmlElement.querySelector<HTMLDivElement>("#part5");
 
-      if (!part1 || !part2) {
+      if (!part1 || !part2 || !part3 || !part4 || !part5) {
         console.error("Không tìm thấy part1/part2");
         return;
       }
@@ -934,7 +994,7 @@ const AccountLiveMetriX: React.FC = () => {
         html2canvas: {
           useCORS: true,
           allowTaint: true,
-          scale: 1, // Giảm scale từ 2 xuống 1.5
+          scale: 3.5,
           logging: false,
           backgroundColor: "#ffffff",
           removeContainer: true,
@@ -963,7 +1023,13 @@ const AccountLiveMetriX: React.FC = () => {
 
       console.log("Bắt đầu render Part 1...");
       part2.style.display = "none";
+      part3.style.display = "none";
+      part4.style.display = "none";
+      part5.style.display = "none";
       part1.style.display = "block";
+
+      fixListItems(part1)
+
       await new Promise((r) => setTimeout(r, 3000)); // Tăng thời gian chờ
 
       const buffer1 = await generatePdfBuffer(htmlElement, commonOptions);
@@ -972,12 +1038,63 @@ const AccountLiveMetriX: React.FC = () => {
 
       console.log("Bắt đầu render Part 2...");
       part1.style.display = "none";
+      part3.style.display = "none";
+      part4.style.display = "none";
+      part5.style.display = "none";
       part2.style.display = "block";
+
+      fixListItems(part2)
+
       await new Promise((r) => setTimeout(r, 3000));
 
       const buffer2 = await generatePdfBuffer(htmlElement, commonOptions);
       pdfBuffers.push(buffer2);
       console.log("Part 2 hoàn thành, size:", buffer2.byteLength);
+
+      console.log("Bắt đầu render Part 3...");
+      part1.style.display = "none";
+      part3.style.display = "block";
+      part4.style.display = "none";
+      part5.style.display = "none";
+      part2.style.display = "none";
+
+      fixListItems(part3)
+
+      await new Promise((r) => setTimeout(r, 3000));
+
+      const buffer3 = await generatePdfBuffer(htmlElement, commonOptions);
+      pdfBuffers.push(buffer3);
+      console.log("Part 3 hoàn thành, size:", buffer3.byteLength);
+
+      console.log("Bắt đầu render Part 4...");
+      part1.style.display = "none";
+      part3.style.display = "none";
+      part4.style.display = "block";
+      part5.style.display = "none";
+      part2.style.display = "none";
+
+      fixListItems(part4)
+
+      await new Promise((r) => setTimeout(r, 3000));
+
+      const buffer4 = await generatePdfBuffer(htmlElement, commonOptions);
+      pdfBuffers.push(buffer4);
+      console.log("Part 4 hoàn thành, size:", buffer4.byteLength);
+
+      console.log("Bắt đầu render Part 5...");
+      part1.style.display = "none";
+      part3.style.display = "none";
+      part4.style.display = "none";
+      part5.style.display = "block";
+      part2.style.display = "none";
+
+      fixListItems(part5)
+
+      await new Promise((r) => setTimeout(r, 3000));
+
+      const buffer5 = await generatePdfBuffer(htmlElement, commonOptions);
+      pdfBuffers.push(buffer5);
+      console.log("Part 5 hoàn thành, size:", buffer5.byteLength);
 
       // Restore style
       Object.assign(htmlElement.style, styleBackup);
@@ -4448,6 +4565,9 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={9} />
             </div>
           </div>
+        </div>
+
+        <div className="w-full" id="part2">
           <div className=" w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -4652,6 +4772,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={12} />
             </div>
           </div>
+
           <div className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -5005,7 +5126,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-
           <div className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -5109,8 +5229,9 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={19} />
             </div>
           </div>
+        </div>
 
-
+        <div className="w-full" id="part3">
           <div className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -5286,7 +5407,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-
           <div className="w-full px-12 pt-18">
             <HeaderPart />
             <div className="pt-10 px-20">
@@ -5363,7 +5483,6 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={23} />
             </div>
           </div>
-
 
           <div className="w-full p-12 pt-20">
             <HeaderPart />
@@ -5446,7 +5565,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-
           <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
@@ -5528,9 +5646,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-        </div>
-
-        <div className="w-full" id="part2">
           <div className="w-full p-12 pt-14">
             <HeaderPart />
             <div className="px-20">
@@ -5833,7 +5948,9 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
 
+        <div className="w-full" id="part4">
           <div className="w-full p-10">
             <HeaderPart />
             <div className="px-20">
@@ -5911,7 +6028,6 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-
 
           <div className="w-full px-12 pt-14">
             <HeaderPart />
@@ -6020,7 +6136,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-
           <div className="w-full p-12 pt-24">
             <HeaderPart />
             <div className="px-20">
@@ -6086,7 +6201,6 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-
 
           <div className="w-full p-12 pt-12">
             <HeaderPart />
@@ -6155,7 +6269,6 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={33} />
             </div>
           </div>
-
 
           <div className="w-full p-12 pt-10">
             <HeaderPart />
@@ -6632,7 +6745,9 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={39} />
             </div>
           </div>
+        </div>
 
+        <div className="w-full" id="part5">
           <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
@@ -7005,7 +7120,6 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-
           <div className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
@@ -7232,6 +7346,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={45} />
             </div>
           </div>
+
           <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
