@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import type { PropsWithChildren, ButtonHTMLAttributes, HTMLAttributes } from "react";
-import { Minus, XCircle, Download, Trash2, CheckCircle } from "lucide-react";
+import {
+  Minus, XCircle, Download, Trash2, CheckCircle, X, FileText, Info, Calendar, Smile, TrendingUp, Target,
+  BarChart3, ArrowUp, ArrowDown, Clock, Layers, ArrowRightCircle,
+  Shield, Package, DollarSign, Activity, AlertTriangle, Percent,
+  TrendingDown, Wallet
+} from "lucide-react";
 import { Modal } from 'antd'
 import domToPdf from "dom-to-pdf";
 import { mixGetV1 } from "services/mixin";
@@ -18,6 +23,8 @@ import parseRulesToSettings from "./components/ParseRulesToSettings";
 import saveSettingsToBackend from "./components/SaveSettingsToBackend";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
+import InfoRow from "./components/InfoRowProps";
+import { t, TFunction } from "i18next";
 
 // Types
 type WithClassName = { className?: string };
@@ -86,8 +93,8 @@ export type PreTradePlan = {
 export type TradeJournalEntry = {
   id: string;
   createdAt: string;
-  mood: "Calm" | "Focused" | "Anxious" | "Euphoric" | "Stressed";
-  conditions: string;
+  mood?: "Calm" | "Focused" | "Anxious" | "Euphoric" | "Stressed";
+  conditions: string[];
   entry: number;
   lots: number;
   sl: number;
@@ -128,9 +135,6 @@ const Dialog: React.FC<{
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
       <div className="bg-white p-5 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
-        <button onClick={onClose} className="float-right cursor-pointer">
-          Close
-        </button>
         {children}
       </div>
     </div>
@@ -138,20 +142,20 @@ const Dialog: React.FC<{
 };
 
 // Constants
-const RULE_COLUMNS = [
-  { key: "max_risk_percent", label: "Max Risk" },
-  { key: "no_overtrade", label: "No Overtrade" },
-  { key: "require_stop_loss", label: "SL Required" },
-  { key: "max_sl_percent", label: "Max SL" },
-  { key: "max_dd_percent", label: "Max Daily DD" },
-  { key: "pre_trade_journal", label: "Pre-Trade Journal" },
-  { key: "require_rr_declared", label: "RR Declared" },
-  { key: "session_allowed", label: "Sessions" },
-  { key: "require_first_trade_goal", label: "First Trade Goal" },
-  { key: "max_sl_tp_change_percent", label: "Max SL/TP Change" },
+const RULE_COLUMNS = (t: TFunction) => [
+  { key: "max_risk_percent", label: t('MaxRisk') },
+  { key: "no_overtrade", label: t('NoOvertrade') },
+  { key: "require_stop_loss", label: t('SLRequired') },
+  { key: "max_sl_percent", label: t('MaxSL') },
+  { key: "max_dd_percent", label: t('MaxDailyDD') },
+  { key: "pre_trade_journal", label: t('PreTradeJournal') },
+  { key: "require_rr_declared", label: t('RRDeclared') },
+  { key: "session_allowed", label: t('Sessions') },
+  { key: "require_first_trade_goal", label: t('FirstTradeGoal') },
+  { key: "max_sl_tp_change_percent", label: t('MaxSLTPChange') },
 ];
 
-const RULE_COLUMNS_KEYS = [
+const RULE_COLUMNS_KEYS = (t: TFunction) => [
   "max_risk_percent", "no_overtrade", "require_stop_loss",
   "max_sl_percent", "max_dd_percent", "pre_trade_journal", "require_rr_declared",
   "session_allowed", "require_first_trade_goal", "max_sl_tp_change_percent"
@@ -239,7 +243,7 @@ const buildDayFromAPI = (
 ): ChecklistDay => {
   const dayRules = apiRuleByDate[dateISO] || {};
 
-  const rules: RuleCheck[] = RULE_COLUMNS_KEYS.map(key => {
+  const rules: RuleCheck[] = RULE_COLUMNS_KEYS(t as TFunction).map(key => {
     const rule = dayRules[key] || apiRuleDefaults[key];
 
     if (rule) {
@@ -252,7 +256,7 @@ const buildDayFromAPI = (
 
     return {
       key,
-      title: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      title: t(key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())),
       pass: false,
       status: 'not_executed' as ApiRuleStatus,
       level: 'warning' as const
@@ -261,8 +265,6 @@ const buildDayFromAPI = (
 
   // Sử dụng số lượng trades thực tế từ state
   const tradesCount = tradesCountByDate[dateISO] || 0;
-
-  console.log(`buildDayFromAPI for ${dateISO}: tradesCount = ${tradesCount}`);
 
   return {
     date: dateISO,
@@ -315,13 +317,11 @@ const saveJournalToBackend = async (accountNumber: number, journal: TradeJournal
     },
     type: "pre_entry"
   };
-
   const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
-
   if (!response.ok) {
     throw new Error(`Failed to save journal: ${response.status}`);
   }
@@ -347,7 +347,7 @@ export default function DailyChecklistHistory() {
     maxLotsPerTrade: 1,
     maxSLPercent: 2,
     maxDailyDDPercent: 5,
-    minRRAllowed: 1.5,
+    minRRAllowed: 1,
     allowedSessions: [
       { start: "05:00", end: "14:00", label: "Sydney Trading Session", isActive: true },
       { start: "07:00", end: "16:00", label: "Tokyo Trading Session", isActive: true },
@@ -375,6 +375,7 @@ export default function DailyChecklistHistory() {
   const [passRate7, setPassRate7] = useState<number[]>([]);
   const [todayTrade, setTodayTrade] = useState<number>(0);
   const [preEntry, setPreEntry] = useState<TradeJournalEntry[]>([]);
+  const [latestEquity, setLatestEquity] = useState<number>(10000);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const [showPersonalInfo, setShowPersonalInfo] = useState<boolean>(false);
   const [personalNumbers, setPersonalNumbers] = useState({
@@ -392,7 +393,7 @@ export default function DailyChecklistHistory() {
   const [showPreEntryJournal, setShowPreEntryJournal] = useState<boolean>(true);
   const [showToast, setShowToast] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState<boolean>(false);
-  const [selectedEntry, setSelectedEntry] = useState<TradeJournalEntry | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<any>(null);
   const [tradesCountByDate, setTradesCountByDate] = useState<Record<string, number>>({});
   const [isDown, setIsDown] = useState<boolean>(false);
 
@@ -403,7 +404,11 @@ export default function DailyChecklistHistory() {
   // Computed values
   const startISO = useMemo(() => addDays(focusDate, -(rangeDays - 1)), [focusDate, rangeDays]);
   const endISO = useMemo(() => focusDate, [focusDate]);
-  const planForFocus = useMemo(() => plans[focusDate], [plans, focusDate]);
+  const planForFocus = useMemo(() => {
+    const result = plans[focusDate];
+    
+    return result;
+  }, [plans, focusDate]);
   const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const daily = useMemo(() => ({ compliance: 0.72, trades: todayTrade }), [todayTrade]);
@@ -459,13 +464,10 @@ export default function DailyChecklistHistory() {
       };
 
       const recordsByDateAndRule: Record<string, Record<string, APIRule[]>> = {};
-      const recordCountByDate: Record<string, number> = {};
 
       executedArr.forEach((record) => {
         const day = toLocalDay(record.updated_at || record.created_at);
         if (!day) return;
-
-        recordCountByDate[day] = (recordCountByDate[day] || 0) + 1;
 
         const ruleKey = normalizeApiRuleKey(record.name);
         if (!recordsByDateAndRule[day]) recordsByDateAndRule[day] = {};
@@ -498,7 +500,6 @@ export default function DailyChecklistHistory() {
 
           const ruleCheck = buildRuleCheckFromApi(mergedRecord);
           const countNote = `✓ ${passedCount} • ✗ ${failedCount}`;
-
           aggregatedByDate[date][ruleKey] = {
             ...ruleCheck,
             notes: ruleCheck.notes ? `${ruleCheck.notes} | ${countNote}` : countNote
@@ -507,9 +508,22 @@ export default function DailyChecklistHistory() {
       });
 
 
+      // Compute trades count as number of executed (passed/failed) records for Pre-Trade Journal per day
+      const preTradeJournalCounts: Record<string, number> = {};
+      Object.entries(recordsByDateAndRule).forEach(([date, rulesForDate]) => {
+        const journalRecords: APIRule[] = rulesForDate["pre_trade_journal"] || [];
+        const executedCount = journalRecords.filter(r => {
+          const st = (r.condition?.status ?? "not_executed") as ApiRuleStatus;
+          return st === "passed" || st === "failed";
+        }).length;
+        preTradeJournalCounts[date] = executedCount;
+      });
+       
       setApiRuleDefaults(defaults);
       setApiRuleByDate(aggregatedByDate);
-      setTradesCountByDate(recordCountByDate);
+      setTradesCountByDate(preTradeJournalCounts);
+      const todayStrLocal = new Date().toISOString().split('T')[0];
+      setTodayTrade(preTradeJournalCounts[todayStrLocal] || 0);
     } catch (err) {
       console.error("fetchApiStatuses error:", err);
     }
@@ -517,7 +531,7 @@ export default function DailyChecklistHistory() {
 
   const getPreTradePlan = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=10&page=1`);
+      const response = await fetch(`${API_URL}/api/v1/daily_behavioral_checklist?account_number=${id}&type=daily&limit=0&page=1`);
       if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
       const responseData = await response.json();
@@ -529,9 +543,41 @@ export default function DailyChecklistHistory() {
     }
   }, [id]);
 
+  const getLatestEquity = useCallback(async () => {
+    try {
+      // First try to get equity from live-trading
+      const liveTradingResponse = await fetch(`${API_URL}/api/v1/live-trading?account_number=${id}&limit=1`);
+      if (liveTradingResponse.ok) {
+        const liveData = await liveTradingResponse.json();
+        if (liveData.status && liveData.data?.data?.length > 0) {
+          const latestLiveRecord = liveData.data.data[0];
+          setLatestEquity(Number(latestLiveRecord.equity) || 10000);
+          return;
+        }
+      }
+
+      // If no live-trading data, get from trade-history
+      const tradeHistoryResponse = await fetch(`${API_URL}/api/v1/trade-history?account_number=${id}&limit=1`);
+      if (tradeHistoryResponse.ok) {
+        const tradeData = await tradeHistoryResponse.json();
+        if (tradeData.status && tradeData.data?.data?.length > 0) {
+          const latestTradeRecord = tradeData.data.data[0];
+          setLatestEquity(Number(latestTradeRecord.balance_after) || 10000);
+          return;
+        }
+      }
+
+      // Fallback to default
+      setLatestEquity(10000);
+    } catch (error) {
+      console.error('Error fetching latest equity:', error);
+      setLatestEquity(10000);
+    }
+  }, [id]);
+
   const getPreEntryData = useCallback(async () => {
     try {
-      const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=10&page=1`);
+      const responseData = await mixGetV1(`/api/v1/daily_behavioral_checklist?account_number=${id}&type=pre_entry&limit=0&page=1`);
       const data = responseData?.data?.data || [];
 
       const mappedEntries = data.map((item: any) => ({
@@ -648,8 +694,8 @@ export default function DailyChecklistHistory() {
         console.error('No token found in localStorage');
         return;
       }
-
-      const response = await fetch(`${API_URL}/api/v1/be/coaching-daily-personal?birthday=${formattedDob}`, {
+      const language = localStorage.getItem('i18nextLng') || 'en';
+      const response = await fetch(`${API_URL}/api/v1/be/coaching-daily-personal?birthday=${formattedDob}&locale=${language}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await response.json();
@@ -728,7 +774,8 @@ export default function DailyChecklistHistory() {
     getPreEntryData();
     getTradeRules();
     fetchPersonalNumbers();
-  }, [fetchApiStatuses, getPreEntryData, getTradeRules, fetchPersonalNumbers, startISO, endISO]);
+    getLatestEquity();
+  }, [fetchApiStatuses, getPreEntryData, getTradeRules, fetchPersonalNumbers, getLatestEquity, startISO, endISO]);
 
   useEffect(() => {
     handleLoadRules();
@@ -746,23 +793,41 @@ export default function DailyChecklistHistory() {
     return list.map((d) => {
       const normalizeLimit = (r: RuleCheck): RuleCheck => {
         const parseNum = (v: any) => (typeof v === "string" ? parseFloat(v.replace("%", "")) : Number(v));
-        if (r.key === "max_risk_2_percent") {
+        if (r.key === "max_risk_percent") {
           const limit = getLimitNum("max_risk_percent");
           const v = parseNum(r.value);
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
-          return { ...r, key: "max_risk_percent", title: `Max Risk ${limit}%`, limit: `${limit}%`, pass };
+          return { ...r, key: "max_risk_percent", title: `${t('MaxRisk')} ${limit}%`, limit: `${limit}%`, pass };
         }
-        if (r.key === "max_sl_0_5_percent") {
+        if (r.key === "max_risk_percent") {
+          const limit = getLimitNum("max_risk_percent");
+          const v = parseNum(r.value);
+          const pass = Number.isFinite(v) ? v <= limit : r.pass;
+          return { ...r, key: "max_risk_percent", title: `${t('MaxRisk')} ${limit}%`, limit: `${limit}%`, pass };
+        }
+        if (r.key === "max_sl_percent") {
           const limit = getLimitNum("max_sl_percent");
           const v = parseNum(r.value);
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
-          return { ...r, key: "max_sl_percent", title: `Max SL ${limit}%`, limit: `${limit}%`, pass };
+          return { ...r, key: "max_sl_percent", title: `${t('MaxSL')} ${limit}%`, limit: `${limit}%`, pass };
+        }
+        if (r.key === "max_sl_percent") {
+          const limit = getLimitNum("max_sl_percent");
+          const v = parseNum(r.value);
+          const pass = Number.isFinite(v) ? v <= limit : r.pass;
+          return { ...r, key: "max_sl_percent", title: `${t('MaxSL')} ${limit}%`, limit: `${limit}%`, pass };
         }
         if (r.key === "max_dd_percent") {
           const limit = getLimitNum("max_dd_percent");
           const v = parseNum(r.value);
           const pass = Number.isFinite(v) ? v <= limit : r.pass;
-          return { ...r, title: `Max Daily DD ${limit}%`, limit: `${limit}%`, pass };
+          return { ...r, title: `${t('MaxDailyDD')} ${limit}%`, limit: `${limit}%`, pass };
+        }
+        if (r.key === "max_dd_percent") {
+          const limit = getLimitNum("max_dd_percent");
+          const v = parseNum(r.value);
+          const pass = Number.isFinite(v) ? v <= limit : r.pass;
+          return { ...r, title: `${t('MaxDailyDD')} ${limit}%`, limit: `${limit}%`, pass };
         }
         return r;
       };
@@ -785,7 +850,6 @@ export default function DailyChecklistHistory() {
           rules.push(apiRuleDefaults[key]);
         }
       });
-
       rules = rules.map((r) => {
         const metaForDay = apiRuleByDate[d.date]?.[r.key];
         const defaultMeta = apiRuleDefaults[r.key];
@@ -805,9 +869,49 @@ export default function DailyChecklistHistory() {
       if (!rules.some(r => r.key === rrKey)) {
         rules.push(apiRuleDefaults[rrKey] ?? {
           key: rrKey,
-          title: "RR Target Declared",
-          pass: false,
-          status: "not_executed",
+          title: `${t('RRDeclared')}`,
+          pass: apiRuleByDate[d.date]?.[rrKey]?.status == "passed" ? true : false,
+          status: apiRuleByDate[d.date]?.[rrKey]?.status,
+        });
+      }
+      if (!rules.some(r => r.key === "session_allowed")) {
+        rules.push(apiRuleDefaults["session_allowed"] ?? {
+          key: "session_allowed",
+          title: `${t('Sessions')}`,
+          pass: apiRuleByDate[d.date]?.[rrKey]?.status == "passed" ? true : false,
+          status: apiRuleByDate[d.date]?.[rrKey]?.status,
+        });
+      }
+      if (!rules.some(r => r.key === "pre_trade_journal")) {
+        rules.push(apiRuleDefaults["pre_trade_journal"] ?? {
+          key: "pre_trade_journal",
+          title: `${t('PreTradeJournal')}`,
+          pass: apiRuleByDate[d.date]?.[rrKey]?.status == "passed" ? true : false,
+          status: apiRuleByDate[d.date]?.[rrKey]?.status,
+        });
+      }
+      if (!rules.some(r => r.key === "require_first_trade_goal")) {
+        rules.push(apiRuleDefaults["require_first_trade_goal"] ?? {
+          key: "require_first_trade_goal",
+          title: `${t('FirstTradeGoal')}`,
+          pass: apiRuleByDate[d.date]?.[rrKey]?.status == "passed" ? true : false,
+          status: apiRuleByDate[d.date]?.[rrKey]?.status,
+        });
+      }
+      if (!rules.some(r => r.key === "require_stop_loss")) {
+        rules.push(apiRuleDefaults["require_stop_loss"] ?? {
+          key: "require_stop_loss",
+          title: `${t('SLRequired')}`,
+          pass: apiRuleByDate[d.date]?.[rrKey]?.status == "passed" ? true : false,
+          status: apiRuleByDate[d.date]?.[rrKey]?.status,
+        });
+      }
+      if (!rules.some(r => r.key === "max_sl_tp_change_percent")) {
+        rules.push(apiRuleDefaults["max_sl_tp_change_percent"] ?? {
+          key: "max_sl_tp_change_percent",
+          title: `${t('MaxSLTPChange')}`,
+          pass: apiRuleByDate[d.date]?.[rrKey]?.status == "passed" ? true : false,
+          status: apiRuleByDate[d.date]?.[rrKey]?.status,
         });
       }
 
@@ -875,7 +979,7 @@ export default function DailyChecklistHistory() {
             <div className="flex justify-between items-center gap-2 w-full">
               <span className="text-gray-800 font-medium">
                 {(personalNumbers.personalYearNumber !== null || personalNumbers.personalMonthNumber !== null || personalNumbers.personalDayNumber !== null)
-                  ? `AMI ${personalNumbers.personalYearNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • DAI ${personalNumbers.personalDayNumber ?? '-'}`
+                  ? `DAI ${personalNumbers.personalDayNumber ?? '-'} • MRI ${personalNumbers.personalMonthNumber ?? '-'} • AMI ${personalNumbers.personalYearNumber ?? '-'}`
                   : "N/A"}
               </span>
               <span className="ml-2 flex items-center">
@@ -905,12 +1009,12 @@ export default function DailyChecklistHistory() {
             <div className="space-y-4 overflow-y-auto max-h-[70vh]" style={{ scrollbarWidth: "none" }}>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">AMI</h3>
+                  <h3 className="text-lg font-semibold">DAI</h3>
                   <span className="text-2xl font-bold text-blue-600">
-                    {personalNumbers.personalYearNumber ?? "-"}
+                    {personalNumbers.personalDayNumber ?? "-"}
                   </span>
                 </div>
-                <p className="text-gray-600">{personalNumberMessage.year}</p>
+                <p className="text-gray-600">{personalNumberMessage.day}</p>
               </div>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
@@ -923,12 +1027,12 @@ export default function DailyChecklistHistory() {
               </div>
               <div className="p-4 border border-gray-200 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-semibold">DAI</h3>
+                  <h3 className="text-lg font-semibold">AMI</h3>
                   <span className="text-2xl font-bold text-blue-600">
-                    {personalNumbers.personalDayNumber ?? "-"}
+                    {personalNumbers.personalYearNumber ?? "-"}
                   </span>
                 </div>
-                <p className="text-gray-600">{personalNumberMessage.day}</p>
+                <p className="text-gray-600">{personalNumberMessage.year}</p>
               </div>
             </div>
           </Modal>
@@ -1029,7 +1133,7 @@ export default function DailyChecklistHistory() {
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                 </svg>
               </div>
-              <div className="max-w-xs">
+              <div className="">
                 <div className="flex items-center gap-2 w-fit">
                   <h2 className="!text-lg font-semibold text-gray-900 !mb-0 w-fit overflow-x-clip whitespace-nowrap">{t('Pre-TradePlan')}</h2>
                   <svg
@@ -1147,7 +1251,23 @@ export default function DailyChecklistHistory() {
                         </span>
                       </div>
                       <div className="text-xs text-gray-600 mb-1">
-                        <span className="font-medium">{t("Trades")}:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
+                        <span className="font-medium">{t("Symbol")}:</span> {item.condition.symbol || 'N/A'}
+                      </div>
+                      <div className="text-xs text-gray-600 mb-1">
+                        <span>{t("Notes")}:</span>
+                        {Array.isArray(item.condition.notes) && item.condition.notes.filter((note: { active: boolean }) => note.active).length > 0 ? (
+                          <ul className="mb-0 !pl-5">
+                            {item.condition.notes
+                              .filter((note: { active: boolean }) => note.active)
+                              .map((note: { content: string; active: boolean }, index: number) => (
+                                <li key={index} className="whitespace-nowrap">
+                                  • {note.content}
+                                </li>
+                              ))}
+                          </ul>
+                        ) : (
+                          <p>{t("No notes available")}</p>
+                        )}
                       </div>
                       {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
                         <div className="text-xs text-gray-600">
@@ -1164,53 +1284,6 @@ export default function DailyChecklistHistory() {
                     </div>
                   ))}
                 </div>
-                <Dialog open={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
-                  <div className="p-6">
-                    <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('AllPre-TradePlan')}</h2>
-                    <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-                      {preTradePlan.map((item: any) => (
-                        <div
-                          key={item.id}
-                          className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
-                          onClick={() => {
-                            setSelectedEntry(item);
-                            setIsDetailDialogOpen(true);
-                          }}
-                        >
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-gray-700">
-                                {formatTo12Hour(item.condition.submittedAt || item.created_at)}
-                              </span>
-                              <span className="text-sm text-gray-400">•</span>
-                              <span className="text-sm font-medium text-[#E9B460]">
-                                RR ≥ {item.condition.rrTarget || item.condition.rr || 'N/A'}
-                              </span>
-                            </div>
-                            <span className="text-sm px-3 py-1 bg-blue-100 text-blue-700 rounded-full">
-                              {item.condition.mood}
-                            </span>
-                          </div>
-                          <div className="text-sm text-gray-600 mb-2">
-                            <span className="font-medium">{t("Trades")}:</span> {item.condition.plannedTrades || item.condition.lots || 'N/A'}
-                          </div>
-                          {item.condition.plannedWindows && item.condition.plannedWindows.length > 0 && (
-                            <div className="text-sm text-gray-600">
-                              <span className="font-medium">{t("Windows")}:</span>
-                              <div className="flex flex-wrap gap-2 mt-2">
-                                {item.condition.plannedWindows.map((window: any, index: number) => (
-                                  <span key={index} className="px-3 py-1 bg-white rounded border text-gray-700">
-                                    {window.label} {window.start}-{window.end}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </Dialog>
               </div>
             )}
           </div>
@@ -1269,11 +1342,11 @@ export default function DailyChecklistHistory() {
             <div className="">
               <PreEntryJournalForm
                 dateISO={focusDate}
-                equity={currentDay?.equityOpen || 10000}
+                equity={latestEquity}
                 settings={settings}
+                initial={preEntry && preEntry.length > 0 ? { condition: preEntry[0] } : undefined}
                 onSave={async (e) => {
                   saveJournalEntry(e);
-
                 }}
               />
               {preEntry.length > 0 && (
@@ -1322,12 +1395,18 @@ export default function DailyChecklistHistory() {
                               <span className="text-xs font-medium text-gray-600">
                                 {new Date(j.createdAt).toLocaleTimeString()}
                               </span>
-                              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                {j.mood}
-                              </span>
                             </div>
-                            <div className="text-xs text-gray-600 mb-2">
-                              {j.conditions}
+                            <div className="text-xs text-gray-600 mb-1">
+                              <span>{t("Conditions")}:</span>
+                              {(Array.isArray(j.conditions) && j.conditions.length > 0) && (
+                                <ul className="mb-0 !pl-5 text-gray-500">
+                                  {j.conditions.map((condition: any, index: number) => (
+                                    <li key={index} className="whitespace-nowrap">
+                                      {condition.active && '• ' + condition?.content}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
                             </div>
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               <div className="space-y-1">
@@ -1387,7 +1466,15 @@ export default function DailyChecklistHistory() {
                     onClose={() => setIsDialogOpen(false)}
                   >
                     <div className="p-6">
-                      <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('AllJournalEntries')}</h2>
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-semibold text-gray-900">{t('AllJournalEntries')}</h2>
+                        <button
+                          onClick={() => setIsDialogOpen(false)}
+                          className="text-gray-400 hover:text-gray-600 transition-colors"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
                       <div className="space-y-4 max-h-[60vh] overflow-y-auto">
                         {preEntry.map((j) => (
                           <div
@@ -1404,12 +1491,6 @@ export default function DailyChecklistHistory() {
                                   <span className="text-sm font-medium text-gray-700">
                                     {new Date(j.createdAt).toLocaleTimeString()}
                                   </span>
-                                  <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                    {j.mood}
-                                  </span>
-                                </div>
-                                <div className="text-sm text-gray-600 mb-3">
-                                  {j.conditions}
                                 </div>
                                 <div className="grid grid-cols-2 gap-3 text-sm">
                                   <div className="space-y-1">
@@ -1470,136 +1551,232 @@ export default function DailyChecklistHistory() {
                     open={isDetailDialogOpen}
                     onClose={() => setIsDetailDialogOpen(false)}
                   >
-                    <div className="p-6">
-                      <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                        {(selectedEntry as any)?.condition ? 'Pre-Trade Plan Details' : 'Journal Entry Details'}
-                      </h2>
+                    <div className="bg-white rounded-lg max-w-4xl">
+                      {/* Header */}
+                      <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+                        <div className="flex items-center gap-3">
+                          <div className="bg-blue-100 p-2 rounded-lg">
+                            <FileText size={20} className="text-blue-600" />
+                          </div>
+                          <h3 className="text-xl font-bold text-gray-900">
+                            {(selectedEntry as any)?.condition ? t('Pre-TradePlanDetails') : t('JournalEntryDetails')}
+                          </h3>
+                        </div>
+                        <button
+                          onClick={() => setIsDetailDialogOpen(false)}
+                          className="text-gray-400 hover:text-gray-600 transition-colors"
+                        >
+                          <X size={20} />
+                        </button>
+                      </div>
+
+                      {/* Content */}
                       {selectedEntry && (
-                        <div className="space-y-4">
+                        <div className="space-y-6">
                           {(selectedEntry as any).condition ? (
                             // Pre-Trade Plan Details
-                            <div className="bg-gray-50 rounded-lg p-4">
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-3">
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('CreatedAt')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {formatTo12Hour((selectedEntry as any).condition.submittedAt || (selectedEntry as any).created_at)}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('Mood')}:</span>
-                                    <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                      {(selectedEntry as any).condition.mood}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('RRTarget')}:</span>
-                                    <span className="text-sm text-[#E9B460] font-mono font-medium">
-                                      ≥ {(selectedEntry as any).condition.rrTarget || (selectedEntry as any).condition.rr || 'N/A'}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('PlannedTrades')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {(selectedEntry as any).condition.plannedTrades || (selectedEntry as any).condition.lots || 'N/A'}
-                                    </span>
-                                  </div>
-                                </div>
-                                <div className="space-y-3">
-                                  {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
-                                    <div>
-                                      <span className="text-sm font-medium text-gray-600 block mb-2">{t('TradingWindows')}:</span>
-                                      <div className="space-y-2">
-                                        {(selectedEntry as any).condition.plannedWindows.map((window: any, index: number) => (
-                                          <div key={index} className="flex justify-between items-center bg-white p-2 rounded border">
-                                            <span className="text-sm text-gray-700">{window.label}</span>
-                                            <span className="text-sm font-mono text-gray-900">{window.start} - {window.end}</span>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  )}
+                            <div className="space-y-6">
+                              {/* Main Info Section */}
+                              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                                  <Info size={16} className="text-blue-600" />
+                                  {t('BasicInformation')}
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <InfoRow
+                                    icon={<Calendar size={16} className="text-gray-500" />}
+                                    label={t('CreatedAt')}
+                                    value={formatTo12Hour((selectedEntry as any).condition.submittedAt || (selectedEntry as any).created_at)}
+                                  />
+                                  <InfoRow
+                                    icon={<Smile size={16} className="text-blue-500" />}
+                                    label={t('Mood')}
+                                    value={
+                                      <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-medium">
+                                        {(selectedEntry as any).condition.mood}
+                                      </span>
+                                    }
+                                  />
+                                  <InfoRow
+                                    icon={<TrendingUp size={16} className="text-purple-500" />}
+                                    label={t('Symbol')}
+                                    value={(selectedEntry as any).condition.symbol || 'N/A'}
+                                    valueClassName="font-bold text-purple-700"
+                                  />
+                                  <InfoRow
+                                    icon={<Target size={16} className="text-amber-500" />}
+                                    label={t('RRTarget')}
+                                    value={`≥ ${(selectedEntry as any).condition.rrTarget || (selectedEntry as any).condition.rr || 'N/A'}`}
+                                    valueClassName="font-bold text-[#E9B460]"
+                                  />
                                 </div>
                               </div>
+
+                              {/* Price Expectations */}
+                              {((selectedEntry as any).condition.expectedHighPrice || (selectedEntry as any).condition.expectedLowPrice) && (
+                                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+                                  <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                                    <BarChart3 size={16} className="text-green-600" />
+                                    {t('PriceExpectations')}
+                                  </h4>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {(selectedEntry as any).condition.expectedHighPrice && (
+                                      <InfoRow
+                                        icon={<ArrowUp size={16} className="text-green-600" />}
+                                        label={t('ExpectedHighPrice')}
+                                        value={(selectedEntry as any).condition.expectedHighPrice}
+                                        valueClassName="text-green-700 font-bold"
+                                      />
+                                    )}
+                                    {(selectedEntry as any).condition.expectedLowPrice && (
+                                      <InfoRow
+                                        icon={<ArrowDown size={16} className="text-red-600" />}
+                                        label={t('ExpectedLowPrice')}
+                                        value={(selectedEntry as any).condition.expectedLowPrice}
+                                        valueClassName="text-red-700 font-bold"
+                                      />
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Trading Windows */}
+                              {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
+                                <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+                                  <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                                    <Clock size={16} className="text-amber-600" />
+                                    {t('TradingWindows')}
+                                  </h4>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {(selectedEntry as any).condition.plannedWindows.map((window: any, index: number) => (
+                                      <div
+                                        key={index}
+                                        className="flex items-center justify-between bg-white p-4 rounded-lg border border-amber-200 shadow-sm hover:shadow-md transition-shadow"
+                                      >
+                                        <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                                          <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                                          {window.label}
+                                        </span>
+                                        <span className="text-sm font-bold text-gray-900 font-mono bg-amber-100 px-3 py-1 rounded">
+                                          {window.start} - {window.end}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           ) : (
                             // Journal Entry Details
-                            <div className="bg-gray-50 rounded-lg p-4">
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-3">
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('CreatedAt')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {new Date(selectedEntry.createdAt).toLocaleString()}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('Mood')}:</span>
-                                    <span className="text-sm px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                      {selectedEntry.mood}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t("Entry")}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.entry}</span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('StopLoss')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.sl}</span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t("Lots")}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.lots}</span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t("RRRatio")}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">{selectedEntry.rr}</span>
-                                  </div>
-                                </div>
-                                <div className="space-y-3">
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('Risk_Cash')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {(selectedEntry.riskCash ?? 0).toFixed(2)}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t("Risk")} (%):</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {(selectedEntry.riskPct ?? 0).toFixed(2)}%
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">TP P/L:</span>
-                                    <span className="text-sm text-green-600 font-mono">
-                                      {(selectedEntry.profitAtTP ?? 0).toFixed(2)}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">SL P/L:</span>
-                                    <span className="text-sm text-red-600 font-mono">
-                                      {(selectedEntry.lossAtSL ?? 0).toFixed(2)}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('ValuePerPoint')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {selectedEntry.valuePerPoint}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-sm font-medium text-gray-600">{t('EquityatEntry')}:</span>
-                                    <span className="text-sm text-gray-900 font-mono">
-                                      {selectedEntry.equityAtEntry ?? "N/A"}
-                                    </span>
-                                  </div>
+                            <div className="space-y-6">
+                              {/* Entry Details Section */}
+                              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 border border-purple-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                                  <Layers size={16} className="text-purple-600" />
+                                  {t('EntryDetails')}
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <InfoRow
+                                    icon={<Calendar size={16} className="text-gray-500" />}
+                                    label={t(' ')}
+                                    value={new Date(selectedEntry.createdAt).toLocaleString()}
+                                  />
+                                  <InfoRow
+                                    icon={<ArrowRightCircle size={16} className="text-blue-500" />}
+                                    label={t("Entry")}
+                                    value={selectedEntry.entry}
+                                    valueClassName="font-bold text-blue-700"
+                                  />
+                                  <InfoRow
+                                    icon={<Shield size={16} className="text-red-500" />}
+                                    label={t('StopLoss')}
+                                    value={selectedEntry.sl}
+                                    valueClassName="font-bold text-red-600"
+                                  />
+                                  <InfoRow
+                                    icon={<Package size={16} className="text-indigo-500" />}
+                                    label={t("Lots")}
+                                    value={selectedEntry.lots}
+                                    valueClassName="font-bold text-indigo-700"
+                                  />
+                                  <InfoRow
+                                    icon={<TrendingUp size={16} className="text-amber-500" />}
+                                    label={t("RRRatio")}
+                                    value={selectedEntry.rr}
+                                    valueClassName="font-bold text-[#E9B460]"
+                                  />
+                                  <InfoRow
+                                    icon={<DollarSign size={16} className="text-gray-500" />}
+                                    label={t('ValuePerPoint')}
+                                    value={selectedEntry.valuePerPoint}
+                                  />
                                 </div>
                               </div>
-                              {selectedEntry.conditions && (
-                                <div className="mt-4 pt-4 border-t border-gray-200">
-                                  <span className="text-sm font-medium text-gray-600 block mb-2">{t('Conditions')}:</span>
-                                  <p className="text-sm text-gray-700">{selectedEntry.conditions}</p>
+
+                              {/* Risk & Profit Section */}
+                              <div className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-6 border border-slate-200">
+                                <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                                  <Activity size={16} className="text-slate-600" />
+                                  {t('RiskAndProfit')}
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <InfoRow
+                                    icon={<AlertTriangle size={16} className="text-orange-500" />}
+                                    label={t('Risk_Cash')}
+                                    value={(selectedEntry.riskCash ?? 0).toFixed(2)}
+                                    valueClassName="font-bold text-orange-600"
+                                  />
+                                  <InfoRow
+                                    icon={<Percent size={16} className="text-orange-500" />}
+                                    label={`${t("Risk")} (%)`}
+                                    value={`${(selectedEntry.riskPct ?? 0).toFixed(2)}%`}
+                                    valueClassName="font-bold text-orange-600"
+                                  />
+                                  <InfoRow
+                                    icon={<TrendingUp size={16} className="text-green-500" />}
+                                    label="TP P/L"
+                                    value={(selectedEntry.profitAtTP ?? 0).toFixed(2)}
+                                    valueClassName="font-bold text-green-600"
+                                  />
+                                  <InfoRow
+                                    icon={<TrendingDown size={16} className="text-red-500" />}
+                                    label="SL P/L"
+                                    value={(selectedEntry.lossAtSL ?? 0).toFixed(2)}
+                                    valueClassName="font-bold text-red-600"
+                                  />
+                                  <InfoRow
+                                    icon={<Wallet size={16} className="text-blue-500" />}
+                                    label={t('EquityatEntry')}
+                                    value={selectedEntry.equityAtEntry ?? "N/A"}
+                                    valueClassName="font-bold text-blue-700"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Conditions Section */}
+                              {(selectedEntry?.conditions && Array.isArray(selectedEntry?.conditions) && selectedEntry?.conditions?.length > 0) && (
+                                <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-6 border border-cyan-200">
+                                  <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                                    <CheckCircle size={16} className="text-cyan-600" />
+                                    {t('Conditions')}
+                                  </h4>
+                                  <div className="space-y-2">
+                                    {selectedEntry?.conditions?.map((condition: any, index: number) => (
+                                      condition.active && (
+                                        <div
+                                          key={index}
+                                          className="flex items-start gap-3 bg-white p-3 rounded-lg border border-cyan-200"
+                                        >
+                                          <div className="mt-1">
+                                            <CheckCircle size={16} className="text-cyan-600" />
+                                          </div>
+                                          <span className="text-sm text-gray-700 flex-1">
+                                            {condition?.content}
+                                          </span>
+                                        </div>
+                                      )
+                                    ))}
+                                  </div>
                                 </div>
                               )}
                             </div>
@@ -1871,7 +2048,7 @@ export default function DailyChecklistHistory() {
                   <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                     {t('Passrate')}
                   </th>
-                  {RULE_COLUMNS.map((col) => (
+                  {RULE_COLUMNS(t).map((col) => (
                     <th
                       key={col.key}
                       className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
@@ -1889,8 +2066,6 @@ export default function DailyChecklistHistory() {
                   const get = (k: string) => {
                     const rule = d.rules.find((x) => x.key === k);
                     if (k === 'max_sl_tp_change_percent') {
-                      console.log(`Looking for rule ${k} on ${d.date}:`, rule);
-                      console.log(`Available rules for ${d.date}:`, d.rules.map(r => ({ key: r.key, status: r.status, title: r.title })));
                     }
                     return rule;
                   };
@@ -1912,7 +2087,7 @@ export default function DailyChecklistHistory() {
                       <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 text-center justify-center">
                         {pct}%
                       </td>
-                      {RULE_COLUMNS.map((col) => (
+                      {RULE_COLUMNS(t).map((col) => (
                         <td key={col.key} className="px-3 sm:px-6 py-4 whitespace-nowrap text-center justify-center">
                           {(() => {
                             const rc = get(col.key);
@@ -1954,6 +2129,6 @@ export default function DailyChecklistHistory() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </div >
   );
 }

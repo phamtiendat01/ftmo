@@ -3,7 +3,7 @@ interface StoreProductCardtype {
     id: number;
     image: string;
     platform: string;
-    indicator: string;
+    indicator: boolean | string;
     //
     name: string;
     star: number;
@@ -11,19 +11,9 @@ interface StoreProductCardtype {
     //
     description: string;
     //
-    leftInfo: {
-        name: string;
-        value: string;
-    }
-    rightInfo: {
-        name: string;
-        value: string;
-    }
-    //
     price: string;
     discount?: string;
     finalPrice: string;
-    category?: string;
     //
 
 }
@@ -78,11 +68,20 @@ interface platformDetail {
 // StoreProductDetailtype use for detail product page
 interface StoreProductDetailtype extends StoreProductCardtype {
     numBuyer: number;
-    stats: DetailProductStatsInfo;
     features: DetailProductFeaturesInfo;
     guide: DetailProductGuildInfo;
 }
 
+//Inventory
+interface InventoryItemType {
+    id: number;
+    productId: number;
+    name: string;
+    image: string;
+    platform: string;
+    purchaseDate: string;
+    downloadUrl: string;
+}
 
 export type {
     StoreProductCardtype,

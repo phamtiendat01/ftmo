@@ -47,7 +47,6 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                                     )}
                                 </div>
                             </div>
-                            <p className="text-gray-600 text-sm mb-2">{product.category}</p>
                             <div className="flex items-center gap-4 text-sm">
                                 {product.star && (
                                     <div className="flex items-center gap-1">
@@ -59,9 +58,6 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                                             <span className="text-gray-500">({product.review} {t('store_detail_product_reviews')})</span>
                                         )}
                                     </div>
-                                )}
-                                {product.leftInfo.value && (
-                                    <div className="text-green-600 font-semibold">{product.leftInfo.value}</div>
                                 )}
                             </div>
                         </div>
@@ -75,7 +71,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                             {product.discount && (
                                 <span className="text-gray-500 line-through">{product.price}</span>
                             )}
-                            <span className="text-2xl font-bold text-gray-900">{product.finalPrice}</span>
+                            <span className="text-2xl font-bold text-gray-900">{product.finalPrice} USD</span>
                         </div>
                     </div>
                     {product.discount && (
@@ -87,7 +83,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                     <div className="border-t border-blue-200 pt-3">
                         <div className="flex items-center justify-between !text-lg font-bold">
                             <span>{t('store_pay_total')}:</span>
-                            <span className="text-blue-600">{product.finalPrice}</span>
+                            <span className="text-blue-600">{product.finalPrice} USD</span>
                         </div>
                         <p className="text-xs text-gray-500 mt-1 !mb-0">{t('store_pay_footer1')}</p>
                     </div>
@@ -140,7 +136,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                             <rect width="20" height="14" x="2" y="5" rx="2"></rect>
                             <line x1="2" x2="22" y1="10" y2="10"></line>
                         </svg>
-                        {t('store_proceedToPaypal')} ({product.finalPrice})
+                        {t('store_proceedToPaypal')} {product.finalPrice} USD
                     </button>
                 </div>
                 <div className="text-center mt-4">
