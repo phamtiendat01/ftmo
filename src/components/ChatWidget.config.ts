@@ -1,5 +1,6 @@
 export const CHAT_WIDGET_CONFIG = {
-  widgetUrl: 'https://flutter-iframe.vercel.app/',
+  // widgetUrl: 'https://flutter-iframe.vercel.app/',
+  widgetUrl: 'https://flutter-interflow.vercel.app/',
   buttonColor: '#e9b460',
   buttonSize: '60',
   iframeWidth: '400',
