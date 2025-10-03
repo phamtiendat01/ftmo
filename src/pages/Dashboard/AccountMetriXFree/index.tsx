@@ -5078,7 +5078,7 @@ const AccountLiveMetriX: React.FC = () => {
                 )}
               </ul>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[610px]' : 'pt-[660px]'}  px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[560px]' : 'pt-[660px]'}  px-20`}>
               <FooterPart page={16} />
             </div>
           </div>
@@ -5336,7 +5336,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-8' : 'pt-32'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-8' : 'pt-44'} px-20`}>
               <FooterPart page={21} />
             </div>
           </div>
@@ -5569,7 +5569,7 @@ const AccountLiveMetriX: React.FC = () => {
                     </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'mt-[660px]' : 'mt-[660px]'}`}>
+              <div className={`${langSetting === 'en' ? 'mt-[660px]' : 'mt-[630px]'}`}>
                 <FooterPart page={24} />
               </div>
             </div>
@@ -5650,13 +5650,13 @@ const AccountLiveMetriX: React.FC = () => {
                     </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[620px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[600px]'}`}>
                 <FooterPart page={25} />
               </div>
             </div>
           </div>
 
-          <div className="w-full p-12 pt-14">
+          <div className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -5725,12 +5725,12 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'vi' ? 'pt-[630px]' : 'pt-[625px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[625px]'}`}>
                 <FooterPart page={26} />
               </div>
             </div>
           </div>
-          <div className="w-full p-12 pt-12">
+          <div className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -5813,13 +5813,13 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'vi' ? 'pt-[630px]' : 'pt-[625px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[625px]'}`}>
                 <FooterPart page={27} />
               </div>
             </div>
           </div>
 
-          <div className="w-full p-12 pt-12">
+          <div className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
               <div>
@@ -5876,7 +5876,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className={`${langSetting === 'en' ? 'mt-64' : 'mt-56'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'mt-64' : 'mt-64'} px-20`}>
               <FooterPart page={28} />
             </div>
           </div>
@@ -5953,7 +5953,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'vi' ? 'pt-[170px]' : 'pt-[350px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[190px]' : 'pt-[350px]'}`}>
                 <FooterPart page={29} />
               </div>
             </div>
@@ -6033,7 +6033,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[320px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[220px]'}`}>
                 <FooterPart page={30} />
               </div>
             </div>
@@ -6141,7 +6141,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[540px]' : 'pt-[550px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[540px]' : 'pt-[580px]'} px-20`}>
               <FooterPart page={31} />
             </div>
           </div>
@@ -6206,7 +6206,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[390px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[315px]'}`}>
                 <FooterPart page={32} />
               </div>
             </div>
@@ -6275,7 +6275,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[190px]' : 'pt-[220px]'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[90px]' : 'pt-[220px]'} px-20`}>
               <FooterPart page={33} />
             </div>
           </div>
@@ -6360,7 +6360,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'vi' ? 'pt-[645px]' : 'pt-[650px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[600px]' : 'pt-[650px]'}`}>
                 <FooterPart page={34} />
               </div>
             </div>
@@ -6447,13 +6447,13 @@ const AccountLiveMetriX: React.FC = () => {
                   )}
                 </ul>
               </div>
-              <div className={`${langSetting === 'vi' ? 'pt-[650px]' : 'pt-[640px]'}`}>
+              <div className={`${langSetting === 'vi' ? 'pt-[590px]' : 'pt-[640px]'}`}>
                 <FooterPart page={35} />
               </div>
             </div>
           </div>
 
-          <div className="w-full p-12 pt-14">
+          <div className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6528,7 +6528,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[320px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[310px]' : 'pt-[250px]'}`}>
                 <FooterPart page={36} />
               </div>
             </div>
@@ -6609,7 +6609,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[360px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[300px]' : 'pt-[250px]'}`}>
                 <FooterPart page={37} />
               </div>
             </div>
@@ -6684,7 +6684,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[360px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[360px]' : 'pt-[250px]'}`}>
                 <FooterPart page={38} />
               </div>
             </div>
@@ -6751,7 +6751,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[175px]' : 'pt-[175px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[175px]' : 'pt-[120px]'} px-20`}>
               <FooterPart page={39} />
             </div>
           </div>
@@ -6839,7 +6839,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[610px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[580px]'}`}>
                 <FooterPart page={40} />
               </div>
             </div>
@@ -6920,7 +6920,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[350px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[350px]' : 'pt-[240px]'}`}>
                 <FooterPart page={41} />
               </div>
             </div>
@@ -6999,7 +6999,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[134px]' : 'pt-[125px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[134px]' : 'pt-[30px]'}`}>
                 <FooterPart page={42} />
               </div>
             </div>
@@ -7084,7 +7084,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'pt-[320px]' : 'pt-[310px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[320px]' : 'pt-[210px]'}`}>
                 <FooterPart page={43} />
               </div>
             </div>
@@ -7125,12 +7125,12 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="mt-80 px-20">
+            <div className={`${langSetting === 'vi' ? 'pt-[300px]' : 'pt-[330px]'} px-20`}>
               <FooterPart page={44} />
             </div>
           </div>
 
-          <div className="w-full p-12 pt-20">
+          <div className="w-full p-12 pt-6">
             <HeaderPart />
             <div className="px-20">
               <div className="space-y-6 text-2xl  leading-[34px]">
@@ -7352,7 +7352,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>)}
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[160px]' : 'pt-[130px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[160px]' : 'pt-[20px]'} px-20`}>
               <FooterPart page={45} />
             </div>
           </div>
