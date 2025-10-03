@@ -97,6 +97,11 @@ const AccountInfoPage: React.FC = () => {
                                     <span className="nav-link__label">{t('Affiliates')}</span>
                                 </Link>
                             </li>
+                            <li className="nav-item">
+                                <a href="/profile/inventory" className="nav-link ">
+                                    <span className="nav-link__label">{t('Inventory')}</span>
+                                </a>
+                            </li>
                             <li className="nav-item" style={{ pointerEvents: 'none', cursor: 'default', color: 'gray', opacity: '0.6' }}>
                                 <Link to="#" data-notification-target="nav-profile-identity" className="nav-link disabled" tabIndex={-1} aria-disabled="true">
                                     <span className="nav-link__label">{t('LUMIRIdentity')}</span>

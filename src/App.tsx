@@ -40,6 +40,10 @@ import ChatWidget from 'components/ChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 import OTPPage from 'pages/SignUp/Otp';
 import Academy from 'pages/Academy';
+import MainStorePage from 'pages/Store';
+import StoreProductDetail from 'pages/Store/detail';
+import StoreUserInventory from 'pages/Store/inventory';
+import InventoryDetail from 'pages/Store/component/inventoryDetail';
 
 declare global {
   interface Window {
@@ -86,7 +90,7 @@ const App: React.FC = () => {
             localStorage.setItem('user', JSON.stringify(res2.data))
 
             // message.success('Login successful!');
-            window.location.href = '/accounts-overview';
+            // window.location.href = '/accounts-overview';
           }
         }
       } catch (error) {
@@ -140,6 +144,8 @@ const App: React.FC = () => {
             <Route path='/profile/security' element={<AccountSecurityoPage />} />
             <Route path='/profile/teams' element={<AccountTeams />} />
             <Route path='/profile/teams/:team' element={<TeamDetails />} />
+            <Route path='/profile/inventory' element={<StoreUserInventory />} />
+            <Route path='/profile/inventory/:id' element={<InventoryDetail />} />
             <Route path='/equity-simulator' element={<EquitySimulator />} />
             <Route path="/TBI" element={<Numerology />} />
             <Route path="/detail-numerology/:slug/:id" element={<DetailStar />} />
@@ -152,6 +158,8 @@ const App: React.FC = () => {
             <Route path='/notifications' element={<NotificationMainPage />} />
             <Route path='/notifications/:id' element={<NotificationDetailPage />} />
             <Route path='/profile/affiliate' element={<Affiliate />} />
+            <Route path='/stores' element={<MainStorePage />} />
+            <Route path='/stores/:id' element={<StoreProductDetail />} />
           </Routes >
         }
 

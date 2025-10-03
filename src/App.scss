@@ -1297,3 +1297,11 @@ body {
   transform: translateY(-50%);
   width: 120px;
 }
+.academy-content-text{
+  ul{
+    list-style: disc;
+  }
+  ol{
+    list-style: decimal;
+  }
+}
