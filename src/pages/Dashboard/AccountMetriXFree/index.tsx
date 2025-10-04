@@ -3375,7 +3375,7 @@ const AccountLiveMetriX: React.FC = () => {
           <svg className="w-16 h-16 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-51" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><radialGradient id="a11" cx=".66" fx=".66" cy=".3125" fy=".3125" gradientTransform="scale(1.5)"><stop offset="0" stopColor="#FFFFFF"></stop><stop offset=".3" stopColor="#FFFFFF" stopOpacity=".9"></stop><stop offset=".6" stopColor="#FFFFFF" stopOpacity=".6"></stop><stop offset=".8" stopColor="#FFFFFF" stopOpacity=".3"></stop><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"></stop></radialGradient><circle transform-origin="center" fill="none" stroke="url(#a11)" strokeWidth="15" strokeLinecap="round" strokeDasharray="200 1000" strokeDashoffset="0" cx="100" cy="100" r="70"><animateTransform type="rotate" attributeName="transform" calcMode="spline" dur="2" values="360;0" keyTimes="0;1" keySplines="0 0 1 1" repeatCount="indefinite"></animateTransform></circle><circle transform-origin="center" fill="none" opacity=".2" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" cx="100" cy="100" r="70"></circle></svg>
         </div>
       )}
-      {isDown && dataPdf && dataPdf2 && listData && <div className="w-full" ref={printRef}>
+      {isDown && dataPdf && dataPdf2 && listData && <div className="w-[1535px]" ref={printRef}>
         <div className="w-full" id="part1">
           <div className="w-full">
             <img src="/downPdf/firstpage.jpg" alt="" />
@@ -6708,9 +6708,7 @@ const AccountLiveMetriX: React.FC = () => {
                   {t("Nhóm 6: Risk – Quản trị rủi ro và kỷ luật")}
                 </p>
                 <p className="mb-4 text-2xl" style={{ lineHeight: '34px' }}>
-                  {t(
-                    "Nhóm Risk phản ánh khả năng quản trị rủi ro và mức độ kỷ luật của trader trong quá trình giao dịch. Đây là nhóm chỉ số đóng vai trò như hệ thống cảnh báo sớm, giúp trader không vượt quá Ranges chịu đựng vốn và duy trì sự an toàn dài hạn. Nếu như các nhóm Financial, Performance, Trades và Volume cho thấy kết quả tài chính và cách vận hành chiến lược, nhóm Behavioral cho thấy mặt tâm lý, thì nhóm Risk chính là “hàng rào bảo vệ cuối cùng” để ngăn ngừa rủi ro vượt kiểm soát."
-                  )}
+                  {t("Nhóm Risk phản ánh khả năng quản trị rủi ro và mức độ kỷ luật của trader trong quá trình giao dịch. Đây là nhóm chỉ số đóng vai trò như hệ thống cảnh báo sớm, giúp trader không vượt quá Ranges chịu đựng vốn và duy trì sự an toàn dài hạn. Nếu như các nhóm Financial, Performance, Trades và Volume cho thấy kết quả tài chính và cách vận hành chiến lược, nhóm Behavioral cho thấy mặt tâm lý, thì nhóm Risk chính là hàng rào bảo vệ cuối cùng để ngăn ngừa rủi ro vượt kiểm soát.")}
                 </p>
 
                 <p className="font-semibold text-cts-cyan-700 mb-2 text-2xl">
@@ -6939,16 +6937,16 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                 <li>
-                  <b>{t('Ghi chú / Note:')}</b> {t('Tỷ lệ lệnh có SL hợp lệ (server-side) / Ratio of trades with valid stop-loss (server-side)')}
+                  <b>{t('Ghi chú:')}</b> {t('Tỷ lệ lệnh có SL hợp lệ (server-side)')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ / Example):')}</b> 85% {t('lệnh có SL / trades with SL')}
+                  <b>{t('Value (ví dụ')}</b> 85% {t('lệnh có SL')}
                 </li>
                 <li>
-                  <b>{t('Chiều hướng / Direction:')}</b> {t('Giá trị càng cao càng tốt - Higher better / Higher value is better')}
+                  <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt - Higher better')}
                 </li>
                 <li>
-                  <b className="block pb-2">{t('Ranges / Thresholds:')}</b>
+                  <b className="block pb-2">{t('Ranges')}</b>
                   <ul className="pl-6 space-y-3 list-[circle]">
                     <li>
                       <span className="text-cts-green-600 text-lg">✅</span>
@@ -6966,40 +6964,40 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>
               </ul>
 
-              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý / Suggested Insight')}</p>
+              <p className='pt-3 text-2xl font-bold'>{t('Insight gợi ý')}:</p>
               <div className="p-4">
                 <ul className="list-disc pl-6 mb-6 text-2xl" style={{ lineHeight: '34px' }}>
                   <li>
                     <span className="font-bold">✅ {t('Good (≥ 95%):')}</span>{" "}
-                    <span>{t('SL đặt đầy đủ / All stop-loss are set.')}</span>
+                    <span>{t('SL đặt đầy đủ.')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>{t('Tiếp tục tuân thủ OCO (SL/TP cùng lúc) / Continue following OCO (SL/TP at the same time)')}</li>
-                      <li>{t('Giữ RR ≥ 1.5 khi đặt SL/TP / Keep RR ≥ 1.5 when setting SL/TP')}</li>
-                      <li>{t('Nhật ký cách SL bảo vệ vốn / Keep journal of SL protecting capital')}</li>
+                      <li>{t('Tiếp tục tuân thủ OCO (SL/TP cùng lúc)')}</li>
+                      <li>{t('Giữ RR ≥ 1.5 khi đặt SL/TP')}</li>
+                      <li>{t('Nhật ký cách SL bảo vệ vốn')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">⚠ {t('Warning (80–95%):')}</span>{" "}
-                    <span>{t('Một số lệnh không có SL / Some trades without SL.')}</span>
+                    <span>{t('Một số lệnh không có SL')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>{t('Bắt buộc check-list SL trước khi vào lệnh / Mandatory SL checklist before entering trades')}</li>
-                      <li>{t('Tự động hóa SL qua EA/Script / Automate SL via EA/Script')}</li>
-                      <li>{t('Review lệnh thiếu SL và lý do / Review trades missing SL and reasons')}</li>
+                      <li>{t('Bắt buộc check-list SL trước khi vào lệnh')}</li>
+                      <li>{t('Tự động hóa SL qua EA/Script')}</li>
+                      <li>{t('Review lệnh thiếu SL và lý do')}</li>
                     </ol>
                   </li>
                   <li>
                     <span className="font-bold">❌ {t('Danger (< 80%):')}</span>{" "}
-                    <span>{t('Phần lớn lệnh không có SL / Majority of trades without SL.')}</span>
+                    <span>{t('Phần lớn lệnh không có SL')}</span>
                     <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
-                      <li>{t('Ngưng trading ngay / Stop trading immediately')}</li>
-                      <li>{t('Bật rule bắt buộc SL server-side / Enable mandatory server-side SL rule')}</li>
-                      <li>{t('Reset toàn bộ quy trình vào lệnh / Reset the entire trade entry process')}</li>
+                      <li>{t('Ngưng trading ngay')}</li>
+                      <li>{t('Bật rule bắt buộc SL server-side')}</li>
+                      <li>{t('Reset toàn bộ quy trình vào lệnh')}</li>
                     </ol>
                   </li>
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[30px]' : 'pt-[30px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[200px]' : 'pt-[200px]'}`}>
                 <FooterPart page={42} />
               </div>
             </div>
@@ -7125,7 +7123,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[300px]' : 'pt-[350px]'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[300px]' : 'pt-[310px]'} px-20`}>
               <FooterPart page={44} />
             </div>
           </div>
@@ -7135,18 +7133,18 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="px-20">
               <div className="space-y-6 text-2xl  leading-[34px]">
                 <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                  {t('Đây là cuốn cẩm nang để bạn biến thống kê thành ')}
-                  <strong>{t('lợi thế')}</strong>
-                  {t(' biến thua lỗ thành ')}
-                  <strong>{t('bài học')}</strong>
-                  {t('  và biến sự kiên định thành ')}
-                  <strong>{t(' lợi nhuận bền vững.')}</strong>
-                  {t(' Tương lai giao dịch của bạn bắt đầu từ những quy tắc kỷ luật bạn thực hiện hôm nay.')}
+                  {t('Đây là cuốn cẩm nang để bạn biến thống kê thành')}
+                  <strong> {t('lợi thế')} </strong>
+                  {t('biến thua lỗ thành')}
+                  <strong> {t('bài học')} </strong>
+                  {t('và biến sự kiên định thành')}
+                  <strong> {t(' lợi nhuận bền vững.')} </strong>
+                  {t('Tương lai giao dịch của bạn bắt đầu từ những quy tắc kỷ luật bạn thực hiện hôm nay.')}
                 </p>
                 <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
                 <ol className="text-3xl leading-[32px] font-medium text-cts-gray-800 space-y-3 list-decimal pl-5">
                   <li className="text-cts-blue-600">
-                    {t('Mỗi cuối ngày/tuần: cập nhật ')}{" "}
+                    {t('Mỗi cuối ngày/tuần: cập nhật')}{" "}
                     <span className="text-cts-orange-500 font-bold">{t('33 chỉ số')}</span>{t(', tick trạng thái (')} (
                     <span className="text-cts-green-600">✅</span>{" "}
                     <span className="text-cts-yellow-500">⚠️</span>{" "}
@@ -7154,16 +7152,16 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
 
                   <li className="text-cts-blue-600">
-                    {t('Khi có hệ thống cảnh báo khuyến nghị ')}{" "}
+                    {t('Khi có hệ thống cảnh báo khuyến nghị')}{" "}
                     <span className="text-cts-yellow-500">⚠️</span> {t('hoặc')}{" "}
-                    <span className="text-cts-blue-600">❌</span>: {t('thực thi ')}
-                    <span className="text-cts-orange-500 font-bold">{t('3 insight')}</span> {t(' ngay trong ')}
+                    <span className="text-cts-blue-600">❌</span>: {t('thực thi')}
+                    <span className="text-cts-orange-500 font-bold">{t('3 insight')}</span> {t('ngay trong')}
                     <span className="text-cts-blue-600 font-bold">{t('phiên kế tiếp')}</span>.
                   </li>
 
                   <li className="text-cts-blue-600">
-                    {t('Kích hoạt ')}
-                    <span className="text-cts-orange-500 font-bold">{t('Rules R1–R14')}</span> {t(' để bật cảnh báo tự động trên ')}
+                    {t('Kích hoạt')}
+                    <span className="text-cts-orange-500 font-bold">{t('Rules R1–R14')}</span> {t('để bật cảnh báo tự động trên')}
                     <span className="text-cts-blue-600 font-bold">{t('dashboard')}</span>.
                   </li>
                 </ol>
@@ -7173,18 +7171,18 @@ const AccountLiveMetriX: React.FC = () => {
                 {t('Giao dịch không chỉ là cuộc chơi của chiến lược, mà là bài kiểm tra của kỷ luật và quản trị rủi ro.')}
               </p>
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                {t('Với ')}
-                <strong>{t('33 chỉ số LIVE METRIX')}</strong>
-                {t(' và ')}
-                <strong>{t('14 rule cảnh báo trên nền tảng BeQ Ops LUMIR,')}</strong>
-                {t(' bạn đã có trong tay một ')}
-                <strong>{t('playbook')}</strong>
-                {t(' hoàn chỉnh – nơi dữ liệu dẫn đường, và hành động tạo ra kết quả.')}
+                {t('Với')}
+                <strong> {t('33 chỉ số LIVE METRIX')} </strong>
+                {t('và')}
+                <strong> {t('14 rule cảnh báo trên nền tảng BeQ Ops LUMIR')}, </strong>
+                {t('bạn đã có trong tay một')}
+                <strong> {t('playbook')} </strong>
+                {t('hoàn chỉnh – nơi dữ liệu dẫn đường, và hành động tạo ra kết quả.')}
               </p>
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
-                {t('Hãy cập nhật tại ')}
-                <a href="#" className="text-cts-blue-600 underline">{t('www.lumir.finance')}</a>
-                {t(' để theo dõi và thực thi từng rule.Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
+                {t('Hãy cập nhật tại')}
+                <a href="#" className="text-cts-blue-600 underline"> {t('www.lumir.finance')} </a>
+                {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
               </p>
               {listData?.behavioral_analysis && (
                 <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
@@ -7352,7 +7350,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>)}
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-[20px]' : 'pt-[20px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[70px]' : 'pt-[20px]'} px-20`}>
               <FooterPart page={45} />
             </div>
           </div>
@@ -7364,11 +7362,11 @@ const AccountLiveMetriX: React.FC = () => {
                 {t('Khuyến cáo & Miễn trừ trách nhiệm')}
               </p>
               <p className="text-2xl mb-4" style={{ color: '#00789D', lineHeight: '34px' }}>
-                {t('Tài liệu này chỉ mang tính chất ')}
-                <strong>{t('hướng dẫn tham khảo')}</strong>
-                {t(' cho trader trong việc quản lý rủi ro và tối ưu giao dịch. Các Ranges, chỉ số, và rule cảnh báo được xây dựng dựa trên dữ liệu thống kê và thực tiễn nhưng ')}
-                <strong>{t('không đảm bảo lợi nhuận')}</strong>
-                {t(' hay loại trừ hoàn toàn rủi ro.')}
+                {t('Tài liệu này chỉ mang tính chất')}
+                <strong> {t('hướng dẫn tham khảo')} </strong>
+                {t('cho trader trong việc quản lý rủi ro và tối ưu giao dịch. Các Ranges, chỉ số, và rule cảnh báo được xây dựng dựa trên dữ liệu thống kê và thực tiễn nhưng')}
+                <strong> {t('không đảm bảo lợi nhuận')} </strong>
+                {t('hay loại trừ hoàn toàn rủi ro.')}
               </p>
               <p className="text-2xl mb-2" style={{ color: '#00789D' }}>
                 {t('Người sử dụng cần:')}
