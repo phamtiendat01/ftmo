@@ -248,7 +248,7 @@ const StoreProductDetail = () => {
                         <div className="sticky top-24 space-y-6">
                             <div className="bg-white rounded-[3px] shadow-lg p-6">
                                 <div className="text-center mb-6">
-                                    <div className="flex items-center justify-center gap-3 mb-2">
+                                    {/* <div className="flex items-center justify-center gap-3 mb-2">
                                         <span className="text-3xl font-bold text-gray-900">
                                             {tempProductDetail.finalPrice} USD
                                         </span>
@@ -259,12 +259,13 @@ const StoreProductDetail = () => {
                                                 </span>
                                             )
                                         }
-                                    </div>
-                                    <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
-                                    <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount} USD</div>
+                                    </div> */}
+                                    {/* <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
+                                    <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount} USD</div> */}
                                 </div>
                                 <button
                                     onClick={() => setIsBuyOpen(true)}
+                                    disabled
                                     className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg mb-4">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
                                     {t('store_detail_buy_buyNowWithPaypal')}
