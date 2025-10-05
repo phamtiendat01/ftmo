@@ -50,100 +50,100 @@ interface HtmlToPdfOptions {
 }
 
 const generatePdfBuffer = async (
-    element: HTMLElement,
-    options: HtmlToPdfOptions
+  element: HTMLElement,
+  options: HtmlToPdfOptions
 ): Promise<ArrayBuffer> => {
-    // Chờ images load hoàn toàn (Giữ nguyên)
-    const images = element.querySelectorAll('img');
-    await Promise.all(
-        Array.from(images).map(
-            (img) =>
-                new Promise((resolve) => {
-                    if (img.complete) {
-                        resolve(null);
-                    } else {
-                        img.onload = () => resolve(null);
-                        img.onerror = () => resolve(null);
-                    }
-                })
-        )
-    );
+  // Chờ images load hoàn toàn (Giữ nguyên)
+  const images = element.querySelectorAll('img');
+  await Promise.all(
+    Array.from(images).map(
+      (img) =>
+        new Promise((resolve) => {
+          if (img.complete) {
+            resolve(null);
+          } else {
+            img.onload = () => resolve(null);
+            img.onerror = () => resolve(null);
+          }
+        })
+    )
+  );
 
-    const canvas = await html2canvas(element, options.html2canvas);
+  const canvas = await html2canvas(element, options.html2canvas);
 
-    const pdf = new jsPDF(options.jsPDF);
-    // Giữ nguyên: Giảm quality xuống 0.85
-    const imgData = canvas.toDataURL("image/jpeg", 0.85); 
+  const pdf = new jsPDF(options.jsPDF);
+  // Giữ nguyên: Giảm quality xuống 0.85
+  const imgData = canvas.toDataURL("image/jpeg", 0.85);
 
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
-    
-    // Tỷ lệ chuyển đổi từ pixel của canvas sang đơn vị của jsPDF
-    const scaleFactor = pdfWidth / canvas.width;
-    const imgHeight = canvas.height * scaleFactor;
-    
-    let heightLeft = imgHeight;
-    let position = 0;
+  const pdfWidth = pdf.internal.pageSize.getWidth();
+  const pdfHeight = pdf.internal.pageSize.getHeight();
 
-    // --- BƯỚC 1: Thêm trang đầu tiên ---
+  // Tỷ lệ chuyển đổi từ pixel của canvas sang đơn vị của jsPDF
+  const scaleFactor = pdfWidth / canvas.width;
+  const imgHeight = canvas.height * scaleFactor;
+
+  let heightLeft = imgHeight;
+  let position = 0;
+
+  // --- BƯỚC 1: Thêm trang đầu tiên ---
+  pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight, undefined, 'FAST');
+  heightLeft -= pdfHeight;
+
+  // --- BƯỚC 2: Thêm các trang còn lại (Đã chỉnh sửa logic vòng lặp) ---
+  // Ngưỡng tối thiểu (Threshold) để xác định xem nội dung còn lại có đáng kể không.
+  // Nếu chiều cao còn lại nhỏ hơn 5% chiều cao A4, thì không thêm trang mới.
+  const MINIMUM_CONTENT_THRESHOLD = pdfHeight * 0.05;
+
+  while (heightLeft > MINIMUM_CONTENT_THRESHOLD) {
+    pdf.addPage();
+
+    // Cần tính lại vị trí dựa trên chiều cao A4 đã trừ đi
+    position -= pdfHeight;
+
     pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight, undefined, 'FAST');
     heightLeft -= pdfHeight;
+  }
 
-    // --- BƯỚC 2: Thêm các trang còn lại (Đã chỉnh sửa logic vòng lặp) ---
-    // Ngưỡng tối thiểu (Threshold) để xác định xem nội dung còn lại có đáng kể không.
-    // Nếu chiều cao còn lại nhỏ hơn 5% chiều cao A4, thì không thêm trang mới.
-    const MINIMUM_CONTENT_THRESHOLD = pdfHeight * 0.05; 
-    
-    while (heightLeft > MINIMUM_CONTENT_THRESHOLD) {
-        pdf.addPage();
-        
-        // Cần tính lại vị trí dựa trên chiều cao A4 đã trừ đi
-        position -= pdfHeight; 
-        
-        pdf.addImage(imgData, "JPEG", 0, position, pdfWidth, imgHeight, undefined, 'FAST');
-        heightLeft -= pdfHeight;
-    }
+  // QUAN TRỌNG: Thêm điều kiện kiểm tra cuối cùng nếu page cuối có nội dung rất ít
+  // Nếu trang cuối cùng chỉ là một khoảng trắng nhỏ, logic trên sẽ bỏ qua nó.
 
-    // QUAN TRỌNG: Thêm điều kiện kiểm tra cuối cùng nếu page cuối có nội dung rất ít
-    // Nếu trang cuối cùng chỉ là một khoảng trắng nhỏ, logic trên sẽ bỏ qua nó.
-
-    return pdf.output("arraybuffer");
+  return pdf.output("arraybuffer");
 };
 
 // Hàm mergeAndDownloadPdfs (Giữ nguyên)
 const mergeAndDownloadPdfs = async (
-    pdfBuffers: ArrayBuffer[],
-    outputFilename: string = "Metrix_Rule_Report.pdf"
+  pdfBuffers: ArrayBuffer[],
+  outputFilename: string = "Metrix_Rule_Report.pdf"
 ) => {
-    // ... (Code merge không thay đổi)
-    // Tạm thời giữ nguyên code của bạn để tập trung vào generatePdfBuffer
-    try {
-        const mergedPdf = await PDFDocument.create();
-    
-        for (const buffer of pdfBuffers) {
-            const pdf = await PDFDocument.load(buffer);
-            const copiedPages = await mergedPdf.copyPages(
-                pdf,
-                pdf.getPageIndices()
-            );
-            copiedPages.forEach((page) => mergedPdf.addPage(page));
-        }
-    
-        const mergedPdfBytes = await mergedPdf.save();
-    
-        const blob = new Blob([mergedPdfBytes], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = outputFilename;
-        document.body.appendChild(a); // Thêm vào DOM
-        a.click();
-        document.body.removeChild(a); // Xóa khỏi DOM
-        URL.revokeObjectURL(url);
-    } catch (error) {
-        console.error("Lỗi merge PDF:", error);
-        throw error;
+  // ... (Code merge không thay đổi)
+  // Tạm thời giữ nguyên code của bạn để tập trung vào generatePdfBuffer
+  try {
+    const mergedPdf = await PDFDocument.create();
+
+    for (const buffer of pdfBuffers) {
+      const pdf = await PDFDocument.load(buffer);
+      const copiedPages = await mergedPdf.copyPages(
+        pdf,
+        pdf.getPageIndices()
+      );
+      copiedPages.forEach((page) => mergedPdf.addPage(page));
     }
+
+    const mergedPdfBytes = await mergedPdf.save();
+
+    const blob = new Blob([mergedPdfBytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = outputFilename;
+    document.body.appendChild(a); // Thêm vào DOM
+    a.click();
+    document.body.removeChild(a); // Xóa khỏi DOM
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("Lỗi merge PDF:", error);
+    throw error;
+  }
 };
 
 interface dailySummaryProp {
@@ -1003,6 +1003,10 @@ const AccountLiveMetriX: React.FC = () => {
         return;
       }
 
+      // CỐ ĐỊNH WIDTH theo màn hình 1920x1080 của bạn
+      const FIXED_WIDTH = 1200; // Width thực tế bạn đang dùng
+      const PDF_SCALE = 2; // Scale để đảm bảo chất lượng
+
       const commonOptions: HtmlToPdfOptions = {
         jsPDF: {
           unit: "px",
@@ -1012,13 +1016,15 @@ const AccountLiveMetriX: React.FC = () => {
         html2canvas: {
           useCORS: true,
           allowTaint: true,
-          scale: 2.5,
+          scale: PDF_SCALE,
           logging: false,
           backgroundColor: "#ffffff",
           removeContainer: true,
-          // Thêm scrollX/scrollY để đảm bảo chụp từ đầu trang
           scrollX: 0,
-          scrollY: 0,
+          scrollY: -window.scrollY,
+          // KEY: Cố định width khi render
+          width: FIXED_WIDTH,
+          windowWidth: FIXED_WIDTH, // Giả lập viewport cố định
         },
       };
 
@@ -1029,81 +1035,78 @@ const AccountLiveMetriX: React.FC = () => {
         opacity: htmlElement.style.opacity,
         width: htmlElement.style.width,
         overflow: htmlElement.style.overflow,
-        // Backup chiều cao để khôi phục sau này
         height: htmlElement.style.height,
+        transform: htmlElement.style.transform,
+        transformOrigin: htmlElement.style.transformOrigin,
       };
 
-      // Set style để render cho htmlElement
+      // Set style để render - CỐ ĐỊNH WIDTH 1535px
       htmlElement.style.position = "absolute";
       htmlElement.style.left = "-9999px";
       htmlElement.style.top = "0";
       htmlElement.style.visibility = "visible";
       htmlElement.style.opacity = "1";
-      htmlElement.style.width = "1200px";
+      htmlElement.style.width = `${FIXED_WIDTH}px`; // 1535px cố định
       htmlElement.style.overflow = "visible";
-      // QUAN TRỌNG: Đảm bảo chiều cao linh hoạt (auto) để tránh khoảng trắng
       htmlElement.style.height = "auto";
       htmlElement.style.minHeight = "0";
+      htmlElement.style.transformOrigin = "top left";
+      htmlElement.style.transform = "scale(1)";
 
       const pdfBuffers: ArrayBuffer[] = [];
 
-      // Hàm tiện ích để thiết lập hiển thị và điều chỉnh chiều cao
+      // Hàm tiện ích để thiết lập hiển thị
       const setupPart = (partToShow: HTMLDivElement) => {
         // Ẩn tất cả
-        part1.style.display = "none";
-        part2.style.display = "none";
-        part3.style.display = "none";
-        part4.style.display = "none";
-        part5.style.display = "none";
+        [part1, part2, part3, part4, part5].forEach(part => {
+          part.style.display = "none";
+        });
 
         // Hiển thị part cần render
         partToShow.style.display = "block";
+        partToShow.style.width = `${FIXED_WIDTH}px`; // Cố định width
+        partToShow.style.maxWidth = `${FIXED_WIDTH}px`;
+        partToShow.style.boxSizing = "border-box";
 
-        // Quan trọng: Đảm bảo htmlElement chỉ cao bằng nội dung của part đang hiển thị
-        // Có thể cần reset height của htmlElement ở đây (đã làm ở trên, nhưng gọi lại để chắc chắn)
+        // Đảm bảo htmlElement chỉ cao bằng nội dung
         htmlElement.style.height = "auto";
         htmlElement.style.minHeight = "0";
 
         fixListItems(partToShow);
       };
 
-
-      // --- RENDER PART 1 ---
+      // --- RENDER CÁC PARTS ---
       console.log("Bắt đầu render Part 1...");
       setupPart(part1);
-      await new Promise((r) => setTimeout(r, 1000)); // Giảm thời gian chờ nếu thấy ổn
+      await new Promise((r) => setTimeout(r, 1500));
       const buffer1 = await generatePdfBuffer(htmlElement, commonOptions);
       pdfBuffers.push(buffer1);
       console.log("Part 1 hoàn thành, size:", buffer1.byteLength);
 
-      // --- RENDER PART 2 ---
       console.log("Bắt đầu render Part 2...");
       setupPart(part2);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1500));
       const buffer2 = await generatePdfBuffer(htmlElement, commonOptions);
       pdfBuffers.push(buffer2);
       console.log("Part 2 hoàn thành, size:", buffer2.byteLength);
 
-      // --- RENDER PART 3 (Nơi xảy ra lỗi trang trắng) ---
       console.log("Bắt đầu render Part 3...");
       setupPart(part3);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1500));
       const buffer3 = await generatePdfBuffer(htmlElement, commonOptions);
       pdfBuffers.push(buffer3);
       console.log("Part 3 hoàn thành, size:", buffer3.byteLength);
 
-      // --- RENDER PART 4 (Nơi tiếp tục sau trang trắng) ---
       console.log("Bắt đầu render Part 4...");
       setupPart(part4);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1500));
       const buffer4 = await generatePdfBuffer(htmlElement, commonOptions);
       pdfBuffers.push(buffer4);
       console.log("Part 4 hoàn thành, size:", buffer4.byteLength);
 
-      // --- RENDER PART 5 ---
       console.log("Bắt đầu render Part 5...");
       setupPart(part5);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1500));
       const buffer5 = await generatePdfBuffer(htmlElement, commonOptions);
       pdfBuffers.push(buffer5);
       console.log("Part 5 hoàn thành, size:", buffer5.byteLength);
@@ -3375,7 +3378,7 @@ const AccountLiveMetriX: React.FC = () => {
           <svg className="w-16 h-16 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-51" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><radialGradient id="a11" cx=".66" fx=".66" cy=".3125" fy=".3125" gradientTransform="scale(1.5)"><stop offset="0" stopColor="#FFFFFF"></stop><stop offset=".3" stopColor="#FFFFFF" stopOpacity=".9"></stop><stop offset=".6" stopColor="#FFFFFF" stopOpacity=".6"></stop><stop offset=".8" stopColor="#FFFFFF" stopOpacity=".3"></stop><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"></stop></radialGradient><circle transform-origin="center" fill="none" stroke="url(#a11)" strokeWidth="15" strokeLinecap="round" strokeDasharray="200 1000" strokeDashoffset="0" cx="100" cy="100" r="70"><animateTransform type="rotate" attributeName="transform" calcMode="spline" dur="2" values="360;0" keyTimes="0;1" keySplines="0 0 1 1" repeatCount="indefinite"></animateTransform></circle><circle transform-origin="center" fill="none" opacity=".2" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" cx="100" cy="100" r="70"></circle></svg>
         </div>
       )}
-      {isDown && dataPdf && dataPdf2 && listData && <div className="w-[1535px]" ref={printRef}>
+      {isDown && dataPdf && dataPdf2 && listData && <div className="w-full" ref={printRef}>
         <div className="w-full" id="part1">
           <div className="w-full">
             <img src="/downPdf/firstpage.jpg" alt="" />
