@@ -21,14 +21,14 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
 
     return (
         <div className="bg-white flex flex-col rounded-[4px] !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
-            <div className="relative md:h-80 h-120">
+            <div className="relative h-120 md:h-80">
                 <img
                     src={props.image}
                     alt={props.name}
                     className="w-full h-full object-cover"
                 />
                 {props.indicator && (
-                    <div className="absolute top-4 left-4 bg-orange-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                    <div className="absolute top-4 left-4 bg-[#E9B460] text-white px-2 py-1 rounded-full text-xs font-semibold">
                         {props.indicator}
                     </div>
                 )}
@@ -36,9 +36,9 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     🚀 {props.platform[0].toLocaleUpperCase()}{props.platform.slice(1)}
                 </div>
             </div>
-            <div className="p-3 flex flex-col justify-between flex-1">
+            <div className="p-4 flex flex-col justify-between flex-1">
                 <div className="">
-                    <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-start justify-between">
                         <h3 className="!text-2xl line-clamp-2 font-bold text-gray-900">{props.name}</h3>
                         <div className="flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-star h-4 w-4 text-yellow-400 fill-current"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>

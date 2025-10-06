@@ -215,17 +215,17 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
               </Link>
             </li>
             <li className="sidebar__item">
-              <a
-                className="sidebar__link "
+              <Link
+                className={`sidebar__link${useLocation().pathname === "/stores" ? " active" : ""}`}
                 data-testid="navStore"
                 id="menuStore"
-                href="/stores"
+                to="/stores"
               >
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--premium" ></i>
                   <span className="icon-link__text">{t('Trading Bots Store')}</span>
                 </div>
-              </a>
+              </Link>
             </li>
             {/* <li className="sidebar__item !opacity-[15%] pointer-events-none">
               <a className="sidebar__link " data-testid="navFTMOTraders" data-notification-target="1" href="#">
