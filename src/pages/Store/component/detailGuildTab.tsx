@@ -7,16 +7,16 @@ import { useTranslation } from "react-i18next";
 const DetailGuildTab = (prop: DetailProductGuildInfo) => {
     const { t } = useTranslation();
 
-    const videoDropDown: MenuProps['items'] = prop.video.language.map(lang => ({
+    const videoDropDown: MenuProps['items'] = prop.video?.language?.map(lang => ({
         key: lang.name,
         label: (
             <a href={lang.url || '#'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 !no-underline">
                 {lang.icon} {lang.name}
             </a>
         ),
-    }));
+    })) ?? [];
 
-    const documentDropDown: MenuProps['items'] = prop.document.language.map(lang => ({
+    const documentDropDown: MenuProps['items'] = prop.document?.language.map(lang => ({
         key: lang.name,
         label: (
             <a href={lang.url || '#'} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 !no-underline">
@@ -38,15 +38,15 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                             {t('store_detail_tab_guild_video_desc')}
                         </p>
                         <div className="flex items-start gap-4 text-sm text-gray-500 mb-3">
-                            <span>⏱️ {t('store_detail_tab_guild_video_duration')}: {prop.video.duration}</span>
-                            <span>🎯 {t('store_detail_tab_guild_video_difficulty')}: {prop.video.difficulty}</span>
+                            <span>⏱️ {t('store_detail_tab_guild_video_duration')}: {prop.video?.duration}</span>
+                            <span>🎯 {t('store_detail_tab_guild_video_difficulty')}: {prop.video?.difficulty}</span>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-500 mb-3">
                             <div>
                                 🌐 {t('store_detail_tab_guild_language')}:
                             </div>
                             <div className="flex items-center gap-2">
-                                {prop.video.language.map((lang) => (
+                                {prop.video?.language?.map((lang) => (
                                     <div key={lang.name} className="ml-1">
                                         {lang.icon} {lang.name}
                                     </div>
@@ -78,7 +78,7 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                             <li>• {t('store_detail_tab_guild_doc_inclueItem5')}</li>
                         </ul>
                         <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
-                            <span>📄 {prop.document.totalPages} {t('Page')}</span>
+                            <span>📄 {prop.document?.totalPages} {t('Page')}</span>
                             <span>🖼️ {t('store_detail_tab_guild_doc_inclueImg')}</span>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-500 mb-3">
@@ -86,7 +86,7 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                                 🌐 {t('store_detail_tab_guild_language')}:
                             </div>
                             <div className="flex items-center gap-2">
-                                {prop.document.language.map((lang) => (
+                                {prop.document?.language.map((lang) => (
                                     <div key={lang.name} className="ml-1">
                                         {lang.icon} {lang.name}
                                     </div>
