@@ -3,7 +3,7 @@ interface StoreProductCardtype {
     id: number;
     image: string;
     platform: string;
-    indicator: boolean | string;
+    indicator: string;
     //
     name: string;
     star: number;

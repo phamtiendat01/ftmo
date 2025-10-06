@@ -14,14 +14,14 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     
     return (
         <div className="bg-white flex flex-col rounded-xl !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
-            <div className="relative md:h-80 h-120">
+            <div className="relative h-120 md:h-80">
                 <img
                     src={props.image}
                     alt={props.name}
                     className="w-full h-full object-cover"
                 />
                 {props.indicator && (
-                    <div className="absolute top-4 left-4 bg-orange-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                    <div className="absolute top-4 left-4 bg-[#E9B460] text-white px-2 py-1 rounded-full text-xs font-semibold">
                         {props.indicator}
                     </div>
                 )}
@@ -29,7 +29,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     🚀 {props.platform}
                 </div>
             </div>
-            <div className="p-3 flex flex-col justify-between flex-1">
+            <div className="p-4 flex flex-col justify-between flex-1">
                 <div className="">
                     <div className="flex items-start justify-between mb-2">
                         <h3 className="!text-2xl line-clamp-2 font-bold text-gray-900">{props.name}</h3>
@@ -46,7 +46,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                         {/* <div className="flex items-center gap-2">
                             <span className="text-2xl font-bold text-gray-900">{props.finalPrice} USD</span>
                             {props.discount && (
-                                <span className="text-sm text-gray-500 line-through">{props.price}</span>
+                                <span className="text-sm text-gray-500 line-through">{props.discount}</span>
                             )}
                         </div> */}
                     </div>
