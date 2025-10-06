@@ -1337,7 +1337,7 @@
     "biến thua lỗ thành": "turn losses into",
     "bài học": "lessons",
     "và biến sự kiên định thành": "and turn consistency into",
-    "lợi nhuận bền vững": "sustainable profits",
+    "lợi nhuận bền vững.": "sustainable profits",
     "Tương lai giao dịch của bạn bắt đầu từ những quy tắc kỷ luật bạn thực hiện hôm nay.": "Your trading future starts with the discipline rules you follow today.",
     "Mỗi cuối ngày/tuần: cập nhật": "Every day/week: update",
     "tick trạng thái": "tick status",
@@ -1628,5 +1628,6 @@
     "Chuyển sang quản trị vốn an toàn hơn.": "Switch to safer capital management.",
     "33 chỉ số": "33 indicators",
     ", tick trạng thái (": ", status indicator (",
-    "phiên kế tiếp": "next trade"
+    "phiên kế tiếp": "next trade",
+    "≤ 50 lệnh/ngày (tùy plan)": "≤ 50 trades/day (follow plan)"
 }
