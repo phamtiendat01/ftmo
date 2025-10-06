@@ -39,7 +39,6 @@ const DetailGuildTab = (prop: DetailProductGuildInfo) => {
                         </p>
                         <div className="flex items-start gap-4 text-sm text-gray-500 mb-3">
                             <span>⏱️ {t('store_detail_tab_guild_video_duration')}: {prop.video?.duration}</span>
-                            <span>🎯 {t('store_detail_tab_guild_video_difficulty')}: {prop.video?.difficulty}</span>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-500 mb-3">
                             <div>

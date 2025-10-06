@@ -196,12 +196,14 @@ const StoreProductDetail = () => {
     const { id } = useParams<{ id: string }>();
     const { t, i18n } = useTranslation();
     const language = i18n.language;
+    const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const platformDetail = language === 'vi' ? platformDetailData.vi : platformDetailData.en;
     const [product, setProduct] = useState<StoreProductDetailtype | null>(null);
 
     async function fetchProductById(productId: string) {
         try {
+            setStatus('loading');
             const response = await fetch(`${API_URL}/api/v1/be/tools/${productId}`, {
                 method: 'GET',
                 headers: {
@@ -215,7 +217,7 @@ const StoreProductDetail = () => {
                 const lang = i18n.language;
                 const mappedProduct: StoreProductDetailtype = {
                     id: data.id,
-                    image: data.image_url || (API_URL + '/' + data.image) || "images/bot-store/mt5_auto_pips.png",
+                    image: data.image_url || "images/bot-store/mt5_auto_pips.png",
                     platform: data.platform,
                     indicator: data.featured ? "New" : "",
                     name: data.title && data.title[lang] ? data.title[lang] : 'No Title',
@@ -245,17 +247,19 @@ const StoreProductDetail = () => {
                             url: data.file_pdf_url || '',
                             option: ["PDF"],
                             language: [
-                                { name: "English", icon: "🇬🇧", url: data.file_pdf_url || '' },
-                                { name: "Vietnamese", icon: "🇻🇳", url: data.file_pdf_url || '' }
+                                { name: "English", icon: "🇬🇧", url: data.file_pdf_url?.en || '' },
+                                { name: "Vietnamese", icon: "🇻🇳", url: data.file_pdf_url?.vi || '' }
                             ]
                         }
                     }
                 }
                 setProduct(mappedProduct);
+                setStatus('success');
             }
         }
         catch (error) {
             console.error("Error fetching product:", error);
+            setStatus('error');
         }
     }
 
@@ -320,21 +324,34 @@ const StoreProductDetail = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left column  */}
                     <div className="lg:col-span-2 space-y-8">
-                        <DetailProductInfo
-                            image={product ? product.image : ''}
-                            name={product ? product.name : ''}
-                            star={product ? product.star : 0}
-                            review={product ? product.review : 0}
-                            numBuyer={0}
-                            description={product ? product.description : ''}
-                        />
-                        <Tabs
-                            defaultActiveKey="1"
-                            centered
-                            items={items}
-                            style={{
-                                background: 'white', borderRadius: '3px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                            }} />
+                        {
+                            product && status === 'success' &&
+                            <>
+                                <DetailProductInfo
+                                    image={product ? product.image : ''}
+                                    name={product ? product.name : ''}
+                                    star={product ? product.star : 0}
+                                    review={product ? product.review : 0}
+                                    numBuyer={0}
+                                    description={product ? product.description : ''}
+                                />
+                                <Tabs
+                                    defaultActiveKey="1"
+                                    centered
+                                    items={items}
+                                    style={{
+                                        background: 'white', borderRadius: '3px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                                    }} />
+                            </>
+                        }
+                        {
+                            status === 'loading' &&
+                            <div>Loading...</div>
+                        }
+                        {
+                            status === 'error' &&
+                            <div>Error loading product. Please try again later.</div>
+                        }
                     </div>
                     {/* Right column  */}
                     <div className="lg:col-span-1">

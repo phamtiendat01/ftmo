@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
 import { toast } from "react-toastify";
 import { API_URL } from "env";
+import { Pagination } from "antd";
 
 const indicatorColorTemplate = [
     { indicator: "New", color: "bg-green-500" },
@@ -140,6 +141,9 @@ const tempPointInfo: StoreProductCardtype[] = [
 
 const MainStorePage = () => {
     const { t } = useTranslation();
+    const [page, setPage] = useState(1);
+    const [totalData, setTotalData] = useState(0);
+    const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
     const [products, setProducts] = useState<StoreProductCardtype[]>([]);
     const [fillterPlatform, setFillterPlatform] = useState("all");
     const lang = 'en';
@@ -150,21 +154,23 @@ const MainStorePage = () => {
     });
 
     // get product from api
-    async function fetchProducts() {
+    async function fetchProducts(pageNumber: number = 1) {
         try {
-            const response = await fetch(API_URL + '/api/v1/be/tools',{
+            setStatus('loading');
+            const response = await fetch(API_URL + `/api/v1/be/tools${pageNumber ? `?page=${pageNumber}` : ''}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
                 },
-            }); 
+            });
             const data = await response.json();
             if (data.status) {
                 // map data to StoreProductCardtype
-                const mappedData: StoreProductCardtype[] = data.data.map((item: any) => ({
+                setTotalData(data.data.total || 0);
+                const mappedData: StoreProductCardtype[] = data.data.items.map((item: any) => ({
                     id: item.id,
-                    image: API_URL+'/'+ item.image || "images/bot-store/mt5_auto_pips.png",
+                    image: item.image_url || "images/bot-store/mt5_auto_pips.png",
                     platform: item.platform,
                     indicator: item.indicator,
                     name: item.title && item.title[lang] ? item.title[lang] : 'No Title',
@@ -177,6 +183,7 @@ const MainStorePage = () => {
                 }));
                 console.log("mappedData", mappedData);
                 setProducts(mappedData);
+                setStatus('success');
             } else {
                 toast.error("Response not ok" + response.statusText);
             }
@@ -189,6 +196,12 @@ const MainStorePage = () => {
     useEffect(() => {
         fetchProducts();
     }, []);
+    useEffect(() => {
+        fetchProducts(page);
+    }, [page]);
+    useEffect(() => {
+        setPage(1);
+    }, [fillterPlatform]);
 
     return (
         <Layout>
@@ -228,7 +241,15 @@ const MainStorePage = () => {
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                    {
+                    {status === 'loading' ? (
+                        <div className="col-span-3 text-center text-gray-500">
+                            Loading...
+                        </div>
+                    ) : status === 'error' ? (
+                        <div className="col-span-3 text-center text-red-500">
+                            Failed to load products. Please try again later.
+                        </div>
+                    ) :
                         (filteredProducts.length > 0) ? (
                             filteredProducts.map((product) => (
                                 <StoreProductCard
@@ -242,6 +263,13 @@ const MainStorePage = () => {
                             </div>
                         )
                     }
+                    <Pagination
+                        className="col-span-3 flex justify-center mt-4"
+                        current={page}
+                        pageSize={10}
+                        total={totalData}
+                        onChange={(page) => setPage(page)}
+                    />
                 </div>
             </div >
         </Layout >
