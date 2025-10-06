@@ -1003,9 +1003,10 @@ const AccountLiveMetriX: React.FC = () => {
         return;
       }
 
-      // CỐ ĐỊNH WIDTH theo màn hình 1920x1080 của bạn
-      const FIXED_WIDTH = 1200; // Width thực tế bạn đang dùng
-      const PDF_SCALE = 2; // Scale để đảm bảo chất lượng
+      // CỐ ĐỊNH WIDTH cho tất cả trang
+      const FIXED_WIDTH = 1200;
+      const PAGE_HEIGHT = 1697; // Chiều cao 1 trang A4
+      const PDF_SCALE = 2;
 
       const commonOptions: HtmlToPdfOptions = {
         jsPDF: {
@@ -1021,11 +1022,18 @@ const AccountLiveMetriX: React.FC = () => {
           backgroundColor: "#ffffff",
           removeContainer: true,
           scrollX: 0,
-          scrollY: -window.scrollY,
-          // KEY: Cố định width khi render
+          scrollY: 0,
+          // KEY: Chỉ cố định WIDTH, để HEIGHT tự động
           width: FIXED_WIDTH,
-          windowWidth: FIXED_WIDTH, // Giả lập viewport cố định
+          windowWidth: FIXED_WIDTH,
         },
+        // QUAN TRỌNG: Thêm pagebreak để tự động chia trang
+        pagebreak: {
+          mode: ['avoid-all', 'css', 'legacy'],
+          before: '.page-break-before',
+          after: '.page-break-after',
+          avoid: '.no-page-break'
+        }
       };
 
       // Backup style
@@ -1034,22 +1042,22 @@ const AccountLiveMetriX: React.FC = () => {
         visibility: htmlElement.style.visibility,
         opacity: htmlElement.style.opacity,
         width: htmlElement.style.width,
-        overflow: htmlElement.style.overflow,
         height: htmlElement.style.height,
+        overflow: htmlElement.style.overflow,
         transform: htmlElement.style.transform,
         transformOrigin: htmlElement.style.transformOrigin,
       };
 
-      // Set style để render - CỐ ĐỊNH WIDTH 1535px
+      // Set style để render
       htmlElement.style.position = "absolute";
       htmlElement.style.left = "-9999px";
       htmlElement.style.top = "0";
       htmlElement.style.visibility = "visible";
       htmlElement.style.opacity = "1";
-      htmlElement.style.width = `${FIXED_WIDTH}px`; // 1535px cố định
-      htmlElement.style.overflow = "visible";
-      htmlElement.style.height = "auto";
+      htmlElement.style.width = `${FIXED_WIDTH}px`;
+      htmlElement.style.height = "auto"; // ĐỂ AUTO để render hết nội dung
       htmlElement.style.minHeight = "0";
+      htmlElement.style.overflow = "visible"; // ĐỂ VISIBLE để không cắt
       htmlElement.style.transformOrigin = "top left";
       htmlElement.style.transform = "scale(1)";
 
@@ -1062,20 +1070,51 @@ const AccountLiveMetriX: React.FC = () => {
           part.style.display = "none";
         });
 
-        // Hiển thị part cần render
+        // Hiển thị part cần render - KHÔNG SET HEIGHT
         partToShow.style.display = "block";
-        partToShow.style.width = `${FIXED_WIDTH}px`; // Cố định width
+        partToShow.style.width = `${FIXED_WIDTH}px`;
         partToShow.style.maxWidth = `${FIXED_WIDTH}px`;
+        partToShow.style.height = "auto"; // ĐỂ AUTO
+        partToShow.style.minHeight = "0";
+        partToShow.style.overflow = "visible"; // ĐỂ VISIBLE
         partToShow.style.boxSizing = "border-box";
 
-        // Đảm bảo htmlElement chỉ cao bằng nội dung
+        // Đảm bảo htmlElement tự động fit với nội dung part
         htmlElement.style.height = "auto";
-        htmlElement.style.minHeight = "0";
+        htmlElement.style.overflow = "visible";
 
         fixListItems(partToShow);
+
+        // THÊM: Tự động thêm page-break sau mỗi PAGE_HEIGHT pixels
+        addPageBreaks(partToShow, PAGE_HEIGHT);
       };
 
-      // --- RENDER CÁC PARTS ---
+      // Hàm thêm page-break markers để tự động chia trang
+      const addPageBreaks = (part: HTMLDivElement, pageHeight: number) => {
+        // Xóa các page-break cũ nếu có
+        part.querySelectorAll('.auto-page-break').forEach(el => el.remove());
+
+        const children = Array.from(part.children) as HTMLElement[];
+        let currentHeight = 0;
+
+        children.forEach((child, index) => {
+          const childHeight = child.offsetHeight;
+
+          // Nếu vượt quá chiều cao 1 trang, thêm page-break
+          if (currentHeight + childHeight > pageHeight && currentHeight > 0) {
+            const pageBreak = document.createElement('div');
+            pageBreak.className = 'auto-page-break page-break-before';
+            pageBreak.style.pageBreakBefore = 'always';
+            pageBreak.style.breakBefore = 'page';
+            child.parentNode?.insertBefore(pageBreak, child);
+            currentHeight = childHeight; // Reset về chiều cao element hiện tại
+          } else {
+            currentHeight += childHeight;
+          }
+        });
+      };
+
+      // --- RENDER PART 1 ---
       console.log("Bắt đầu render Part 1...");
       setupPart(part1);
       await new Promise((r) => setTimeout(r, 1500));
@@ -1083,6 +1122,7 @@ const AccountLiveMetriX: React.FC = () => {
       pdfBuffers.push(buffer1);
       console.log("Part 1 hoàn thành, size:", buffer1.byteLength);
 
+      // --- RENDER PART 2 ---
       console.log("Bắt đầu render Part 2...");
       setupPart(part2);
       await new Promise((r) => setTimeout(r, 1500));
@@ -1090,6 +1130,7 @@ const AccountLiveMetriX: React.FC = () => {
       pdfBuffers.push(buffer2);
       console.log("Part 2 hoàn thành, size:", buffer2.byteLength);
 
+      // --- RENDER PART 3 ---
       console.log("Bắt đầu render Part 3...");
       setupPart(part3);
       await new Promise((r) => setTimeout(r, 1500));
@@ -1097,6 +1138,7 @@ const AccountLiveMetriX: React.FC = () => {
       pdfBuffers.push(buffer3);
       console.log("Part 3 hoàn thành, size:", buffer3.byteLength);
 
+      // --- RENDER PART 4 ---
       console.log("Bắt đầu render Part 4...");
       setupPart(part4);
       await new Promise((r) => setTimeout(r, 1500));
@@ -1104,6 +1146,7 @@ const AccountLiveMetriX: React.FC = () => {
       pdfBuffers.push(buffer4);
       console.log("Part 4 hoàn thành, size:", buffer4.byteLength);
 
+      // --- RENDER PART 5 ---
       console.log("Bắt đầu render Part 5...");
       setupPart(part5);
       await new Promise((r) => setTimeout(r, 1500));
@@ -3380,10 +3423,10 @@ const AccountLiveMetriX: React.FC = () => {
       )}
       {isDown && dataPdf && dataPdf2 && listData && <div className="w-full" ref={printRef}>
         <div className="w-full" id="part1">
-          <div className="w-full">
+          <div className="w-full" style={{ height: '1696px', overflow: 'hidden' }}>
             <img src="/downPdf/firstpage.jpg" alt="" />
           </div>
-          <div className="w-full p-10 ">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-10 ">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-8 text-3xl font-bold yellow-color'>👋 {t('Hi there')}</p>
@@ -3434,7 +3477,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="w-full p-12 ">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 ">
             <HeaderPart />
             <div className="my-12 pt-8 flex flex-col items-center">
               <p className='m-0 font-bold text-5xl yellow-color whitespace-nowrap'>LUMIR LIVE METRIX</p>
@@ -3500,7 +3543,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={2} />
             </div>
           </div>
-          <div className="w-full p-12 ">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 ">
             <HeaderPart />
             <div className="px-18">
               {listData && (
@@ -4135,7 +4178,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={3} />
             </div>
           </div>
-          <div className="w-full p-12 ">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 ">
             <HeaderPart />
             <div className="mt-10 px-20">
               <div className="flex justify-center">
@@ -4201,7 +4244,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={4} />
             </div>
           </div>
-          <div className="w-full px-12 pt-8 ">
+          <div className="w-full px-12 pt-8" style={{ height: '1696px', overflow: 'hidden' }}>
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>1. Equity</p>
@@ -4237,6 +4280,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </li>
                 </ul>
               </ul>
+
               <p className='normal-text font-bold'>
                 Insight {t('suggestion')}
               </p>
@@ -4289,7 +4333,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={5} />
             </div>
           </div>
-          <div className="w-full px-12 pt-16 ">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-16 ">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>2. Balance</p>
@@ -4364,7 +4408,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={6} />
             </div>
           </div>
-          <div className="w-full px-12 pt-20 ">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-20 ">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>3. Net Profit</p>
@@ -4431,11 +4475,11 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[670px]' : 'pt-[670px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[660px]' : 'pt-[660px]'} px-20`}>
               <FooterPart page={7} />
             </div>
           </div>
-          <div className=" w-full px-12 pt-[85px]">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-[85px]">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>4. <strong>{t('Gross Profit')}</strong></p>
@@ -4501,11 +4545,11 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[650px]' : 'pt-[650px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[630px]' : 'pt-[630px]'} px-20`}>
               <FooterPart page={8} />
             </div>
           </div>
-          <div className=" w-full px-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>5. <strong>{t('Total Fees')}</strong></p>
@@ -4581,7 +4625,7 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
 
         <div className="w-full" id="part2">
-          <div className={`w-full px-12 ${langSetting === 'en' ? 'pt-12' : 'pt-12'}`}>
+          <div className={`w-full px-12 ${langSetting === 'en' ? 'pt-12' : 'pt-12'}`} style={{ height: '1696px', overflow: 'hidden' }}>
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title'>{t('6. Fees/Profit Ratio')}</p>
@@ -4656,7 +4700,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={10} />
             </div>
           </div>
-          <div className=" w-full p-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="mt-10 px-20">
               <div className="flex justify-center">
@@ -4706,7 +4750,7 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={11} />
             </div>
           </div>
-          <div className=" w-full px-12 pt-6">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-6">
             <HeaderPart />
             <div className="pt-10 px-20">
               <li className='list-none text-2xl ml-20' style={{ lineHeight: '40px' }}>
@@ -4786,7 +4830,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full px-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title pt-6'>2. {t('Average Profit')}</p>
@@ -4859,12 +4903,12 @@ const AccountLiveMetriX: React.FC = () => {
               )}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[630px]' : 'pt-[630px]'} px-20`}>
               <FooterPart page={13} />
             </div>
           </div>
 
-          <div className="w-full px-12 pt-24">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title pt-6'>3. {t('Average Loss')}</p>
@@ -4937,12 +4981,12 @@ const AccountLiveMetriX: React.FC = () => {
               )}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[630px]' : 'pt-[630px]'} px-20`}>
               <FooterPart page={14} />
             </div>
           </div>
 
-          <div className="w-full px-12 pt-24">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-24">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className='small-blue-title pt-6'>4. {t('Expectancy ($/trade)')}</p>
@@ -5014,13 +5058,12 @@ const AccountLiveMetriX: React.FC = () => {
               )}
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[640px]' : 'pt-[640px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[600px]' : 'pt-[600px]'} px-20`}>
               <FooterPart page={15} />
             </div>
           </div>
 
-
-          <div className="w-full px-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">5. {t('Profit Factor')}</p>
@@ -5081,13 +5124,12 @@ const AccountLiveMetriX: React.FC = () => {
                 )}
               </ul>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[560px]' : 'pt-[560px]'}  px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[545px]' : 'pt-[545px]'}  px-20`}>
               <FooterPart page={16} />
             </div>
           </div>
 
-
-          <div className="w-full px-12 pt-18">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-18">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">{t('Sharpe Ratio (Sharpe-like)')}</p>
@@ -5134,12 +5176,12 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>}
               </ul>
             </div>
-            <div className={`${langSetting === 'vi' ? 'pt-[620px]' : 'pt-[620px]'} px-20`}>
+            <div className={`${langSetting === 'vi' ? 'pt-[610px]' : 'pt-[610px]'} px-20`}>
               <FooterPart page={17} />
             </div>
           </div>
 
-          <div className="w-full px-12 pt-16">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">7.{t('Risk-Reward Ratio (RRR)')}</p>
@@ -5191,7 +5233,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full px-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-20">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">{t('Win/Loss Ratio')}</p>
@@ -5245,7 +5287,7 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
 
         <div className="w-full" id="part3">
-          <div className={`w-full px-12 ${langSetting === 'en' ? 'pt-10' : 'pt-16'}`}>
+          <div style={{ height: '1696px', overflow: 'hidden' }} className={`w-full px-12 ${langSetting === 'en' ? 'pt-10' : 'pt-16'}`}>
             <HeaderPart />
             <div className="pt-10 px-20">
               {/* Logo trên đầu */}
@@ -5288,7 +5330,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full px-12 pt-16">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-16">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="normal-text" style={{ lineHeight: '48px' }}>
@@ -5339,12 +5381,12 @@ const AccountLiveMetriX: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className={`${langSetting === 'en' ? 'pt-32' : 'pt-44'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-28' : 'pt-40'} px-20`}>
               <FooterPart page={21} />
             </div>
           </div>
 
-          <div className="w-full px-12 pt-14">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-14">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">{t('2. Profitable Trades')}</p>
@@ -5420,7 +5462,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full px-12 pt-18">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-18">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">{t('3. Losing Trades')}</p>
@@ -5492,12 +5534,12 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
             </div>
 
-            <div className={`${langSetting === 'en' ? 'pt-[620px]' : 'pt-[620px]'} px-20`}>
+            <div className={`${langSetting === 'en' ? 'pt-[610px]' : 'pt-[610px]'} px-20`}>
               <FooterPart page={23} />
             </div>
           </div>
 
-          <div className="w-full p-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -5572,13 +5614,13 @@ const AccountLiveMetriX: React.FC = () => {
                     </li>}
                 </ul>
               </div>
-              <div className={`${langSetting === 'en' ? 'mt-[630px]' : 'mt-[630px]'}`}>
+              <div className={`${langSetting === 'en' ? 'mt-[600px]' : 'mt-[600px]'}`}>
                 <FooterPart page={24} />
               </div>
             </div>
           </div>
 
-          <div className="w-full p-12 pt-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -5659,7 +5701,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -5733,7 +5775,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="w-full p-12 pt-10">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -5822,7 +5864,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12 pt-10">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
               <div>
@@ -5884,7 +5926,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className="pt-10 text-2xl font-semibold" style={{ color: "#00789D" }}>
@@ -5964,7 +6006,7 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
 
         <div className="w-full" id="part4">
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className="pt-10 text-2xl font-semibold" style={{ color: "#00789D" }}>
@@ -6042,7 +6084,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full px-12 pt-14">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full px-12 pt-14">
             <HeaderPart />
             <div className="pt-10 px-20">
               <p className="small-blue-title">3. {t("Max Volume")}</p>
@@ -6149,7 +6191,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12 pt-24">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-24">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-6 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6209,13 +6251,13 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </div>
 
-              <div className={`${langSetting === 'en' ? 'pt-[310px]' : 'pt-[315px]'}`}>
+              <div className={`${langSetting === 'en' ? 'pt-[290px]' : 'pt-[295px]'}`}>
                 <FooterPart page={32} />
               </div>
             </div>
           </div>
 
-          <div className="w-full p-12 pt-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20 mt-12">
               <div>
@@ -6283,7 +6325,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12 pt-10">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-10">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6369,7 +6411,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6456,7 +6498,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12 pt-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6537,7 +6579,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6618,7 +6660,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6693,7 +6735,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-10">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-10">
             <HeaderPart />
             <div className="px-20">
               <div>
@@ -6759,7 +6801,7 @@ const AccountLiveMetriX: React.FC = () => {
         </div>
 
         <div className="w-full" id="part5">
-          <div className="w-full p-12 pt-20">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-20">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6846,7 +6888,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12 pt-14">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-14">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -6927,7 +6969,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -7006,7 +7048,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className='pt-10 text-2xl font-semibold' style={{ color: '#00789D' }}>
@@ -7091,7 +7133,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <div className="text-center mb-8 mt-10">
@@ -7131,7 +7173,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12 pt-6">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 pt-6">
             <HeaderPart />
             <div className="px-20">
               <div className="space-y-6 text-2xl  leading-[34px]">
@@ -7358,7 +7400,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20">
               <p className="text-2xl mt-30" style={{ color: '#00789D' }}>
