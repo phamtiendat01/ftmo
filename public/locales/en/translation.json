@@ -775,7 +775,7 @@
     "Ranges": "Ranges",
     "Examples:": "Examples:",
     "Value (example) to illustrate typical values.": "Value (example) to illustrate typical values.",
-    "Group 1: Financial – Measuring overall financial health": "Nhóm 1: Financial – Đo sức khỏe tài chính tổng thể",
+    "Group 1: Financial – Measuring overall financial health": "Group 1: Financial – Measuring overall financial health",
     "The Financial group reflects the overall financial condition of the trading account. This is the core set of indicators that helps traders capture capital health, profitability, as well as the costs required to sustain market operations. When monitored and analyzed regularly, the Financial group serves as the foundation for all risk management and capital allocation decisions.": "The Financial group reflects the overall financial condition of the trading account. This is the core set of indicators that helps traders capture capital health, profitability, as well as the costs required to sustain market operations. When monitored and analyzed regularly, the Financial group serves as the foundation for all risk management and capital allocation decisions.",
     "Meaning for traders": "Meaning for traders",
     "Measure current capital health and account value fluctuations.": "Measure current capital health and account value fluctuations.",
@@ -1337,7 +1337,7 @@
     "biến thua lỗ thành": "turn losses into",
     "bài học": "lessons",
     "và biến sự kiên định thành": "and turn consistency into",
-    "lợi nhuận bền vững": "sustainable profits",
+    "lợi nhuận bền vững.": "sustainable profits",
     "Tương lai giao dịch của bạn bắt đầu từ những quy tắc kỷ luật bạn thực hiện hôm nay.": "Your trading future starts with the discipline rules you follow today.",
     "Mỗi cuối ngày/tuần: cập nhật": "Every day/week: update",
     "tick trạng thái": "tick status",
@@ -1628,5 +1628,6 @@
     "Chuyển sang quản trị vốn an toàn hơn.": "Switch to safer capital management.",
     "33 chỉ số": "33 indicators",
     ", tick trạng thái (": ", status indicator (",
-    "phiên kế tiếp": "next trade"
+    "phiên kế tiếp": "next trade",
+    "≤ 50 lệnh/ngày (tùy plan)": "≤ 50 trades/day (follow plan)"
 }

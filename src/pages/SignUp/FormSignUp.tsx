@@ -387,6 +387,41 @@ function FormSignUp(props: FormSignUpProp) {
           <p>Already have an account?</p>
           <p className='text-white font-bold cursor-pointer hover:text-white/80 transition-colors duration-200' onClick={() => setActiveIndex(0)}>Login</p>
         </div>
+
+        <Form.Item
+          name="agreement"
+          valuePropName="checked"
+          rules={[
+            {
+              validator: (_, value) =>
+                value
+                  ? Promise.resolve()
+                  : Promise.reject(new Error("You must agree to the Privacy & User Agreement")),
+            },
+          ]}
+          className="!mb-2 flex justify-center"
+        >
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="agreement"
+              checked={form.getFieldValue("agreement")}
+              onChange={e => form.setFieldsValue({ agreement: e.target.checked })}
+              className="accent-primary"
+            />
+            <label htmlFor="agreement" className="text-white/90 text-sm select-none">
+              I have read and agree to the&nbsp;
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="!text-white/90 !no-underline hover:!underline"
+              >
+                <span className="text-primary">Privacy</span> &amp; <span className="text-primary">User Agreement</span>
+              </a>
+            </label>
+          </div>
+        </Form.Item>
       </Card>
 
     );

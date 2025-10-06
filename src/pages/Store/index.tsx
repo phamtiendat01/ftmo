@@ -1,9 +1,12 @@
 import Layout from "Layout";
 import { StoreProductCardtype } from "./type";
 import StoreProductCard from "./component/productsCard";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
+import { toast } from "react-toastify";
+import { API_URL } from "env";
+import { Pagination } from "antd";
 
 const indicatorColorTemplate = [
     { indicator: "New", color: "bg-green-500" },
@@ -138,20 +141,68 @@ const tempPointInfo: StoreProductCardtype[] = [
 
 const MainStorePage = () => {
     const { t } = useTranslation();
-    const [products, setProducts] = useState(tempPointInfo);
+    const [page, setPage] = useState(1);
+    const [totalData, setTotalData] = useState(0);
+    const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
+    const [products, setProducts] = useState<StoreProductCardtype[]>([]);
     const [fillterPlatform, setFillterPlatform] = useState("all");
-
+    const lang = 'en';
     const filteredProducts = products.filter(product => {
         if (fillterPlatform === "all") return true;
-        
-        const platformMap: { [key: string]: string } = {
-            "mt4": "MT4",
-            "mt5": "MT5", 
-            "ctrader": "cTrader"
-        };
-        const targetPlatform = platformMap[fillterPlatform];
-        return product.platform === targetPlatform;
+        if (product.platform === "all") return true;
+        return product.platform === fillterPlatform
     });
+
+    // get product from api
+    async function fetchProducts(pageNumber: number = 1) {
+        try {
+            setStatus('loading');
+            const response = await fetch(API_URL + `/api/v1/be/tools${pageNumber ? `?page=${pageNumber}` : ''}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
+            const data = await response.json();
+            if (data.status) {
+                // map data to StoreProductCardtype
+                setTotalData(data.data.total || 0);
+                const mappedData: StoreProductCardtype[] = data.data.items.map((item: any) => ({
+                    id: item.id,
+                    image: item.image_url || "images/bot-store/mt5_auto_pips.png",
+                    platform: item.platform,
+                    indicator: item.indicator,
+                    name: item.title && item.title[lang] ? item.title[lang] : 'No Title',
+                    star: item.star,
+                    review: item.review,
+                    description: item.subtitle && item.subtitle[lang] ? item.subtitle[lang] : 'No Description',
+                    price: `$${item.price}`,
+                    discount: item.price_discount ? `$${item.price_discount}` : undefined,
+                    finalPrice: `$${item.price_finalize}`,
+                }));
+                console.log("mappedData", mappedData);
+                setProducts(mappedData);
+                setStatus('success');
+            } else {
+                toast.error("Response not ok" + response.statusText);
+            }
+        }
+        catch (error) {
+            toast.error("Failed to fetch products. Please try again later." + error);
+        }
+    }
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
+    useEffect(() => {
+        fetchProducts(page);
+    }, [page]);
+    useEffect(() => {
+        setPage(1);
+    }, [fillterPlatform]);
+
     return (
         <Layout>
             <Helmet>
@@ -182,15 +233,23 @@ const MainStorePage = () => {
                                 onChange={(e) => setFillterPlatform(e.target.value)}
                                 className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                 <option value="all">{t('store_all')}</option>
-                                <option value="mt4">MetaTrader 4 (MT4)</option>
-                                <option value="mt5">MetaTrader 5 (MT5)</option>
-                                <option value="ctrader">cTrader</option>
+                                <option value="MT4">MetaTrader 4 (MT4)</option>
+                                <option value="MT5">MetaTrader 5 (MT5)</option>
+                                <option value="cTrader">cTrader</option>
                             </select>
                         </div>
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                    {
+                    {status === 'loading' ? (
+                        <div className="col-span-3 text-center text-gray-500">
+                            Loading...
+                        </div>
+                    ) : status === 'error' ? (
+                        <div className="col-span-3 text-center text-red-500">
+                            Failed to load products. Please try again later.
+                        </div>
+                    ) :
                         (filteredProducts.length > 0) ? (
                             filteredProducts.map((product) => (
                                 <StoreProductCard
@@ -204,6 +263,13 @@ const MainStorePage = () => {
                             </div>
                         )
                     }
+                    <Pagination
+                        className="col-span-3 flex justify-center mt-4"
+                        current={page}
+                        pageSize={10}
+                        total={totalData}
+                        onChange={(page) => setPage(page)}
+                    />
                 </div>
             </div >
         </Layout >

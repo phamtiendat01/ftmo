@@ -112,10 +112,6 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
                             <span>{t('store_pay_inclues_5')}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-green-600">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check h-4 w-4"><path d="M20 6 9 17l-5-5"></path></svg>
-                            <span>{t('store_pay_inclues_6')}</span>
-                        </div>
                     </div>
                 </div>
                 {/* Action Buttons */}

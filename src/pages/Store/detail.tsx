@@ -8,9 +8,10 @@ import DetailProductFeature from "./component/detailFeatureTab";
 import DetailGuildTab from "./component/detailGuildTab";
 import { platformDetail, StoreProductDetailtype } from "./type";
 import ProductDetailPlatformInfo from "./component/detailPlatformDetail";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BuyProductPopUp from "./component/buyProductPopUp";
 import { useTranslation } from "react-i18next";
+import { API_URL } from "env";
 
 const tempProductDetail: StoreProductDetailtype = {
     id: 1,
@@ -92,6 +93,18 @@ const tempProductDetail: StoreProductDetailtype = {
 const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
     vi: [
         {
+            name: "All Platforms",
+            code: "all",
+            icon: "🌐",
+            description: "Tương thích với tất cả các nền tảng giao dịch phổ biến như MetaTrader 4, MetaTrader 5, cTrader.",
+            features: [
+                "Tương thích với nhiều nền tảng giao dịch",
+                "Dễ dàng chuyển đổi giữa các nền tảng",
+                "Hỗ trợ đa dạng các loại tài sản",
+            ],
+            downloadLink: "#",
+        },
+        {
             name: "MetaTrader 4",
             code: "MT4",
             icon: "🚀",
@@ -128,6 +141,18 @@ const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
         }
     ],
     en: [
+        {
+            name: "All Platforms",
+            code: "all",
+            icon: "🌐",
+            description: "Compatible with all popular trading platforms such as MetaTrader 4, MetaTrader 5, cTrader.",
+            features: [
+                "Compatible with multiple trading platforms",
+                "Easy switching between platforms",
+                "Supports a wide range of asset types",
+            ],
+            downloadLink: "#",
+        },
         {
             name: "MetaTrader 4",
             code: "MT4",
@@ -171,8 +196,80 @@ const StoreProductDetail = () => {
     const { id } = useParams<{ id: string }>();
     const { t, i18n } = useTranslation();
     const language = i18n.language;
+    const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const platformDetail = language === 'vi' ? platformDetailData.vi : platformDetailData.en;
+    const [product, setProduct] = useState<StoreProductDetailtype | null>(null);
+
+    async function fetchProductById(productId: string) {
+        try {
+            setStatus('loading');
+            const response = await fetch(`${API_URL}/api/v1/be/tools/${productId}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
+            const resData = await response.json();
+            if (resData.status) {
+                const data = resData.data;
+                const lang = i18n.language;
+                const mappedProduct: StoreProductDetailtype = {
+                    id: data.id,
+                    image: data.image_url || "images/bot-store/mt5_auto_pips.png",
+                    platform: data.platform,
+                    indicator: data.featured ? "New" : "",
+                    name: data.title && data.title[lang] ? data.title[lang] : 'No Title',
+                    star: data.star || 0,
+                    review: data.review || 0,
+                    description: data.subtitle && data.subtitle[lang] ? data.subtitle[lang] : 'No Description',
+                    price: data.price ? `$${data.price}` : '',
+                    discount: data.price_discount ? `$${data.price_discount}` : undefined,
+                    finalPrice: data.price_finalize ? `$${data.price_finalize}` : '',
+                    numBuyer: 500,
+                    features: {
+                        mainFeature: data.main_feature && Array.isArray(data.main_feature[lang]) ? data.main_feature[lang] : (typeof data.main_feature[lang] === 'string' ? [data.main_feature[lang]] : []),
+                        detail: data.description && data.description[lang] ? data.description[lang] : '',
+                    },
+                    guide: {
+                        video: {
+                            duration: data.video_duration || '',
+                            url: data.video_url && data.video_url[lang] ? data.video_url[lang] : '',
+                            difficulty: '', // Not provided in API
+                            language: [
+                                { name: "English", icon: "🇬🇧", url: data.video_url && data.video_url['en'] ? data.video_url['en'] : '' },
+                                { name: "Vietnamese", icon: "🇻🇳", url: data.video_url && data.video_url['vi'] ? data.video_url['vi'] : '' }
+                            ]
+                        },
+                        document: {
+                            totalPages: data.pdf_page || 0,
+                            url: data.file_pdf_url || '',
+                            option: ["PDF"],
+                            language: [
+                                { name: "English", icon: "🇬🇧", url: data.file_pdf_url?.en || '' },
+                                { name: "Vietnamese", icon: "🇻🇳", url: data.file_pdf_url?.vi || '' }
+                            ]
+                        }
+                    }
+                }
+                setProduct(mappedProduct);
+                setStatus('success');
+            }
+        }
+        catch (error) {
+            console.error("Error fetching product:", error);
+            setStatus('error');
+        }
+    }
+
+    // Fetch product when id changes
+    useEffect(() => {
+        if (id) {
+            fetchProductById(id);
+        }
+    }, [id, i18n.language]);
+
 
     // Tabs items
     const items: TabsProps['items'] = [
@@ -186,8 +283,8 @@ const StoreProductDetail = () => {
                 </div>
             ),
             children: <DetailProductFeature
-                mainFeature={tempProductDetail.features.mainFeature}
-                detail={tempProductDetail.features.detail}
+                mainFeature={product ? product.features.mainFeature : []}
+                detail={product ? product.features.detail : ''}
             />,
         },
         {
@@ -200,8 +297,8 @@ const StoreProductDetail = () => {
                 </div>
             ),
             children: <DetailGuildTab
-                video={tempProductDetail.guide.video}
-                document={tempProductDetail.guide.document}
+                video={product && product.guide ? product.guide.video : null}
+                document={product && product.guide ? product.guide.document : null}
             />,
         },
     ];
@@ -227,21 +324,34 @@ const StoreProductDetail = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left column  */}
                     <div className="lg:col-span-2 space-y-8">
-                        <DetailProductInfo
-                            image={tempProductDetail.image}
-                            name={tempProductDetail.name}
-                            star={tempProductDetail.star}
-                            review={tempProductDetail.review}
-                            numBuyer={500}
-                            description={tempProductDetail.description}
-                        />
-                        <Tabs
-                            defaultActiveKey="1"
-                            centered
-                            items={items}
-                            style={{
-                                background: 'white', borderRadius: '3px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-                            }} />
+                        {
+                            product && status === 'success' &&
+                            <>
+                                <DetailProductInfo
+                                    image={product ? product.image : ''}
+                                    name={product ? product.name : ''}
+                                    star={product ? product.star : 0}
+                                    review={product ? product.review : 0}
+                                    numBuyer={0}
+                                    description={product ? product.description : ''}
+                                />
+                                <Tabs
+                                    defaultActiveKey="1"
+                                    centered
+                                    items={items}
+                                    style={{
+                                        background: 'white', borderRadius: '3px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                                    }} />
+                            </>
+                        }
+                        {
+                            status === 'loading' &&
+                            <div>Loading...</div>
+                        }
+                        {
+                            status === 'error' &&
+                            <div>Error loading product. Please try again later.</div>
+                        }
                     </div>
                     {/* Right column  */}
                     <div className="lg:col-span-1">
@@ -250,18 +360,18 @@ const StoreProductDetail = () => {
                                 <div className="text-center mb-6">
                                     {/* <div className="flex items-center justify-center gap-3 mb-2">
                                         <span className="text-3xl font-bold text-gray-900">
-                                            {tempProductDetail.finalPrice} USD
+                                            {product.finalPrice} USD
                                         </span>
                                         {
-                                            tempProductDetail.discount && (
+                                            product.discount && (
                                                 <span className="text-sm text-gray-500 line-through">
-                                                    {tempProductDetail.price}
+                                                    {product.price}
                                                 </span>
                                             )
                                         }
                                     </div> */}
                                     {/* <div className="text-sm text-gray-600">{t('store_detail_buy_desc')}</div>
-                                    <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {tempProductDetail.discount} USD</div> */}
+                                    <div className="text-sm text-green-600 font-semibold">{t('store_detail_buy_save')} {product.discount} USD</div> */}
                                 </div>
                                 <button
                                     onClick={() => setIsBuyOpen(true)}
@@ -299,14 +409,11 @@ const StoreProductDetail = () => {
                                     footer={null}
                                     width={600}
                                 >
-                                    <BuyProductPopUp {...tempProductDetail} />
+                                    {product && <BuyProductPopUp {...product} id={product.id ?? 0} />}
                                 </Modal>
 
                                 <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
                                 <div className="space-y-2 text-sm">
-                                    <div className="flex items-center gap-2 text-green-600">
-                                        <span>✓</span><span>{t('store_detail_buy_section_desc1')}</span>
-                                    </div>
                                     <div className="flex items-center gap-2 text-green-600">
                                         <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
                                     </div>
@@ -318,14 +425,17 @@ const StoreProductDetail = () => {
                                     </div>
                                 </div>
                             </div>
-                            <ProductDetailPlatformInfo
-                                code={platformDetail.find(p => p.code === tempProductDetail.platform)?.code || ''}
-                                name={platformDetail.find(p => p.code === tempProductDetail.platform)?.name || ''}
-                                icon={platformDetail.find(p => p.code === tempProductDetail.platform)?.icon || ''}
-                                description={platformDetail.find(p => p.code === tempProductDetail.platform)?.description || ''}
-                                features={platformDetail.find(p => p.code === tempProductDetail.platform)?.features || []}
-                                downloadLink={platformDetail.find(p => p.code === tempProductDetail.platform)?.downloadLink || ''}
-                            />
+                            {
+                                product &&
+                                <ProductDetailPlatformInfo
+                                    code={platformDetail.find(p => p.code === product.platform)?.code || ''}
+                                    name={platformDetail.find(p => p.code === product.platform)?.name || ''}
+                                    icon={platformDetail.find(p => p.code === product.platform)?.icon || ''}
+                                    description={platformDetail.find(p => p.code === product.platform)?.description || ''}
+                                    features={platformDetail.find(p => p.code === product.platform)?.features || []}
+                                    downloadLink={platformDetail.find(p => p.code === product.platform)?.downloadLink || ''}
+                                />
+                            }
                             <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-[3px] p-6">
                                 <h3 className="font-semibold text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>
                                 <p className="text-sm text-gray-600 mb-4">{t('store_detail_support_desc')}</p>
