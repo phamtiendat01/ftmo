@@ -305,9 +305,6 @@ const StoreProductDetail = () => {
                                 <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
                                 <div className="space-y-2 text-sm">
                                     <div className="flex items-center gap-2 text-green-600">
-                                        <span>✓</span><span>{t('store_detail_buy_section_desc1')}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-green-600">
                                         <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-green-600">
