@@ -11,10 +11,10 @@ export const useAccountNumber = (): string | null => {
         /^\/ctrader\/account-live-metrix\/(\d+)$/,
         /^\/behavioral-performance\/(\d+)$/,
         /^\/ctrader\/account-metrix\/(\d+)$/,
-        /^\/MT5\/account-live-metrix\/(\d+)$/,
-        /^\/MT5\/account-metrix\/(\d+)$/,
-        /^\/MT4\/account-metrix\/(\d+)$/,
-        /^\/MT4\/account-live-metrix\/(\d+)$/
+        /^\/mt5\/account-live-metrix\/(\d+)$/,
+        /^\/mt5\/account-metrix\/(\d+)$/,
+        /^\/mt4\/account-metrix\/(\d+)$/,
+        /^\/mt4\/account-live-metrix\/(\d+)$/
       ];
 
       for (const pattern of patterns) {
