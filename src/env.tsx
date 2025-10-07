@@ -1,5 +1,5 @@
 export const API_URL = 'https://ftmo-api-dev.buso.asia';
-//export const API_URL = 'https://ftmo-real-api.buso.asia';
+// export const API_URL = 'https://ftmo-real-api.buso.asia';
 
 //export const API_URL = 'https://lumir-api-dev.wealthfarming.org'
 //export const API_URL = 'https://lumir-api.wealthfarming.org'
