@@ -429,7 +429,7 @@ export default function DailyChecklistHistory() {
 
       await getPreTradePlan();
 
-      const notExecRes = await mixGetV1(`${base}&status=not_executed${dateFilter}${limitParam}`);
+      const notExecRes = await mixGetV1(`${base}&status=not_executed${limitParam}`);
       const notExecArr: APIRule[] = (notExecRes?.data ?? []) as APIRule[];
 
       const defaults: Record<string, RuleCheck> = {};
@@ -719,8 +719,7 @@ export default function DailyChecklistHistory() {
     try {
       const rules = await fetchRulesFromBackend(accountNumber);
       setServerRules(rules);
-
-      // setSettings(prev => parseRulesToSettings(rules, prev));
+      setSettings(prev => parseRulesToSettings(rules, prev));
     } catch (e) {
       console.warn(e);
     }
