@@ -44,6 +44,7 @@ import MainStorePage from 'pages/Store';
 import StoreProductDetail from 'pages/Store/detail';
 import StoreUserInventory from 'pages/Store/inventory';
 import InventoryDetail from 'pages/Store/component/inventoryDetail';
+import PdfCustomPage from 'pages/pdf';
 
 declare global {
   interface Window {
@@ -160,6 +161,7 @@ const App: React.FC = () => {
             <Route path='/profile/affiliate' element={<Affiliate />} />
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
+            <Route path='/pdf' element={<PdfCustomPage/>} />
           </Routes >
         }
 
