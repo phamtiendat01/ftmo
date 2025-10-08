@@ -50,7 +50,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                 </div>
                 <div className="flex flex-col">
                     <div className="flex items-center justify-between mb-4">
-                        {props.finalPrice != "$null" &&
+                        {props.finalPrice !== "$null" &&
                             (
                                 <div className="flex items-center gap-2">
                                     <span className="text-2xl font-bold text-gray-900">{props.finalPrice} USD</span>

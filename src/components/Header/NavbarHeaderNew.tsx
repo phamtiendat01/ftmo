@@ -30,19 +30,6 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
   const [isOpenLang, setIsOpenLang] = useState(false);
   const [isOpenNum, setisOpenNum] = useState(false);
 
-
-  const toggleCollapse = () => {
-    setIsOpen((prev) => !prev);
-  };
-
-  const toggleCollapseSP = () => {
-    setIsOpenSP((prev) => !prev);
-  };
-
-  const toggleCollapseUD = () => {
-    setIsOpenUD((prev) => !prev);
-  };
-
   const toggleCollapseLang = () => {
     setIsOpenLang((prev) => !prev);
   };
