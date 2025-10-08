@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Style+Script&display=swap');
+
+.style-script-regular {
+  font-family: "Style Script", cursive;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.style-script-bold {
+  font-family: "Style Script", cursive;
+  font-weight: 700;
+  font-style: normal;
+}
+.style-script-italic {
+  font-family: "Style Script", cursive;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.blueColorText {
+  color: #133e83;
+}
+
+.number-card {
+  background: #fff;
+  overflow: visible;
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border: 1px solid gold;
+  padding: 24px;
+  text-align: center;
+  font-family: 'Roboto', sans-serif;
+  color: #33348B;
+  overflow: hidden;
+  z-index: 1; /* cho phép after hiển thị bên dưới */
+}
+
+.number-card::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  transform: translateY(23px) translateX(22px);
+  inset: 0;
+  background: linear-gradient(145deg, #fdf3b0, #f2cf70, #d4af37, #b8860b);
+  z-index: -1;
+}
+
+.number-card-content {
+  background: #fff;
+  position: relative;
+  z-index: 1; /* nội dung nổi trên nền gradient */
+  padding: 16px;
+}
