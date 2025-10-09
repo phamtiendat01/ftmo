@@ -101,7 +101,7 @@ const NumberCardRev: React.FC<NumberCardProps> = ({ number, title, description }
                     padding: "8px",
                     backgroundColor: "rgb(74 82 204)",
                 }}>
-                    <h2 style={numberStyle}>{number}</h2>
+                    <h2 style={numberStyle} className="style-script-regular">{number}</h2>
                     <h3 style={titleStyle} dangerouslySetInnerHTML={{ __html: title }}></h3>
                     <p style={descStyle}>{description}</p>
                 </div>

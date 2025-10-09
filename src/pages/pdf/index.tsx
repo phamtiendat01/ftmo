@@ -2,6 +2,7 @@ import NumberCard from "./NumberCard";
 import NumberCardRev from "./NumberCardRevStyle";
 import "./pdf.css";
 import TestimonialCard from "./TestimonialCard";
+import TriangleChart from "./TriangleChart";
 
 
 const PdfCustomPage = () => {
@@ -25,18 +26,22 @@ const PdfCustomPage = () => {
     <Page7 />
     <Page9 />
     <Page10 />
+    <Page11 />
+    <Page12 />
+    <Page13 />
   </div>;
 };
 
 export default PdfCustomPage;
 
 const Page3 = () => {
+  const name = "Phan Cao Huân"
   return <div style={{
     width: "794px",
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "56px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     gap: "8px",
@@ -52,7 +57,7 @@ const Page3 = () => {
       </p>
     </span>
     <span>
-      Thân gửi bạn <span className="blueColorText" style={{ fontWeight: 600 }}>Phan Cao Huân</span>
+      Thân gửi bạn <span className="blueColorText" style={{ fontWeight: 600 }}>{name}</span>
     </span>
     <p style={{ "textIndent": "2em", textAlign: "justify" }}>
       Ngay lúc này, bạn đang cầm trên tay cuốn <strong>Map for Success - Bản đồ Thành công</strong> của riêng
@@ -93,7 +98,7 @@ const Page4 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "56px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     gap: "16px",
@@ -150,7 +155,7 @@ const Page5 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "56px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     gap: "16px",
@@ -266,67 +271,67 @@ const Page7 = () => {
 
 const Page9 = () => {
   const data = [
-  {
-    number: "7",
-    title: "ĐƯỜNG ĐỜI",
-    description: "Số phận, sức mạnh và nét đặc biệt trong tính cách của bạn. Những trở ngại mà bạn có thể gặp phải để hoàn thành bài học."
-  },
-  {
-    number: "9",
-    title: "CÂN BẰNG",
-    description: "Cách bạn đối diện với vấn đề và nghịch cảnh."
-  },
-  {
-    number: "3",
-    title: "SỨ MỆNH",
-    description: "Là bản dẫn lối giúp bạn hoàn thành sứ mệnh và mang lại những giá trị to lớn cho cuộc đời."
-  },
-  {
-    number: "4",
-    title: "LIÊN KẾT<br/> ĐƯỜNG ĐỜI - SỨ MỆNH",
-    description: "Việc bạn cần làm để tốt nghiệp bài học cuộc đời và thực hiện sứ mệnh."
-  },
-  {
-    number: "3",
-    title: "LINH HỒN",
-    description: "Khao khát ẩn giấu trong tâm hồn, lý do phía sau mọi hành động của bạn."
-  },
-  {
-    number: "6",
-    title: "NGÀY SINH",
-    description: "Những đặc điểm, lĩnh vực chuyên môn hoặc kỹ năng bạn cần phát triển và sẽ thành công nếu muốn gắn bó cả đời với chúng."
-  },
-  {
-    number: "9",
-    title: "NHÂN CÁCH",
-    description: "Cá tính, thế giới quan, các mối quan hệ và các vấn đề trong cách bạn đối nhân xử thế."
-  },
-  {
-    number: "6",
-    title: "LIÊN KẾT<br/> LINH HỒN - NHÂN CÁCH",
-    description: "Cấu nối liên kết cách nhìn của bạn về bản thân và hình ảnh của bạn trong mắt người khác."
-  },
-  {
-    number: "1",
-    title: "TRƯỞNG THÀNH",
-    description: "Con người, giá trị, khả năng, mục tiêu của bạn trong thời kỳ 'vàng son' từ 30 - 40 tuổi."
-  },
-  {
-    number: "7",
-    title: "THÁI ĐỘ",
-    description: "Mô tả thái độ và cách bạn nhìn nhận các tình huống hằng ngày."
-  },
-  {
-    number: "2,4,9",
-    title: "THIẾU",
-    description: "Điểm yếu bạn cần khắc phục."
-  },
-  {
-    number: "16/7",
-    title: "BÀI HỌC",
-    description: "Những bài học bạn cần chinh phục để hoàn thiện bản thân."
-  }
-]
+    {
+      number: "7",
+      title: "ĐƯỜNG ĐỜI",
+      description: "Số phận, sức mạnh và nét đặc biệt trong tính cách của bạn. Những trở ngại mà bạn có thể gặp phải để hoàn thành bài học."
+    },
+    {
+      number: "9",
+      title: "CÂN BẰNG",
+      description: "Cách bạn đối diện với vấn đề và nghịch cảnh."
+    },
+    {
+      number: "3",
+      title: "SỨ MỆNH",
+      description: "Là bản dẫn lối giúp bạn hoàn thành sứ mệnh và mang lại những giá trị to lớn cho cuộc đời."
+    },
+    {
+      number: "4",
+      title: "LIÊN KẾT<br/> ĐƯỜNG ĐỜI - SỨ MỆNH",
+      description: "Việc bạn cần làm để tốt nghiệp bài học cuộc đời và thực hiện sứ mệnh."
+    },
+    {
+      number: "3",
+      title: "LINH HỒN",
+      description: "Khao khát ẩn giấu trong tâm hồn, lý do phía sau mọi hành động của bạn."
+    },
+    {
+      number: "6",
+      title: "NGÀY SINH",
+      description: "Những đặc điểm, lĩnh vực chuyên môn hoặc kỹ năng bạn cần phát triển và sẽ thành công nếu muốn gắn bó cả đời với chúng."
+    },
+    {
+      number: "9",
+      title: "NHÂN CÁCH",
+      description: "Cá tính, thế giới quan, các mối quan hệ và các vấn đề trong cách bạn đối nhân xử thế."
+    },
+    {
+      number: "6",
+      title: "LIÊN KẾT<br/> LINH HỒN - NHÂN CÁCH",
+      description: "Cấu nối liên kết cách nhìn của bạn về bản thân và hình ảnh của bạn trong mắt người khác."
+    },
+    {
+      number: "1",
+      title: "TRƯỞNG THÀNH",
+      description: "Con người, giá trị, khả năng, mục tiêu của bạn trong thời kỳ 'vàng son' từ 30 - 40 tuổi."
+    },
+    {
+      number: "7",
+      title: "THÁI ĐỘ",
+      description: "Mô tả thái độ và cách bạn nhìn nhận các tình huống hằng ngày."
+    },
+    {
+      number: "2,4,9",
+      title: "THIẾU",
+      description: "Điểm yếu bạn cần khắc phục."
+    },
+    {
+      number: "16/7",
+      title: "BÀI HỌC",
+      description: "Những bài học bạn cần chinh phục để hoàn thiện bản thân."
+    }
+  ]
 
   return <div style={{
     width: "794px",
@@ -424,6 +429,397 @@ const Page10 = () => {
           description={item.description}
         />
       ))}
+    </div>
+  </div>;
+};
+
+const Page11 = () => {
+  const data = [
+    {
+      number: "1",
+      title: "ĐƯỜNG ĐỜI",
+    },
+    {
+      number: "3",
+      title: "SỨ MỆNH",
+    },
+    {
+      number: "4",
+      title: "LIÊN KẾT",
+      subtitle: "ĐƯỜNG ĐỜI - SỨ MỆNH",
+    },
+    {
+      number: "3",
+      title: "LINH HỒN",
+    }
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 12px",
+    justifyContent: "start",
+    alignItems: "flex-start",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <h2 className="blueColorText " style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TAM GIÁC VÀNG CUỘC ĐỜI</h2>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
+      <p>Tam giác vàng cuộc đời bao gồm 04 chỉ số, trong đó: </p>
+      <ul style={{ listStyleType: 'disc', paddingLeft: '20px', marginBottom: '16px' }}>
+        <li><strong>Đường đời</strong> là chỉ số quan trọng nhất, là viên ngọc bên trong của mỗi người cần được kích hoạt để phát sáng.</li>
+        <li><strong>Sứ mệnh</strong>  là chỉ số hướng nghiệp. Bạn cần tận dụng năng lực Đường đời để hoàn thành Sứ mệnh của mình.</li>
+        <li><strong>Liên kết Đường đời - Sứ mệnh</strong>  là chỉ số giúp bạn nhận thức được mình cần làm gì để phát huy năng lực Đường đời và thực hiện Sứ mệnh.</li>
+        <li><strong>Linh hồn</strong> là chỉ số tiết lộ những khát khao và ước mơ sâu thẳm trong con người bạn. Từ đó, bạn sẽ tìm kiếm được công việc phù hợp, thỏa mãn được linh hồn của mình một cách trọn vẹn</li>
+      </ul>
+    </div>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', position: 'relative' }}>
+      {/* Biểu đồ tam giác */}
+      <TriangleChart />
+      <div style={{
+        position: 'absolute',
+        top: '25%',
+        left: '51%',
+        transform: 'translate(-50%, -50%)',
+        textAlign: 'center',
+        color: '#33348B',
+        fontWeight: 'bold',
+        fontSize: '24px',
+        zIndex: 100,
+      }}>
+        <h3 style={{
+          marginBottom: '12px', fontSize: '48px',
+          lineHeight: 1,
+          color: '#FFF',
+          textShadow: '2px 2px 4px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[0].number} </h3>
+        <p style={{
+          margin: 0, fontSize: '22px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[0].title} </p>
+        <p style={{
+          margin: 0, fontSize: '14px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[0].subtitle} </p>
+      </div>
+      <div style={{
+        position: 'absolute',
+        top: '69%',
+        left: '30%',
+        transform: 'translate(-50%, -50%)',
+        textAlign: 'center',
+        color: '#33348B',
+        fontWeight: 'bold',
+        fontSize: '24px',
+        zIndex: 100,
+      }}>
+        <h3 style={{
+          marginBottom: '12px', fontSize: '48px',
+          lineHeight: 1,
+          color: '#FFF',
+          textShadow: '2px 2px 4px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[1].number} </h3>
+        <p style={{
+          margin: 0, fontSize: '22px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[1].title} </p>
+        <p style={{
+          margin: 0, fontSize: '14px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[1].subtitle} </p>
+      </div>
+      <div style={{
+        position: 'absolute',
+        top: '69%',
+        left: '69%',
+        transform: 'translate(-50%, -50%)',
+        textAlign: 'center',
+        color: '#33348B',
+        fontWeight: 'bold',
+        fontSize: '24px',
+        zIndex: 100,
+      }}>
+        <h3 style={{
+          marginBottom: '12px', fontSize: '48px',
+          lineHeight: 1,
+          color: '#FFF',
+          textShadow: '2px 2px 4px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[2].number} </h3>
+        <p style={{
+          margin: 0, fontSize: '22px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[2].title} </p>
+        <p style={{
+          margin: 0, fontSize: '14px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[2].subtitle} </p>
+      </div>
+      <div style={{
+        position: 'absolute',
+        marginTop: '8px',
+        top: '50%',
+        left: '51%',
+        transform: 'translate(-50%, -50%)',
+        textAlign: 'center',
+        color: '#33348B',
+        fontWeight: 'bold',
+        fontSize: '24px',
+        zIndex: 100,
+      }}>
+        <h3 style={{
+          marginBottom: '12px', fontSize: '48px',
+          lineHeight: 1,
+          color: '#FFF',
+          textShadow: '2px 2px 4px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[3].number} </h3>
+        <p style={{
+          margin: 0, fontSize: '22px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[3].title} </p>
+        <p style={{
+          margin: 0, fontSize: '14px', lineHeight: 1,
+          color: '#FFF',
+          textShadow: '1px 1px 2px rgba(0, 0, 0, 0.3)',
+          fontWeight: 'bold',
+        }}> {data[3].subtitle} </p>
+      </div>
+    </div>
+  </div>;
+};
+
+const Page12 = () => {
+  const keyWord = [
+    "Khả năng phân tích và tư duy logic",
+    "Trách nhiệm cao với công việc",
+    "Kỹ tính, tiêu chuẩn cao",
+    "Giỏi chiến lược, tầm nhìn",
+    "Tinh thần học hỏi, phát triển bản thân",
+    "Trực giác tốt, giỏi nắm bắt các quy luật vũ trụ",
+    "Hiểu biết sâu rộng",
+    "Chịu áp lực tốt",
+    "Khả năng tập trung cao độ",
+    "Lời nói có sức ảnh hưởng và thuyết phục"
+  ]
+  const energy = [
+    "Mang năng lượng số 7, bạn sinh ra để trở thành một triết gia thông tuệ, một nhà phân tích sâu sắc và luôn tìm kiếm một đức tin. Bạn luôn mong muốn tìm hiểu những bí ẩn của cuộc đời. Bạn rất nhạy cảm và có trực giác tốt. ",
+    "Số 7 đại diện cho thế giới trí tuệ, sự khai sáng và đức tin đúng đắn. Để đạt được điều đó, bạn tập trung vào phát triển bản thân và học tập liên tục, nhìn sâu để tìm ra bản chất của sự vật, sự việc. Năng lượng của số 7 là năng lượng của sự phân tích sâu sắc và trực giác nhạy bén.",
+  ]
+  const selectedNumber = 7;
+  const numberList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33];
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "start",
+    alignItems: "center",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <div style={{
+      width: "100%",
+      display: "grid",
+      gridTemplateColumns: "220px 1fr",
+      gap: "24px",
+    }}>
+      <div style={{
+        backgroundImage: "url('/Lighthouse.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        width: "100%",
+        height: "910px",
+        borderRadius: "8px",
+        position: "relative",
+      }}>
+        <div style={{
+          position: "absolute",
+          top: "20px",
+          width: "100%"
+        }}>
+          <div style={{
+            backgroundColor: "#33348B",
+            padding: "8px 16px",
+            borderRadius: "8px",
+            textAlign: "center",
+            justifyContent: "center",
+            fontWeight: "bold",
+            width: "80  px",
+            aspectRatio: "1 / 1",
+            margin: "16px auto 0 auto",
+            fontSize: "48px",
+            color: "#FFF",
+          }}>
+            {selectedNumber}
+          </div>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 50px)",
+            justifyContent: "center",
+            gap: "6px",
+            marginTop: "16px",
+          }}>
+            {numberList.map((number) => (
+                <div
+                key={number}
+                style={{
+                  backgroundColor: number === selectedNumber ? "transparent" : "rgba(255, 255, 255, 0.8)",
+                  color: "#000000",
+                  padding: "8px 8px",
+                  borderRadius: "8px",
+                  textAlign: "center",
+                  fontWeight: "bold",
+                  width: "50px",
+                  aspectRatio: "1 / 1",
+                  fontSize: "24px",
+                }}
+                >
+                {number === selectedNumber ? "" : number}
+                </div>
+            ))}
+            </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <h2 className="blueColorText" style={{ fontSize: "2rem", fontWeight: 600, margin: 0 }}>ĐƯỜNG ĐỜI</h2>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        <div className="text-justify blueColorText" style={{ fontSize: "16px", lineHeight: 1.5, paddingLeft: '8px', borderBottom: "2px solid #33348B" }}>
+          <p style={{ marginBottom: "8px" }}>
+            Chỉ số Đường đời là chỉ số quan trọng nhất trong Bản đồ
+            thành công. Chỉ số cho bạn một cái nhìn toàn diện về bản
+            thân bao gồm mục đích sống, những đặc điểm nổi bật
+            cũng như những trở ngại có thể gặp phải và bài học lớn
+            nhất mà bạn cần tốt nghiệp trong cuộc đời.
+          </p>
+          <p style={{ marginBottom: "8px" }}>
+            Đi đúng con đường của cuộc đời, bạn sẽ đạt được thành
+            công và hạnh phúc viên mãn.
+          </p>
+        </div>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Các từ khóa</h3>
+        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "grid", gridTemplateColumns: "1fr 1fr", rowGap: "8px", columnGap: "16px" }}>
+          {keyWord.map((item, index) => (
+            <li className="!font-bold blueColorText" key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Năng lượng chung</h3>
+        {energy.map((item, index) => (
+          <p key={index} className="text-justify" style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, paddingLeft: '8px' }}>{item}</p>
+        ))}
+      </div>
+    </div>
+  </div>;
+};
+
+const Page13 = () => {
+  const content1 = [
+    "Thông minh và lý trí trước mọi vấn đề của cuộc sống",
+    "Chủ động học hỏi và gia tăng kiến thức",
+    "Phân tích và nghiên cứu kỹ trước khi đưa ra kết luận",
+    "Giỏi chiêm nghiệm và rút ra các bài học giá trị",
+    "Kỹ tính, hướng đến sự chắc chắn",
+    "Thích một mình để tập trung phát triển trí tuệ và kết nối với tâm hồn",
+  ]
+  const content2 = [
+    "Cẩn trọng để không trở nên tự phụ và tự tin thái quá vào bản thân",
+    "Quản trị cảm xúc để không trở nên mất bình tĩnh",
+    "Việc chỉ sống trong thế giới của riêng mình có thể tước đi rất nhiều cơ hội",
+    "Học cách giao tiếp và hợp tác với mọi người"
+  ]
+  const content3 = [
+    "Luôn nghiên cứu, phân tích kỹ càng để đưa ra được phương án thực hiện tốt nhất",
+    "Khi đã phát triển chuyên môn tốt, bạn sẽ là người đề ra được những tầm nhìn và chiến lược phát triển cho đội nhóm của mình",
+    "Không ngại học tập và phát triển bản thân liên tục để làm tốt nhất các nhiệm vụ",
+    "Cầu toàn, có tiêu chuẩn cao trong công việc",
+  ]
+  const content4 = [
+    "Nhanh nhạy hơn trong việc đưa ra quyết định",
+    "Cầu toàn nhưng đừng trở nên độc đoán và áp đặt",
+    "Chia sẻ và hướng dẫn để giúp cho đồng nghiệp phát triển hơn",
+    "Các công việc yêu cầu cao ở khả năng làm việc nhóm. Hãy chủ động và tích cực hơn trong việc đóng góp cho tập thể",
+    "Hình mẫu lãnh đạo: chiến lược và tầm nhìn"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "start",
+    alignItems: "center",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Ưu điểm trong tính cách của bạn</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Những điểm có thể cải thiện</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+        {content2.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <h2 className="blueColorText" style={{ fontSize: "1.75rem", fontWeight: 600, margin: 0 }}>Trong Công Việc</h2>
+    <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: "24px", width: "100%" }}>
+      <img src="assessment_11zon-768x512.jpg" alt="assessment_11zon" style={{
+        width: "100%",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Đặc điểm</h3>
+        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+          {content3.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 200px", gap: "24px", width: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Lời khuyên</h3>
+        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+          {content4.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+        <img src="p13_2.png" alt="business-meeting-11zon" style={{
+          width: "150px",
+          aspectRatio: "1 / 1",
+          borderRadius: "8px",
+          objectFit: "cover",
+        }} />
+      </div>
     </div>
   </div>;
 };
