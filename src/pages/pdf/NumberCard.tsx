@@ -95,7 +95,7 @@ const NumberCard: React.FC<NumberCardProps> = ({ number, title, description }) =
                 <div style={cornerTopLeft}></div>
                 <div style={cornerBottomRight}></div>
 
-                <h2 style={numberStyle}>{number}</h2>
+                <h2 style={numberStyle} className="style-script-regular">{number}</h2>
                 <h3 style={titleStyle} dangerouslySetInnerHTML={{ __html: title }}></h3>
                 <p style={descStyle}>{description}</p>
             </div>
