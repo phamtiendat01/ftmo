@@ -490,7 +490,7 @@ const AccountLiveMetriX: React.FC = () => {
     min_equity: number
   }>()
   const [equityCurves, setEquityCurves] = useState<EquityCurveProps[]>()
-  const [capital, setCapital] = useState(50000)
+  const [capital, setCapital] = useState(0)
   const [win, setWin] = useState<number>(50);
   const [rrr, setRRR] = useState<number>(1);
   const [iterations, setIterations] = useState(100)
@@ -571,16 +571,23 @@ const AccountLiveMetriX: React.FC = () => {
     if (listData && !hasInitializedListData.current) {
       const newWin = parseFloat((listData?.win_rate * 100)?.toFixed(1));
       const newRRR = parseFloat((listData?.mean_RRR)?.toFixed(2));
+      const newCapital = parseFloat((listData?.today_balance)?.toFixed(2));
 
       // Kiểm tra giá trị hợp lệ trước khi set
-      if (!isNaN(newWin) && !isNaN(newRRR)) {
+      if (!isNaN(newWin) && !isNaN(newRRR) && !isNaN(newCapital)) {
         setWin(newWin);
         setRRR(newRRR);
+        setCapital(newCapital);
         hasInitializedListData.current = true;
-        sendData()
       }
     }
   }, [listData]);
+
+  useEffect(() => {
+    if (hasInitializedListData.current) {
+      sendData();
+    }
+  }, [win, rrr, capital]);
 
 
   useEffect(() => {
@@ -663,14 +670,30 @@ const AccountLiveMetriX: React.FC = () => {
   }
 
   const sendData = async () => {
-    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`)
+    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`);
 
     if (res) {
-      setIsShowRun(true)
-      setAvgDataTable(res.analyze_equity_curves.avg_equity)
-      setEquityCurves(res.equity_curves)
+      // Transform equity_curves to match expected key names
+      const transformedCurves = res.equity_curves.map((curve: any) => ({
+        trade: curve.trade,
+        line1: curve.line_1,
+        line2: curve.line_2,
+        line3: curve.line_3,
+        line4: curve.line_4,
+        line5: curve.line_5,
+        line6: curve.line_6,
+        line7: curve.line_7,
+        line8: curve.line_8,
+        line9: curve.line_9,
+        line10: curve.line_10,
+        avg_equity: curve.avg_equity
+      }));
+
+      setIsShowRun(true);
+      setAvgDataTable(res.analyze_equity_curves.avg_equity);
+      setEquityCurves(transformedCurves); // Set transformed data
     }
-  }
+  };
 
   const generateEquitySimulationFromData = () => {
     if (!listData) return;
@@ -2882,40 +2905,31 @@ const AccountLiveMetriX: React.FC = () => {
                   />
                 ) : (
                   <>
-                    {showEquitySimulation && equitySimulationData ? (
-                      <>
-                        <TradingChart
-                          equityCurves={equitySimulationData.equity_curves}
-                          avgDataTable={equitySimulationData.analyze_equity_curves}
-                        />
-                      </>
-                    ) : (
-                      <div className="bg-trang rounded-lg p-8 border border-gray-100 text-center">
-                        <div className="text-4xl mb-4">⏳</div>
-                        <h4 className="text-lg font-semibold text-cts-gray-900 mb-2">{t('LoadingSimulation')}</h4>
-                        <p className="text-cts-gray-600 mb-4">
-                          {t('EquitySimulationDesc2')}
+                    <div className="bg-trang rounded-lg p-8 border border-gray-100 text-center">
+                      <div className="text-4xl mb-4">⏳</div>
+                      <h4 className="text-lg font-semibold text-cts-gray-900 mb-2">{t('LoadingSimulation')}</h4>
+                      <p className="text-cts-gray-600 mb-4">
+                        {t('EquitySimulationDesc2')}
 
-                        </p>
-                        <div className="text-sm text-cts-gray-500">
-                          {listData ? (
-                            <div className="space-y-1">
-                              <div>{t('UsingActualtradingData')}:</div>
-                              <div className="grid grid-cols-2 gap-4 text-xs">
-                                <div>{t('Capital')}: <span className="font-semibold">${listData?.balance_init?.toLocaleString()}</span></div>
-                                <div>{t('winrate')}: <span className="font-semibold">{listData?.win_rate?.toFixed(1)}%</span></div>
-                                <div>RRR: <span className="font-semibold">{listData?.mean_RRR?.toFixed(2)}</span></div>
-                                <div>{t('TotalTrades')}: <span className="font-semibold">{listData?.total_trades}</span></div>
-                                <div>{t('RawTrades')}: <span className="font-semibold">{listData?.raw_trades?.length || 0}</span></div>
-                                <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData?.raw_trades?.length || 0)}</span></div>
-                              </div>
+                      </p>
+                      <div className="text-sm text-cts-gray-500">
+                        {listData ? (
+                          <div className="space-y-1">
+                            <div>{t('UsingActualtradingData')}:</div>
+                            <div className="grid grid-cols-2 gap-4 text-xs">
+                              <div>{t('Capital')}: <span className="font-semibold">${listData?.balance_init?.toLocaleString()}</span></div>
+                              <div>{t('winrate')}: <span className="font-semibold">{listData?.win_rate?.toFixed(1)}%</span></div>
+                              <div>RRR: <span className="font-semibold">{listData?.mean_RRR?.toFixed(2)}</span></div>
+                              <div>{t('TotalTrades')}: <span className="font-semibold">{listData?.total_trades}</span></div>
+                              <div>{t('RawTrades')}: <span className="font-semibold">{listData?.raw_trades?.length || 0}</span></div>
+                              <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData?.raw_trades?.length || 0)}</span></div>
                             </div>
-                          ) : (
-                            'Loading trading data...'
-                          )}
-                        </div>
+                          </div>
+                        ) : (
+                          'Loading trading data...'
+                        )}
                       </div>
-                    )}
+                    </div>
                   </>
                 )}
                 <div className="portlet mt-2">
@@ -3082,10 +3096,10 @@ const AccountLiveMetriX: React.FC = () => {
                           </Tooltip>
                           <div className="number-input__parent">
                             {/* <span
-                                  className="number-input__arrow number-input__before"
-                                  onClick={() => handleChange(setLines, -1, 1, 100)}
-                                  style={{ cursor: 'pointer' }}
-                                ></span> */}
+                              className="number-input__arrow number-input__before"
+                              onClick={() => handleChange(setLines, -1, 1, 100)}
+                              style={{ cursor: 'pointer' }}
+                            ></span> */}
                             <input
                               className="form-control text-success number-input__input"
                               value={lines}
@@ -3101,10 +3115,10 @@ const AccountLiveMetriX: React.FC = () => {
                               max="100"
                             />
                             {/* <span
-                                  className="number-input__arrow number-input__after"
-                                  onClick={() => handleChange(setLines, 1, 1, 100)}
-                                  style={{ cursor: 'pointer' }}
-                                ></span> */}
+                              className="number-input__arrow number-input__after"
+                              onClick={() => handleChange(setLines, 1, 1, 100)}
+                              style={{ cursor: 'pointer' }}
+                            ></span> */}
                           </div>
                           {/* <div className="invalid-feedback">0 - 100</div> */}
                         </div>
