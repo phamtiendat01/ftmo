@@ -7,7 +7,7 @@ import {
 	LockOutlined,
 	MailOutlined,
 } from "@ant-design/icons";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import { API_URL } from "env";
 
 type OTPProps = GetProps<typeof Input.OTP>;
@@ -20,6 +20,7 @@ function ForgetPassword() {
 	const [otp, setOtp] = useState('');
 	const [password, setPassword] = useState('');
 	const [confirmPassword, setConfirmPassword] = useState('');
+	const [resetToken, setResetToken] = useState('');
 
 	const [step, setStep] = useState(0);
 
@@ -37,7 +38,6 @@ function ForgetPassword() {
 			if (email) {
 				return true;
 			} else {
-				toast.error("Please enter your email.");
 				return false;
 			}
 		} else if (step === 1) {
@@ -47,7 +47,6 @@ function ForgetPassword() {
 			else if (password && password.length >= 6) {
 				return true;
 			} else {
-				toast.error("Please enter valid OTP and password.");
 				return false;
 			}
 		}
@@ -55,7 +54,7 @@ function ForgetPassword() {
 
 	// API function
 
-	async function submitResetPassword() {
+	async function submitResetPasswordEmail() {
 		try {
 			const res = await fetch(API_URL + '/api/v1/forget-password', {
 				method: 'POST',
@@ -65,7 +64,7 @@ function ForgetPassword() {
 				body: JSON.stringify({ email }),
 			});
 			const data = await res.json();
-			if (res.ok) {
+			if (data.status) {
 				toast.success("Password reset email sent. Please check your email.");
 				nextStep();
 			}
@@ -78,6 +77,52 @@ function ForgetPassword() {
 		}
 	}
 
+	async function submitResendOTP() {
+		try {
+			const res = await fetch(API_URL + '/api/v1/resend-forget-password-otp', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({ email }),
+			});
+			const data = await res.json();
+			if (data.status) {
+				toast.success("OTP resent successfully. Please check your email.");
+			}
+			else {
+				toast.error("Error resending OTP. Please try again. Error:" + data.message);
+			}
+		}
+		catch (error) {
+			toast.error("Error resending OTP. Please try again. Error:" + error);
+		}
+	}
+
+	async function submitVerifyOTP(otpValue:string) {
+		try {
+			const res = await fetch(API_URL + '/api/v1/verify-reset-password-otp', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({ email, otp: otpValue}),
+			});
+			const data = await res.json();
+			if (data.status) {
+				setResetToken(data.reset_token);
+				toast.success("OTP verified successfully. Please enter your new password.");
+				nextStep();
+			}
+			else {
+				toast.error("Error verifying OTP. Please try again. Error:" + data.message);
+			}
+		}
+		catch (error) {
+			toast.error("Error verifying OTP. Please try again. Error:" + error);
+		}
+	}
+
 	async function submitReset() {
 		try {
 			const res = await fetch(API_URL + '/api/v1/reset-password-otp', {
@@ -85,17 +130,19 @@ function ForgetPassword() {
 				headers: {
 					'Content-Type': 'application/json',
 				},
-				body: JSON.stringify({ 
-					email, 
-					otp, 
-					password, 
-					password_confirmation: confirmPassword 
+				body: JSON.stringify({
+					email,
+					reset_token: resetToken,
+					password,
+					password_confirmation: confirmPassword
 				}),
 			});
 			const data = await res.json();
-			if (res.ok) {
-				toast.success("Password reset successful. Please login with your new password.");
-				navigate('/sign-in');
+			if (data.status) {
+				toast.success("Password reset successful. Redirecting to login page in 3 seconds...");
+				setTimeout(() => {
+					navigate('/sign-in');
+				}, 3000);
 			}
 			else {
 				toast.error("Error resetting password. Please try again. Error:" + data.message);
@@ -155,7 +202,7 @@ function ForgetPassword() {
 								<Button onClick={
 									() => {
 										if (checkStep(0)) {
-											submitResetPassword();
+											submitResetPasswordEmail();
 										}
 									}
 								} type="primary" htmlType="submit" block className="h-10 rounded-lg bg-blue-600 hover:bg-blue-700">
@@ -188,14 +235,43 @@ function ForgetPassword() {
 									<Flex justify="center">
 										<Input.OTP
 											value={otp}
-											onChange={(value: OTPProps['value']) => setOtp(value as string)}
+											onChange={(value: OTPProps['value']) => {
+												if (value !== undefined) {
+													setOtp(value.toString());
+													if (value.toString().length === 6) {
+														submitVerifyOTP(value);
+													}
+												}
+											}}
 											autoFocus
 											length={6}
 											className="otp-input"
 										/>
 									</Flex>
 								</Form.Item>
+							</Flex>
+						</Form>
+						<Button onClick={prevStep} type="link" className="!text-white mb-4">
+							&larr; Back
+						</Button>
+						<Text italic className="block text-center !text-white mb-6 w-fit mx-auto">
+							Email not received?&nbsp;
+							<Button type="link" className='!text-blue-500 p-0 m-0' onClick={submitResendOTP}>Resend</Button>
+						</Text>
+					</Card>
+				) : null
+			}
+			{
+				step === 2 ? (
+					<Card className="card-custom card-custom-forget !bg-transparent !bg-white/5 !backdrop-blur-lg">
+						<Form
+							name='forgetpass-form'
+							layout="vertical"
+							initialValues={{ remember: true }}
+							size='large'
+						>
 
+							<Flex justify="center" align="center" className="mb-4" vertical>
 								<Form.Item
 									name="password"
 									rules={[
@@ -251,16 +327,10 @@ function ForgetPassword() {
 								</Form.Item>
 							</Flex>
 						</Form>
-						<Button onClick={prevStep} type="link" className="!text-white mb-4">
-							&larr; Back
-						</Button>
-						<Text italic className="block text-center !text-white mb-6 w-fit mx-auto">
-							Email not received?&nbsp;
-							<Link className='link !text-blue-500' to='/sign-up'>Resend</Link>
-						</Text>
 					</Card>
 				) : null
 			}
+			<ToastContainer />
 		</div>
 	);
 }
