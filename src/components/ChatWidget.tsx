@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { useAccountNumber } from '../hooks/useAccountNumber';
 import { CHAT_WIDGET_CONFIG } from './ChatWidget.config';
 
 interface ChatWidgetProps {
@@ -10,9 +11,9 @@ interface ChatWidgetProps {
   iframeHeight?: string;
   theme?: 'light' | 'dark';
   buttonIcon?: string;
+  buttonIconOpen?: string;
 }
 
-// Extend window interface for autoLogin
 declare global {
   interface Window {
     autoLogin?: () => void;
@@ -26,11 +27,14 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
   iframeWidth = CHAT_WIDGET_CONFIG.iframeWidth,
   iframeHeight = CHAT_WIDGET_CONFIG.iframeHeight,
   theme = CHAT_WIDGET_CONFIG.theme,
-  buttonIcon = CHAT_WIDGET_CONFIG.buttonIcon
+  buttonIcon = CHAT_WIDGET_CONFIG.buttonIcon,
+  buttonIconOpen = CHAT_WIDGET_CONFIG.buttonIconOpen
 }) => {
   const { user, isAuthenticated, loading } = useAuth();
+  const accountNumber = useAccountNumber();
   const scriptLoadedRef = useRef(false);
   const sentDataRef = useRef(false);
+  const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
 
   const formatBirthday = (birthday: string | undefined): string => {
     if (!birthday) return "01/01/1990"; 
@@ -77,19 +81,20 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
         role: user.role,
         phone: user.phone,
         country: user.country,
-        city: user.city
+        city: user.city,
+        account_number: accountNumber || null
       }
     };
 
     try {
-      const targetOrigin = 'https://flutter-iframe.vercel.app';
+      const targetOrigin = 'https://flutter-interflow.vercel.app'; 
       iframe.contentWindow?.postMessage(userData, targetOrigin);
       sentDataRef.current = true;
       return true;
     } catch (error) {
       return false;
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, accountNumber]);
 
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
@@ -106,9 +111,31 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
 
     script.onload = () => {
       scriptLoadedRef.current = true;
-      setTimeout(() => {
-        sendUserDataToIframe();
-      }, 2000);
+        setTimeout(() => {
+          sendUserDataToIframe();
+          
+          const initializeChatWidget = () => {
+            const button = document.querySelector('div[style*="position: fixed"][style*="bottom: 24px"][style*="right: 24px"]') as HTMLElement;
+            
+            if (button) {
+              chatStateRef.current.button = button;
+              const originalOnClick = button.onclick;
+              button.onclick = (e) => {
+                if (originalOnClick) {
+                  originalOnClick.call(button, e);
+                }
+                chatStateRef.current.isOpen = !chatStateRef.current.isOpen;
+                button.innerHTML = chatStateRef.current.isOpen ? buttonIconOpen : buttonIcon;
+              };
+              button.innerHTML = buttonIcon;
+              
+            } else {
+              setTimeout(initializeChatWidget, 50);
+            }
+          };
+          
+          setTimeout(initializeChatWidget, 100);
+        }, 500);
     };
 
     document.body.appendChild(script);
@@ -119,11 +146,11 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
       }
       scriptLoadedRef.current = false;
     };
-  }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, sendUserDataToIframe]);
+  }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, buttonIconOpen, sendUserDataToIframe]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== 'https://flutter-iframe.vercel.app') return;
+      if (event.origin !== 'https://flutter-interflow.vercel.app') return;
 
       if (event.data?.type === 'IFRAME_READY') {
         setTimeout(() => {
@@ -151,7 +178,7 @@ const ChatWidget: React.FC<ChatWidgetProps> = ({
 
   useEffect(() => {
     sentDataRef.current = false;
-  }, [user?.id]);
+  }, [user?.id, accountNumber]);
 
   if (!isAuthenticated || loading) {
     return null;

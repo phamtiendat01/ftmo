@@ -4,6 +4,13 @@ import { Modal } from "antd";
 import BuyProductPopUp from "./buyProductPopUp";
 import { useTranslation } from "react-i18next";
 
+const codeColor = [
+    { name: 'mt4', color: 'bg-blue-500' },
+    { name: 'mt5', color: 'bg-green-500' },
+    { name: 'cTrader', color: 'bg-purple-500' },
+    { name: 'all', color: 'bg-yellow-500' },
+]
+
 interface StoreProductCardProps extends StoreProductCardtype {
     key?: number;
 }
@@ -11,27 +18,27 @@ interface StoreProductCardProps extends StoreProductCardtype {
 const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const { t } = useTranslation();
-    
+
     return (
-        <div className="bg-white flex flex-col rounded-xl !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
-            <div className="relative md:h-80 h-120">
+        <div className="bg-white flex flex-col rounded-[4px] !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
+            <div className="relative h-120 md:h-80">
                 <img
                     src={props.image}
                     alt={props.name}
                     className="w-full h-full object-cover"
                 />
                 {props.indicator && (
-                    <div className="absolute top-4 left-4 bg-orange-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                    <div className="absolute top-4 left-4 bg-[#E9B460] text-white px-2 py-1 rounded-full text-xs font-semibold">
                         {props.indicator}
                     </div>
                 )}
-                <div className="absolute top-4 right-4 bg-purple-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
-                    🚀 {props.platform}
+                <div className={`absolute top-4 right-4 text-white px-2 py-1 rounded-full text-xs font-semibold ${codeColor.find(c => c.name === props.platform)?.color || 'bg-gray-500'}`}>
+                    🚀 {props.platform[0].toLocaleUpperCase()}{props.platform.slice(1)}
                 </div>
             </div>
-            <div className="p-3 flex flex-col justify-between flex-1">
+            <div className="p-4 flex flex-col justify-between flex-1">
                 <div className="">
-                    <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-start justify-between">
                         <h3 className="!text-2xl line-clamp-2 font-bold text-gray-900">{props.name}</h3>
                         <div className="flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-star h-4 w-4 text-yellow-400 fill-current"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -43,23 +50,28 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                 </div>
                 <div className="flex flex-col">
                     <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-2">
-                            <span className="text-2xl font-bold text-gray-900">{props.finalPrice} USD</span>
-                            {props.discount && (
-                                <span className="text-sm text-gray-500 line-through">{props.price}</span>
-                            )}
-                        </div>
+                        {props.finalPrice !== "$null" &&
+                            (
+                                <div className="flex items-center gap-2">
+                                    <span className="text-2xl font-bold text-gray-900">{props.finalPrice} USD</span>
+                                    {props.discount && (
+                                        <span className="text-sm text-gray-500 line-through">{props.price}</span>
+                                    )}
+                                </div>
+                            )
+                        }
                     </div>
                     <div className="flex flex-col lg:flex-row gap-2">
                         <button
                             onClick={() => window.location.href = `/stores/${props.id}`}
-                            className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-lg hover:bg-gray-200 transition duration-300">
+                            className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-[3px] hover:bg-gray-200 transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye h-4 w-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             {t('store_detail')}
                         </button>
                         <button
                             onClick={() => setIsBuyOpen(true)}
-                            className="flex-1 flex items-center justify-center gap-2 bg-[#E9B460] text-white px-2 py-2 !rounded-lg hover:bg-[#e7a234] transition duration-300">
+                            disabled
+                            className="flex-1 flex items-center justify-center gap-2 bg-[#E9B460] text-white px-2 py-2 !rounded-[3px] hover:bg-[#e7a234] transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shopping-cart h-4 w-4"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
                             {t('store_buyNow')}
                         </button>

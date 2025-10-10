@@ -3,7 +3,7 @@ interface StoreProductCardtype {
     id: number;
     image: string;
     platform: string;
-    indicator: boolean | string;
+    indicator: string;
     //
     name: string;
     star: number;
@@ -42,7 +42,7 @@ interface DetailProductGuildInfo {
             icon: string;
             url: string;
         }[];
-    };
+    } | null;
     document: {
         totalPages: number;
         url: string;
@@ -52,7 +52,7 @@ interface DetailProductGuildInfo {
             icon: string;
             url: string;
         }[];
-    };
+    } | null;
 }
 
 // platformDetail use for platform detail page
