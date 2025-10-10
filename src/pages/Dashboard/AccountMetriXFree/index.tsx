@@ -1028,7 +1028,7 @@ const AccountLiveMetriX: React.FC = () => {
       // CỐ ĐỊNH WIDTH cho tất cả trang
       const FIXED_WIDTH = 1200;
       const PAGE_HEIGHT = 1697; // Chiều cao 1 trang A4
-      const PDF_SCALE = 2;
+      const PDF_SCALE = 3;
 
       const commonOptions: HtmlToPdfOptions = {
         jsPDF: {
@@ -3516,7 +3516,7 @@ const AccountLiveMetriX: React.FC = () => {
           <svg className="w-16 h-16 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-51" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><radialGradient id="a11" cx=".66" fx=".66" cy=".3125" fy=".3125" gradientTransform="scale(1.5)"><stop offset="0" stopColor="#FFFFFF"></stop><stop offset=".3" stopColor="#FFFFFF" stopOpacity=".9"></stop><stop offset=".6" stopColor="#FFFFFF" stopOpacity=".6"></stop><stop offset=".8" stopColor="#FFFFFF" stopOpacity=".3"></stop><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"></stop></radialGradient><circle transform-origin="center" fill="none" stroke="url(#a11)" strokeWidth="15" strokeLinecap="round" strokeDasharray="200 1000" strokeDashoffset="0" cx="100" cy="100" r="70"><animateTransform type="rotate" attributeName="transform" calcMode="spline" dur="2" values="360;0" keyTimes="0;1" keySplines="0 0 1 1" repeatCount="indefinite"></animateTransform></circle><circle transform-origin="center" fill="none" opacity=".2" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" cx="100" cy="100" r="70"></circle></svg>
         </div>
       )}
-      {isDown && dataPdf && dataPdf2 && listData && <div className="w-full" ref={printRef}>
+      {isDown && dataPdf && dataPdf2 && listData && avgDataTable && <div className="w-full" ref={printRef}>
         <div className="w-full" id="part1">
           {langSetting === 'vi' ? <div className="w-full" style={{ height: '1696px', overflow: 'hidden' }}>
             <img src="/downPdf/firstpage.jpg" alt="" />
@@ -7568,6 +7568,259 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
+            <HeaderPart />
+            <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
+              <div className="mt-6 pdf-section">
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 border border-cts-gray-200 shadow-cts-sm" style={{
+                  background: "linear-gradient(to bottom right, #F9FAFB, #FFFFFF)"
+                }}>
+                  <div className="flex items-center gap-4 mb-6">
+                    <div>
+                      <div className="text-xl font-bold text-cts-gray-900 mb-1">
+                        {t('EquitySimulation')}
+                      </div>
+                      <p className="text-sm text-cts-gray-600">{t('EquitySimulationDesc1')}</p>
+                    </div>
+                  </div>
+
+                  <div className="portlet mt-2">
+                    <div className="portlet__body pt-0">
+                      <form id="equity_simulator_form" action="#" method="post">
+                        <div className="row">
+                          {/* Capital */}
+                          <div className="col-12 col-md-4 mt-2 mt-md-0">
+                            <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
+                              <label htmlFor="capital" className="col-form-label">
+                                <span>{t("Capital")}</span>
+                                <i className="bi bi-info-circle ms-1"></i>
+                              </label>
+                            </Tooltip>
+                            <div className="number-input__parent">
+                              <div
+                                className="form-control text-success number-input__input flex items-center justify-center"
+                                data-decimals="0"
+                              >{listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</div>
+                            </div>
+                            <div className="invalid-feedback">{t('min')}. 1</div>
+                          </div>
+                          {/* Win rate */}
+                          <div className="col-12 col-md-4 mt-2 mt-md-0">
+                            <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
+                              <label htmlFor="win" className="col-form-label">
+                                <span>{t('winrate')}</span>
+                                <i className="bi bi-info-circle ms-1"></i>
+                              </label>
+                            </Tooltip>
+                            <div className="number-input__parent">
+                              <div
+                                className="form-control text-success number-input__input flex items-center justify-center"
+                                data-decimals="0"
+                              >{win}</div>
+                            </div>
+                            <div className="invalid-feedback">0 - 100</div>
+                          </div>
+                          {/* RRR */}
+                          <div className="col-12 col-md-4 mt-2 mt-md-0">
+                            <Tooltip title="The reward compared to the risk per trade. A higher RRR means more upside per risk taken. 👉 Try 1:2 to see the advantage clearly.">
+                              <label htmlFor="rrr" className="col-form-label">
+                                <span>RRR</span>
+                                <i className="bi bi-info-circle ms-1"></i>
+                              </label>
+                            </Tooltip>
+                            <div className="number-input__parent">
+                              <div
+                                className="form-control text-success number-input__input flex items-center justify-center"
+                                data-decimals="0"
+                              >{rrr?.toFixed(2)}</div>
+                            </div>
+                            <div className="invalid-feedback">{t('isrequired')}</div>
+                          </div>
+                        </div>
+                        <div className="row mt-2">
+                          {/* Iterations */}
+                          <div className="col-12 col-md-4 mt-2">
+                            <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
+                              <label htmlFor="iterations" className="col-form-label">
+                                <span>{t("Iterations")}</span>
+                                <i className="bi bi-info-circle ms-1"></i>
+                              </label>
+                            </Tooltip>
+                            <div className="number-input__parent">
+                              <div
+                                className="form-control text-success number-input__input flex items-center justify-center"
+                                data-decimals="0"
+                              >{iterations}</div>
+                            </div>
+                            <div className="invalid-feedback">{t("min")}. 1</div>
+                          </div>
+                          {/* Lines */}
+                          <div className="col-12 col-md-4 mt-2 mt-md-0">
+                            <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
+                              <label htmlFor="lines" className="col-form-label">
+                                <span>{t("Lines")}</span>
+                                <i className="bi bi-info-circle ms-1"></i>
+                              </label>
+                            </Tooltip>
+                            <div className="number-input__parent">
+                              <div
+                                className="form-control text-success number-input__input flex items-center justify-center"
+                                data-decimals="0"
+                              >{lines}</div>
+                            </div>
+                          </div>
+                          {/* Risk percent */}
+                          <div className="col-12 col-md-4 mt-2 mt-md-0">
+                            <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
+                              <label htmlFor="lines" className="col-form-label">
+                                <span>{t('RiskPercent')}</span>
+                                <i className="bi bi-info-circle ms-1"></i>
+                              </label>
+                            </Tooltip>
+                            <div className="number-input__parent">
+                              <div
+                                className="form-control text-success number-input__input flex items-center justify-center"
+                                data-decimals="0"
+                              >{risk}</div>
+                            </div>
+                          </div>
+                        </div>
+                        <hr className="my-4 my-lg-5" />
+                      </form>
+                    </div>
+                  </div>
+
+                  {equityCurves && avgDataTable ? (
+                    <TradingChart
+                      equityCurves={equityCurves}
+                      avgDataTable={avgDataTable}
+                    />
+                  ) : (
+                    <>
+                      <div className="bg-trang rounded-lg p-8 border text-center" style={{ borderColor: '#F2F4F6' }}>
+                        <div className="text-4xl mb-4">⏳</div>
+                        <h4 className="text-lg font-semibold text-cts-gray-900 mb-2">{t('LoadingSimulation')}</h4>
+                        <p className="text-cts-gray-600 mb-4">
+                          {t('EquitySimulationDesc2')}
+
+                        </p>
+                        <div className="text-sm text-cts-gray-500">
+                          {listData ? (
+                            <div className="space-y-1">
+                              <div>{t('UsingActualtradingData')}:</div>
+                              <div className="grid grid-cols-2 gap-4 text-xs">
+                                <div>{t('Capital')}: <span className="font-semibold">${listData?.balance_init?.toLocaleString()}</span></div>
+                                <div>{t('winrate')}: <span className="font-semibold">{listData?.win_rate?.toFixed(1)}%</span></div>
+                                <div>RRR: <span className="font-semibold">{listData?.mean_RRR?.toFixed(2)}</span></div>
+                                <div>{t('TotalTrades')}: <span className="font-semibold">{listData?.total_trades}</span></div>
+                                <div>{t('RawTrades')}: <span className="font-semibold">{listData?.raw_trades?.length || 0}</span></div>
+                                <div>{t("Simulation")}: <span className="font-semibold">{Math.min(200, listData?.raw_trades?.length || 0)}</span></div>
+                              </div>
+                            </div>
+                          ) : (
+                            'Loading trading data...'
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="equity-simulation__table mt-4">
+                    <div className="">
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Minimum Equity out of all simulations.">
+                            <div className="text-primary">
+                              <span>{t('Minequity')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">{Number(avgDataTable.min_equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                      </div>
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Maximum Equity out of all simulations.">
+                            <div className="text-primary">
+                              <span>{t('Maxequity')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">{Number(avgDataTable.max_equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                      </div>
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Most winners in a row.">
+                            <div className="text-primary">
+                              <span>{t('MaxConsecutiveWinners')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">{avgDataTable.max_consecutive_winners}</div>
+                      </div>
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Most losers in a row.">
+                            <div className="text-primary">
+                              <span>{t('MaxConsecutiveLosers')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">{avgDataTable.max_consecutive_losers}</div>
+                      </div>
+                    </div>
+                    <div className="">
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Maximum drawdown out of all simulations.">
+                            <div className="text-primary">
+                              <span>{t('MaxDrawdown')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">{avgDataTable.max_drawdown_percent}%</div>
+                      </div>
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Average drawdown out of all simulations.">
+                            <div className="text-primary">
+                              <span>{t('Avgdrawdown')}</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">{avgDataTable.avg_drawdown_percent}%</div>
+                      </div>
+                      <div className="equity-simulation__row">
+                        <div className="equity-simulation__col bg-trang">
+                          <Tooltip title="Average maximum drawdown of all lines.">
+                            <div className="text-primary">
+                              <span>{t('Avgmaxdrawdown')}.</span>
+                              <i className="bi bi-info-circle ms-1"></i>
+                            </div>
+                          </Tooltip>
+                        </div>
+                        <div className="equity-simulation__col bg--mild">10.12%</div>
+                      </div>
+                      <div className="equity-simulation__row d-none d-xl-grid">
+                        <div className="equity-simulation__col">&nbsp;</div>
+                        <div className="equity-simulation__col bg--mild">&nbsp;</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={`px-20`}>
+              <FooterPart page={40} />
+            </div>
+          </div>
+
           {/* <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
@@ -7819,6 +8072,23 @@ const AccountLiveMetriX: React.FC = () => {
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
               <div className="text-center mb-8 mt-10">
+                <h1 className="text-3xl font-bold text-cts-blue-900">{t('DỰ BÁO')}</h1>
+              </div>
+              <div className="space-y-6 text-2xl leading-[34px]">
+                <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
+                  {t('Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm soát tốt nhất.')} <strong>{t('Metrix Rule Report')}</strong> {t('của LUMIR không hứa hẹn một “chiếc đũa thần”, nhưng mang đến một hệ thống: đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ luật.')}
+                </p>
+              </div>
+            </div>
+            <div className={`px-20`}>
+              <FooterPart page={41} />
+            </div>
+          </div>
+
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
+            <HeaderPart />
+            <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
+              <div className="text-center mb-8 mt-10">
                 <h1 className="text-3xl font-bold text-cts-blue-900">{t('TỔNG KẾT')}</h1>
               </div>
               <div className="space-y-6 text-2xl leading-[34px]">
@@ -7829,12 +8099,12 @@ const AccountLiveMetriX: React.FC = () => {
                   {t('Toàn bộ hệ thống 6 nhóm chỉ số đã tạo nên một')} <strong>{t('bức tranh toàn diện')}</strong> {t('về hoạt động giao dịch, từ sức khỏe tài chính, chất lượng chiến lược, hành vi thực thi, quy mô vốn, tâm lý đến kỷ luật và quản trị rủi ro. Mỗi nhóm có vai trò riêng, nhưng khi kết hợp lại, chúng tạo thành một khung tham chiếu đầy đủ để trader vừa có thể')} <strong>{t('đo lường, vừa điều chỉnh, vừa tối ưu')}</strong> {t('phong cách giao dịch của mình.')}
                 </p>
                 <ul className="list-disc pl-6 space-y-2 leading-[34px]">
-                  <li><strong>{t('Financial:')}</strong> {t('Cho thấy sức khỏe tài chính cốt lõi và mức “ăn mòn” từ chi phí.')}</li>
-                  <li><strong>{t('Performance:')}</strong> {t('Đo lường hiệu quả, độ ổn định và lợi thế thống kê của chiến lược.')}</li>
-                  <li><strong>{t('Trades:')}</strong> {t('Phản ánh thói quen triển khai và các điểm cực trị trong thực tế giao dịch.')}</li>
-                  <li><strong>{t('Volume:')}</strong> {t('Kiểm soát quy mô vốn, sự nhất quán trong khối lượng và rủi ro overleverage.')}</li>
-                  <li><strong>{t('Behavioral:')}</strong> {t('Phát hiện hành vi và tâm lý tiêu cực, từ overtrading đến revengetrading.')}</li>
-                  <li><strong>{t('Risk:')}</strong> {t('Hệ thống cảnh báo sớm về rủi ro, kỷ luật và khả năng bảo vệ tài khoản.')}</li>
+                  <li><strong>{t('Financial')}:</strong> {t('Cho thấy sức khỏe tài chính cốt lõi và mức “ăn mòn” từ chi phí.')}</li>
+                  <li><strong>{t('Performance')}:</strong> {t('Đo lường hiệu quả, độ ổn định và lợi thế thống kê của chiến lược.')}</li>
+                  <li><strong>{t('Trades')}:</strong> {t('Phản ánh thói quen triển khai và các điểm cực trị trong thực tế giao dịch.')}</li>
+                  <li><strong>{t('Volume')}:</strong> {t('Kiểm soát quy mô vốn, sự nhất quán trong khối lượng và rủi ro overleverage.')}</li>
+                  <li><strong>{t('Behavioral')}:</strong> {t('Phát hiện hành vi và tâm lý tiêu cực, từ overtrading đến revengetrading.')}</li>
+                  <li><strong>{t('Risk')}:</strong> {t('Hệ thống cảnh báo sớm về rủi ro, kỷ luật và khả năng bảo vệ tài khoản.')}</li>
                 </ul>
 
                 <div className="space-y-4">
@@ -8082,7 +8352,7 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
+          <div style={{ height: '3392px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
               <p className="text-2xl mt-30" style={{ color: '#00789D' }}>
@@ -8109,8 +8379,342 @@ const AccountLiveMetriX: React.FC = () => {
                 </span>{' '}
                 {t('với bất kỳ thiệt hại trực tiếp, gián tiếp, hay hệ quả nào phát sinh từ việc sử dụng tài liệu hoặc hệ thống rule tự động.')}
               </p>
-              <div className="mt-10 mb-4">
+              {/* <div className="mt-10 mb-4">
                 <img src="/downPdf/ftmo8.png" alt={t('Group 4')} className="w-100 h-100" />
+              </div> */}
+              {/* Primary Metrics */}
+              <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2'} lg:grid-cols-4 gap-4 mb-6`}>
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Real-time account value including open PnL."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Equity")}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-gray-900">
+                        ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Account cash balance after closed trades only (no open PnL)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Balance")}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-gray-900">
+                        ${listData ? Number(listData?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-blue-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Total number of executed trades (closed orders)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalTrades')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-gray-900">{listData?.total_trades || 0}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-green-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Percentage of trades that closed with profit."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('winrate')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-green-600">{(listData?.win_rate * 100)?.toFixed(1)}%</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Extended Metrics */}
+              <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-4 mb-6`}>
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-orange-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-blue-600">
+                        {Number(listData?.profit_factor)?.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Total profit after subtracting losses and fees."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-cyan-600">
+                        ${Number(listData?.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-emerald-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Total profit from winning trades before subtracting losses and fees."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-green-600">
+                        ${Number(listData?.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-red-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Sum of trading costs such as commissions and swaps."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-red-600">
+                        ${Number(listData?.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-green-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Number of trades that ended with profit."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('ProfitableTrades')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-green-600">{listData?.performance_summary?.profitable_trades || 0}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-red-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Number of trades that ended with a loss."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('LosingTrades')}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-red-600">{listData?.performance_summary?.losing_trades || 0}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Lots")}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-yellow-600">
+                        {Number(listData?.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-cts-violet-100 rounded-lg flex items-center justify-center mr-3">
+                      <svg className="w-4 h-4 text-cts-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</p></Tooltip>
+                      <p className="text-lg font-semibold text-cts-violet-600">
+                        {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Performance Metrics */}
+              <div className={`grid ${isDown ? 'grid-cols-3' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'} gap-4`}>
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Measures stability of your trading performance over time. Higher is more consistent."><span className='text-sm'>{t('consistency_score')}</span></Tooltip></h4>
+                  <div className="flex items-center justify-between">
+                    <div className="w-16 h-16 bg-cts-emerald-100 rounded-full flex items-center justify-center">
+                      <span className="text-lg font-bold text-cts-emerald-8000">
+                        {((listData?.consistency_score || 0) * 100)?.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-cts-gray-500">{t('Performance')}</p>
+                      <p className={`text-sm font-medium ${(listData?.consistency_score || 0) >= 0.8 ? 'text-cts-green-600' :
+                        (listData?.consistency_score || 0) >= 0.5 ? 'text-cts-yellow-600' : 'text-cts-red-600'
+                        }`}>
+                        {(listData?.consistency_score || 0) >= 0.8 ? 'Excellent' :
+                          (listData?.consistency_score || 0) >= 0.5 ? 'Good' : 'Needs Improvement'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Key measures of trading risk such as drawdowns and losses."><span className='text-sm'>{t('RiskMetrics')}</span></Tooltip></h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Largest single loss across all trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('max_loss')}:</span></Tooltip>
+                      <span className="font-medium text-cts-red-600">
+                        ${Math.abs(Number(listData?.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Largest loss incurred in a single day."><span className="text-cts-gray-600 whitespace-nowrap">{t('max_daily_loss')}:</span></Tooltip>
+                      <span className="font-medium text-cts-red-600">
+                        ${Math.abs(Number(listData?.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Average expected profit per trade (win/loss adjusted)."><span className="text-cts-gray-600 whitespace-nowrap">{t("Expectancy")}:</span></Tooltip>
+                      <span className={`font-medium ${Number(listData?.expectancy || 0) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
+                        ${Number(listData?.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Overview of trading activity, counts, and averages."><span className='text-sm'>{t('TradingSummary')}</span></Tooltip></h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Number of distinct days with at least one trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('trading_days')}:</span></Tooltip>
+                      <span className="font-medium text-cts-gray-900">{listData?.count_trading_days || 0}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Average profit/loss per trade across all trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfitPerTrade')}:</span></Tooltip>
+                      <span className="font-medium text-cts-green-600">
+                        ${Number(listData?.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Average profit of winning trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfit')}:</span></Tooltip>
+                      <span className="font-medium text-cts-green-600">
+                        ${Number(listData?.mean_profitable || listData?.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Average loss of losing trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgLoss')}:</span></Tooltip>
+                      <span className="font-medium text-cts-red-600">
+                        ${Math.abs(Number(listData?.mean_loss || listData?.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Performance breakdown including best/worst trades and RRR."><span className='text-sm'>{t('TradePerformance')}</span></Tooltip></h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Highest profit from a single trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('BestTrade')}:</span></Tooltip>
+                      <span className="font-medium text-cts-green-600">
+                        ${Number(listData?.performance_summary?.best_trade?.profit || listData?.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Largest loss from a single trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('WorstTrade')}:</span></Tooltip>
+                      <span className="font-medium text-cts-red-600">
+                        ${Math.abs(Number(listData?.performance_summary?.worst_trade.loss || listData?.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Average risk-reward ratio across trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgRRR')}:</span></Tooltip>
+                      <span className="font-medium text-cts-blue-600">
+                        {Number(listData?.mean_RRR || 0)?.toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Additional indicators providing deeper analytical insight."><span className='text-sm'>{t('AdvancedMetrics')}</span></Tooltip></h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><span className="text-cts-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
+                      <span className="font-medium text-cts-violet-600">
+                        {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}:</span></Tooltip>
+                      <span className="font-medium text-cts-blue-600">
+                        {Number(listData?.profit_factor || 0)?.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)."><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalLots')}:</span></Tooltip>
+                      <span className="font-medium text-cts-yellow-600">
+                        {Number(listData?.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Aggregated profit and loss breakdown across your trades."><span className='text-sm'>{t('FinancialSummary')}</span></Tooltip></h4>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Total profit from winning trades before subtracting losses and fees."><span className="text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}:</span></Tooltip>
+                      <span className="font-medium text-cts-green-600">
+                        ${Number(listData?.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Sum of trading costs such as commissions and swaps."><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}:</span></Tooltip>
+                      <span className="font-medium text-cts-red-600">
+                        ${Number(listData?.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <Tooltip title="Total profit after subtracting losses and fees."><span className="text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}:</span></Tooltip>
+                      <span className={`font-medium ${Number(listData?.sum_net_profit || 0) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
+                        ${Number(listData?.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="text-center my-8">
                 <p className="font-bold text-2xl mb-2">{t('Cảm ơn bạn đã dành thời gian đọc báo cáo.')}</p>
