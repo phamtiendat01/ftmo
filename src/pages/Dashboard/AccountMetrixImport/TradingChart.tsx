@@ -62,7 +62,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return null;
 };
 
-interface EquityCurveProps {
+type EquityCurveProps = {
     avg_equity: number;
     line1: number;
     line2: number;
@@ -75,7 +75,7 @@ interface EquityCurveProps {
     line9: number;
     line10: number;
     trade: number;
-}
+};
 
 interface TradingChartProps {
     equityCurves: EquityCurveProps[];
@@ -152,6 +152,8 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                             <YAxis
                                 domain={[avgDataTable.min_equity, avgDataTable.max_equity]}
                                 ticks={betweenMinMax}
+                                // allowDataOverflow={true}
+                                // interval={0}
                                 tickFormatter={val => `$${val.toLocaleString()}`}
                                 tick={{ fontSize: 12, fill: '#6b7280' }}
                                 tickLine={false}
