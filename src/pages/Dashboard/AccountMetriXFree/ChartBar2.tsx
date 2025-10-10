@@ -170,6 +170,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
 
 interface DashboardChartsProp {
     dailyAnalysis: DailyAnalysis[]
+    pdfShow?: boolean
 }
 
 interface BaseAnalysis {
@@ -184,14 +185,15 @@ interface DailyAnalysis extends BaseAnalysis {
   day: string
 }
 
-
 const DashboardCharts = (props: DashboardChartsProp) => {
 
-    const { dailyAnalysis } = props
+    const { dailyAnalysis, pdfShow } = props
 
     return (
-        <div className="space-y-6">
-            <div className="portlet">
+        <div className={`space-y-6 ${pdfShow ? 'max-w-full' : 'min-w-full'}`}>
+            <div className={`portlet ${pdfShow ? 'max-w-full' : 'min-w-full'}`} style={{
+                width: pdfShow ? "1075px" : '100%',
+            }}>
                 <BarChart
                     title="Profit by Day"
                     xAxis={dailyAnalysis.map(item => item.day)}
