@@ -822,7 +822,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
             <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex flex-col items-stretch justify-end gap-2 pb-4 pt-3 sm:flex-row">
                 <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onClose()}>Back</button>
+                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onClose()}>{t('Back')}</button>
                     <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => {
                         checkData().then((isValid) => {
                             if (isValid) {
@@ -835,7 +835,7 @@ export const NewAccountCredentials = ({ onClose, onSave }: {
                                 });
                             }
                         });
-                    }}>Save</button>
+                    }}>{t('Save')}</button>
                 </div>
             </div>
         </div>
@@ -1065,7 +1065,7 @@ export const EditAccount = ({ onClose, onSave, account }: {
             <div className="h-px bg-separators-primary" data-sentry-component="Separator" data-sentry-source-file="Separator.tsx"></div>
             <div className="px-4 sm:px-[24px] md:px-[32px] lg:px-[40px] flex flex-col items-stretch justify-end gap-2 pb-4 pt-3 sm:flex-row">
                 <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onClose()}>Back</button>
+                    <button type="button" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => onClose()}>{t('Back')}</button>
                     <button type="submit" className="_button_rcmwj_3 _size-large_rcmwj_242 _type-primary_rcmwj_31 _kind-filled_rcmwj_31 w-full md:w-auto" onClick={() => {
                         checkData().then((isValid) => {
                             if (isValid) {

@@ -29,6 +29,11 @@ const PdfCustomPage = () => {
     <Page11 />
     <Page12 />
     <Page13 />
+    <Page14 />
+    <Page15 />
+    <Page16 />
+    <Page17 />
+    <Page18 />
   </div>;
 };
 
@@ -663,7 +668,7 @@ const Page12 = () => {
             textAlign: "center",
             justifyContent: "center",
             fontWeight: "bold",
-            width: "80  px",
+            width: "80px",
             aspectRatio: "1 / 1",
             margin: "16px auto 0 auto",
             fontSize: "48px",
@@ -679,9 +684,10 @@ const Page12 = () => {
             marginTop: "16px",
           }}>
             {numberList.map((number) => (
-                <div
+              <div
                 key={number}
                 style={{
+                  maxWidth: "50px",
                   backgroundColor: number === selectedNumber ? "transparent" : "rgba(255, 255, 255, 0.8)",
                   color: "#000000",
                   padding: "8px 8px",
@@ -692,11 +698,11 @@ const Page12 = () => {
                   aspectRatio: "1 / 1",
                   fontSize: "24px",
                 }}
-                >
+              >
                 {number === selectedNumber ? "" : number}
-                </div>
+              </div>
             ))}
-            </div>
+          </div>
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
@@ -819,6 +825,377 @@ const Page13 = () => {
           borderRadius: "8px",
           objectFit: "cover",
         }} />
+      </div>
+    </div>
+  </div>;
+};
+
+const Page14 = () => {
+  const number = 7;
+  const content1 = [
+    "Nhận được sự tin tưởng vì trí tuệ uyên bác",
+    "Có khả năng đưa lời khuyên và chiến lược cho người khác",
+    "Phát huy trực giác trong việc thấu hiểu và xây dựng mối quan hệ"
+  ]
+  const content2 = [
+    "Bạn hướng nội, kín đáo và không chủ động giao tiếp, vô hình chung hạn chế việc bạn có được những mối quan hệ chất lượng. Hãy biết rằng bạn cần người khác cũng nhiều như họ cần bạn. Ngoài kia vẫn có những người bạn tốt và đôi khi bạn bỏ lỡ nhiều điều khi quá tập trung đánh giá người khác. Bên cạnh đó, bạn cũng đừng quá đa nghi, hãy thử mở lòng để tin tưởng người khác",
+  ]
+  const content3 = [
+    "Hãy tin vào năng lực của mình và đón nhận mọi cơ hội để trở thành một người có khả năng chia sẻ, cố vấn và giúp cho những người xung quanh phát triển cả về tri thức và các giá trị tâm linh.",
+    "Với năng lượng số 7, bạn hãy sống với niềm tin rằng khi bạn làm việc tốt và sống tốt những điều kì diệu sẽ đến với cuộc đời của bạn. Đôi khi sống với thái độ luôn cố gắng phân tích và nghi ngờ mọi thứ sẽ rất mệt mỏi và làm bạn cạn năng lượng.",
+    "Hãy đến với thiên nhiên và dành thời gian yên lặng để khám phá năng lực nội tại của bản thân. Những bộ môn như thiền hay yoga đặc biệt hợp với người số 7."
+  ]
+  const content4 = "Trong một vài trường hợp, năng lượng trái ngược của số 7 được thể hiện dưới sự lười biếng, tiêu chuẩn thấp, vô kỷ luật và thiếu khả năng đào sâu vấn đề. Nếu nhận thấy bản thân rơi vào trường hợp này, bạn hãy tập trung lập kế hoạch học tập và nghiêm túc phát triển chuyên môn. Có như vậy, bạn mới có thể tự tin bước trên con đường chinh phục thành công và sự trọn vẹn trên cuộc đời."
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "start",
+    alignItems: "center",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <h2 className="blueColorText" style={{ fontSize: "1.75rem", fontWeight: 600, margin: 0 }}>Trong Các Mối Quan Hệ</h2>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: "24px", width: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Ưu điểm trong tính cách của bạn</h3>
+        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+          {content1.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Lời khuyên</h3>
+      </div>
+      <div style={{ display: "flex", justifyContent: "flex-start", alignItems: "start" }}>
+        <img src="assessment_11zon-768x512.jpg" alt="business-meeting-11zon" style={{
+          width: "300px",
+          borderRadius: "8px",
+          objectFit: "cover",
+        }} />
+      </div>
+    </div>
+    <div style={{ width: "100%", justifyContent: "flex-start", display: "flex", flexDirection: "column", gap: "16px" }}>
+      {content2.map((item, index) => (
+        <p key={index} className="text-justify" style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, paddingLeft: '8px' }}>{item}</p>
+      ))}
+    </div>
+    <h2 className="blueColorText" style={{ fontSize: "1.75rem", fontWeight: 600, margin: 0 }}>THÔNG ĐIỆP DÀNH CHO SỐ {number} </h2>
+    <div style={{ width: "100%", justifyContent: "flex-start", display: "flex", flexDirection: "column", gap: "16px" }}>
+      <ul style={{ paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+        {content3.map((item, index) => (
+          <li key={index} style={{ textAlign: "justify", fontSize: "16px", lineHeight: 1.25 }}><span style={{
+            paddingRight: "6px",
+            fontSize: "18px",
+          }}>{"\u27A2"} </span>  {item}</li>
+        ))}
+      </ul>
+    </div>
+    <p className="text-justify" style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, paddingLeft: '8px' }}><strong>Lưu ý: </strong>{content4}</p>
+  </div>;
+};
+
+const Page15 = () => {
+  const content = [
+    "Sự nghiệp phù hợp dành cho người số 7 bao gồm nghiên cứu khoa học, khảo cổ học, chuyên gia phân tích, nhà phân tích tâm lý, bác sĩ phẫu thuật, nhà sử học, nhà sinh học, cảnh sát điều tra, nhà báo, bác sĩ tâm lý, …",
+    "Với tâm hồn hướng đến những giá trị nhân văn, bạn cũng hợp làm giảng viên, người làm trong lĩnh vực nhân đạo, tu sĩ, …"
+  ]
+  const finalNote = "Trở thành một chiến lược gia, một ngọn hải đăng khai sáng trí tuệ cho mọi người với một trái tim đủ lớn, nỗ lực đủ nhiều và cái tôi đủ nhỏ"
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "center",
+    alignItems: "center",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
+      <p style={{
+        fontSize: "16px", color: "#33348B", fontWeight: "bold", margin: 0, paddingLeft: '8px'
+      }}>Định hướng nghề nghiệp</p>
+      {content.map((item, index) => (
+        <p key={index} className="text-justify" style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, paddingLeft: '8px' }}>{item}</p>
+      ))}
+    </div>
+    <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px", justifyContent: "center", alignItems: "center" }}>
+      <img src="p15_2.png" alt="career-path-11zon" style={{
+        width: "550px",
+        borderRadius: "8px",
+        objectFit: "cover",
+        marginBottom: "8px",
+      }} />
+      <div
+        style={{
+          width: "40%",
+          height: "8px",
+          backgroundColor: "#fed595",
+          border: "1px solid #feebce",
+          borderRadius: "8px",
+        }}
+      />
+      <h3 className="blueColorText px-3 py-2 !mb-0" style={{ fontWeight: 300, width: '100%', borderRadius: '8px', fontSize: '1.5rem', textAlign: 'center' }}>BÀI HỌC TỐT NGHIỆP</h3>
+      <p className="blueColorText" style={{ fontSize: "1.8rem", fontWeight: 600, lineHeight: 1.5, margin: 0, padding: '8px 12px', textAlign: 'center' }}><i>{finalNote}</i></p>
+    </div>
+  </div>;
+};
+
+const Page16 = () => {
+  const number = 6;
+  const person = "NGƯỜI TRUYỀN CẢM HỨNG"
+  const content1 = [
+    "Luôn có thái độ lạc quan và tích cực trong cuộc sống",
+    "Sử dụng từ ngữ khéo léo, linh hoạt và thông minh",
+    "Trí tưởng tượng phong phú và óc sáng tạo đỉnh cao",
+    "Nhanh nhạy, hài hước và mang lại tiếng cười cho mọi người",
+    "Có khả năng truyền động lực và thay đổi cuộc đời người khác bằng ngôn từ"
+  ]
+  const content2 = [
+    "Trước khi có thể truyền cảm hứng cho người khác, bạn cần chạm được đến con người thật đầy tiềm năng, dám thể hiện hình ảnh cá nhân và theo đuổi sứ mệnh của chính mình. Bạn sẽ đạt được mục đích cao nhất khi sống với sự lạc quan, nhiệt huyết, lòng trắc ẩn và niềm vui. Hãy luôn tập trung vào những điều tích cực, tin tưởng vào những điều tốt đẹp ở phía trước và kiên trì theo đuổi mục tiêu đến cùng."
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "flex-start",
+    alignItems: "center",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <div style={{
+      width: "100%",
+      display: "grid",
+      gridTemplateColumns: "200px 1fr",
+      gap: "24px",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px" }}>
+        <h2 className="blueColorText" style={{ fontSize: "2rem", fontWeight: 600, margin: 0 }}>SỨ MỆNH</h2>
+        <p style={{
+          fontSize: "3.5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center'
+        }}
+        >{number}</p>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <p className="blueColorText">Chỉ số Sứ mệnh cho biết vai trò, trách nhiệm lớn lao của bạn khi đến với cuộc đời này. Khi hoàn thành sứ mệnh, bạn sẽ chạm tay đến thành công, hạnh phúc và tạo ra những giá trị vô cùng to lớn cho xã hội và cộng đồng. </p>
+        <div className="borderGradent">
+          <div className="blueColorText">
+            <p style={{ fontSize: "18px", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>
+              Sứ mệnh của bạn là <br /> Trở thành <span style={{ fontSize: "22px", fontWeight: 600, margin: 0 }}>{person}</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <img src="p16.jpg" alt="mission-11zon" style={{
+      width: "100%",
+      height: "200px",
+      borderRadius: "8px",
+      objectFit: "cover",
+      marginTop: "16px",
+    }} />
+    <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Những năng lực nổi trội bạn có để đạt được sứ mệnh:</h3>
+    <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+      {content1.map((item, index) => (
+        <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+      ))}
+    </ul>
+    <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Thông điệp dành cho bạn</h3>
+    {content2.map((item, index) => (
+      <p key={index} className="text-justify" style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, paddingLeft: '8px' }}>{item}</p>
+    ))}
+  </div>;
+};
+
+const Page17 = () => {
+  const number = 4;
+  const content = [
+    "Làm việc chăm chỉ và bám đuổi mục tiêu đến cùng",
+    "Học cách tư duy thực tế cũng như quản trị thời gian và kế hoạch của bản thân",
+    "Kiên định với mục tiêu đã đặt ra",
+    "Trui rèn bản thân để trở thành một người đáng tin cậy"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "center",
+    alignItems: "start",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <h2 className="blueColorText" style={{ textAlign: "start", fontSize: "36px", fontWeight: 600, marginBottom: 48 }}>LIÊN KẾT ĐƯỜNG ĐỜI - SỨ MỆNH</h2>
+    <div style={{
+      width: "100%",
+      display: "grid",
+      gridTemplateColumns: "200px 1fr",
+      gap: "24px",
+      marginBottom: "46px"
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px" }}>
+        <p style={{
+          fontSize: "3.5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center'
+        }}
+        >{number}</p>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        <p className="blueColorText" style={{
+          fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px'
+        }}>Chỉ số Liên kết Đường đời - Sứ mệnh cho bạn biết bạn cần làm gì để bạn tốt nghiệp được bài học đường đời và hoàn thành sứ mệnh. </p>
+        <div
+          style={{
+            border: "1px solid #33348B",
+          }}
+        />
+      </div>
+    </div>
+    <img src="p17.png" alt="linking-path-mission-11zon" style={{
+      width: "100%",
+      borderRadius: "24px",
+      objectFit: "cover",
+      marginTop: "16px",
+      marginBottom: "28px",
+    }} />
+    <div style={{
+      border: "1.5px solid gold",
+      borderRadius: "8px",
+      padding: "16px",
+      marginTop: "28px",
+      width: "100%",
+      justifyContent: "flex-start",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      position: "relative"
+    }}>
+      <div style={{
+        position: "absolute",
+        width: "95%",
+        top: "-12px",
+        left: "16px",
+        backgroundColor: "#33348B",
+        padding: "6px 12px",
+        fontWeight: "bold",
+        borderRadius: "8px",
+        color: "#fff"
+      }}>
+        Để hoàn thành bài học cuộc đời và thực hiện sứ mệnh, bạn cần:
+      </div>
+      <ul style={{
+        paddingLeft: "20px", margin: 0, paddingTop: '16px', display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start", listStyleType: "disc"
+      }}>
+        {content.map((item, index) => (
+          <li key={index} style={{ fontSize: "16px", lineHeight: 1.25 }}>  {item}</li>
+        ))}
+      </ul>
+    </div>
+  </div>;
+}
+
+const Page18 = () => {
+  const number = 3;
+  const content1 = [
+    "Bạn thích thể hiện bản thân và tỏa sáng trong mọi khoảnh khắc.",
+    "Bạn thích chia sẻ và tạo ra tiếng cười cho mọi người xung quanh.",
+    "Sự ghi nhận và tán dương sẽ tiếp thêm năng lượng, niềm vui cho bạn.",
+    "Bạn muốn trở thành nguồn năng lượng tích cực có thể truyền cảm hứng cho mọi người."
+  ]
+  const content2 = [
+    "Tạo sân chơi cho các cá nhân được thể hiện bản thân",
+    "Có bầu không khí tích cực và tràn đầy năng lượng",
+    "Kích thích sự sáng tạo và tương tác giữa mọi người",
+  ]
+  const content3 = [
+    "Tràn ngập niềm vui, tiếng cười và cảm giác thoải mái",
+    "Bị thu hút bởi những người cởi mở và có khiếu hài hước",
+    "Chia sẻ cảm xúc trung thực và giao tiếp chân tình"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "56px 42px",
+    justifyContent: "center",
+    alignItems: "center",
+    borderBottom: "1px solid #000000",
+    gap: "16px",
+  }}>
+    <div style={{
+      width: "100%",
+      height: "100%",
+      display: "grid",
+      gridTemplateColumns: "250px 1fr"
+    }}
+    >
+      <div style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        flexDirection: "column",
+        gap: "16px",
+        borderRight: "2px solid #33348B",
+        paddingRight: "16px"
+      }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px", padding: "24px 16px 48px", justifyContent: "center", alignItems: "center" }}>
+          <h2 className="blueColorText" style={{ fontSize: "2.5rem", fontWeight: 600, marginBottom: 32 }}>LINH HỒN</h2>
+          <p className="lexend-deca-bold blueColorText" style={{
+            fontSize: "6.5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center'
+          }}
+          >{number}</p>
+        </div>
+        <img src="p18.png" alt="soul-11zon" style={{
+          width: "250px",
+          borderRadius: "8px",
+          objectFit: "cover",
+        }} />
+      </div>
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "24px",
+        paddingLeft: "24px",
+        justifyContent: "start",
+        alignItems: "flex-start"
+      }}>
+        <p className="blueColorText" style={{
+          textAlign: "justify",
+          fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px'
+        }}>
+          Chỉ số Linh hồn tiết lộ những khát khao sâu thẳm bên trong mỗi người. Chỉ số này giúp bạn tìm ra nguyên nhân đằng sau mọi quyết định và cách bạn phản ứng với thế giới xung quanh. Nhờ đó, bạn có thể lựa chọn môi trường làm việc, các mối quan hệ phù hợp để khơi dậy năng lượng và cảm hứng trong mọi việc bạn làm.
+        </p>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start", width: "100%" }}>
+          <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '16px' }}>Linh hồn khao khát được thể hiện và thu hút sự chú ý</h3>
+          <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+            {content1.map((item, index) => (
+              <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start", width: "100%" }}>
+          <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '16px' }}>Môi trường làm việc yêu thích</h3>
+          <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+            {content2.map((item, index) => (
+              <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start", width: "100%" }}>
+          <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '16px' }}>Mối quan hệ phù hợp</h3>
+          <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+            {content3.map((item, index) => (
+              <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   </div>;
