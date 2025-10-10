@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Style+Script&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap');
 
 .style-script-regular {
   font-family: "Style Script", cursive;
@@ -15,6 +16,27 @@
   font-family: "Style Script", cursive;
   font-weight: 400;
   font-style: italic;
+}
+
+.lexend-deca-regular {
+  font-family: "Lexend Deca", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.lexend-deca-bold {
+  font-family: "Lexend Deca", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.lexend-deca-light {
+  font-family: "Lexend Deca", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
 }
 
 .blueColorText {
@@ -52,4 +74,15 @@
   position: relative;
   z-index: 1; /* nội dung nổi trên nền gradient */
   padding: 16px;
+}
+
+.borderGradent {
+  background-image: linear-gradient(133deg,rgba(189, 152, 30, 1) 2%, rgba(242, 197, 61, 1) 24%, rgb(173, 139, 26) 52%, rgba(217, 193, 39, 1) 68%, rgb(255, 239, 8) 100%) !important;
+  padding: 4px;
+  border-radius: 8px; /* tùy chọn nếu muốn bo góc */
+}
+
+.borderGradent > div {
+  background: #fff;
+  border-radius: 6px; /* khớp với border ngoài để viền mượt */
 }
