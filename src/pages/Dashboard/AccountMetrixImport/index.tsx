@@ -364,7 +364,7 @@ const AccountLiveMetriX: React.FC = () => {
     min_equity: number
   }>()
   const [equityCurves, setEquityCurves] = useState<EquityCurveProps[]>()
-  const [capital, setCapital] = useState(50000)
+  const [capital, setCapital] = useState(0)
   const [win, setWin] = useState<number>(50);
   const [rrr, setRRR] = useState<number>(1);
   const [iterations, setIterations] = useState(100)
@@ -449,29 +449,53 @@ const AccountLiveMetriX: React.FC = () => {
   }
 
   const sendData = async () => {
-    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`)
+    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`);
+
     if (res) {
-      setIsShowRun(true)
-      setAvgDataTable(res.analyze_equity_curves.avg_equity)
-      setEquityCurves(res.equity_curves)
+      // Transform equity_curves to match expected key names
+      const transformedCurves = res.equity_curves.map((curve: any) => ({
+        trade: curve.trade,
+        line1: curve.line_1,
+        line2: curve.line_2,
+        line3: curve.line_3,
+        line4: curve.line_4,
+        line5: curve.line_5,
+        line6: curve.line_6,
+        line7: curve.line_7,
+        line8: curve.line_8,
+        line9: curve.line_9,
+        line10: curve.line_10,
+        avg_equity: curve.avg_equity
+      }));
+
+      setIsShowRun(true);
+      setAvgDataTable(res.analyze_equity_curves.avg_equity);
+      setEquityCurves(transformedCurves); // Set transformed data
     }
-  }
+  };
 
   useEffect(() => {
     // Chỉ chạy nếu listData tồn tại và chưa khởi tạo
     if (listData && !hasInitializedListData.current) {
       const newWin = parseFloat((listData?.win_rate * 100)?.toFixed(1));
       const newRRR = parseFloat((listData?.mean_RRR)?.toFixed(2));
+      const newCapital = parseFloat((listData?.today_balance)?.toFixed(2));
 
       // Kiểm tra giá trị hợp lệ trước khi set
-      if (!isNaN(newWin) && !isNaN(newRRR)) {
+      if (!isNaN(newWin) && !isNaN(newRRR) && !isNaN(newCapital)) {
         setWin(newWin);
         setRRR(newRRR);
+        setCapital(newCapital);
         hasInitializedListData.current = true;
-        sendData()
       }
     }
   }, [listData]);
+
+  useEffect(() => {
+    if (hasInitializedListData.current) {
+      sendData();
+    }
+  }, [win, rrr, capital]);
 
   useEffect(() => {
     getMetaImg();
