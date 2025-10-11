@@ -113,10 +113,10 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
 
     if (!equityCurves || equityCurves.length === 0) {
         return (
-            <div className="flex items-center justify-center h-[350px] bg-gray-50 rounded-lg">
+            <div className="flex items-center justify-center h-[350px] rounded-lg" style={{ backgroundColor: '#F9FAFB' }}>
                 <div className="text-center">
-                    <div className="text-gray-500 text-lg mb-2">📊</div>
-                    <p className="text-gray-600">No equity curve data available</p>
+                    <div className="text-lg mb-2" style={{ color: '#6B7280' }}>📊</div>
+                    <p style={{ color: '#4B5563' }}>No equity curve data available</p>
                 </div>
             </div>
         );
@@ -124,7 +124,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
 
     return (
         <div className="w-full">
-            <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+            <div className="rounded-lg p-4 shadow-sm border" style={{ backgroundColor: '#FFFFFF', borderColor: '#F3F4F6' }}>
                 <ResponsiveContainer width="100%" height={350}>
                     <LineChart
                         data={equityCurves}
@@ -196,8 +196,8 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                 </ResponsiveContainer>
 
                 <div className="mt-4 text-center">
-                    <p className="text-sm text-gray-600">
-                        The <span className="font-semibold text-gray-900">black line</span> represents the average of all simulation curves.
+                    <p className="text-sm" style={{ color: '#4B5563' }}>
+                        The <span className="font-semibold" style={{ color: '#111827' }}>black line</span> represents the average of all simulation curves.
                     </p>
                 </div>
             </div>

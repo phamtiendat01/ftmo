@@ -81,7 +81,6 @@ const App: React.FC = () => {
 
         const data = await response.json();
         if (data.status) {
-          console.log(data)
           localStorage.setItem('token', data.data.access_token);
           // localStorage.setItem('user', JSON.stringify(data.data.info))
           // window.location.href = '/';
@@ -91,7 +90,7 @@ const App: React.FC = () => {
             localStorage.setItem('user', JSON.stringify(res2.data))
 
             // message.success('Login successful!');
-            // window.location.href = '/accounts-overview';
+            window.location.reload()
           }
         }
       } catch (error) {
@@ -115,7 +114,6 @@ const App: React.FC = () => {
     setCheckLogin(true)
 
   }, [navigate, location.pathname, token, code1])
-
 
 
   return (
