@@ -293,68 +293,70 @@ const MainStorePage = () => {
                 <meta property="og:url" content="/stores" />
                 <meta property="og:type" content="website" />
             </Helmet>
-            <div className='numerologist-product'>
-                <div className="w-full header-content flex justify-between px-3 product-header py-2">
-                    <h2 className="text-lg font-semibold title-latest-product text-[var(--primary-color)]">{t('purchasedTools')}</h2>
-                </div>
-            </div>
-
-            <div className="flex flex-col gap-4 p-4 items-center bg-white min-h-[90vh] rounded-[6px]">
-                {/* Purchased Products Section */}
-                {purchasedProducts.length > 0 && (
-                    <div className="w-full max-w-7xl">
-                        <div className="mb-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                            <div className="text-gray-700">
-                                {t('store_filter') || 'Filter'}
-                            </div>
-                            <div className="flex items-center gap-4">
-                                <select
-                                    value={purchasedFilterPlatform}
-                                    onChange={(e) => setPurchasedFilterPlatform(e.target.value)}
-                                    className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    <option value="all">{t('store_all')}</option>
-                                    <option value="MT4">MetaTrader 4 (MT4)</option>
-                                    <option value="MT5">MetaTrader 5 (MT5)</option>
-                                    <option value="cTrader">cTrader</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                            {status === 'loading' ? (
-                                <div className="col-span-3 text-center text-gray-500">
-                                    Loading...
-                                </div>
-                            ) : status === 'error' ? (
-                                <div className="col-span-3 text-center text-red-500">
-                                    Failed to load products. Please try again later.
-                                </div>
-                            ) : paginatedPurchasedProducts.length > 0 ? (
-                                paginatedPurchasedProducts.map((product) => (
-                                    <StoreProductCard
-                                        key={product.id}
-                                        {...product}
-                                        isPurchased={true}
-                                    />
-                                ))
-                            ) : (
-                                <div className="col-span-3 text-center text-gray-500">
-                                    No purchased products found.
-                                </div>
-                            )}
-                            <Pagination
-                                className="col-span-3 flex justify-center mt-4"
-                                current={purchasedPage}
-                                pageSize={10}
-                                total={purchasedTotalData}
-                                onChange={(page) => setPurchasedPage(page)}
-                            />
+            {purchasedProducts.length > 0 ? (
+                <>
+                    <div className='numerologist-product'>
+                        <div className="w-full header-content flex justify-between px-3 product-header py-2">
+                            <h2 className="text-lg font-semibold title-latest-product text-[var(--primary-color)]">{t('purchasedTools')}</h2>
                         </div>
                     </div>
-                )}
-            </div>
+                    <div className="flex flex-col gap-4 p-4 items-center bg-white min-h-[90vh] rounded-[6px]">
+                        {/* Purchased Products Section */}
+                        {purchasedProducts.length > 0 && (
+                            <div className="w-full max-w-7xl">
+                                <div className="mb-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                                    <div className="text-gray-700">
+                                        {t('store_filter') || 'Filter'}
+                                    </div>
+                                    <div className="flex items-center gap-4">
+                                        <select
+                                            value={purchasedFilterPlatform}
+                                            onChange={(e) => setPurchasedFilterPlatform(e.target.value)}
+                                            className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                            <option value="all">{t('store_all')}</option>
+                                            <option value="MT4">MetaTrader 4 (MT4)</option>
+                                            <option value="MT5">MetaTrader 5 (MT5)</option>
+                                            <option value="cTrader">cTrader</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+                                    {status === 'loading' ? (
+                                        <div className="col-span-3 text-center text-gray-500">
+                                            Loading...
+                                        </div>
+                                    ) : status === 'error' ? (
+                                        <div className="col-span-3 text-center text-red-500">
+                                            Failed to load products. Please try again later.
+                                        </div>
+                                    ) : paginatedPurchasedProducts.length > 0 ? (
+                                        paginatedPurchasedProducts.map((product) => (
+                                            <StoreProductCard
+                                                key={product.id}
+                                                {...product}
+                                                isPurchased={true}
+                                            />
+                                        ))
+                                    ) : (
+                                        <div className="col-span-3 text-center text-gray-500">
+                                            No purchased products found.
+                                        </div>
+                                    )}
+                                    <Pagination
+                                        className="col-span-3 flex justify-center mt-4"
+                                        current={purchasedPage}
+                                        pageSize={10}
+                                        total={purchasedTotalData}
+                                        onChange={(page) => setPurchasedPage(page)}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </>
+            ) : (<></>)}
 
-            <div className='numerologist-product mt-10'>
+            <div className={`numerologist-product ${purchasedProducts.length > 0 ? 'mt-10' : ''}`}>
                 <div className="w-full header-content flex justify-between px-3 product-header !mb-4 py-2">
                     <h2 className="text-lg font-semibold title-latest-product text-[var(--primary-color)]">{t('lastedTools')}</h2>
                 </div>
