@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Layout from "Layout";
 import "./styles.scss";
 import AccountDetail from "components/Account/trader_account_info";
@@ -8,7 +8,7 @@ import CredentialsModal, {
 } from "components/Account/credentialsModal";
 import { ToastContainer, toast } from 'react-toastify';
 import { mixGetV1, mixPostV1, mixPostV2 } from "services/mixin";
-import { API_URL } from "../../../env";
+import { API_URL, BOT_ZIGZAG_URL } from "../../../env";
 import { Helmet } from "react-helmet-async";
 import { useAccount } from "components/Provider/account";
 import TelegramButton from "components/Account/TelegramButton";
@@ -646,6 +646,7 @@ const Footer = (props: any) => {
   const { t } = useTranslation();
   const [options, setOptions] = useState<any>()
 
+
   useEffect(() => {
     const handleData = data?.map((item: any) => ({
       label: item.accountId,
@@ -664,6 +665,8 @@ const Footer = (props: any) => {
   const [isDownload, setisDownload] = useState<boolean>(false)
   const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
   const [isImport, setIsImport] = useState<boolean>(false)
+
+
 
   const handleChange = (e: any) => {
     setCheckedList(e.target.value);
@@ -776,8 +779,8 @@ const Footer = (props: any) => {
   }
 
   useEffect(() => {
-    getData()
-  }, [])
+    getData();
+  }, []);
 
   const location = useLocation();
 

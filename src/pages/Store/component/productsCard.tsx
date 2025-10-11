@@ -13,11 +13,34 @@ const codeColor = [
 
 interface StoreProductCardProps extends StoreProductCardtype {
     key?: number;
+    isPurchased?: boolean;
+    fileBot?: string;
 }
 
 const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const { t } = useTranslation();
+    const handleViewOrBuy = () => {
+
+        if (props.isPurchased) {
+            if (props.id === 283 || props.id === 286) {
+                window.location.href = `/stores/view/${props.id}`;
+            } else if (props.fileBot) {
+                const link = document.createElement('a');
+                link.href = props.fileBot;
+                link.download = `${props.name.replace(/[^a-z0-9]/gi, '_')}.zip`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                console.log('No file available for download');
+            }
+        } else {
+            setIsBuyOpen(true);
+        }
+    };
+
+    const isPurchased = props.isPurchased || false;
 
     return (
         <div className="bg-white flex flex-col rounded-[4px] !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
@@ -69,11 +92,26 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                             {t('store_detail')}
                         </button>
                         <button
-                            onClick={() => setIsBuyOpen(true)}
-                            disabled
-                            className="flex-1 flex items-center justify-center gap-2 bg-[#E9B460] text-white px-2 py-2 !rounded-[3px] hover:bg-[#e7a234] transition duration-300">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shopping-cart h-4 w-4"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
-                            {t('store_buyNow')}
+                            onClick={handleViewOrBuy}
+                            className={`flex-1 flex items-center justify-center gap-2 px-2 py-2 !rounded-[3px] transition duration-300 ${isPurchased ? 'bg-green-500 text-white hover:bg-green-600' : 'bg-[#E9B460] text-white hover:bg-[#e7a234]'}`}>
+                            {isPurchased ? (
+                                (props.id === 283 || props.id === 286) ? (
+                                    <>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye h-4 w-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        {t('store_view') || 'View'}
+                                    </>
+                                ) : (
+                                    <>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-4 w-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                        {t('store_download') || 'Download'}
+                                    </>
+                                )
+                            ) : (
+                                <>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shopping-cart h-4 w-4"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+                                    {t('store_buyNow')}
+                                </>
+                            )}
                         </button>
                         <Modal
                             title={
