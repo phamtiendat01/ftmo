@@ -665,8 +665,6 @@ const Footer = (props: any) => {
   const [isDownload, setisDownload] = useState<boolean>(false)
   const [showUploadExcel, setShowUploadExcel] = useState<boolean>(false)
   const [isImport, setIsImport] = useState<boolean>(false)
-  const [theme, setTheme] = useState<string>('light');
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
 
 
@@ -782,58 +780,7 @@ const Footer = (props: any) => {
 
   useEffect(() => {
     getData();
-
-    const authToken = localStorage.getItem('token');
-
-    const htmlTag = document.documentElement;
-    const initialTheme = htmlTag.classList.contains('theme-dark') ? 'dark' : 'light';
-    setTheme(initialTheme);
-
-    const language = localStorage.getItem('i18nextLng');
-
-    const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== BOT_ZIGZAG_URL) return;
-      if (event.data.type === 'requestConfig' && authToken && iframeRef.current) {
-        iframeRef.current.contentWindow?.postMessage(
-          {
-            type: 'config',
-            token: authToken,
-            theme: initialTheme,
-            language: language || 'en',
-          },
-          BOT_ZIGZAG_URL
-        );
-      }
-    };
-
-    const observer = new MutationObserver(() => {
-      const currentTheme = htmlTag.classList.contains('theme-dark') ? 'dark' : 'light';
-      if (currentTheme !== theme) {
-        setTheme(currentTheme);
-        if (iframeRef.current && authToken) {
-          iframeRef.current.contentWindow?.postMessage(
-            {
-              type: 'config',
-              token: authToken,
-              theme: currentTheme,
-              language: language || 'en',
-            },
-            BOT_ZIGZAG_URL
-          );
-        }
-      }
-    });
-
-    observer.observe(htmlTag, { attributes: true, attributeFilter: ['class'] });
-
-    window.addEventListener('message', handleMessage);
-
-    // Cleanup
-    return () => {
-      window.removeEventListener('message', handleMessage);
-      observer.disconnect();
-    };
-  }, [theme]);
+  }, []);
 
   const location = useLocation();
 
@@ -849,11 +796,6 @@ const Footer = (props: any) => {
 
   return (
     <>
-      <iframe
-        src={BOT_ZIGZAG_URL}
-        ref={iframeRef}
-        style={{ width: '100%', height: '100vh', margin: '12px 0px' }}
-      ></iframe>
       <div className="mt-6" id="recommendation">
         <h3 className="m-0 mb-2 text-headings-h3 text-content-primary">
           {t('ConnectToYourTraderAccount')}

@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 const ToolFrame: React.FC = () => {
-    const { slug } = useParams<{ slug: string }>();
+    const { id } = useParams<{ id: string }>();
     const [theme, setTheme] = useState<string>('light');
     const iframeRef = useRef<HTMLIFrameElement>(null);
 
-    const iframeSrc = slug === "zigzag" ? BOT_ZIGZAG_URL : INDEX_SENTIMENT_URL;
+    const iframeSrc = id === "283" ? BOT_ZIGZAG_URL : null;
 
     useEffect(() => {
 
@@ -39,7 +39,7 @@ const ToolFrame: React.FC = () => {
             const currentTheme = htmlTag.classList.contains('theme-dark') ? 'dark' : 'light';
             if (currentTheme !== theme) {
                 setTheme(currentTheme);
-                if (iframeRef.current && authToken) {
+                if (iframeRef.current && authToken && iframeSrc) {
                     iframeRef.current.contentWindow?.postMessage(
                         {
                             type: 'config',
@@ -66,11 +66,19 @@ const ToolFrame: React.FC = () => {
 
     return (
         <Layout>
-            <iframe
-                src={iframeSrc}
-                ref={iframeRef}
-                style={{ width: '100%', height: '100vh', borderRadius: '5px', margin: '-8px' }}
-            ></iframe>
+            {iframeSrc ? (
+                <iframe
+                    src={iframeSrc}
+                    className="w-full h-full"
+                    title="Bot Tool"
+                />
+            ) : (
+                <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-gray-50 rounded-lg">
+                    <div className="text-2xl font-semibold text-gray-600 mb-2">⚠️</div>
+                    <h3 className="text-lg font-medium text-gray-800 mb-2">Tool chưa khả dụng</h3>
+                    <p className="text-gray-500">Công cụ này sẽ được cập nhật sớm. Vui lòng quay lại sau!</p>
+                </div>
+            )}
         </Layout>
     )
 }

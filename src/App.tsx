@@ -161,7 +161,7 @@ const App: React.FC = () => {
             <Route path='/profile/affiliate' element={<Affiliate />} />
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
-            <Route path="/stores/details/:slug" element={<ToolFrame />} />
+            <Route path="/stores/view/:id" element={<ToolFrame />} />
           </Routes >
         }
 
