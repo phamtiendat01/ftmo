@@ -1,4 +1,5 @@
 import { BOT_ZIGZAG_URL, INDEX_SENTIMENT_URL } from "env";
+import { t } from "i18next";
 import Layout from "Layout";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -75,8 +76,8 @@ const ToolFrame: React.FC = () => {
             ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-gray-50 rounded-lg">
                     <div className="text-2xl font-semibold text-gray-600 mb-2">⚠️</div>
-                    <h3 className="text-lg font-medium text-gray-800 mb-2">Tool chưa khả dụng</h3>
-                    <p className="text-gray-500">Công cụ này sẽ được cập nhật sớm. Vui lòng quay lại sau!</p>
+                    <h3 className="text-lg font-medium text-gray-800 mb-2">{t('store_warning_tool_title')}</h3>
+                    <p className="text-gray-500">{t('store_warning_tool')}</p>
                 </div>
             )}
         </Layout>
