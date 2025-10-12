@@ -124,7 +124,7 @@ const PAYPAL_CLIENT_ID = REACT_APP_PAYPAL_MODE === 'live'
     : 'Abn2V5kg80p1v6NyUR2OnP4cpJ23R1b9sjPmNHKFzQvkcV4yos94dr19y8lJHEsAisLSrXlQzSxQGdxL'; // Sandbox
 
 const initialOptions = {
-    "clientId": "Abn2V5kg80p1v6NyUR2OnP4cpJ23R1b9sjPmNHKFzQvkcV4yos94dr19y8lJHEsAisLSrXlQzSxQGdxL",
+    "clientId": PAYPAL_CLIENT_ID,
     "currency": "USD",
     "intent": "capture",
     "components": "buttons",

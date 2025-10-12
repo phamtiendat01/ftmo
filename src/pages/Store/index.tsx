@@ -21,123 +21,6 @@ const platformColorTemplate = [
     { platform: "cTrader", color: "bg-purple-500" },
 ]
 
-const tempPointInfo: StoreProductCardtype[] = [
-    {
-        id: 1,
-        image: "images/bot-store/mt5_auto_pips.png",
-        platform: "MT5",
-        indicator: "New",
-        name: "Auto SL TP pips",
-        star: 4.5,
-        review: 120,
-        description: "Expert Advisor (EA) for MetaTrader 5 helps you automatically set Stop Loss (SL) and Take Profit (TP) in preset pips as soon as you open a new order.",
-        price: "$199",
-        discount: "$299",
-        finalPrice: "$199",
-    },
-    {
-        id: 2,
-        image: "images/bot-store/mt5_bull_bear.png",
-        platform: "MT5",
-        indicator: "Bestseller",
-        name: "Bull Bear Splitter",
-        star: 4.8,
-        review: 250,
-        description: "Bull Bear Splitter is an Expert Advisor for MT5 that helps you automatically open additional tracks on the chart based on the symbol you are trading.",
-        price: "$249",
-        finalPrice: "$249",
-    },
-    {
-        id: 3,
-        image: "images/bot-store/ct_bar_explosion.png",
-        platform: "cTrader",
-        indicator: "New",
-        name: "Bar Explosion",
-        star: 4.2,
-        review: 80,
-        description: "Unleash the power of Bars Explosion, a top-tier cTrader indicator designed to dominate your trading game.",
-        price: "$149",
-        discount: "$199",
-        finalPrice: "$149",
-    },
-    {
-        id: 4,
-        image: "images/bot-store/ct_high_tf_plotter.png",
-        platform: "cTrader",
-        indicator: "New",
-        name: "High TF Plotter",
-        star: 4.9,
-        review: 320,
-        description: "Plots high TF price action on lower TF charts. Shows open/close, wicks, and key zones with bull/bear colors. Customizable.",
-        price: "$299",
-        finalPrice: "$299",
-    },
-    {
-        id: 5,
-        image: "images/bot-store/ct_pivot_classic.png",
-        platform: "cTrader",
-        indicator: "Popular",
-        name: "Pivot Classic",
-        star: 4.3,
-        review: 95,
-        description: "Pivot Points (also known as pivot points) is a technical analysis tool used to identify support (Support) and resistance (Resistance) forces on a price chart.",
-        price: "$179",
-        discount: "$249",
-        finalPrice: "$179",
-    },
-    {
-        id: 6,
-        image: "images/bot-store/ct_risk_flow_bands.png",
-        platform: "cTrader",
-        indicator: "Popular",
-        name: "Risk Flow Bands",
-        star: 4.3,
-        review: 95,
-        description: "RISK BANDS is a technical indicator that displays two main bands (bands) around price to measure volatility and identify dynamic support/resistance zones.",
-        price: "$179",
-        discount: "$249",
-        finalPrice: "$179",
-    },
-    {
-        id: 7,
-        image: "images/bot-store/ct_swing_point.png",
-        platform: "cTrader",
-        indicator: "Popular",
-        name: "Swing Point",
-        star: 4.3,
-        review: 95,
-        description: "Do you want to quickly identify Swing High – Swing Low on the chart without having to strain your eyes to scan each candle?",
-        price: "$179",
-        discount: "$249",
-        finalPrice: "$179",
-    },
-    {
-        id: 8,
-        image: "images/bot-store/ct_time_marker.png",
-        platform: "cTrader",
-        indicator: "Popular",
-        name: "Time Marker",
-        star: 4.3,
-        review: 95,
-        description: "Time Marker is an indicator that helps you mark time right on the cTrader chart, extremely intuitive and easy to use.",
-        price: "$179",
-        discount: "$249",
-        finalPrice: "$179",
-    },
-    {
-        id: 9,
-        image: "images/bot-store/ct_zigzag.png",
-        platform: "cTrader",
-        indicator: "Popular",
-        name: "ZigZag",
-        star: 4.3,
-        review: 95,
-        description: "ZigZag is a technical analysis tool used to filter out “noise” (market noise) on price charts.",
-        price: "$179",
-        discount: "$249",
-        finalPrice: "$179",
-    },
-]
 
 const MainStorePage = () => {
     const { t } = useTranslation();
@@ -320,7 +203,7 @@ const MainStorePage = () => {
                                         </select>
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+                                <div className="grid md:grid-cols-1 grid-cols-2 lg:grid-cols-3 gap-6 w-full">
                                     {status === 'loading' ? (
                                         <div className="col-span-3 text-center text-gray-500">
                                             Loading...
@@ -384,7 +267,7 @@ const MainStorePage = () => {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+                <div className="grid md:grid-cols-1 grid-cols-2 lg:grid-cols-3  gap-6 w-full">
                     {status === 'loading' ? (
                         <div className="col-span-3 text-center text-gray-500">
                             Loading...
