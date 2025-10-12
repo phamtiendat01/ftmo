@@ -23,8 +23,8 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   widgetUrl = 'https://lumir-rag-agents.wealthfarming.org/iframe/chat-with-multi-intents',
   buttonColor = '#e9b460',
   buttonSize = '60',
-  iframeWidth = '400',
-  iframeHeight = '600',
+  iframeWidth = '340',
+  iframeHeight = '560',
   theme = 'light',
   buttonIcon = `<svg width="24" height="24" fill="white" viewBox="0 0 24 24">
     <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
@@ -35,6 +35,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   const accountNumber = useAccountNumber();
   const scriptLoadedRef = useRef(false);
   const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
+  const iframeWidthRef = useRef(parseInt(iframeWidth));
 
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
@@ -60,6 +61,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     (button.style as any).webkitUserSelect = 'none';
     button.innerHTML = buttonIcon;
 
+    // Tạo iframe container
     const iframeContainer = document.createElement('div');
     iframeContainer.style.position = 'fixed';
     iframeContainer.style.bottom = '24px';
@@ -67,7 +69,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     iframeContainer.style.width = '0px';
     iframeContainer.style.height = '0px';
     iframeContainer.style.zIndex = '9998';
-    iframeContainer.style.transition = 'all 0.3s ease';
+    iframeContainer.style.transition = 'width 0.2s ease, height 0.2s ease, bottom 0.2s ease';
     iframeContainer.style.overflow = 'hidden';
     iframeContainer.style.borderRadius = '12px';
     iframeContainer.style.boxShadow = '2px 4px 12px rgba(0,0,0,0.2)';
@@ -84,8 +86,11 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     iframe.style.backgroundColor = 'white';
     iframe.allow = 'clipboard-write; camera; microphone';
 
+    // user_id và account_number
     const urlParams = new URLSearchParams();
     urlParams.set('user_id', user?.id || '1481');
+    
+    // lang_code từ localStorage
     const langCode = localStorage.getItem('i18nextLng') || 'vi';
     urlParams.set('lang_code', langCode);
     
@@ -98,21 +103,77 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
 
     iframeContainer.appendChild(iframe);
 
+    // Thêm chức năng resize 
+    const resizeHandle = document.createElement('div');
+    resizeHandle.style.position = 'absolute';
+    resizeHandle.style.left = '0';
+    resizeHandle.style.top = '0';
+    resizeHandle.style.bottom = '0';
+    resizeHandle.style.width = '8px'; 
+    resizeHandle.style.cursor = 'ew-resize';
+    resizeHandle.style.zIndex = '10000';
+    resizeHandle.style.background = 'transparent';
+    resizeHandle.style.borderRadius = '0';
+    resizeHandle.style.marginLeft = '-2px'; // Mở rộng vùng kéo
+
+    // Logic resize
+    let isResizing = false;
+    let startX = 0;
+    let startWidth = 0;
+
+    resizeHandle.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      startX = e.clientX;
+      startWidth = iframeWidthRef.current;
+      document.body.style.cursor = 'ew-resize';
+      document.body.style.userSelect = 'none';
+      iframeContainer.style.transition = 'none';
+      iframe.style.pointerEvents = 'none';
+      
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing) return;
+      
+      const deltaX = e.clientX - startX;
+      const newWidth = Math.max(350, Math.min(800, startWidth - deltaX));
+      
+      iframeWidthRef.current = newWidth;
+      iframeContainer.style.width = `${newWidth}px`;
+
+      iframe.style.pointerEvents = 'none';
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+
+    document.addEventListener('mouseup', () => {
+      isResizing = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      
+      iframeContainer.style.transition = 'width 0.2s ease, height 0.2s ease, bottom 0.2s ease';
+      
+      iframe.style.pointerEvents = 'auto';
+    });
+
+    iframeContainer.appendChild(resizeHandle);
+
     button.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      
       button.blur();
       
       chatStateRef.current.isOpen = !chatStateRef.current.isOpen;
       
       if (chatStateRef.current.isOpen) {
-        // Mở iframe
-        iframeContainer.style.width = `${iframeWidth}px`;
+        iframeContainer.style.width = `${iframeWidthRef.current}px`;
         iframeContainer.style.height = `${iframeHeight}px`;
         iframeContainer.style.bottom = `${parseInt(buttonSize) + 28}px`;
         button.innerHTML = buttonIconOpen;
       } else {
-        // Đóng iframe
         iframeContainer.style.width = '0px';
         iframeContainer.style.height = '0px';
         iframeContainer.style.bottom = '24px';
@@ -122,13 +183,11 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
 
     chatStateRef.current.button = button;
 
-    // Thêm vào DOM
     document.body.appendChild(button);
     document.body.appendChild(iframeContainer);
 
     scriptLoadedRef.current = true;
 
-    // Cleanup
     return () => {
       if (button.parentNode) {
         button.parentNode.removeChild(button);

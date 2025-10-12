@@ -163,7 +163,6 @@ const App: React.FC = () => {
           </Routes >
         }
 
-        {/* Lumir Chat Widget - chatbot mới */}
         <LumirChatWidget />
       </AccountProvider>
     </>
