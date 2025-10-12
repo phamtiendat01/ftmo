@@ -36,7 +36,7 @@ import NotificationDetailPage from 'pages/Notifications/detail';
 import Affiliate from 'pages/Affiliate';
 import AccountTeams from 'pages/Profiles/accountTeams';
 import TeamDetails from 'pages/Profiles/teamDetails';
-import ChatWidget from 'components/ChatWidget';
+import LumirChatWidget from 'components/LumirChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 import OTPPage from 'pages/SignUp/Otp';
 import Academy from 'pages/Academy';
@@ -163,8 +163,8 @@ const App: React.FC = () => {
           </Routes >
         }
 
-        {/* Chat Widget - hiển thị trên tất cả trang khi user đã login */}
-        <ChatWidget />
+        {/* Lumir Chat Widget - chatbot mới */}
+        <LumirChatWidget />
       </AccountProvider>
     </>
   )
