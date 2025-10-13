@@ -1,3 +1,5 @@
+import Footer from "./elements/Footer";
+import Header from "./elements/Header";
 import NumberCard from "./NumberCard";
 import NumberCardRev from "./NumberCardRevStyle";
 import "./pdf.css";
@@ -5,6 +7,8 @@ import TestimonialCard from "./TestimonialCard";
 import TriangleChart from "./TriangleChart";
 
 
+const name = "Phan Cao Huân"
+const dob = "15/07/1987"
 const PdfCustomPage = () => {
   return <div
     style={{
@@ -38,6 +42,12 @@ const PdfCustomPage = () => {
     <Page20 />
     <Page21 />
     <Page22 />
+    <Page23 />
+    <Page24 />
+    <Page25 />
+    <Page26 />
+    <Page27 />
+    <Page28 />
   </div>;
 };
 
@@ -50,13 +60,14 @@ const Page3 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     gap: "8px",
-
-    borderBottom: "1px solid #000000",
+    position: "relative",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={3} />
     <span className="blueColorText" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", width: "100%", marginBottom: "32px" }}>
       <p className="style-script-italic" style={{ fontSize: "6rem", margin: 0, fontWeight: 500, lineHeight: 1.2 }}>
         Thư Gửi
@@ -107,13 +118,15 @@ const Page4 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     gap: "16px",
-
-    borderBottom: "1px solid #000000",
+    position: "relative",
   }}>
+
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={4} />
     <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>LỜI GIỚI THIỆU</h2>
     <p style={{ "textIndent": "2em", marginBottom: "0px", textAlign: "justify" }}>
       Bản đồ Thành công Map for Success là một công cụ khoa học gồm 21 chỉ số giúp cho mỗi
@@ -164,13 +177,14 @@ const Page5 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
-    gap: "16px",
-
-    borderBottom: "1px solid #000000",
+    gap: "4px",
+    position: "relative",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={5} />
     <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>KHÁCH HÀNG NÓI GÌ VỀ MAP FOR SUCCESS</h2>
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", gap: "64px" }}>
       <TestimonialCard
@@ -244,12 +258,16 @@ const Page7 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "0 12px",
     justifyContent: "start",
     alignItems: "flex-start",
     borderBottom: "1px solid #000000",
     gap: "16px",
+    position: "relative",
   }}>
+
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={7} />
     <div className="px-6 " style={{ width: "100%" }}>
       <h1 className="!text-4xl !text-[#33348B] font-extrabold mb-0">MỤC LỤC</h1>
       <div className="text-sm text-gray-700 mb-2 space-y-1">
@@ -260,13 +278,13 @@ const Page7 = () => {
       </div>
 
       {sections.map((section, index) => (
-        <div key={index} className="mb-6">
-          <div className="bg-[#F7C97F] text-[#33348B] font-bold px-4 py-2 rounded-md">
+        <div key={index} className="mb-4">
+          <div className="bg-[#F7C97F] text-[#33348B] font-bold px-4 py-1 rounded-md">
             {section.title}
           </div>
 
           {section.items.length > 0 && (
-            <ol className="list-decimal ml-6 mt-3 space-y-1 text-black">
+            <ol className="list-decimal ml-4 mt-3 space-y-1 text-black">
               {section.items.map((item, i) => (
                 <li style={{ margin: '2px' }} key={i}>{item}</li>
               ))}
@@ -347,13 +365,15 @@ const Page9 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "12px 12px",
     justifyContent: "start",
     alignItems: "flex-start",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
-    <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TỔNG HỢP CHỈ SỐ</h2>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={9} />
+    <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "12px", fontSize: "2rem", fontWeight: 600 }}>TỔNG HỢP CHỈ SỐ</h2>
     <div style={{ display: "grid", gridTemplateColumns: "220px 220px 220px", justifyContent: "center", gap: "24px", width: "100%" }}>
       {data.map((item, index) => (
         <NumberCard
@@ -422,12 +442,15 @@ const Page10 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "12px 12px",
     justifyContent: "start",
     alignItems: "flex-start",
     borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={10} />
     <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TỔNG HỢP CHỈ SỐ</h2>
     <div style={{ display: "grid", gridTemplateColumns: "220px 220px 220px", justifyContent: "center", gap: "24px", width: "100%" }}>
       {data.map((item, index) => (
@@ -467,12 +490,14 @@ const Page11 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 12px",
+    padding: "12px 12px",
     justifyContent: "start",
     alignItems: "flex-start",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={11} />
     <h2 className="blueColorText " style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TAM GIÁC VÀNG CUỘC ĐỜI</h2>
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
       <p>Tam giác vàng cuộc đời bao gồm 04 chỉ số, trong đó: </p>
@@ -639,12 +664,14 @@ const Page12 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 12px",
     justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={12} />
     <div style={{
       width: "100%",
       display: "grid",
@@ -775,12 +802,14 @@ const Page13 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 12px",
     justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={13} />
     <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
       <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Ưu điểm trong tính cách của bạn</h3>
       <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
@@ -791,7 +820,7 @@ const Page13 = () => {
     </div>
     <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
       <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Những điểm có thể cải thiện</h3>
-      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "4px", justifyContent: "flex-start" }}>
         {content2.map((item, index) => (
           <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
         ))}
@@ -806,7 +835,7 @@ const Page13 = () => {
       }} />
       <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
         <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Đặc điểm</h3>
-        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "4px", justifyContent: "flex-start" }}>
           {content3.map((item, index) => (
             <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
           ))}
@@ -816,7 +845,7 @@ const Page13 = () => {
     <div style={{ display: "grid", gridTemplateColumns: "1fr 200px", gap: "24px", width: "100%" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
         <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>Lời khuyên</h3>
-        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start" }}>
+        <ul style={{ listStyleType: "disc", paddingLeft: "20px", margin: 0, display: "flex", flexDirection: "column", gap: "4px", justifyContent: "flex-start" }}>
           {content4.map((item, index) => (
             <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
           ))}
@@ -855,12 +884,14 @@ const Page14 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 12px",
     justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
+    position: "relative",
     gap: "16px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={14} />
     <h2 className="blueColorText" style={{ fontSize: "1.75rem", fontWeight: 600, margin: 0 }}>Trong Các Mối Quan Hệ</h2>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: "24px", width: "100%" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
@@ -911,12 +942,14 @@ const Page15 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
-    justifyContent: "center",
+    padding: "12px 12px",
+    justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={15} />
     <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "4px" }}>
       <p style={{
         fontSize: "16px", color: "#33348B", fontWeight: "bold", margin: 0, paddingLeft: '8px'
@@ -965,12 +998,14 @@ const Page16 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 12px",
     justifyContent: "flex-start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
+    position: "relative",
     gap: "16px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={16} />
     <div style={{
       width: "100%",
       display: "grid",
@@ -1027,12 +1062,15 @@ const Page17 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
-    justifyContent: "center",
+    padding: "12px 12px",
+    justifyContent: "start",
     alignItems: "start",
-    borderBottom: "1px solid #000000",
+    position: "relative",
     gap: "16px",
   }}>
+
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={17} />
     <h2 className="blueColorText" style={{ textAlign: "start", fontSize: "36px", fontWeight: 600, marginBottom: 48 }}>LIÊN KẾT ĐƯỜNG ĐỜI - SỨ MỆNH</h2>
     <div style={{
       width: "100%",
@@ -1127,12 +1165,14 @@ const Page18 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
-    justifyContent: "center",
+    padding: "12px 12px",
+    justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
+    position: "relative",
     gap: "16px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={18} />
     <div style={{
       width: "100%",
       height: "100%",
@@ -1149,7 +1189,7 @@ const Page18 = () => {
         borderRight: "2px solid #33348B",
         paddingRight: "16px"
       }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px", padding: "24px 16px 48px", justifyContent: "center", alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px", padding: "24px 16px 28px", justifyContent: "start", alignItems: "center" }}>
           <h2 className="blueColorText" style={{ fontSize: "2.5rem", fontWeight: 600, marginBottom: 32 }}>LINH HỒN</h2>
           <p className="lexend-deca-bold blueColorText" style={{
             fontSize: "6.5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center'
@@ -1158,6 +1198,7 @@ const Page18 = () => {
         </div>
         <img src="/pdf/p18.png" alt="soul-11zon" style={{
           width: "250px",
+          height: "70%",
           borderRadius: "8px",
           objectFit: "cover",
         }} />
@@ -1225,13 +1266,14 @@ const Page19 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 4  2px",
     justifyContent: "center",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
+    position: "relative",
     backgroundColor: "#FFF8E7",
     gap: "16px",
   }}>
+    <Header name={name} dob={dob} />
     <div style={{ position: "relative", padding: "128px 32px 24px", display: "flex", background: "#fff", flexDirection: "column", gap: "4px", justifyContent: "start", alignItems: "center", width: '80%', height: '80%', borderRadius: "32px" }}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 65" fill="none" style={{
         width: "168px",
@@ -1287,12 +1329,14 @@ const Page20 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
-    justifyContent: "center",
+    padding: "22px 12px",
+    justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={20} />
     <div style={{
       width: "100%",
       display: "grid",
@@ -1411,12 +1455,14 @@ const Page21 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
-    justifyContent: "center",
+    padding: "12px 12px",
+    justifyContent: "start",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={21} />
     <h3 className="blueColorText" style={{ fontSize: "2rem", fontWeight: 600, margin: 0, textAlign: "start", width: '100%' }}>NGÀY SINH {number}</h3>
     <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
       Chỉ số Ngày sinh được coi như một món quà mà vũ trụ trao gửi tới bạn, hé lộ những tài năng đặc biệt cũng như năng lực tự nhiên mà bạn sở hữu. Từ chỉ số Ngày sinh, bạn sẽ hình dung được môi trường nào sẽ giúp bản thân phát triển tối đa những khía cạnh tuyệt vời của mình.
@@ -1532,12 +1578,14 @@ const Page22 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "56px 42px",
+    padding: "12px 12px",
     justifyContent: "center",
     alignItems: "center",
-    borderBottom: "1px solid #000000",
-    gap: "16px",
+    position: "relative",
+    gap: "8px",
   }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={22} />
     <h2 className="blueColorText" style={{ fontSize: "3.25rem", fontWeight: 600, marginBottom: 32 }}>NHÂN CÁCH {number}</h2>
     <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
       Chỉ số Nhân cách tiết lộ ấn tượng của người khác về bạn. Chỉ số này mô tả trường năng lượng hay những đặc điểm tính cách mà bạn đang gửi ra thế giới bên ngoài.
@@ -1568,16 +1616,619 @@ const Page22 = () => {
     </div>
     <div style={{
       width: "100%",
+      marginTop: "32px",
       textAlign: "center",
-      border: "1px solid gold",
+      border: "1px solid #000",
       borderRadius: "0 16px 0 16px",
+      position: "relative",
     }}>
+      <div style={{
+        backgroundColor: "#fff",
+        position: "absolute",
+        top: "-25px", left: "-2px",
+        padding: "6px 12px",
+        width: "100px",
+        height: "48px",
+        fontWeight: "bold",
+        borderRadius: "20px",
+        color: "#33348B"
+      }}>
+        <img src="/pdf/q_rounded.svg" alt="quote-11zon" style={{ width: "48px", marginRight: "8px", verticalAlign: "middle" }} />
+      </div>
+      <div style={{
+        backgroundColor: "#fff",
+        position: "absolute",
+        bottom: "-25px", right: "-2px",
+        width: "100px",
+        height: "48px",
+        fontWeight: "bold",
+        borderRadius: "20px",
+        color: "#33348B",
+        display: "flex",
+        justifyContent: "flex-end",
+      }}>
+        <img src="/pdf/q_rounded.svg" alt="quote-11zon" style={{
+          width: "48px", marginRight: "8px", verticalAlign: "middle", transform: "scaleY(-1) scaleX(-1)"
+        }} />
+      </div>
       {content2.map((item, index) => (
-        <p key={index} style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, padding: "16px 8px", fontStyle: "italic" }}>{item}
-
+        <p key={index} style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, padding: "16px 8px", fontStyle: "italic" }}>
+          {item}
         </p>
       ))}
-      <span style={{ fontWeight: 600 }}>{content2_auth}</span>  
+      <span style={{ fontWeight: 600 }}>{content2_auth}</span>
     </div>
   </div>;
 };
+
+const Page23 = () => {
+  const number = 6;
+  const content_lable = "Cách đồng nhất con người bên trong và bên ngoài:";
+  const content = [
+    "Để tránh việc khiến người khác nghĩ rằng bạn là một người ngây thơ và dễ trao lòng tin, đừng chia sẻ quá nhiều hay quá chi tiết về kế hoạch riêng của mình cho người khác",
+    "Bạn hãy học cách lắng nghe và tiếp thu một cách có chọn lọc.",
+    "Bên cạnh đó, bạn cũng nên dành sự quan tâm cho những người thân yêu, xây dựng các mối quan hệ bền vững."
+  ];
+
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={23} />
+    <h2 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, marginBottom: 32 }}>LIÊN KẾT LINH HỒN - NHÂN CÁCH</h2>
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "150px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px", width: "100%" }}>
+        <h2 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          Chỉ số Liên kết Linh hồn – Nhân cách là cầu nối liên kết cách nhìn
+          của bạn về bản thân và hình ảnh của bạn trong mắt người khác.
+          Chỉ số này có thể đưa ra lời khuyên để bạn điều chỉnh bản thân
+          mình, từ đó tránh những hiểu nhầm từ người khác về mình
+        </p>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      textAlign: "center"
+    }}>
+      <img src="/pdf/p23.png" alt="linking-soul-personality-11zon" style={{
+        width: "100%",
+        borderRadius: "8px",
+        objectFit: "cover",
+        marginTop: "16px",
+        marginBottom: "28px",
+      }} />
+    </div>
+    <div style={{
+      border: "2px solid gold",
+      borderRadius: "8px",
+      padding: "16px",
+      marginTop: "28px",
+      width: "100%",
+      justifyContent: "flex-start",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      position: "relative"
+    }}>
+      <div style={{
+        position: "absolute",
+        width: "95%",
+        top: "-12px",
+        left: "16px",
+        backgroundColor: "#33348B",
+        padding: "6px 12px",
+        fontWeight: "bold",
+        borderRadius: "8px",
+        color: "#fff"
+      }}>
+        {content_lable}
+      </div>
+      <ul style={{
+        paddingLeft: "20px", margin: 0, paddingTop: '16px', display: "flex", flexDirection: "column", gap: "8px", justifyContent: "flex-start", listStyleType: "disc"
+      }}>
+        {content.map((item, index) => (
+          <li key={index} style={{ fontSize: "16px", lineHeight: 1.25 }}>  {item}</li>
+        ))}
+      </ul>
+    </div>
+  </div>;
+};
+
+const Page24 = () => {
+  const number = 1;
+  const content1Label = "Những gợi ý cho giai đoạn trưởng thành:";
+  const content1 = [
+    "Kiên định bám đuổi mục tiêu đến cùng để bước lên một tầm cao mới",
+    "Trau dồi kiến thức đổi mới sáng tạo để chứng minh khả năng của bản thân",
+    "Học cách quản trị và lãnh đạo dựa trên cả kết quả và nhân tâm",
+    "Cởi mở hơn với ý kiến và thông tin mới để mở rộng kết nối với mọi người xung quanh"
+  ]
+  const content2Label = "THÔNG ĐIỆP DÀNH CHO BẠN";
+  const content2 = [
+    "Hãy tự bước đi trên đôi chân của mình, sẽ có những vất vả, chông gai nhưng quả ngọt sẽ tới sau những nỗ lực kiên trì."
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={24} />
+    <h2 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, marginBottom: 32 }}>TRƯỞNG THÀNH</h2>
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "150px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px", width: "100%" }}>
+        <h2 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          Chỉ số Trưởng thành là chỉ số cho bạn biết trong giai đoạn
+          sung sức nhất của cuộc đời, từ 30 - 40 tuổi bạn nên làm gì,
+          tập trung vào đâu để phát triển tốt nhất cho cuộc sống
+          của mình.
+        </p>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px', marginTop: '24px' }}>{content1Label}</h3>
+    <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+      {content1.map((item, index) => (
+        <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+      ))}
+    </ul>
+    <div style={{
+      width: "100%",
+      textAlign: "center",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px",
+      justifyContent: "center",
+      alignItems: "center",
+    }}
+    >
+      <div style={{
+        width: "80%",
+        justifyContent: "center",
+        textAlign: "center",
+        border: "1px solid #F7C97F",
+        borderRadius: "6px",
+        marginTop: "32px",
+        position: "relative"
+      }}>
+        <div style={{
+          backgroundColor: "#F7C97F",
+          padding: "6px 12px",
+          fontWeight: "bold",
+          borderRadius: "4px",
+          color: "#33348B",
+          position: "absolute",
+          width: "95%",
+          top: "-12px",
+          left: "16px",
+          textAlign: "center",
+        }}>
+          {content2Label}
+        </div>
+        <div style={{ padding: "16px 32px 8px" }}>
+          {content2.map((item, index) => (
+            <p key={index} style={{ fontSize: "16px", lineHeight: 1.5, margin: 0, padding: "16px 8px", fontStyle: "italic" }}>
+              {item}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+    <img src="/pdf/p24.png" alt="maturity-11zon" style={{
+      width: "100%",
+      height: "250px",
+      borderRadius: "8px",
+      objectFit: "cover",
+      marginTop: "16px",
+    }} />
+  </div>
+};
+
+const Page25 = () => {
+  const number = 7;
+  const content1Label = "Thái độ của bạn trong cuộc sống:";
+  const content1 = [
+    "Bạn hiểu rằng có bản chất và sự thật đằng sau mỗi sự vật, hiện tượng",
+    "Bạn có cái nhìn trực quan và xâu chuỗi được nhiều sự kiện với nhau",
+    "Bạn quan sát có trí tuệ và luôn tìm câu trả lời cho những câu hỏi về cuộc đời mình",
+    "Bạn tinh ý, dễ dàng nhận ra sự khác biệt và không bỏ sót bất kỳ chi tiết nào trong mọi vấn đề",
+    "Bạn trân trọng từng trải nghiệm trong cuộc sống để rút ra bài học và phát triển bản thân."
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={25} />
+    <h3 className="blueColorText" style={{ fontSize: "2rem", fontWeight: 600, marginBottom: 32 }}>THÁI ĐỘ {number}</h3>
+    <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+      Chỉ số Thái độ mô tả thái độ và cách bạn nhìn nhận các tình huống hằng ngày. Từ đó, bạn
+      có thể lựa chọn thái độ phù hợp để phát triển bản thân và đón nhận những điều tốt đẹp từ
+      cuộc sống
+    </p>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content1Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "32px"
+    }}>
+      <img src="/pdf/p25.png" alt="attitude-11zon" style={{
+        width: "100%",
+        height: "300px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+    </div>
+  </div>
+};
+
+const Page26 = () => {
+  const number = 2;
+  const missingContent = [
+    "Chỉ số Thiếu nói đến những đặc điểm và năng lực mà bẩm sinh chúng ta chưa có khi đến với cuộc đời này. Biết được chỉ số này sẽ giúp bạn rèn luyện và phát triển những phẩm chất đó, góp phần cải thiện chất lượng cuộc sống cũng như sự nghiệp của bạn."
+  ]
+  const content1Label = "Những năng lực bạn cần trau dồi:";
+  const content1 = [
+    "Khả năng lắng nghe, đồng cảm và chia sẻ",
+    "Kết nối sâu sắc và chân thành với người khác",
+    "Tôn trọng sự khác biệt của mỗi người",
+    "Giao tiếp khéo léo và tinh tế",
+    "Công bằng và hòa giải mâu thuẫn"
+  ]
+  const content2Label = "Cách bạn rèn luyện những kỹ năng này:";
+  const content2 = [
+    "Yêu thương, bao dung và thấu hiểu bản thân",
+    "Rèn luyện khả năng lắng nghe và phân tích vấn đề khách quan, đa chiều",
+    "Đặt bản thân vào tình thế của mọi người để cảm thông và kết nối",
+    "Học cách xây dựng mối quan hệ với người khác dựa trên sự tin tưởng và chân thật",
+    "Phát triển khả năng truyền đạt và tư duy hướng đến lợi ích chung"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={26} />
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "150px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px", width: "100%" }}>
+        <h1 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, margin: 0 }}>THIẾU</h1>
+        <h2 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        {missingContent.map((item, index) => (
+          <p key={index} style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+            {item}
+          </p>
+        ))}
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="bg-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ color: "#fff", width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content1Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content2Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content2.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "32px"
+    }}>
+      <img src="/pdf/p26.png" alt="missing-11zon" style={{
+        width: "100%",
+        height: "200px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+    </div>
+  </div>;
+}
+
+const Page27 = () => {
+  const number = 4;
+  const missingContent = [
+    "Chỉ số Thiếu nói đến những đặc điểm và năng lực mà bẩm sinh chúng ta chưa có khi đến với cuộc đời này. Biết được chỉ số này sẽ giúp bạn rèn luyện và phát triển những phẩm chất đó, góp phần cải thiện chất lượng cuộc sống cũng như sự nghiệp của bạn."
+  ]
+  const content1Label = "Những năng lực bạn cần trau dồi:";
+  const content1 = [
+    "Kỷ luật và theo đuổi mục tiêu đến cùng",
+    "Chăm chỉ, cẩn thận và tỉ mỉ",
+    "Ổn định, chắc chắn và đáng tin cậy ",
+    "Khả năng lập kế hoạch rõ ràng và khả thi",
+    "Tinh thần học hỏi và phát triển không ngừng"
+  ]
+  const content2Label = "Cách bạn rèn luyện những kỹ năng này:";
+  const content2 = [
+    "Đặt ra kế hoạch rõ ràng và có đầu mục công việc cụ thể ",
+    "Rèn luyện bản thân trong một môi trường mang tính kỷ luật",
+    "Làm mọi việc với sự cam kết và chỉn chu",
+    "Tăng cường kiến thức và các kỹ năng chuyên môn",
+    "Nâng cao khả năng ra quyết định và kiên định với mục tiêu của mình"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={27} />
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "150px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px", width: "100%" }}>
+        <h1 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, margin: 0 }}>THIẾU</h1>
+        <h2 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        {missingContent.map((item, index) => (
+          <p key={index} style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+            {item}
+          </p>
+        ))}
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="bg-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ color: "#fff", width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content1Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content2Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content2.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "32px"
+    }}>
+      <img src="/pdf/p27.png" alt="missing-11zon" style={{
+        width: "100%",
+        height: "200px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+    </div>
+  </div>;
+}
+const Page28 = () => {
+  const number = 9;
+  const missingContent = [
+    "Chỉ số Thiếu nói đến những đặc điểm và năng lực mà bẩm sinh chúng ta chưa có khi đến với cuộc đời này. Biết được chỉ số này sẽ giúp bạn rèn luyện và phát triển những phẩm chất đó, góp phần cải thiện chất lượng cuộc sống cũng như sự nghiệp của bạn."
+  ]
+  const content1Label = "Những năng lực bạn cần trau dồi:";
+  const content1 = [
+    "Lòng từ bi, trắc ẩn và yêu thương người khác",
+    "Cảm thông với những hoàn cảnh khó khăn",
+    "Giúp đỡ và cho đi vô điều kiện",
+    "Trách nhiệm và có lý tưởng sống cao đẹp",
+    "Khả năng chia sẻ và đào tạo kiến thức"
+  ]
+  const content2Label = "Cách bạn rèn luyện những kỹ năng này:";
+  const content2 = [
+    "Mở rộng tấm lòng bao dung, độ lượng và phát triển khả năng nhìn xa trông rộng ",
+    "Tăng cường sức mạnh cả về mặt thể chất lẫn tinh thần",
+    "Nhiệt tình tham gia các hoạt động thiện nguyện trên tinh thần lan tỏa các giá trị nhân văn",
+    "Trau dồi những đức tính tốt đẹp và nhân rộng ra với mọi người",
+    "Dũng cảm bước ra khỏi vùng an toàn, dám làm những việc bạn mơ ước nhưng chưa bao giờ hành động"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={28} />
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "150px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px", width: "100%" }}>
+        <h1 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, margin: 0 }}>THIẾU</h1>
+        <h2 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        {missingContent.map((item, index) => (
+          <p key={index} style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+            {item}
+          </p>
+        ))}
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="bg-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ color: "#fff", width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content1Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px",
+      marginTop: "24px"
+    }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content2Label}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content2.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "32px"
+    }}>
+      <img src="/pdf/p28.png" alt="missing-11zon" style={{
+        width: "100%",
+        height: "200px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+    </div>
+  </div>;
+}

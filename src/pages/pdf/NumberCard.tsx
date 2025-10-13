@@ -12,8 +12,8 @@ const NumberCard: React.FC<NumberCardProps> = ({ number, title, description }) =
         backgroundColor: "#fff",
         border: "1px solid gold",
         zIndex: 10,
-        width: "220px",
-        height: "220px",
+        width: "200px",
+        height: "200px",
         padding: "24px",
         textAlign: "center",
         color: "#33348B",
@@ -43,7 +43,7 @@ const NumberCard: React.FC<NumberCardProps> = ({ number, title, description }) =
     };
 
     const numberStyle: React.CSSProperties = {
-        marginTop: "24px",
+        marginTop: "12px",
         fontSize: "32px",
         fontWeight: "bold",
         marginBottom: "8px",
@@ -69,8 +69,8 @@ const NumberCard: React.FC<NumberCardProps> = ({ number, title, description }) =
     return (
         <div
             style={{
-                height: "220px",
-                width: "220px",
+                height: "200px",
+                width: "200px",
                 zIndex: 10,
                 position: "relative",
                 display: "block",
@@ -82,12 +82,12 @@ const NumberCard: React.FC<NumberCardProps> = ({ number, title, description }) =
                     position: "absolute",
                     backgroundColor: "#fff",
                     border: "1px solid gold",
-                    width: "215px",
-                    height: "215px",
+                    width: "195px",
+                    height: "195px",
                     top: -5,
                     left: -5,
                     zIndex: 0,
-                    padding: "24px 18px",
+                    padding: "12px 12px",
                     textAlign: "center",
                     color: "#33348B",
                 }}

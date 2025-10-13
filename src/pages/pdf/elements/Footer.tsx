@@ -10,7 +10,7 @@ const Footer: React.FC<FooterProps> = ({ pageNumber }) => {
     bottom: "0",
     left: "50%",
     transform: "translateX(-50%)",
-    width: "100vw",
+    width: "100%",
     height: "60px",
     margin: "0",
     padding: "0",

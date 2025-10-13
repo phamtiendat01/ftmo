@@ -71,7 +71,7 @@
 .meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0px;
   padding-left: 96px;
   padding-right: 96px;
 }
@@ -91,7 +91,7 @@
 }
 
 .underline {
-  margin-top: 8px;
+  margin-top: 4px;
   width: 100%;
   height: 4px;
   background: linear-gradient(90deg, var(--primary), #3a2f8f);
@@ -116,7 +116,7 @@
 
 /* Text */
 .text {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   color: var(--text);
   line-height: 1.6;
   font-size: 14px;
