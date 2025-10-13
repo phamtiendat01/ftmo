@@ -48,6 +48,10 @@ const PdfCustomPage = () => {
     <Page26 />
     <Page27 />
     <Page28 />
+    <Page29 />
+    <Page30 />
+    <Page31 />
+    <Page32 />
   </div>;
 };
 
@@ -2231,4 +2235,435 @@ const Page28 = () => {
       }} />
     </div>
   </div>;
+};
+
+const Page29 = () => {
+  const number = "16/7";
+  const content_lable1 = "Bạn cần tránh:";
+  const content1 = [
+    "Xu hướng tự cao, tự đại và coi mình là người hiểu biết nhất do vậy thường gạt bỏ ý kiến của những người xung quanh",
+    "Tỏ ra cao ngạo nên thường bị xa lánh bởi những người xung quanh",
+    "Thiếu đi sự chung thủy và trân trọng những mối quan hệ hay những thứ mình đang có",
+    "Đấu tranh tư tưởng quá nhiều và do dự nhiều nên thường đưa ra quyết định sai hoặc quá muộn"
+  ]
+  const content_lable2 = "Bài học dành cho bạn:";
+  const content2 = [
+    "Đánh giá và hiểu được những giá trị cốt lõi của bản thân để gạt đi những thứ phù phiếm không phù hợp với mình",
+    "Học cách vượt qua rào cản của sự tự cao, kiêu ngạo từ đó tập đối xử với mọi người trên tinh thần tôn trọng, tin tưởng",
+    "Cởi mở và sẵn sàng đón nhận những điều không ngờ tới trong cuộc sống",
+    "Thành thật và chung thủy trong tình yêu"
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={29} />
+    <h2 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, marginBottom: 32 }}>BÀI HỌC {number}</h2>
+    <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+      Chỉ số Bài học là chỉ số thể hiện những thử thách khó khăn, đòi hỏi sự kiên trì và quyết tâm
+      tới cùng thì mới có thể vượt qua. Nếu bạn vượt qua được những thách thức này, bạn sẽ trở
+      nên vững vàng và trưởng thành hơn trong cuộc sống.
+    </p>
+
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "32px"
+    }}>
+      <img src="/pdf/p29.png" alt="lesson-11zon" style={{
+        width: "100%",
+        height: "250px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px",
+      marginTop: "8px"
+    }}>
+      <h3 className="bg-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ color: "#fff", width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content_lable1}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px",
+      marginTop: "8px"
+    }}>
+      <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content_lable2}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+        {content2.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </div>;
+};
+
+const Page30 = () => {
+  const number = 5;
+  const content_lable1 = "Lối tư duy và hướng ra quyết định của bạn:";
+  const content1 = [
+    "Bạn là người có tư duy sắc sảo, luôn mang tần số năng lượng cao",
+    "Bạn thường có xu hướng giải quyết một cách dễ dàng, bộc phát và nhanh chóng.",
+    "Bạn sẵn sàng đưa ra những quyết định mạo hiểm và không sợ thử thách."
+  ]
+  const content_lable2 = "Gợi ý dành cho bạn:";
+  const content2 = [
+    "Bạn nên cố gắng tiết chế cảm xúc, cân bằng giữa thực tế và tưởng tượng",
+    "Trước khi đưa ra quyết định bạn nên cân nhắc và đánh giá cẩn thận để đảm bảo mọi thứ nằm trong tầm kiểm soát và giải quyết của bạn."
+  ]
+
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={30} />
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "250px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", flexDirection: "column", gap: "16px", width: "100%" }}>
+        <h1 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, margin: 0 }}>TƯ DUY LÝ TRÍ</h1>
+        <h2 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          Tư duy Lý trí là chỉ số phản ánh lối tư duy và hướng ra quyết định của bạn. Về cơ bản, chỉ số này nói lên nhiều điều về cách suy nghĩ của bạn trong các tình huống áp lực.
+        </p>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "12px",
+      marginTop: "24px"
+    }}>
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+      }}>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content_lable1}</h3>
+        <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+          {content1.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+      }}>
+        <img src="/pdf/p30_1.png" alt="rational-thinking-11zon" style={{
+          width: "100%",
+          height: "100%",
+          borderRadius: "8px",
+          objectFit: "cover",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "24px",
+      marginTop: "24px"
+    }}>
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+      }}>
+        <img src="/pdf/p30_2.png" alt="rational-thinking-11zon" style={{
+          width: "100%",
+          height: "100%",
+          borderRadius: "8px",
+          objectFit: "cover",
+        }} />
+      </div>
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+      }}>
+        <h3 className="blueColorText bg-[#F7C97F] text-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content_lable2}</h3>
+        <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+          {content2.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>;
+};
+
+const Page31 = () => {
+  const number = 6;
+  const content_lable1 = "Chìa khóa giúp bạn vượt qua trở ngại của bản thân và khôi phục năng lượng:";
+  const content1 = [
+    "Giữ được sự an tĩnh trong tâm hồn",
+    "Tìm đến người hoặc nơi khiến bạn cảm thấy an toàn và thoải mái",
+    "Những lời động viên và khích lệ từ gia đình có thể trở thành liều thuốc chữa lành tâm hồn tuyệt vời nhất của bạn"
+  ]
+  const content_lable2 = "THÔNG ĐIỆP DÀNH CHO BẠN";
+  const content2 = [
+    "Phát triển gốc rễ gia đình mạnh mẽ sẽ tiếp thêm sức mạnh giúp bạn vượt qua những trở ngại của bản thân và tiến lên phía trước",
+  ]
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={31} />
+    <h2 className="blueColorText" style={{ fontSize: "2.25rem", fontWeight: 600, marginBottom: 32 }}>SỨC MẠNH TIỀM THỨC</h2>
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "250px 1fr",
+      gap: "24px",
+      width: "100%",
+    }}>
+      <h1 className="blueColorText" style={{ fontSize: "5rem", fontWeight: 600, margin: 0, padding: '8px 12px', textAlign: 'center' }}>{number}</h1>
+      <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+        <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          Chỉ số Sức mạnh tiềm thức là chỉ số phản ánh sức mạnh nội tại bên trong bạn. Chỉ số này cho thấy bạn có khả năng vượt qua những trở ngại của bản thân và khôi phục năng lượng nhanh như thế nào.
+        </p>
+        <div style={{
+          border: "1px solid #33348B",
+        }} />
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "24px"
+    }}
+    >
+      <h3 className=" bg-[#33348B] !font-bold px-3 py-2 !mb-0" style={{ color: "#fff", width: '100%', borderRadius: '8px', fontSize: '18px' }}>{content_lable1}</h3>
+      <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", marginLeft: '48px' }}>
+        {content1.map((item, index) => (
+          <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div style={{
+      width: "100%",
+      textAlign: "center",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "24px"
+    }}
+    >
+      <div style={{
+        border: "1px solid #F7C97F",
+        borderRadius: "8px",
+        padding: "16px 8px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        width: "80%",
+        position: "relative",
+      }} >
+        <h3 className="blueColorText bg-[#F7C97F] !font-bold px-3 py-2 !mb-0" style={{
+          width: '80%',
+          borderRadius: '8px',
+          fontSize: '18px',
+          position: "absolute",
+          top: "-24px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          backgroundColor: "#F7C97F"
+        }}>{content_lable2}</h3>
+        {content2.map((item, index) => (
+          <p key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "12px 8px", margin: 0, textAlign: 'center' }}>{item}</p>
+        ))}
+      </div>
+    </div>
+    <div style={{
+      width: "100%",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: "32px"
+    }}>
+      <img src="/pdf/p31.png" alt="subconscious-11zon" style={{
+        width: "100%",
+        height: "250px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+    </div>
+  </div>;
+};
+
+const Page32 = () => {
+  const number = 9;
+  const content_lable1 = "Lối tư duy và hướng ra quyết định của bạn:";
+  const content1 = [
+    "Khi bạn sở hữu chỉ số Thế hệ mang năng lượng của con số 9, điều này đồng nghĩa với việc bạn đến để tạo ra sự chuyển đổi tốt đẹp hơn cho thế giới cũng như gánh vác những trọng trách cao cả của xã hội",
+    "Bạn dễ bỏ qua lợi ích của bản thân, hướng đến việc vun bồi lợi ích của tập thể.",
+    "Việc bạn cần làm trước tiên nhất là kết nối với chính mình, hiểu rõ bản thân, yêu thương bản thân thật tốt thì mới lan tỏa những giá trị tốt đẹp ra bên ngoài.",
+    "Thích hợp làm trong môi trường có yếu tố tôn giáo, xã hội, giáo dục, y tế, chữa lành tâm lý, nghệ thuật…"
+  ]
+  const content_lable2 = "Ưu thế nổi bật:";
+  const content2 = [
+    "Tấm lòng vị tha, bao dung lớn",
+    "Luôn nhìn nhận mặt tích cực trong mọi tình huống",
+    "Có nhiều lý tưởng cao đẹp, hướng về cộng đồng",
+    "Có sự may mắn nhất định",
+    "Khả năng khai tâm, khai tuệ cho người khác"
+  ]
+  const content_lable3 = "Thách thức đặt ra:";
+  const content3 = [
+    "Khó tiếp nhận sự thay đổi hoặc từ bỏ một thứ gì đó",
+    "Có xu hướng ôm đồm và ám ảnh quá mức về việc phải giúp đỡ người khác tốt lên",
+    "Khó buông bỏ quá khứ, dễ dằn vặt về những chuyện không thành"
+  ]
+
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "start",
+    position: "relative",
+    gap: "16px",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={32} />
+    <h1 className="blueColorText " style={{ fontSize: "2.25rem", fontWeight: 600, marginBottom: 6 }}>THẾ HỆ {number}</h1>
+    <div style={{
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px",
+      width: "100%",
+    }}>
+      <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+        Chỉ số Thế hệ giúp bạn nhận biết những yêu cầu và kỳ vọng bạn cần làm để phù hợp với thời
+        đại của mình. Khi bạn nhận thức được mối liên kết giữa bản thân với thế giới xung quanh, bạn
+        sẽ có sự điều chỉnh hành vi của mình để giảm thiểu xung đột với những người khác.
+      </p>
+      <img src="/pdf/p32.png" alt="generation-11zon" style={{
+        width: "100%",
+        height: "200px",
+        borderRadius: "8px",
+        objectFit: "cover",
+      }} />
+      <div style={{
+        border: "1px solid gold",
+        borderRadius: "8px",
+        padding: "16px 8px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "start",
+        alignItems: "start",
+        width: "100%",
+      }} >
+        <p className="blueColorText" style={{ fontSize: "16px", color: "#33348B", fontWeight: "bold", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          {content_lable1}
+        </p>
+        <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+          {content1.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div style={{
+        border: "1px solid gold",
+        borderRadius: "8px",
+        padding: "16px 8px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "start",
+        alignItems: "start",
+        width: "100%",
+      }} >
+        <p className="blueColorText" style={{ fontSize: "16px", color: "#33348B", fontWeight: "bold", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          {content_lable2}
+        </p>
+        <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+          {content2.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+      <div style={{
+        border: "1px solid gold",
+        borderRadius: "8px",
+        padding: "16px 8px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "start",
+        alignItems: "start",
+        width: "100%",
+      }} >
+        <p className="blueColorText" style={{ fontSize: "16px", color: "#33348B", fontWeight: "bold", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+          {content_lable3}
+        </p>
+        <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
+          {content3.map((item, index) => (
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>;
 }
+
+
