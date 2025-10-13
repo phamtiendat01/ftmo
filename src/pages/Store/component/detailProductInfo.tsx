@@ -15,9 +15,24 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
         <div className="bg-white rounded-[3px] shadow-lg overflow-hidden">
             <div className="relative">
                 <img
-                    src={props.image || "https://images.pexels.com/photos/7567556/pexels-photo-7567556.jpeg"}
-                    alt="HedgeBot Elite"
+                    src={props.image}
+                    alt={props.name}
                     className="w-full h-80 object-cover"
+                    loading="lazy"
+                    onError={e => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.style.display = 'none';
+                        const fallback = document.createElement('div');
+                        fallback.className = "h-80 inset-0 flex items-center justify-center bg-gray-100";
+                        fallback.innerHTML = `
+                            <div class="flex flex-col items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M104,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V88l-48,16-16,40-40,16Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M137.73,208l7.94-23.8,39-15.58,15.58-39,23.8-7.94V200a8,8,0,0,1-8,8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,168.69l54.34-54.35a8,8,0,0,1,11.32,0l39,39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>    
+                                <p class="mt-2 text-sm text-gray-500">Image not available</p>
+                            </div>    
+                        `;
+                        target.parentNode?.appendChild(fallback);
+                    }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                 <div className="absolute bottom-6 left-6 !text-white">
