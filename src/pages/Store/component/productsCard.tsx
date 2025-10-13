@@ -49,9 +49,24 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     src={props.image}
                     alt={props.name}
                     className="w-full h-full object-cover"
+                    loading="lazy"
+                    onError={e => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.style.display = 'none';
+                        const fallback = document.createElement('div');
+                        fallback.className = "h-full inset-0 flex items-center justify-center bg-gray-100";
+                        fallback.innerHTML = `
+                            <div class="flex flex-col items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M104,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V88l-48,16-16,40-40,16Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M137.73,208l7.94-23.8,39-15.58,15.58-39,23.8-7.94V200a8,8,0,0,1-8,8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,168.69l54.34-54.35a8,8,0,0,1,11.32,0l39,39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>    
+                                <p class="mt-2 text-sm text-gray-500">Image not available</p>
+                            </div>    
+                        `;
+                        target.parentNode?.appendChild(fallback);
+                    }}
                 />
                 {props.indicator && (
-                    <div className="absolute top-4 left-4 bg-[#E9B460] text-white px-2 py-1 rounded-full text-xs font-semibold">
+                    <div className="absolute z-[10] top-4 left-4 bg-[#E9B460] text-white px-2 py-1 rounded-full text-xs font-semibold">
                         {props.indicator}
                     </div>
                 )}
@@ -59,7 +74,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     🚀 {props.platform[0].toLocaleUpperCase()}{props.platform.slice(1)}
                 </div>
             </div>
-            <div className="p-4 flex flex-col justify-between flex-1">
+            <div className="p-4 flex flex-col justify-between flex-1 max-h-[350px]">
                 <div className="">
                     <div className="flex items-start justify-between">
                         <h3 className="!text-2xl line-clamp-2 font-bold text-gray-900">{props.name}</h3>
@@ -69,14 +84,18 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                             <span className="!text-xs text-gray-500">({props.review})</span>
                         </div>
                     </div>
-                    <p className="text-gray-600 !text-sm mb-0 line-clamp-2">{props.description}</p>
+                    <p className="text-gray-600 !text-sm mb-0 line-clamp-4 lg:line-clamp-2">{props.description}</p>
                 </div>
                 <div className="flex flex-col">
                     <div className="flex items-center justify-between mb-4">
                         {props.finalPrice !== "$null" &&
                             (
                                 <div className="flex items-center gap-2">
-                                    <span className="text-2xl font-bold text-gray-900">{props.finalPrice} USD</span>
+                                    <span className="text-2xl font-bold text-gray-900">
+                                        {
+                                            props.finalPrice == "$0" ? t('store_free') : `${props.finalPrice} USD`
+                                        }
+                                    </span>
                                     {props.discount && (
                                         <span className="text-sm text-gray-500 line-through">{props.price}</span>
                                     )}
@@ -150,6 +169,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                                 platform={props.platform}
                                 star={props.star}
                                 review={props.review}
+                                onClose={() => setIsBuyOpen(false)}
                             />
                         </Modal>
                     </div>

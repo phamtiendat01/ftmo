@@ -711,6 +711,7 @@
     "pay_failed": "Payment failed!",
     "pay_failed_desc": "Sorry, an error occurred during payment. Please try again or contact us for support.",
     "backtoStore": "Back to store",
+    "store_free": "Free",
     "downloadBotPageRedirect": "Go to download page",
     "retryPayment": "Try again",
     "Hi there": "Hi there!",
