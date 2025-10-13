@@ -13,9 +13,10 @@ import BuyProductPopUp from "./component/buyProductPopUp";
 import { useTranslation } from "react-i18next";
 import { REACT_APP_PAYPAL_MODE } from 'env';
 import { API_URL } from "env";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { mixPostV1 } from "services/mixin";
+import { log } from "console";
 
 const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
     vi: [
@@ -123,7 +124,7 @@ const PAYPAL_CLIENT_ID = REACT_APP_PAYPAL_MODE === 'live'
     : 'Abn2V5kg80p1v6NyUR2OnP4cpJ23R1b9sjPmNHKFzQvkcV4yos94dr19y8lJHEsAisLSrXlQzSxQGdxL'; // Sandbox
 
 const initialOptions = {
-    "clientId": "Abn2V5kg80p1v6NyUR2OnP4cpJ23R1b9sjPmNHKFzQvkcV4yos94dr19y8lJHEsAisLSrXlQzSxQGdxL",
+    "clientId": PAYPAL_CLIENT_ID,
     "currency": "USD",
     "intent": "capture",
     "components": "buttons",
@@ -356,7 +357,6 @@ const StoreProductDetail = () => {
                                                 //     cancel_url: `${window.location.origin}/stores/${id}`,
                                                 //     quantity: 1
                                                 // });
-
                                                 if (orderData?.status) {
                                                     setOrderId(orderData.data.order_id);
                                                     setPaymentId(orderData.data.payment_id);
@@ -381,7 +381,6 @@ const StoreProductDetail = () => {
                                                     // throw new Error(errorMessage);
                                                 }
                                             } catch (error: any) {
-                                                console.log(error);
                                                 toast.error('There is an error, please try again', {
                                                     position: "top-right",
                                                     autoClose: 3000,
@@ -413,7 +412,6 @@ const StoreProductDetail = () => {
                                                 }
 
                                                 const errorDetail = orderData?.data;
-
                                                 if (orderData && orderData.status) {
                                                     toast.success('Payment successfully', {
                                                         position: "top-right",
@@ -535,6 +533,7 @@ const StoreProductDetail = () => {
                         </div>
                     </div>
                 </div>
+                <ToastContainer />
             </ConfigProvider>
         </Layout>
     );

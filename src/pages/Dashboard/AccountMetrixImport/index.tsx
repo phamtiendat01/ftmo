@@ -364,7 +364,7 @@ const AccountLiveMetriX: React.FC = () => {
     min_equity: number
   }>()
   const [equityCurves, setEquityCurves] = useState<EquityCurveProps[]>()
-  const [capital, setCapital] = useState(50000)
+  const [capital, setCapital] = useState(0)
   const [win, setWin] = useState<number>(50);
   const [rrr, setRRR] = useState<number>(1);
   const [iterations, setIterations] = useState(100)
@@ -449,29 +449,53 @@ const AccountLiveMetriX: React.FC = () => {
   }
 
   const sendData = async () => {
-    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`)
+    const res = await mixGetV2(`/tool/simulator-matrix-rr-risk?matrix_balance_size=10&matrix_number_trades=10&matrix_rr=10&matrix_list_winrate=0.4%2C%200.5%2C%200.6%2C%200.7&matrix_list_risk_percent=0.002%2C%200.0025%2C%200.003%2C%200.0035%2C%200.004&chart_balance_size=${capital}&chart_lines=${lines}&chart_number_trades=${iterations}&chart_winrate=${win / 100}&chart_rr=${rrr}&chart_risk_percent=${risk / 100}`);
+
     if (res) {
-      setIsShowRun(true)
-      setAvgDataTable(res.analyze_equity_curves.avg_equity)
-      setEquityCurves(res.equity_curves)
+      // Transform equity_curves to match expected key names
+      const transformedCurves = res.equity_curves.map((curve: any) => ({
+        trade: curve.trade,
+        line1: curve.line_1,
+        line2: curve.line_2,
+        line3: curve.line_3,
+        line4: curve.line_4,
+        line5: curve.line_5,
+        line6: curve.line_6,
+        line7: curve.line_7,
+        line8: curve.line_8,
+        line9: curve.line_9,
+        line10: curve.line_10,
+        avg_equity: curve.avg_equity
+      }));
+
+      setIsShowRun(true);
+      setAvgDataTable(res.analyze_equity_curves.avg_equity);
+      setEquityCurves(transformedCurves); // Set transformed data
     }
-  }
+  };
 
   useEffect(() => {
     // Chỉ chạy nếu listData tồn tại và chưa khởi tạo
     if (listData && !hasInitializedListData.current) {
       const newWin = parseFloat((listData?.win_rate * 100)?.toFixed(1));
       const newRRR = parseFloat((listData?.mean_RRR)?.toFixed(2));
+      const newCapital = parseFloat((listData?.today_balance)?.toFixed(2));
 
       // Kiểm tra giá trị hợp lệ trước khi set
-      if (!isNaN(newWin) && !isNaN(newRRR)) {
+      if (!isNaN(newWin) && !isNaN(newRRR) && !isNaN(newCapital)) {
         setWin(newWin);
         setRRR(newRRR);
+        setCapital(newCapital);
         hasInitializedListData.current = true;
-        sendData()
       }
     }
   }, [listData]);
+
+  useEffect(() => {
+    if (hasInitializedListData.current) {
+      sendData();
+    }
+  }, [win, rrr, capital]);
 
   useEffect(() => {
     getMetaImg();
@@ -1527,7 +1551,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Real-time account value including open PnL."><p className="text-sm text-gray-600 whitespace-nowrap">{t("Equity")}</p></Tooltip>
+                        <Tooltip title="Real-time account value including open PnL." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t("Equity")}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-gray-900">
                           ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                         </p>
@@ -1543,7 +1585,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Account cash balance after closed trades only (no open PnL)."><p className="text-sm text-gray-600 whitespace-nowrap">{t("Balance")}</p></Tooltip>
+                        <Tooltip title="Account cash balance after closed trades only (no open PnL)." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t("Balance")}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-gray-900">
                           ${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                         </p>
@@ -1558,7 +1618,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total number of executed trades (closed orders)."><p className="text-sm text-gray-600 whitespace-nowrap">{t('TotalTrades')}</p></Tooltip>
+                        <Tooltip title="Total number of executed trades (closed orders)." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('TotalTrades')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-gray-900">{listData.total_trades || 0}</p>
                       </div>
                     </div>
@@ -1572,7 +1650,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Percentage of trades that closed with profit."><p className="text-sm text-gray-600 whitespace-nowrap">{t('winrate')}</p></Tooltip>
+                        <Tooltip title="Percentage of trades that closed with profit." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('winrate')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-green-600">{(listData.win_rate * 100).toFixed(1)}%</p>
                       </div>
                     </div>
@@ -1589,7 +1685,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><p className="text-sm text-gray-600 whitespace-nowrap">{t('profitfactor')}</p></Tooltip>
+                        <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('profitfactor')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-blue-600">
                           {Number(listData.profit_factor).toFixed(2)}
                         </p>
@@ -1605,7 +1719,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total profit after subtracting losses and fees."><p className="text-sm text-gray-600 whitespace-nowrap">{t('NetProfit')}</p></Tooltip>
+                        <Tooltip title="Total profit after subtracting losses and fees." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('NetProfit')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-cyan-600">
                           ${Number(listData.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
@@ -1621,7 +1753,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total profit from winning trades before subtracting losses and fees."><p className="text-sm text-gray-600 whitespace-nowrap">{t('GrossProfit')}</p></Tooltip>
+                        <Tooltip title="Total profit from winning trades before subtracting losses and fees." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('GrossProfit')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-green-600">
                           ${Number(listData.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
@@ -1637,7 +1787,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Sum of trading costs such as commissions and swaps."><p className="text-sm text-gray-600 whitespace-nowrap">{t('TotalFees')}</p></Tooltip>
+                        <Tooltip title="Sum of trading costs such as commissions and swaps." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('TotalFees')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-red-600">
                           ${Number(listData.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
@@ -1653,7 +1821,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Number of trades that ended with profit."><p className="text-sm text-gray-600 whitespace-nowrap">{t('ProfitableTrades')}</p></Tooltip>
+                        <Tooltip title="Number of trades that ended with profit." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('ProfitableTrades')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>
+                        </Tooltip>
                         <p className="text-lg font-semibold text-green-600">{listData.performance_summary?.profitable_trades || 0}</p>
                       </div>
                     </div>
@@ -1667,7 +1853,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Number of trades that ended with a loss."><p className="text-sm text-gray-600 whitespace-nowrap">{t('LosingTrades')}</p></Tooltip>
+                        <Tooltip title="Number of trades that ended with a loss." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t('LosingTrades')}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>  
+                        </Tooltip>
                         <p className="text-lg font-semibold text-red-600">{listData.performance_summary?.losing_trades || 0}</p>
                       </div>
                     </div>
@@ -1681,7 +1885,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)."><p className="text-sm text-gray-600 whitespace-nowrap">{t("Lots")}</p></Tooltip>
+                        <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t("Lots")}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>  
+                        </Tooltip>
                         <p className="text-lg font-semibold text-yellow-600">
                           {Number(listData.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
@@ -1697,7 +1919,25 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><p className="text-sm text-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</p></Tooltip>
+                        <Tooltip title="Risk-adjusted return: average excess return divided by its volatility." className="flex items-center gap-1">
+                          <span className="text-sm text-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clipPath="url(#clip0_17_307)">
+                              <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                              <path
+                                d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                fill="currentColor"
+                              ></path>
+                              <path
+                                d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                fill="currentColor"
+                              ></path>
+                            </g>
+                            <defs>
+                              <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                            </defs>
+                          </svg>  
+                        </Tooltip>
                         <p className="text-lg font-semibold text-violet-600">
                           {Number(listData.sharpe_ratio || 0).toFixed(2)}
                         </p>
@@ -1709,7 +1949,27 @@ const AccountLiveMetriX: React.FC = () => {
                 {/* Performance Metrics */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3"><Tooltip title="Measures stability of your trading performance over time. Higher is more consistent."><span>{t('consistency_score')}</span></Tooltip></h4>
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                      <Tooltip title="Measures stability of your trading performance over time. Higher is more consistent." className="flex items-center gap-1">
+                        <span>{t('consistency_score')}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <g clipPath="url(#clip0_17_307)">
+                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                            <path
+                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                              fill="currentColor"
+                            ></path>
+                            <path
+                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                              fill="currentColor"
+                            ></path>
+                          </g>
+                          <defs>
+                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                          </defs>
+                        </svg>  
+                      </Tooltip>
+                    </h4>
                     <div className="flex items-center justify-between">
                       <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
                         <span className="text-lg font-bold text-emerald-800">
@@ -1804,7 +2064,27 @@ const AccountLiveMetriX: React.FC = () => {
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-4 shadow-sm border border-emerald-200">
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3"><Tooltip title="Additional indicators providing deeper analytical insight."><span>{t('AdvancedMetrics')}</span></Tooltip></h4>
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                      <Tooltip title="Additional indicators providing deeper analytical insight." className="flex items-center gap-1">
+                        <span>{t('AdvancedMetrics')}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <g clipPath="url(#clip0_17_307)">
+                            <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                            <path
+                              d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                              fill="currentColor"
+                            ></path>
+                            <path
+                              d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                              fill="currentColor"
+                            ></path>
+                          </g>
+                          <defs>
+                            <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                          </defs>
+                        </svg>  
+                      </Tooltip>
+                    </h4>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><span className="text-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
@@ -2107,7 +2387,29 @@ const AccountLiveMetriX: React.FC = () => {
                   </thead>
                   <tbody>
                     <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
-                      <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium"><Tooltip title="Maximum loss allowed for today based on account rules."><span>{t('Todayspermittedloss')}</span></Tooltip></div></td>
+                      <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}>
+                        <div className="text-body-small text-content-active md:text-body-medium">
+                          <Tooltip title="Maximum loss allowed for today based on account rules." className='flex items-center gap-1'>
+                            <span>{t('Todayspermittedloss')}</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <g clipPath="url(#clip0_17_307)">
+                                <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                                <path
+                                  d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                  fill="currentColor"
+                                ></path>
+                                <path
+                                  d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                  fill="currentColor"
+                                ></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                              </defs>
+                            </svg>  
+                          </Tooltip>
+                        </div>
+                      </td>
                       <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
                         {listData && <span>${Number(listData.today_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                       </div>
@@ -2116,7 +2418,27 @@ const AccountLiveMetriX: React.FC = () => {
                     </tr>
                     <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                       <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                        <div className="text-body-small text-content-active md:text-body-medium"><Tooltip title="Total maximum drawdown allowed from the initial balance."><span>{t('Maxpermittedloss')}</span></Tooltip> </div>
+                        <div className="text-body-small text-content-active md:text-body-medium">
+                          <Tooltip title="Total maximum drawdown allowed from the initial balance." className='flex items-center gap-1'>
+                            <span>{t('Maxpermittedloss')}</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <g clipPath="url(#clip0_17_307)">
+                                <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                                <path
+                                  d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                  fill="currentColor"
+                                ></path>
+                                <path
+                                  d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                  fill="currentColor"
+                                ></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                              </defs>
+                            </svg>  
+                          </Tooltip>
+                        </div>
                       </td>
                       <td tabIndex={1} style={{ width: '200px', minWidth: 20, maxWidth: 9.0072e15 }}>
                         {listData &&
@@ -2127,7 +2449,27 @@ const AccountLiveMetriX: React.FC = () => {
                     </tr>
                     <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                       <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
-                        <div className="text-body-small text-content-active md:text-body-medium"><Tooltip title="Net profit (or loss) realized today."><span>{t('Todayprofit')}</span></Tooltip> </div>
+                        <div className="text-body-small text-content-active md:text-body-medium">
+                          <Tooltip title="Net profit (or loss) realized today." className='flex items-center gap-1'>
+                            <span>{t('Todayprofit')}</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <g clipPath="url(#clip0_17_307)">
+                                <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
+                                <path
+                                  d="M12.0001 8.55216C12.3191 8.55216 12.6381 8.41719 12.8712 8.19633C13.1044 7.9632 13.2271 7.65645 13.2271 7.32516C13.2271 7.00614 13.0921 6.68713 12.8712 6.454C12.4172 6.00001 11.5952 6.00001 11.1412 6.454C10.908 6.68713 10.7731 7.00614 10.7731 7.32516C10.7731 7.64418 10.908 7.9632 11.1289 8.19633C11.362 8.41719 11.681 8.55216 12.0001 8.55216Z"
+                                  fill="currentColor"
+                                ></path>
+                                <path
+                                  d="M12 0C5.3865 0 0 5.3865 0 12C0 18.6135 5.3865 24 12 24C18.6135 24 24 18.6135 24 12C24 5.3865 18.6258 0 12 0ZM12 21.546C6.7362 21.546 2.45399 17.2638 2.45399 12C2.45399 6.7362 6.7362 2.45399 12 2.45399C17.2638 2.45399 21.546 6.7362 21.546 12C21.546 17.2638 17.2638 21.546 12 21.546Z"
+                                  fill="currentColor"
+                                ></path>
+                              </g>
+                              <defs>
+                                <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                              </defs>
+                            </svg>  
+                          </Tooltip>
+                        </div>
                       </td>
                       <td tabIndex={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
                         {listData && <div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">

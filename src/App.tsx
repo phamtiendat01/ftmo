@@ -36,7 +36,7 @@ import NotificationDetailPage from 'pages/Notifications/detail';
 import Affiliate from 'pages/Affiliate';
 import AccountTeams from 'pages/Profiles/accountTeams';
 import TeamDetails from 'pages/Profiles/teamDetails';
-import ChatWidget from 'components/ChatWidget';
+import LumirChatWidget from 'components/LumirChatWidget';
 import ResetPasswordMail from 'pages/Email/ResetPasswordMail';
 import OTPPage from 'pages/SignUp/Otp';
 import Academy from 'pages/Academy';
@@ -44,6 +44,7 @@ import MainStorePage from 'pages/Store';
 import StoreProductDetail from 'pages/Store/detail';
 import StoreUserInventory from 'pages/Store/inventory';
 import InventoryDetail from 'pages/Store/component/inventoryDetail';
+import ToolFrame from 'pages/Store/ToolFrame';
 import PdfCustomPage from 'pages/pdf';
 
 declare global {
@@ -81,7 +82,6 @@ const App: React.FC = () => {
 
         const data = await response.json();
         if (data.status) {
-          console.log(data)
           localStorage.setItem('token', data.data.access_token);
           // localStorage.setItem('user', JSON.stringify(data.data.info))
           // window.location.href = '/';
@@ -91,7 +91,7 @@ const App: React.FC = () => {
             localStorage.setItem('user', JSON.stringify(res2.data))
 
             // message.success('Login successful!');
-            // window.location.href = '/accounts-overview';
+            window.location.reload()
           }
         }
       } catch (error) {
@@ -115,7 +115,6 @@ const App: React.FC = () => {
     setCheckLogin(true)
 
   }, [navigate, location.pathname, token, code1])
-
 
 
   return (
@@ -161,12 +160,12 @@ const App: React.FC = () => {
             <Route path='/profile/affiliate' element={<Affiliate />} />
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
+            <Route path="/stores/view/:id" element={<ToolFrame />} />
             <Route path='/pdf' element={<PdfCustomPage/>} />
           </Routes >
         }
 
-        {/* Chat Widget - hiển thị trên tất cả trang khi user đã login */}
-        <ChatWidget />
+        <LumirChatWidget />
       </AccountProvider>
     </>
   )
