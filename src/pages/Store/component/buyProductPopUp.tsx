@@ -19,7 +19,11 @@ const initialOptions = {
   "enable-funding": "venmo,paylater",
   "disable-funding": "",
 };
-const BuyProductPopUp = (product: StoreProductCardtype) => {
+interface BuyProductPopUpProps extends StoreProductCardtype {
+  onClose?: () => void;
+}
+
+const BuyProductPopUp: React.FC<BuyProductPopUpProps> = (product) => {
   const { t } = useTranslation();
   const [userId, setUserId] = useState<number>();
   const [steps, setSteps] = useState("viewInfo"); // viewInfo, payment, success , error
@@ -57,14 +61,27 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
         {/* Product Info */}
         <div className="bg-gray-50 rounded-lg p-4 mb-6">
           <div className="flex items-start gap-4">
-            <img
-              src={
-                product.image ||
-                "https://images.pexels.com/photos/7567556/pexels-photo-7567556.jpeg"
-              }
-              alt={product.name}
-              className="w-20 h-20 rounded-lg object-cover"
-            />
+            <div>
+              <img
+                src={product.image}
+                alt={product.name}
+                className="w-20 h-20 rounded-lg object-cover"
+                loading="lazy"
+                onError={e => {
+                  const target = e.currentTarget;
+                  target.onerror = null;
+                  target.style.display = 'none';
+                  const fallback = document.createElement('div');
+                  fallback.className = "w-20 h-20 rounded-lg flex items-center justify-center bg-gray-100";
+                  fallback.innerHTML = `
+                      <div class="flex flex-col items-center">
+                          <p class="mt-2 text-sm text-gray-500">Image not available</p>
+                      </div>
+                  `;
+                  target.parentNode?.appendChild(fallback);
+                }}
+              />
+            </div>
             <div className="flex-1">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <h3 className="!text-lg font-semibold text-gray-900 !mb-0">
@@ -240,7 +257,7 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
         </div>
         {/* Action Buttons */}
         <div className="flex flex-col gap-3">
-          
+
           <PayPalScriptProvider options={initialOptions}>
             <PayPalButtons
               style={{
@@ -391,7 +408,11 @@ const BuyProductPopUp = (product: StoreProductCardtype) => {
           <button
             type="button"
             className="flex-1 px-6 py-2 border border-gray-300 text-gray-700 !rounded-lg hover:bg-gray-50 transition duration-300 font-semibold"
-            onClick={() => setSteps("viewInfo")}
+            onClick={() => {
+              if (product.onClose) {
+                product.onClose();
+              }
+            }}
           >
             {t("Cancel")}
           </button>
