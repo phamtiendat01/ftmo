@@ -3964,9 +3964,9 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
-            <div className="px-18" style={{ height: '1400px', overflow: 'hidden' }}>
+            <div className="px-18" style={{ height: '1480px', overflow: 'hidden' }}>
               <div className='pdf-section'>
-                <div className="rounded-1 bg-background-secondary border border-cts-gray-200 fix-boder-head">
+                <div className="rounded-1 bg-background-secondary fix-boder-head">
                   {/* <div className="_sectionHeaderItem_1aplf_3 _itemWithPadding_1aplf_8">
                     <div className="_mainSectionContainer_1aplf_56">
                       <div className="_itemTitleWrapper_1aplf_32 justify-between md:flex-row flex-col w-full" >
@@ -4029,9 +4029,9 @@ const AccountLiveMetriX: React.FC = () => {
                       <div></div>
                     </div>
                   </div> */}
-                  <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
+                  {/* <div className="_contentBoxTransitionWrapper_1aplf_90 _close_1aplf_106">
                     <div className="p-3 md:p-6"><div className="m-0 text-content-secondary"></div></div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
               <div className='wrap-box1'>
@@ -4335,13 +4335,13 @@ const AccountLiveMetriX: React.FC = () => {
                 </div>
               </div>
               {listData && (
-                <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-cts-gray-200 no-boder">
-                  <div className="flex items-center gap-3 mb-6">
+                <div className="bg-background-secondary rounded-1 mt-2 no-boder">
+                  <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-headings-h6 text-content-primary whitespace-nowrap">{t('TradingStatisticsOverview')}</h3>
                   </div>
 
                   {/* Primary Metrics */}
-                  <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2'} lg:grid-cols-4 gap-4 mb-6`}>
+                  <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2'} lg:grid-cols-4 gap-3 mb-2`}>
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                       <div className="flex items-center">
                         <div className="w-8 h-8 bg-cts-indigo-100 rounded-lg flex items-center justify-center mr-3">
@@ -4403,8 +4403,8 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   {/* Extended Metrics */}
-                  <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-4 mb-6`}>
-                    <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'} gap-3 mb-2`}>
+                    <div className="bg-trang rounded-lg p-3 shadow-cts-sm border border-cts-emerald-200">
                       <div className="flex items-center">
                         <div className="w-8 h-8 bg-cts-orange-100 rounded-lg flex items-center justify-center mr-3">
                           <svg className="w-4 h-4 text-cts-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4530,8 +4530,8 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   {/* Performance Metrics */}
-                  <div className={`grid ${isDown ? 'grid-cols-3' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'} gap-4`}>
-                    <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
+                  <div className={`grid ${isDown ? 'grid-cols-3' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'} gap-3`}>
+                    <div className="bg-trang rounded-lg p-3 shadow-cts-sm border border-cts-emerald-200">
                       <h4 className="text-sm font-semibold text-cts-gray-700 mb-3">
                         <Tooltip title="Measures stability of your trading performance over time. Higher is more consistent."><span className='text-sm'>{t('consistency_score')}</span></Tooltip></h4>
                       <div className="flex items-center justify-between">
@@ -5734,6 +5734,9 @@ const AccountLiveMetriX: React.FC = () => {
                 <li style={{ lineHeight: '48px' }}>
                   <strong>Risk-Reward Ratio (RRR)</strong> – {t('Compare the average risk on losing trades to the average profit on winning trades.')}
                 </li>
+                <li style={{ lineHeight: '40px' }}>
+                  <strong>Win/Loss Ratio</strong> – {t('Average profit of winning trades compared to average loss of losing trades.')}
+                </li>
               </ul>
             </div>
 
@@ -5744,9 +5747,6 @@ const AccountLiveMetriX: React.FC = () => {
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
-              <li className='pt-10 list-none text-2xl ml-20' style={{ lineHeight: '40px' }}>
-                8. <strong>Win/Loss Ratio</strong> – {t('Average profit of winning trades compared to average loss of losing trades.')}
-              </li>
               <p className='small-blue-title pt-6'>1. <strong>Win Rate</strong></p>
               <p className='normal-text'>
                 {t('Win Rate is the percentage of winning trades out of total trades.')}
@@ -6283,7 +6283,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
               {/* Logo trên đầu */}
               <div className="pt-10 flex justify-center mb-8">
-                <img src="/downPdf/page-20.png" alt="Trade Group Logo" className="w-20 h-20" />
+                <img src="/downPdf/page-20.png" alt="Trade Group Logo" className="w-40 h-40" />
               </div>
 
               <h1 className="text-4xl font-bold text-center mb-6">{t('Trade Group')}</h1>
@@ -8672,7 +8672,7 @@ const AccountLiveMetriX: React.FC = () => {
 
           <div style={{ height: '3392px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
-            <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
+            <div className="px-20" style={{ height: '3092px', overflow: 'hidden' }}>
               <p className="text-2xl mt-30" style={{ color: '#00789D' }}>
                 {t('Khuyến cáo & Miễn trừ trách nhiệm')}
               </p>
@@ -8701,7 +8701,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <img src="/downPdf/ftmo8.png" alt={t('Group 4')} className="w-100 h-100" />
               </div> */}
               {/* Primary Metrics */}
-              <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2'} lg:grid-cols-4 gap-4 mb-6`}>
+              <div className={`grid ${isDown ? 'grid-cols-4' : 'grid-cols-1 md:grid-cols-2'} lg:grid-cols-4 gap-4 mb-6 mt-8`}>
                 <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                   <div className="flex items-center">
                     <div className="w-8 h-8 bg-cts-indigo-100 rounded-lg flex items-center justify-center mr-3">
@@ -9034,7 +9034,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="text-center my-8">
+              <div className="text-center my-8 mt-56">
                 <p className="font-bold text-2xl mb-2">{t('Cảm ơn bạn đã dành thời gian đọc báo cáo.')}</p>
                 <p className="font-bold text-2xl">{t('Chúc bạn luôn giữ vững bản lĩnh và tiến xa trên con đường trở thành Elite Trader. 🚀')}</p>
               </div>
@@ -9054,15 +9054,15 @@ const AccountLiveMetriX: React.FC = () => {
 
 const HeaderPart = () => {
   return (
-    <>
-      <div className="flex justify-end w-full">
+    <div className='relative'>
+      <div className="flex justify-end w-full absolute top-0 right-0">
         <img src="/downPdf/logo2.png" className='w-48 h-24' alt="" />
       </div>
       <div className="px-20">
-        <p className='text-center yellow-color text-xl'>https://ecmarkets.lumir.finance</p>
-        <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
+        <p className='text-center yellow-color text-xl pt-4'>https://ecmarkets.lumir.finance</p>
+        {/* <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' /> */}
       </div>
-    </>
+    </div>
   )
 }
 
@@ -9071,7 +9071,7 @@ const FooterPart = (props: any) => {
   const { page } = props
 
   return (
-    <>
+    <div className={`${page === 3 ? 'pt-4' : 'pt-24'}`}>
       <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
       <div className="flex justify-between items-center w-full">
         <div className="flex gap-3 items-center">
@@ -9086,7 +9086,7 @@ const FooterPart = (props: any) => {
           Page <span className='font-bold yellow-color'>{page}</span>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
