@@ -1028,7 +1028,7 @@ const AccountLiveMetriX: React.FC = () => {
       // CỐ ĐỊNH WIDTH cho tất cả trang
       const FIXED_WIDTH = 1200;
       const PAGE_HEIGHT = 1697; // Chiều cao 1 trang A4
-      const PDF_SCALE = 3;
+      const PDF_SCALE = 3.2;
 
       const commonOptions: HtmlToPdfOptions = {
         jsPDF: {
@@ -2236,7 +2236,7 @@ const AccountLiveMetriX: React.FC = () => {
                             <defs>
                               <clipPath id="clip0_17_307"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
                             </defs>
-                          </svg> 
+                          </svg>
                         </Tooltip>
                         <p className="text-lg font-semibold text-cts-cyan-600">
                           ${Number(listData?.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -4776,7 +4776,7 @@ const AccountLiveMetriX: React.FC = () => {
           </div>
           <div className="w-full p-12" style={{ height: '1696px', overflow: 'hidden' }}>
             <HeaderPart />
-            <div className="pt-10 px-20" style={{ height: '1400px', overflow: 'hidden' }}>
+            <div className="pt-2 px-20" style={{ height: '1400px', overflow: 'hidden' }}>
               <div className="p-3">
                 <div className={`d-flex ${isDown ? '' : 'column-767'} bg-background-secondary rounded-1 no-boder`} style={{ marginTop: '8px' }}>
                   <div className="_consistencyScore_1l4jq_3 _consistency_1na7g_38 mt-4 md:mr-4 lg:mt-0 border border-cts-gray-200" data-sentry-component="ConsistencyScore" data-sentry-source-file="ConsistencyScore.tsx">
@@ -5470,6 +5470,9 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={7} />
             </div>
           </div>
+        </div>
+
+        <div className="w-full" id="part2">
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
@@ -5613,9 +5616,6 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={9} />
             </div>
           </div>
-        </div>
-
-        <div className="w-full" id="part2">
           <div className={`w-full p-12`} style={{ height: '1696px', overflow: 'hidden' }}>
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
@@ -6313,7 +6313,7 @@ const AccountLiveMetriX: React.FC = () => {
               </ol>
 
               <p className="normal-text mt-8" style={{ lineHeight: '48px' }}>
-                {t('Nhóm Trades tương đối đơn giản, nhưng cung cấp cái nhìn tổng quan hiệu quả về từng lệnh. Khi kết hợp với nhóm Performance, trader sẽ hiểu rõ hơn về chất lượng tổng thể.')}
+                {t('Nhóm Trades tương đối đơn giản, nhưng cung cấp cái nhìn tổng quan hiệu quả về từng lệnh. Khi kết hợp với nhóm Performance, trader sẽ hiểu rõ hơn về chất lượng tổng thể')}
               </p>
             </div>
             <div className={`px-20`}>
@@ -6325,7 +6325,7 @@ const AccountLiveMetriX: React.FC = () => {
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
               <p className="pt-10 normal-text" style={{ lineHeight: '48px' }}>
-                {t('thể của chiến lược, với biết cách chiến lược đó được triển khai trong thực tế, từ đó có năng cao khả năng duy trì lợi thế thống kê lâu dài.')}
+                {t(' của chiến lược, với biết cách chiến lược đó được triển khai trong thực tế, từ đó có năng cao khả năng duy trì lợi thế thống kê lâu dài.')}
               </p>
 
               <p className="small-blue-title">{t('1. Number of Trades')}</p>
@@ -7657,7 +7657,9 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={37} />
             </div>
           </div>
+        </div>
 
+        <div className="w-full" id="part5">
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
@@ -7797,9 +7799,6 @@ const AccountLiveMetriX: React.FC = () => {
               <FooterPart page={39} />
             </div>
           </div>
-        </div>
-
-        <div className="w-full" id="part5">
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
             <div className="px-20" style={{ height: '1400px', overflow: 'hidden' }}>
@@ -8497,7 +8496,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
                 {t('Hãy cập nhật tại')}
-                <a href="#" className="text-cts-blue-600 underline"> {t('www.lumir.finance')} </a>
+                <a href="#" className="text-cts-blue-600 underline"> {t('https://ecmarkets.lumir.finance')} </a>
                 {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
               </p>
               {listData?.behavioral_analysis && (
@@ -9057,10 +9056,10 @@ const HeaderPart = () => {
   return (
     <>
       <div className="flex justify-end w-full">
-        <img src="/downPdf/logo.png" loading='lazy' className='w-24 h-24' alt="" />
+        <img src="/downPdf/logo2.png" className='w-48 h-24' alt="" />
       </div>
       <div className="px-20">
-        <p className='text-center yellow-color text-xl'>www.LUMIR.finance</p>
+        <p className='text-center yellow-color text-xl'>https://ecmarkets.lumir.finance</p>
         <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
       </div>
     </>
@@ -9076,10 +9075,10 @@ const FooterPart = (props: any) => {
       <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
       <div className="flex justify-between items-center w-full">
         <div className="flex gap-3 items-center">
-          <img src="/downPdf/genIcon.svg" className='w-10 h-10' alt="" />
+          <img src="/downPdf/genIcon.svg" className='w-10 h-10' style={{ transform: 'translateY(8px)' }} alt="" />
           <div className="flex gap-6 items-center">
-            <p className='m-0 whitespace-nowrap font-bold text-2xl'>BEQ OPS LUMIR</p>
-            <p className='m-0 w-0.5 h-8 bg-yellow-color' />
+            <p className='m-0 whitespace-nowrap font-bold text-2xl'>BeQ Ops Ecmarkets</p>
+            <p className='m-0 w-0.5 h-8 bg-yellow-color' style={{ transform: 'translateY(8px)' }} />
             <p className='m-0 whitespace-nowrap font-bold text-2xl yellow-color'>Metrix Rules Report</p>
           </div>
         </div>
