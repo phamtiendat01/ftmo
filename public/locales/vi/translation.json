@@ -765,7 +765,7 @@
     "The playbook for a sustainable trading journey": "Cuốn playbook cho một hành trình trading bền vững",
     "Turn data into power": "Biến dữ liệu thành sức mạnh",
     "Regards": "Trân trọng",
-    "LUMIR Trading Behavior Coaching Team (TBI Coach Team)": "Đội ngũ Huấn luyện Hành vi Giao dịch Ecmarkets (TBI Coach Team)",
+    "LUMIR Trading Behavior Coaching Team (TBI Coach Team)": "Đội ngũ Huấn luyện Hành vi Giao dịch (TBI Coach Team)",
     "of traders fail not because of a lack of strategy, but because of a lack of discipline and an effective measurement system": "trader thất bại không phải vì thiếu chiến lược, mà vì thiếu kỷ luật và một hệ thống đo lường hiệu quả",
     "by LUMIR was created to change that. With": "của Ecmarkets ra đời để thay đổi điều đó. Với",
     "33 standardized LIVE METRIX indicators": "33 chỉ số LIVE METRIX được chuẩn hóa",
@@ -790,7 +790,7 @@
     "Warning": "Cảnh báo",
     "Danger": "Nguy hiểm",
     "Examples:": "Ví dụ:",
-    "Value (example) to illustrate typical values.": "Giá trị (ví dụ) để minh họa các giá trị điển hình.",
+    "Value (example) to illustrate typical values.": "Giá trị để minh họa các giá trị điển hình.",
     "The Financial group reflects the overall financial condition of the trading account. This is the core set of indicators that helps traders capture capital health, profitability, as well as the costs required to sustain market operations. When monitored and analyzed regularly, the Financial group serves as the foundation for all risk management and capital allocation decisions.": "Nhóm Financial phản ánh tình trạng tài chính tổng thể của tài khoản giao dịch. Đây là nhóm chỉ số cốt lõi, giúp trader nắm bắt sức khỏe vốn, khả năng sinh lời, cũng như chi phí phải bỏ ra để duy trì hoạt động trên thị trường. Khi được theo dõi và phân tích thường xuyên, nhóm Financial đóng vai trò nền tảng cho mọi quyết định quản trị rủi ro và phân bổ vốn.",
     "Meaning for traders": "Ý nghĩa đối với trader",
     "Measure current capital health and account value fluctuations.": "Đo lường sức khỏe vốn hiện tại và biến động giá trị tài khoản.",
@@ -805,7 +805,7 @@
     "Main indicator categories": "Danh mục chỉ số chính",
     "The Financial group gives traders an overview of the account’s financial health. When combined with the Performance group, traders not only know whether their capital is safe but also understand whether the strategy they are using generates sustainable profits.": "Nhóm Financial cho trader cái nhìn tổng quát về sức khỏe tài chính của tài khoản. Khi kết hợp với nhóm Performance, trader không chỉ biết vốn có an toàn mà còn hiểu chiến lược đang sử dụng có tạo ra lợi nhuận bền vững hay không.",
     "Equity represents the current account value if all open positions were closed immediately. This is the most important metric because it reflects the actual capital health.": "Equity thể hiện giá trị tài khoản hiện tại nếu tất cả các vị thế đang mở được đóng ngay lập tức. Đây là chỉ số quan trọng nhất vì nó phản ánh sức khỏe vốn thực tế.",
-    "Value (example)": "Giá trị (ví dụ)",
+    "Value (example)": "Giá trị",
     "% compared to the beginning": "% so với đầu kỳ",
     "Note:": "Ghi chú:",
     "Evaluate capital increase/decrease during the period (compared to opening equity)": "Đánh giá tăng/giảm vốn trong kỳ (so với opening equity)",
@@ -860,7 +860,7 @@
     "Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.": "Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.",
     "Ghi chú:": "Ghi chú:",
     "Tổng số lệnh thực hiện so với kế hoạch.": "Tổng số lệnh thực hiện so với kế hoạch.",
-    "Value (ví dụ)": "Value (ví dụ)",
+    "Value (ví dụ)": "Value",
     "lệnh có SL": "lệnh có SL",
     "lệnh": "lệnh",
     "Chiều hướng:": "Chiều hướng:",
@@ -1641,5 +1641,6 @@
     ", tick trạng thái (": ", tick trạng thái (",
     "phiên kế tiếp": "phiên kế tiếp",
     "≤ 50 lệnh/ngày (tùy plan)": "≤ 50 lệnh/ngày (tùy plan)",
-    "DỰ BÁO": "DỰ BÁO"
+    "DỰ BÁO": "DỰ BÁO",
+    "https://ecmarkets.lumir.finance": "https://ecmarkets.lumir.finance"
 }

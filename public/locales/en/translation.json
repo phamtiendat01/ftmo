@@ -759,7 +759,7 @@
     "The playbook for a sustainable trading journey": "The playbook for a sustainable trading journey",
     "Turn data into power": "Turn data into power",
     "Regards": "Regards",
-    "LUMIR Trading Behavior Coaching Team (TBI Coach Team)": "Ecmarkets Trading Behavior Coaching Team (TBI Coach Team)",
+    "LUMIR Trading Behavior Coaching Team (TBI Coach Team)": "Trading Behavior Coaching Team (TBI Coach Team)",
     "of traders fail not because of a lack of strategy, but because of a lack of discipline and an effective measurement system": "of traders fail not because of a lack of strategy, but because of a lack of discipline and an effective measurement system",
     "by LUMIR was created to change that. With": "by Ecmarkets was created to change that. With",
     "33 standardized LIVE METRIX indicators": "33 standardized LIVE METRIX indicators",
@@ -781,7 +781,7 @@
     "Higher better / Lower better / Neutral (cao hơn tốt hơn / thấp hơn tốt hơn / trung tính).": "Higher better / Lower better / Neutral.",
     "Ranges": "Ranges",
     "Examples:": "Examples:",
-    "Value (example) to illustrate typical values.": "Value (example) to illustrate typical values.",
+    "Value (example) to illustrate typical values.": "Value to illustrate typical values.",
     "Group 1: Financial – Measuring overall financial health": "Group 1: Financial – Measuring overall financial health",
     "The Financial group reflects the overall financial condition of the trading account. This is the core set of indicators that helps traders capture capital health, profitability, as well as the costs required to sustain market operations. When monitored and analyzed regularly, the Financial group serves as the foundation for all risk management and capital allocation decisions.": "The Financial group reflects the overall financial condition of the trading account. This is the core set of indicators that helps traders capture capital health, profitability, as well as the costs required to sustain market operations. When monitored and analyzed regularly, the Financial group serves as the foundation for all risk management and capital allocation decisions.",
     "Meaning for traders": "Meaning for traders",
@@ -797,7 +797,7 @@
     "Main indicator categories": "Main indicator categories",
     "The Financial group gives traders an overview of the account’s financial health. When combined with the Performance group, traders not only know whether their capital is safe but also understand whether the strategy they are using generates sustainable profits.": "The Financial group gives traders an overview of the account’s financial health. When combined with the Performance group, traders not only know whether their capital is safe but also understand whether the strategy they are using generates sustainable profits.",
     "Equity represents the current account value if all open positions were closed immediately. This is the most important metric because it reflects the actual capital health.": "Equity represents the current account value if all open positions were closed immediately. This is the most important metric because it reflects the actual capital health.",
-    "Value (example)": "Value (example)",
+    "Value (example)": "Value",
     "% compared to the beginning": "% compared to the beginning",
     "Note:": "Note:",
     "Evaluate capital increase/decrease during the period (compared to opening equity)": "Evaluate capital increase/decrease during the period (compared to opening equity)",
@@ -853,7 +853,7 @@
     "Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.": "The total number of trades executed during the analysis period. This number reflects activity level, and too many or too few may indicate inefficiency.",
     "Ghi chú:": "Note:",
     "Tổng số lệnh thực hiện so với kế hoạch.": "Total trades executed compared to the plan.",
-    "Value (ví dụ):": "Value (example):",
+    "Value (ví dụ):": "Value:",
     "lệnh": "trades",
     "Chiều hướng:": "Direction:",
     "Trung tính - Neutral - không đánh giá theo hướng cao/thấp.": "Neutral – not evaluated as high or low.",
@@ -1634,5 +1634,6 @@
     ", tick trạng thái (": ", status indicator (",
     "phiên kế tiếp": "next trade",
     "≤ 50 lệnh/ngày (tùy plan)": "≤ 50 trades/day (follow plan)",
-    "DỰ BÁO": "FORECAST"
+    "DỰ BÁO": "FORECAST",
+    "https://ecmarkets.lumir.finance": "https://ecmarkets.lumir.finance"
 }
