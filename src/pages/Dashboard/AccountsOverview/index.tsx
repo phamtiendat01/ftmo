@@ -326,7 +326,7 @@ const Dashboard: React.FC = () => {
   const getData = async () => {
     const token = localStorage.getItem('token')
 
-    fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}&sort[]=created_at,desc`, {
+    fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token || ''}`,
