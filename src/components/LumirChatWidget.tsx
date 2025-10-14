@@ -97,6 +97,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     if (accountNumber) {
       urlParams.set('account_number', accountNumber);
     }
+    urlParams.set('bot_name', 'Ecmarket');
     
     const iframeSrc = `${widgetUrl}?${urlParams.toString()}`;
     iframe.src = iframeSrc;
