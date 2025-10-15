@@ -97,7 +97,7 @@ const Dashboard: React.FC = () => {
                         <div className="row">
                             {/* Capital */}
                             <div className="col-12 col-md-4">
-                                <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
+                                <Tooltip title={t('tooltip_CapitalInput')}>
                                     <label htmlFor="capital" className="col-form-label">
                                         <span>{t("Capital")}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -134,7 +134,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* Win rate */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
+                                <Tooltip title={t('tooltip_winrateInput')}>
                                     <label htmlFor="win" className="col-form-label">
                                         <span>{t('winrate')}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -170,7 +170,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* RRR */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="The reward compared to the risk per trade. A higher RRR means more upside per risk taken. 👉 Try 1:2 to see the advantage clearly.">
+                                <Tooltip title={t('tooltip_RRRInput')}>
                                     <label htmlFor="rrr" className="col-form-label">
                                         <span>RRR</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -210,7 +210,7 @@ const Dashboard: React.FC = () => {
                         <div className="row mt-2">
                             {/* Iterations */}
                             <div className="col-12 col-md-4">
-                                <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
+                                <Tooltip title={t('tooltip_IterationsInput')}>
                                     <label htmlFor="iterations" className="col-form-label">
                                         <span>{t("Iterations")}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -246,7 +246,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* Lines */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
+                                <Tooltip title={t('tooltip_LinesInput')}>
                                     <label htmlFor="lines" className="col-form-label">
                                         <span>{t("Lines")}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -282,7 +282,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             {/* Risk percent */}
                             <div className="col-12 col-md-4 mt-2 mt-md-0">
-                                <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
+                                <Tooltip title={t('tooltip_RiskPercentInput')}>
                                     <label htmlFor="lines" className="col-form-label">
                                         <span>{t('RiskPercent')}</span>
                                         <i className="bi bi-info-circle ms-1"></i>
@@ -364,7 +364,7 @@ const Dashboard: React.FC = () => {
                                 <div className="">
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Minimum Equity out of all simulations.">
+                                            <Tooltip title={t('tooltip_minequity')}>
                                                 <div className="text-primary">
                                                     <span>{t('Minequity')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
@@ -375,7 +375,7 @@ const Dashboard: React.FC = () => {
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Maximum Equity out of all simulations.">
+                                            <Tooltip title={t('tooltip_max_equity')}>
                                                 <div className="text-primary">
                                                     <span>{t('Maxequity')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
@@ -386,7 +386,7 @@ const Dashboard: React.FC = () => {
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Most winners in a row.">
+                                            <Tooltip title={t('tooltip_MaxConsecutiveWinners')}>
                                                 <div className="text-primary">
                                                     <span>{t('MaxConsecutiveWinners')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
@@ -397,7 +397,7 @@ const Dashboard: React.FC = () => {
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Most losers in a row.">
+                                            <Tooltip title={t('tooltip_MaxConsecutiveLosers')}>
                                                 <div className="text-primary">
                                                     <span>{t('MaxConsecutiveLosers')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
@@ -410,7 +410,7 @@ const Dashboard: React.FC = () => {
                                 <div className="">
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Maximum drawdown out of all simulations.">
+                                            <Tooltip title={t('tooltip_MaxDrawdown')}>
                                                 <div className="text-primary">
                                                     <span>{t('MaxDrawdown')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
@@ -421,7 +421,7 @@ const Dashboard: React.FC = () => {
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Average drawdown out of all simulations.">
+                                            <Tooltip title={t('tooltip_Avgdrawdown')}>
                                                 <div className="text-primary">
                                                     <span>{t('Avgdrawdown')}</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
@@ -432,7 +432,7 @@ const Dashboard: React.FC = () => {
                                     </div>
                                     <div className="equity-simulation__row">
                                         <div className="equity-simulation__col">
-                                            <Tooltip title="Average maximum drawdown of all lines.">
+                                            <Tooltip title={t('tooltip_Avgmaxdrawdown')}>
                                                 <div className="text-primary">
                                                     <span>{t('Avgmaxdrawdown')}.</span>
                                                     <i className="bi bi-info-circle ms-1"></i>
