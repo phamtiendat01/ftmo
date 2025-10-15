@@ -3899,8 +3899,8 @@ const AccountLiveMetriX: React.FC = () => {
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12 ">
             <HeaderPart />
             <div style={{ height: '1400px', overflow: 'hidden' }}>
-              <div className="my-12 pt-8 flex flex-col items-center">
-                <p className='m-0 font-bold text-5xl yellow-color whitespace-nowrap'>LUMIR LIVE METRIX</p>
+              <div className="my-12 pt-0 flex flex-col items-center">
+                <p className='m-0 font-bold text-5xl yellow-color whitespace-nowrap'>BeQ Ops Ecmarkets</p>
                 <p className='m-0 font-bold text-4xl pt-10 bold-blue-color whitespace-nowrap'>Metrix Rule Report / Playbook – v1</p>
                 <p className='m-0 text-2xl pt-12 whitespace-nowrap'>
                   <strong>{t('Metrix Rule Report')}</strong> – {t('The playbook for a sustainable trading journey')}.
@@ -5246,7 +5246,7 @@ const AccountLiveMetriX: React.FC = () => {
 
               <ul className='text-2xl list-disc ml-8'>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>{t('Value (example))')}: </strong>
+                  <strong>{t('Value')}: </strong>
                   {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}{t('% compared to the beginning')}
                 </li>
 
@@ -8498,7 +8498,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <p className="pt-3 text-2xl" style={{ lineHeight: '34px' }}>
                 {t('Hãy cập nhật tại')}
-                <a href="#" className="text-cts-blue-600 underline"> {t('https://ecmarkets.lumir.finance')} </a>
+                <a href="#" className="text-cts-blue-600 underline"> https://ecmarkets.lumir.finance </a>
                 {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
               </p>
               {listData?.behavioral_analysis && (
@@ -8674,7 +8674,7 @@ const AccountLiveMetriX: React.FC = () => {
 
           <div style={{ height: '3392px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
-            <div className="px-20" style={{ height: '3092px', overflow: 'hidden' }}>
+            <div className="px-20 pt-10" style={{ height: '3092px', overflow: 'hidden' }}>
               <p className="text-2xl mt-30" style={{ color: '#00789D' }}>
                 {t('Khuyến cáo & Miễn trừ trách nhiệm')}
               </p>
@@ -9036,7 +9036,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="text-center my-8 mt-56">
+              <div className="text-center my-8 mt-64">
                 <p className="font-bold text-2xl mb-2">{t('Cảm ơn bạn đã dành thời gian đọc báo cáo.')}</p>
                 <p className="font-bold text-2xl">{t('Chúc bạn luôn giữ vững bản lĩnh và tiến xa trên con đường trở thành Elite Trader. 🚀')}</p>
               </div>
