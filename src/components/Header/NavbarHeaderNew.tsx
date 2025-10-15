@@ -15,7 +15,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
   const lng = user.language || 'en';
   const location = useLocation();
 
-  useEffect(() => {
+   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
     const htmlTag = document.documentElement;
     
