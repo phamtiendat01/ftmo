@@ -5,6 +5,7 @@ import NumberCardRev from "./NumberCardRevStyle";
 import "./pdf.css";
 import TestimonialCard from "./TestimonialCard";
 import TriangleChart from "./TriangleChart";
+import { QRCode } from "antd";
 
 
 const name = "Phan Cao Huân"
@@ -24,9 +25,11 @@ const PdfCustomPage = () => {
       lineHeight: 1.35,
     }}
   >
+    <Page1 />
     <Page3 />
     <Page4 />
     <Page5 />
+    <Page6 />
     <Page7 />
     <Page9 />
     <Page10 />
@@ -57,6 +60,25 @@ const PdfCustomPage = () => {
 
 export default PdfCustomPage;
 
+const Page1 = () => {
+  const img = "/pdf/fontpage.png"
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    position: "relative",
+  }}>
+    <img src={img} alt="cover-11zon" style={{
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+    }} />
+
+  </div>
+}
 const Page3 = () => {
   const name = "Phan Cao Huân"
   return <div style={{
@@ -208,6 +230,119 @@ const Page5 = () => {
     </div>
   </div>;
 };
+
+const Page6 = () => {
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 42px",
+    justifyContent: "start",
+    alignItems: "flex-start",
+    gap: "16px",
+    position: "relative",
+    backgroundColor: "#f0f0f0",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={6} />
+    <h1 className="blueColorText" style={{ alignSelf: "center", marginBottom: "0", fontSize: "2rem", fontWeight: 600 }}>TÀI KHOẢN HỌC ONLINE <br /> CHANGE FOR SUCCESS</h1>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "100%",
+        height: "750px",
+        gap: "8px",
+        padding: "16px",
+        margin: "0 auto",
+        position: "relative",
+      }}
+    >
+      <h2 style={{
+        fontSize: "1.25rem",
+        fontWeight: "600",
+      }}>
+        TRUY CẬP NGAY
+      </h2>
+      <img src="/pdf/qrBg.png" alt="qr-codeBG" style={{
+        width: "794px",
+        height: "auto",
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%)",
+        zIndex: 10,
+        pointerEvents: "none",
+      }} />
+      <div style={{
+        padding: "16px",
+        position: "absolute",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        top: "50%",
+        left: "50%",
+        zIndex: 100,
+        transform: "translate(-50%, -50%)",
+      }}>
+        <h3 style={{
+          fontSize: "1.5rem",
+          fontWeight: "600",
+          textAlign: "center",
+          marginBottom: "8px",
+          zIndex: 100,
+        }}>
+          TRUY CẬP NGAY
+        </h3>
+        <QRCode
+          style={{
+            zIndex: 100,
+          }}
+          value={
+            "https://changeforsuccess.com/login/19890115LV9M5X"
+          } />
+          <h3 style={{
+            fontSize: "1.5rem",
+            fontWeight: "600",
+            textAlign: "center",
+            marginTop: "8px",
+            zIndex: 100,
+          }}>
+            Nhập Mã
+            </h3>
+          <p style={{
+            fontSize: "1.25rem",
+            fontWeight: "600",
+            textAlign: "center",
+            marginTop: "0px",
+            zIndex: 100,
+          }}>
+            19890115LV9M5X
+          </p>
+      </div>
+      <div style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        position: "absolute",
+        bottom: "32px",
+        textAlign: "center",
+        padding: "0 16px",
+        gap: "4px",
+        zIndex: 100,
+      }}>
+        <p className="blueColorText" style={{ margin: 0, fontSize: "1rem", fontWeight: 400 }}>
+          Chúc bạn mọi điều tốt đẹp nhất trên chặng đường <br /> phát triển bản thân phía trước
+        </p>
+      </div>
+    </div>
+  </div>
+}
 
 const sections = [
   {
