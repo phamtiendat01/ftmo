@@ -26,7 +26,6 @@ function ProductSlider(props: any) {
 		draggable: true,
 		cssEase: "cubic-bezier(0.77, 0, 0.18, 1)",
 		beforeChange: (current: number, next: number) => {
-			console.log("beforeChange → next:", next);
 			sliderRef.current?.slickGoTo(next);
 		},
 	}
@@ -43,7 +42,7 @@ function ProductSlider(props: any) {
 							<div className="content">
 								<p className="title">{item.title}</p>
 								{/* <div className="context" dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction)[0].description}} style={{ height: 'max-content' }}></div> */}
-								{JSON.parse(item.introduction) && JSON.parse(item.introduction)?.map((item: any) => <div key={item.id} className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.description.en ? '' : item.description }} />)}
+								{JSON.parse(item.introduction) && JSON.parse(item.introduction)?.map((item: any) => <div key={item.id} className="context" style={{ height: 'max-content', fontSize: '14px' }} dangerouslySetInnerHTML={{ __html: item.description?.en ? '' : item.description }} />)}
 								{/* <div className="context" style={{ height: 'max-content', fontSize: '14px' }}>{item.subtitle}</div> */}
 								{/* <a className='btn-link1' href={item.href}>{item.subtitle}</a> */}
 								{JSON.parse(item.description)[0] ?

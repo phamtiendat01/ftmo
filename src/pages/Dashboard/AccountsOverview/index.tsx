@@ -50,7 +50,15 @@ const Dashboard: React.FC = () => {
       idAccount: number
       accountId: string;
       index: number;
-      accountBalance: number;
+      current_balance_formatted: string;
+      current_equity_formatted: string;
+      current_pnl_formatted: string;
+      todays_profit_formatted: string;
+      current_equity: number;
+      current_balance: number;
+      current_pnl: number;
+      todays_profit: number;
+      created_at: string;
       status: "active" | "inactive" | "suspended";
       accountType: "admin" | "user" | "guest";
       accountLevel: "basic" | "premium" | "enterprise";
@@ -317,13 +325,8 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-    const res = await mixGetV1('/api/v1/be/trade_accounts?user_id=' + userId)
 
-    if (res.status) {
-      setTotalPage(res.data.items.length)
-    }
-
-    fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}&sort[]=created_at,desc`, {
+    fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token || ''}`,
@@ -333,10 +336,20 @@ const Dashboard: React.FC = () => {
       .then((data) => {
         // Assuming the API returns an array of accounts in data.items
         const accounts = data?.data?.items || [];
+        setTotalPage(data.data.total)
         setUserLevelAccounts(
           accounts.map((account: any, index: number) => ({
             idAccount: account.id,
             accountId: account.account_number,
+            current_balance_formatted: account.trading_stats.current_balance_formatted,
+            current_equity_formatted: account.trading_stats.current_equity_formatted,
+            current_pnl_formatted: account.trading_stats.current_pnl_formatted,
+            todays_profit_formatted: account.trading_stats.todays_profit_formatted,
+            current_equity: account.trading_stats.current_equity,
+            current_balance: account.trading_stats.current_balance,
+            current_pnl: account.trading_stats.current_pnl,
+            todays_profit: account.trading_stats.todays_profit,
+            created_at: account.created_at,
             index: index,
             accountBalance: account.balance || 0,
             status: "active",
@@ -558,11 +571,19 @@ const Dashboard: React.FC = () => {
                   key={account.idAccount}
                   idAccount={account.idAccount}
                   accountId={account.accountId}
-                  accountBalance={account.accountBalance}
+                  current_balance_formatted={account.current_balance_formatted}
+                  current_equity_formatted={account.current_equity_formatted}
+                  current_pnl_formatted={account.current_pnl_formatted}
+                  todays_profit_formatted={account.todays_profit_formatted}
+                  current_equity={account.current_equity}
+                  current_balance={account.current_balance}
+                  current_pnl={account.current_pnl}
+                  todays_profit={account.todays_profit}
                   index={index}
                   status={account.status}
                   accountType={account.accountType}
                   accountLevel={account.accountLevel}
+                  created_at={account.created_at}
                   endDate={account.endDate}
                   loginCredentials={account.loginCredentials}
                   perfomance={account.perfomance}
