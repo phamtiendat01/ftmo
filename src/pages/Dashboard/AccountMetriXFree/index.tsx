@@ -9038,7 +9038,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <p className="font-bold text-2xl mb-2">{t('Cảm ơn bạn đã dành thời gian đọc báo cáo.')}</p>
                 <p className="font-bold text-2xl">{t('Chúc bạn luôn giữ vững bản lĩnh và tiến xa trên con đường trở thành Elite Trader. 🚀')}</p>
               </div>
-              <div className="flex justify-center mt-10 mb-4">
+              <div className="flex justify-center mt-12 mb-4">
                 <img src="/downPdf/logo.png" alt={t('Group 4')} className="w-40 h-40" />
               </div>
             </div>
