@@ -1048,6 +1048,8 @@ const AccountLiveMetriX: React.FC = () => {
           // KEY: Chỉ cố định WIDTH, để HEIGHT tự động
           width: FIXED_WIDTH,
           windowWidth: FIXED_WIDTH,
+          margin: 0,
+          padding: 0,
         },
         // QUAN TRỌNG: Thêm pagebreak để tự động chia trang
         pagebreak: {
@@ -3836,9 +3838,9 @@ const AccountLiveMetriX: React.FC = () => {
       )}
       {isDown && dataPdf && dataPdf2 && listData && avgDataTable && <div className="w-full" ref={printRef}>
         <div className="w-full" id="part1">
-          {langSetting === 'vi' ? <div className="w-full" style={{ height: '1696px', overflow: 'hidden' }}>
+          {langSetting === 'vi' ? <div className="w-full" style={{ height: '1698px', overflow: 'hidden', backgroundColor: '#2B3F50' }}>
             <img src="/downPdf/firstpage.jpg" alt="" />
-          </div> : <div className="w-full" style={{ height: '1696px', overflow: 'hidden' }}>
+          </div> : <div className="w-full" style={{ height: '1698px', overflow: 'hidden', backgroundColor: '#2B3F50' }}>
             <img src="/downPdf/firstpageEn.jpg" alt="" />
           </div>}
           <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-10 ">
