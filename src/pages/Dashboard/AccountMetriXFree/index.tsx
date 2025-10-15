@@ -1700,7 +1700,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div data-testid="balance-card" className="flex-grow">
                         <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
                           <span className="truncate text-labels-medium text-content-secondary">{t("Balance")}</span>
-                          <Tooltip className="text-content-secondary hide-mod" title="Account cash balance after closed trades only (no open PnL).">
+                          <Tooltip className="text-content-secondary hide-mod" title={t('tooltip_balance')}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <g clipPath="url(#clip0_17_307)">
                                 <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -1730,7 +1730,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div data-testid="equity-card" className="flex-grow">
                         <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
                           <span className="truncate text-labels-medium text-content-secondary">{t("Equity")}</span>
-                          <Tooltip className="text-content-secondary hide-mod" title="Real-time account value including open PnL.">
+                          <Tooltip className="text-content-secondary hide-mod" title={t('tooltip_equity')}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <g clipPath="url(#clip0_17_307)">
                                 <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -1758,7 +1758,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div data-testid="todays-profit-card" className="flex-grow">
                         <div className="align-center mb-2 flex items-baseline gap-2" data-testid="label">
                           <span className="truncate text-labels-medium text-content-secondary">PnL</span>
-                          <Tooltip className="text-content-secondary hide-mod" title="Giá trị thực cho biết lãi hoặc lỗ">
+                          <Tooltip className="text-content-secondary hide-mod" title={t('tooltip_pnl')}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <g clipPath="url(#clip0_17_307)">
                                 <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -2051,7 +2051,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Real-time account value including open PnL." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_equity')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Equity")}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2085,7 +2085,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Account cash balance after closed trades only (no open PnL)." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_today_balance')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Balance")}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2118,7 +2118,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total number of executed trades (closed orders)." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_total_trades')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalTrades')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2150,7 +2150,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Percentage of trades that closed with profit." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_winrate')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('winrate')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2185,7 +2185,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_profit_factor')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2219,7 +2219,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total profit after subtracting losses and fees." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_net_profit')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2253,7 +2253,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total profit from winning trades before subtracting losses and fees." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_gross_profit')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2287,7 +2287,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Sum of trading costs such as commissions and swaps." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_total_fees')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2321,7 +2321,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Number of trades that ended with profit." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_profitable_trades')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('ProfitableTrades')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2353,7 +2353,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Number of trades that ended with a loss." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_losing_trades')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t('LosingTrades')}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2385,7 +2385,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_sum_volume')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Lots")}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2419,7 +2419,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </svg>
                       </div>
                       <div>
-                        <Tooltip title="Risk-adjusted return: average excess return divided by its volatility." className='flex items-center gap-1'>
+                        <Tooltip title={t('tooltip_sharpe_ratio')} className='flex items-center gap-1'>
                           <span className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</span>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <g clipPath="url(#clip0_17_307)">
@@ -2450,7 +2450,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                     <h4 className="text-sm font-semibold text-cts-gray-700 mb-3">
-                      <Tooltip title="Measures stability of your trading performance over time. Higher is more consistent." className='flex items-center gap-1'>
+                      <Tooltip title={t('tooltip_consistency_score')} className='flex items-center gap-1'>
                         <span>{t('consistency_score')}</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                           <g clipPath="url(#clip0_17_307)">
@@ -2489,22 +2489,22 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                    <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Key measures of trading risk such as drawdowns and losses."><span>{t('RiskMetrics')}</span></Tooltip></h4>
+                    <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_RiskMetrics')}><span>{t('RiskMetrics')}</span></Tooltip></h4>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Largest single loss across all trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('max_loss')}:</span></Tooltip>
+                        <Tooltip title={t("tooltip_max_loss")}><span className="text-cts-gray-600 whitespace-nowrap">{t('max_loss')}:</span></Tooltip>
                         <span className="font-medium text-cts-red-600">
                           ${Math.abs(Number(listData?.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Largest loss incurred in a single day."><span className="text-cts-gray-600 whitespace-nowrap">{t('max_daily_loss')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_max_daily_loss')}><span className="text-cts-gray-600 whitespace-nowrap">{t('max_daily_loss')}:</span></Tooltip>
                         <span className="font-medium text-cts-red-600">
                           ${Math.abs(Number(listData?.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Average expected profit per trade (win/loss adjusted)."><span className="text-cts-gray-600 whitespace-nowrap">{t("Expectancy")}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_expectancy')}><span className="text-cts-gray-600 whitespace-nowrap">{t("Expectancy")}:</span></Tooltip>
                         <span className={`font-medium ${Number(listData?.expectancy || 0) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
                           ${Number(listData?.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
@@ -2516,23 +2516,23 @@ const AccountLiveMetriX: React.FC = () => {
                     <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Overview of trading activity, counts, and averages."><span>{t('TradingSummary')}</span></Tooltip></h4>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Number of distinct days with at least one trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('trading_days')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_count_trading_days')}><span className="text-cts-gray-600 whitespace-nowrap">{t('trading_days')}:</span></Tooltip>
                         <span className="font-medium text-cts-gray-900">{listData?.count_trading_days || 0}</span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Average profit/loss per trade across all trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfitPerTrade')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_avg_profit_per_trade')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfitPerTrade')}:</span></Tooltip>
                         <span className="font-medium text-cts-green-600">
                           ${Number(listData?.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Average profit of winning trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfit')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_mean_profitable')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfit')}:</span></Tooltip>
                         <span className="font-medium text-cts-green-600">
                           ${Number(listData?.mean_profitable || listData?.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Average loss of losing trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgLoss')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_mean_loss')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgLoss')}:</span></Tooltip>
                         <span className="font-medium text-cts-red-600">
                           ${Math.abs(Number(listData?.mean_loss || listData?.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
@@ -2541,22 +2541,22 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                    <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Performance breakdown including best/worst trades and RRR."><span>{t('TradePerformance')}</span></Tooltip></h4>
+                    <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_TradePerformance')}><span>{t('TradePerformance')}</span></Tooltip></h4>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Highest profit from a single trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('BestTrade')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_best_trade')}><span className="text-cts-gray-600 whitespace-nowrap">{t('BestTrade')}:</span></Tooltip>
                         <span className="font-medium text-cts-green-600">
                           ${Number(listData?.performance_summary?.best_trade?.profit || listData?.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Largest loss from a single trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('WorstTrade')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_worst_trade')}><span className="text-cts-gray-600 whitespace-nowrap">{t('WorstTrade')}:</span></Tooltip>
                         <span className="font-medium text-cts-red-600">
                           ${Math.abs(Number(listData?.performance_summary?.worst_trade.loss || listData?.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Average risk-reward ratio across trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgRRR')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_mean_RRR')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgRRR')}:</span></Tooltip>
                         <span className="font-medium text-cts-blue-600">
                           {Number(listData?.mean_RRR || 0)?.toFixed(2)}
                         </span>
@@ -2565,7 +2565,7 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                   <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                     <h4 className="text-sm font-semibold text-cts-gray-700 mb-3">
-                      <Tooltip title="Additional indicators providing deeper analytical insight." className='flex items-center gap-1'>
+                      <Tooltip title={t('tooltip_AdvancedMetrics')} className='flex items-center gap-1'>
                         <span>{t('AdvancedMetrics')}</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                           <g clipPath="url(#clip0_17_307)">
@@ -2587,19 +2587,19 @@ const AccountLiveMetriX: React.FC = () => {
                     </h4>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><span className="text-cts-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_sharpe_ratio')}><span className="text-cts-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
                         <span className="font-medium text-cts-violet-600">
                           {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_profit_factor')}><span className="text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}:</span></Tooltip>
                         <span className="font-medium text-cts-blue-600">
                           {Number(listData?.profit_factor || 0)?.toFixed(2)}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)."><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalLots')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_sum_volume')}><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalLots')}:</span></Tooltip>
                         <span className="font-medium text-cts-yellow-600">
                           {Number(listData?.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
@@ -2608,22 +2608,22 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
 
                   <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                    <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Aggregated profit and loss breakdown across your trades."><span>{t('FinancialSummary')}</span></Tooltip></h4>
+                    <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_FinancialSummary')}><span>{t('FinancialSummary')}</span></Tooltip></h4>
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Total profit from winning trades before subtracting losses and fees."><span className="text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_gross_profit')}><span className="text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}:</span></Tooltip>
                         <span className="font-medium text-cts-green-600">
                           ${Number(listData?.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Sum of trading costs such as commissions and swaps."><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_total_fees')}><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}:</span></Tooltip>
                         <span className="font-medium text-cts-red-600">
                           ${Number(listData?.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <Tooltip title="Total profit after subtracting losses and fees."><span className="text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}:</span></Tooltip>
+                        <Tooltip title={t('tooltip_net_profit')}><span className="text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}:</span></Tooltip>
                         <span className={`font-medium ${Number(listData?.sum_net_profit || 0) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
                           ${Number(listData?.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
@@ -2641,7 +2641,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div className="_consistencyScoreHeader_1l4jq_19" data-sentry-component="ScoreHeader" data-sentry-source-file="ScoreHeader.tsx">
                       <h6 className="mb-0 text-headings-h6">{t('consistency_score')}</h6>
                       <div className="_consistencyScoreTooltip_1l4jq_100">
-                        <Tooltip title="A measure of how stable your trading performance is over time. Higher scores indicate more consistent results.">
+                        <Tooltip title={t('tooltip_consistency_score2')}>
                           <svg className="w-[12px] h-[12px]" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="ScoreHeader.tsx">
                             <g clipPath="url(#clip0_17_307)">
                               <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -2889,7 +2889,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
                       <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}>
                         <div className="text-body-small text-content-active md:text-body-medium">
-                          <Tooltip title="Maximum loss allowed for today based on account rules." className='flex items-center gap-1'>
+                          <Tooltip title={t('tooltip_Todayspermittedloss')} className='flex items-center gap-1'>
                             <span>{t('Todayspermittedloss')}</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                               <g clipPath="url(#clip0_17_307)">
@@ -2919,7 +2919,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                       <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
                         <div className="text-body-small text-content-active md:text-body-medium">
-                          <Tooltip title="Total maximum drawdown allowed from the initial balance." className='flex items-center gap-1'>
+                          <Tooltip title={t('tooltip_Maxpermittedloss')} className='flex items-center gap-1'>
                             <span>{t('Maxpermittedloss')}</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                               <g clipPath="url(#clip0_17_307)">
@@ -2950,7 +2950,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <tr className="cursor-pointer" data-testid="trading-objectives-profitTarget">
                       <td tabIndex={0} style={{ width: '280px', minWidth: 20, maxWidth: 9.0072e15 }}>
                         <div className="text-body-small text-content-active md:text-body-medium">
-                          <Tooltip title="Net profit (or loss) realized today." className='flex items-center gap-1'>
+                          <Tooltip title={t('tooltip_Todayprofit')} className='flex items-center gap-1'>
                             <span>{t('Todayprofit')}</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="DailySummary.tsx">
                               <g clipPath="url(#clip0_17_307)">
@@ -3004,22 +3004,22 @@ const AccountLiveMetriX: React.FC = () => {
 
                   <div className="space-y-3">
                     <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                      <Tooltip title="High number of quick, back-to-back trades in a short period."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RapidFireTrades')}</span></Tooltip>
+                      <Tooltip title={t('tooltip_rapid_fire_trades')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RapidFireTrades')}</span></Tooltip>
                       <span className="text-cts-blue-600 font-semibold">{listData?.behavioral_analysis.rapid_fire_trades || 0}</span>
                     </div>
 
                     <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                      <Tooltip title="Trades taken impulsively to recover recent losses."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RevengeTrades')}</span></Tooltip>
+                      <Tooltip title={t('tooltip_revenge_trades')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RevengeTrades')}</span></Tooltip>
                       <span className="text-cts-red-600 font-semibold">{listData?.behavioral_analysis.revenge_trades || 0}</span>
                     </div>
 
                     <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                      <Tooltip title="Longest streak of winning trades in a row."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveWins')}</span></Tooltip>
+                      <Tooltip title={t('tooltip_max_consecutive_wins')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveWins')}</span></Tooltip>
                       <span className="text-cts-green-600 font-semibold">{listData?.behavioral_analysis.max_consecutive_wins || 0}</span>
                     </div>
 
                     <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                      <Tooltip title="Longest streak of losing trades in a row."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveLosses')}</span></Tooltip>
+                      <Tooltip title={t('tooltip_max_consecutive_losses')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveLosses')}</span></Tooltip>
                       <span className="text-cts-red-600 font-semibold">{listData?.behavioral_analysis.max_consecutive_losses || 0}</span>
                     </div>
                   </div>
@@ -3031,7 +3031,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
                           <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
-                          <Tooltip title="Very frequent trading activity, which may increase risk."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('HighFrequencyTrading')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_high_frequency_trading')}><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('HighFrequencyTrading')}</span></Tooltip>
                           <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                             {listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
                           </span>
@@ -3039,7 +3039,7 @@ const AccountLiveMetriX: React.FC = () => {
 
                         <div className="flex items-center gap-2">
                           <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
-                          <Tooltip title="Signals taking trades driven by emotions after losses."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('RevengeTradingDetected')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_revenge_trading_detected')}><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('RevengeTradingDetected')}</span></Tooltip>
                           <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                             {listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
                           </span>
@@ -3047,7 +3047,7 @@ const AccountLiveMetriX: React.FC = () => {
 
                         <div className="flex items-center gap-2">
                           <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
-                          <Tooltip title="Extended sequences of losses that may require risk adjustments."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LongLosingStreaks')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_long_losing_streaks')}><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LongLosingStreaks')}</span></Tooltip>
                           <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                             {listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
                           </span>
@@ -3061,54 +3061,54 @@ const AccountLiveMetriX: React.FC = () => {
                   {/* Risk Management Section */}
                   <div className="bg-background-secondary rounded-1 p-6 border border-cts-gray-200 no-boder">
                     <div className="flex items-center gap-3 mb-4">
-                      <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Key measures that quantify and monitor trading risk."><span>{t('RiskManagement')}</span></Tooltip></h3>
+                      <h3 className="text-headings-h6 text-content-primary"><Tooltip title={t('tooltip_RiskManagement')}><span>{t('RiskManagement')}</span></Tooltip></h3>
                     </div>
 
                     {listData && <div className="space-y-3">
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('profitfactor')}</span></Tooltip>
+                        <Tooltip title={t('tooltip_profitfactor')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('profitfactor')}</span></Tooltip>
                         <span className="text-cts-green-600 font-semibold">
                           {listData?.risk_management ? Number(listData?.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                         </span>
                       </div>
 
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Average expected profit per trade (win/loss adjusted)."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('Expectancy')}</span></Tooltip>
+                        <Tooltip title={t('tooltip_risk_management_expectancy')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('Expectancy')}</span></Tooltip>
                         <span className={`font-semibold ${listData?.risk_management && Number(listData?.risk_management.expectancy) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
                           {listData?.risk_management ? Number(listData?.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                         </span>
                       </div>
 
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Largest peak-to-trough equity decline."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')}</span></Tooltip>
+                        <Tooltip title={t('tooltip_risk_management_max_drawdown')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')}</span></Tooltip>
                         <span className="text-cts-red-600 font-semibold">
                           {listData?.risk_management ? Number(listData?.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                         </span>
                       </div>
 
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Max drawdown expressed as a percentage of equity."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')} %</span></Tooltip>
+                        <Tooltip title={t('tooltip_risk_management_max_drawdown_percent')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')} %</span></Tooltip>
                         <span className="text-cts-red-600 font-semibold">
                           {listData?.risk_management ? Number(listData?.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
                         </span>
                       </div>
 
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Average trade size (lots) over the evaluated period."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('AverageVolume')}</span></Tooltip>
+                        <Tooltip title={t('tooltip_risk_management_average_volume')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('AverageVolume')}</span></Tooltip>
                         <span className="text-cts-blue-600 font-semibold">
                           {listData?.risk_management ? Number(listData?.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                         </span>
                       </div>
 
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Largest trade size (lots) recorded."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxVolume')}</span></Tooltip>
+                        <Tooltip title={t('tooltip_risk_management_max_volume')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxVolume')}</span></Tooltip>
                         <span className="text-cts-blue-600 font-semibold">
                           {listData?.risk_management?.max_volume ? Number(listData?.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                         </span>
                       </div>
 
                       <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                        <Tooltip title="Smallest trade size (lots) recorded."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MinVolume')}</span></Tooltip>
+                        <Tooltip title={t('tooltip_risk_management_min_volume')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MinVolume')}</span></Tooltip>
                         <span className="text-cts-blue-600 font-semibold">
                           {listData?.risk_management?.min_volume ? Number(listData?.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                         </span>
@@ -3178,7 +3178,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <div className="flex items-center gap-3 mb-4">
                   <h3 className="text-<DashboardCharts
                   monthlyAnalysis={listData?.time_analysis.monthly_analysis}
-                />headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedAnalysis')}</span></Tooltip></h3>
+                />headings-h6 text-content-primary"><Tooltip title={t('tooltip_time_analysis')}><span>{t('TimebasedAnalysis')}</span></Tooltip></h3>
                 </div>
                 <DashboardCharts
                   monthlyAnalysis={listData?.time_analysis.monthly_analysis}
@@ -3188,7 +3188,7 @@ const AccountLiveMetriX: React.FC = () => {
             {listData?.time_analysis && showChart3 && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-cts-gray-200 pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedDayInWeekAnalysis')}</span></Tooltip></h3>
+                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title={t('tooltip_time_analysis')}><span>{t('TimebasedDayInWeekAnalysis')}</span></Tooltip></h3>
                 </div>
                 <DashboardCharts2
                   dailyAnalysis={listData?.time_analysis.daily_analysis}
@@ -3198,7 +3198,7 @@ const AccountLiveMetriX: React.FC = () => {
             {listData?.time_analysis && showChart3 && (
               <div className="bg-background-secondary rounded-1 mt-6 p-6 border border-cts-gray-200 pdf-section no-boder">
                 <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of results grouped by time (months, days, hours)."><span>{t('TimebasedHourAnalysis')}</span></Tooltip></h3>
+                  <h3 className="text-headings-h6 text-content-primary"><Tooltip title={t('tooltip_time_analysis')}><span>{t('TimebasedHourAnalysis')}</span></Tooltip></h3>
                 </div>
                 <DashboardCharts3
                   hourlyAnalysis={listData?.time_analysis.hourly_analysis}
@@ -3258,7 +3258,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="row">
                         {/* Capital */}
                         <div className="col-12 col-md-4 mt-2">
-                          <Tooltip title="Your starting capital for the simulation. Choose a realistic amount to see how your account could evolve. 👉 Example: $50,000.">
+                          <Tooltip title={t('tooltip_CapitalInput')}>
                             <label htmlFor="capital" className="col-form-label">
                               <span>{t("Capital")}</span>
                               <i className="bi bi-info-circle ms-1"></i>
@@ -3296,7 +3296,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         {/* Win rate */}
                         <div className="col-12 col-md-4 mt-2 mt-md-0">
-                          <Tooltip title="The percentage of winning trades you expect on average. Even a modest win rate can be profitable with a good RRR. 👉 Try 50% to start.">
+                          <Tooltip title={t('tooltip_winrateInput')}>
                             <label htmlFor="win" className="col-form-label">
                               <span>{t('winrate')}</span>
                               <i className="bi bi-info-circle ms-1"></i>
@@ -3332,7 +3332,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         {/* RRR */}
                         <div className="col-12 col-md-4 mt-2 mt-md-0">
-                          <Tooltip title="The reward compared to the risk per trade. A higher RRR means more upside per risk taken. 👉 Try 1:2 to see the advantage clearly.">
+                          <Tooltip title={t('tooltip_RRRInput')}>
                             <label htmlFor="rrr" className="col-form-label">
                               <span>RRR</span>
                               <i className="bi bi-info-circle ms-1"></i>
@@ -3372,7 +3372,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="row mt-2">
                         {/* Iterations */}
                         <div className="col-12 col-md-4 mt-2">
-                          <Tooltip title="Number of trades in this simulation. More trades give you a clearer and more realistic account journey. 👉 Try 100 trades to see long-term growth.">
+                          <Tooltip title={t('tooltip_IterationsInput')}>
                             <label htmlFor="iterations" className="col-form-label">
                               <span>{t("Iterations")}</span>
                               <i className="bi bi-info-circle ms-1"></i>
@@ -3408,7 +3408,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         {/* Lines */}
                         <div className="col-12 col-md-4 mt-2 mt-md-0">
-                          <Tooltip title="Number of equity curves to display at once. More lines = more possible scenarios to compare. 👉 Try 10 lines to explore different outcomes.">
+                          <Tooltip title={t('tooltip_LinesInput')}>
                             <label htmlFor="lines" className="col-form-label">
                               <span>{t("Lines")}</span>
                               <i className="bi bi-info-circle ms-1"></i>
@@ -3444,7 +3444,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         {/* Risk percent */}
                         <div className="col-12 col-md-4 mt-2 mt-md-0">
-                          <Tooltip title="The percentage of capital you risk per trade. A balanced level keeps you safe and growing. 👉 Try 2% for stability and growth.">
+                          <Tooltip title={t('tooltip_RiskPercentInput')}>
                             <label htmlFor="lines" className="col-form-label">
                               <span>{t('RiskPercent')}</span>
                               <i className="bi bi-info-circle ms-1"></i>
@@ -3834,6 +3834,7 @@ const AccountLiveMetriX: React.FC = () => {
           <svg className="w-16 h-16 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-51" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><radialGradient id="a11" cx=".66" fx=".66" cy=".3125" fy=".3125" gradientTransform="scale(1.5)"><stop offset="0" stopColor="#FFFFFF"></stop><stop offset=".3" stopColor="#FFFFFF" stopOpacity=".9"></stop><stop offset=".6" stopColor="#FFFFFF" stopOpacity=".6"></stop><stop offset=".8" stopColor="#FFFFFF" stopOpacity=".3"></stop><stop offset="1" stopColor="#FFFFFF" stopOpacity="0"></stop></radialGradient><circle transform-origin="center" fill="none" stroke="url(#a11)" strokeWidth="15" strokeLinecap="round" strokeDasharray="200 1000" strokeDashoffset="0" cx="100" cy="100" r="70"><animateTransform type="rotate" attributeName="transform" calcMode="spline" dur="2" values="360;0" keyTimes="0;1" keySplines="0 0 1 1" repeatCount="indefinite"></animateTransform></circle><circle transform-origin="center" fill="none" opacity=".2" stroke="#FFFFFF" strokeWidth="15" strokeLinecap="round" cx="100" cy="100" r="70"></circle></svg>
         </div>
       )}
+      {/* PDF File only - tooltip turn off */}
       {isDown && dataPdf && dataPdf2 && listData && avgDataTable && <div className="w-full" ref={printRef}>
         <div className="w-full" id="part1">
           {langSetting === 'vi' ? <div className="w-full" style={{ height: '1696px', overflow: 'hidden' }}>
@@ -4160,7 +4161,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div data-testid="balance-card" className="flex-grow">
                           <div className="mb-2 flex items-center gap-2" data-testid="label">
                             <span className="truncate text-labels-medium text-content-secondary m-0 block h-max" style={{ transform: "translateY(-7px)" }}>{t("Balance")}</span>
-                            <Tooltip className="text-content-secondary hide-mod m-0" title="Account cash balance after closed trades only (no open PnL)." style={{ transform: "translateY(16px)" }}>
+                            <Tooltip className="text-content-secondary hide-mod m-0" title={t('tooltip_CashBalanceAcc')} style={{ transform: "translateY(16px)" }}>
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g clipPath="url(#clip0_17_307)">
                                   <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -4190,7 +4191,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div data-testid="equity-card" className="flex-grow">
                           <div className="mb-2 flex items-center gap-2" data-testid="label">
                             <span className="truncate text-labels-medium text-content-secondary m-0 block h-max" style={{ transform: "translateY(-7px)" }}>{t("Equity")}</span>
-                            <Tooltip className="text-content-secondary hide-mod" title="Real-time account value including open PnL." style={{ transform: "translateY(16px)" }}>
+                            <Tooltip className="text-content-secondary hide-mod" title={t('tooltip_equity')} style={{ transform: "translateY(16px)" }}>
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g clipPath="url(#clip0_17_307)">
                                   <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -4218,7 +4219,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div data-testid="todays-profit-card" className="flex-grow">
                           <div className="mb-2 flex tems-center gap-2" data-testid="label">
                             <span className="truncate text-labels-medium text-content-secondary m-0 block h-max" style={{ transform: "translateY(-7px)" }}>PnL</span>
-                            <Tooltip className="text-content-secondary hide-mod m-0" title="Giá trị thực cho biết lãi hoặc lỗ" style={{ transform: "translateY(16px)" }}>
+                            <Tooltip className="text-content-secondary hide-mod m-0" title={t('tooltip_pnl')} style={{ transform: "translateY(16px)" }}>
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <g clipPath="url(#clip0_17_307)">
                                   <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -4350,7 +4351,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Real-time account value including open PnL."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Equity")}</p></Tooltip>
+                          <Tooltip title={t('tooltip_equity')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Equity")}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-gray-900">
                             ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                           </p>
@@ -4366,7 +4367,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Account cash balance after closed trades only (no open PnL)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Balance")}</p></Tooltip>
+                          <Tooltip title={t('tooltip_today_balance')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Balance")}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-gray-900">
                             ${listData ? Number(listData?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                           </p>
@@ -4381,7 +4382,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Total number of executed trades (closed orders)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalTrades')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_total_trades')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalTrades')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-gray-900">{listData?.total_trades || 0}</p>
                         </div>
                       </div>
@@ -4395,7 +4396,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Percentage of trades that closed with profit."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('winrate')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_winrate')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('winrate')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-green-600">{(listData?.win_rate * 100)?.toFixed(1)}%</p>
                         </div>
                       </div>
@@ -4412,7 +4413,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_profit_factor')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-blue-600">
                             {Number(listData?.profit_factor)?.toFixed(2)}
                           </p>
@@ -4428,7 +4429,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Total profit after subtracting losses and fees."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_net_profit')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-cyan-600">
                             ${Number(listData?.performance_summary?.net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </p>
@@ -4444,7 +4445,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Total profit from winning trades before subtracting losses and fees."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_gross_profit')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-green-600">
                             ${Number(listData?.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </p>
@@ -4460,7 +4461,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Sum of trading costs such as commissions and swaps."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_total_fees2')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-red-600">
                             ${Number(listData?.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </p>
@@ -4476,7 +4477,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Number of trades that ended with profit."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('ProfitableTrades')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_profitable_trades')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('ProfitableTrades')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-green-600">{listData?.performance_summary?.profitable_trades || 0}</p>
                         </div>
                       </div>
@@ -4490,7 +4491,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Number of trades that ended with a loss."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('LosingTrades')}</p></Tooltip>
+                          <Tooltip title={t('tooltip_losing_trades')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t('LosingTrades')}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-red-600">{listData?.performance_summary?.losing_trades || 0}</p>
                         </div>
                       </div>
@@ -4504,7 +4505,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Lots")}</p></Tooltip>
+                          <Tooltip title={t('tooltip_sum_volume')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Lots")}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-yellow-600">
                             {Number(listData?.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </p>
@@ -4520,7 +4521,7 @@ const AccountLiveMetriX: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</p></Tooltip>
+                          <Tooltip title={t('tooltip_sharpe_ratio')}><p className="text-sm text-cts-gray-600 whitespace-nowrap">{t("Sharpe Ratio")}</p></Tooltip>
                           <p className="text-lg font-semibold text-cts-violet-600">
                             {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}
                           </p>
@@ -4533,7 +4534,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <div className={`grid ${isDown ? 'grid-cols-3' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'} gap-4`}>
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
                       <h4 className="text-sm font-semibold text-cts-gray-700 mb-3">
-                        <Tooltip title="Measures stability of your trading performance over time. Higher is more consistent."><span className='text-sm'>{t('consistency_score')}</span></Tooltip></h4>
+                        <Tooltip title={t('tooltip_consistency_score')}><span className='text-sm'>{t('consistency_score')}</span></Tooltip></h4>
                       <div className="flex items-center justify-between">
                         <div className="w-16 h-16 bg-cts-emerald-100 rounded-full flex items-center justify-center">
                           <span className="text-lg font-bold text-cts-emerald-8000">
@@ -4553,22 +4554,22 @@ const AccountLiveMetriX: React.FC = () => {
                     </div>
 
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Key measures of trading risk such as drawdowns and losses."><span className='text-sm'>{t('RiskMetrics')}</span></Tooltip></h4>
+                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t("tooltip_RiskMetrics")}><span className='text-sm'>{t('RiskMetrics')}</span></Tooltip></h4>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Largest single loss across all trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('max_loss')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_max_loss')}><span className="text-cts-gray-600 whitespace-nowrap">{t('max_loss')}:</span></Tooltip>
                           <span className="font-medium text-cts-red-600">
                             ${Math.abs(Number(listData?.max_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Largest loss incurred in a single day."><span className="text-cts-gray-600 whitespace-nowrap">{t('max_daily_loss')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_max_daily_loss')}><span className="text-cts-gray-600 whitespace-nowrap">{t('max_daily_loss')}:</span></Tooltip>
                           <span className="font-medium text-cts-red-600">
                             ${Math.abs(Number(listData?.max_daily_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Average expected profit per trade (win/loss adjusted)."><span className="text-cts-gray-600 whitespace-nowrap">{t("Expectancy")}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_expectancy')}><span className="text-cts-gray-600 whitespace-nowrap">{t("Expectancy")}:</span></Tooltip>
                           <span className={`font-medium ${Number(listData?.expectancy || 0) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
                             ${Number(listData?.expectancy || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
@@ -4577,26 +4578,26 @@ const AccountLiveMetriX: React.FC = () => {
                     </div>
 
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Overview of trading activity, counts, and averages."><span className='text-sm'>{t('TradingSummary')}</span></Tooltip></h4>
+                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_TradingSummary')}><span className='text-sm'>{t('TradingSummary')}</span></Tooltip></h4>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Number of distinct days with at least one trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('trading_days')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_count_trading_days')}><span className="text-cts-gray-600 whitespace-nowrap">{t('trading_days')}:</span></Tooltip>
                           <span className="font-medium text-cts-gray-900">{listData?.count_trading_days || 0}</span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Average profit/loss per trade across all trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfitPerTrade')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_avg_profit_per_trade')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfitPerTrade')}:</span></Tooltip>
                           <span className="font-medium text-cts-green-600">
                             ${Number(listData?.performance_summary?.avg_profit_per_trade || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Average profit of winning trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfit')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_mean_profitable')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgProfit')}:</span></Tooltip>
                           <span className="font-medium text-cts-green-600">
                             ${Number(listData?.mean_profitable || listData?.performance_summary?.avg_profit_per_win || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Average loss of losing trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgLoss')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_mean_loss')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgLoss')}:</span></Tooltip>
                           <span className="font-medium text-cts-red-600">
                             ${Math.abs(Number(listData?.mean_loss || listData?.performance_summary?.avg_loss_per_loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
@@ -4605,22 +4606,22 @@ const AccountLiveMetriX: React.FC = () => {
                     </div>
 
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Performance breakdown including best/worst trades and RRR."><span className='text-sm'>{t('TradePerformance')}</span></Tooltip></h4>
+                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_TradePerformance')}><span className='text-sm'>{t('TradePerformance')}</span></Tooltip></h4>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Highest profit from a single trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('BestTrade')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_best_trade')}><span className="text-cts-gray-600 whitespace-nowrap">{t('BestTrade')}:</span></Tooltip>
                           <span className="font-medium text-cts-green-600">
                             ${Number(listData?.performance_summary?.best_trade?.profit || listData?.performance_summary?.best_trade?.profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Largest loss from a single trade."><span className="text-cts-gray-600 whitespace-nowrap">{t('WorstTrade')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_worst_trade')}><span className="text-cts-gray-600 whitespace-nowrap">{t('WorstTrade')}:</span></Tooltip>
                           <span className="font-medium text-cts-red-600">
                             ${Math.abs(Number(listData?.performance_summary?.worst_trade.loss || listData?.performance_summary?.worst_trade?.loss || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Average risk-reward ratio across trades."><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgRRR')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_mean_RRR')}><span className="text-cts-gray-600 whitespace-nowrap">{t('AvgRRR')}:</span></Tooltip>
                           <span className="font-medium text-cts-blue-600">
                             {Number(listData?.mean_RRR || 0)?.toFixed(2)}
                           </span>
@@ -4628,22 +4629,22 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                     </div>
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Additional indicators providing deeper analytical insight."><span className='text-sm'>{t('AdvancedMetrics')}</span></Tooltip></h4>
+                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_AdvancedMetrics')}><span className='text-sm'>{t('AdvancedMetrics')}</span></Tooltip></h4>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Risk-adjusted return: average excess return divided by its volatility."><span className="text-cts-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_sharpe_ratio')}><span className="text-cts-gray-600 whitespace-nowrap">{t('Sharpe Ratio')}:</span></Tooltip>
                           <span className="font-medium text-cts-violet-600">
                             {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_profit_factor')}><span className="text-cts-gray-600 whitespace-nowrap">{t('profitfactor')}:</span></Tooltip>
                           <span className="font-medium text-cts-blue-600">
                             {Number(listData?.profit_factor || 0)?.toFixed(2)}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Total traded volume measured in standard lots (1 lot = 100,000 units FX)."><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalLots')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_sum_volume')}><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalLots')}:</span></Tooltip>
                           <span className="font-medium text-cts-yellow-600">
                             {Number(listData?.sum_volume || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
@@ -4652,22 +4653,22 @@ const AccountLiveMetriX: React.FC = () => {
                     </div>
 
                     <div className="bg-trang rounded-lg p-4 shadow-cts-sm border border-cts-emerald-200">
-                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title="Aggregated profit and loss breakdown across your trades."><span className='text-sm'>{t('FinancialSummary')}</span></Tooltip></h4>
+                      <h4 className="text-sm font-semibold text-cts-gray-700 mb-3"><Tooltip title={t('tooltip_FinancialSummary')}><span className='text-sm'>{t('FinancialSummary')}</span></Tooltip></h4>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Total profit from winning trades before subtracting losses and fees."><span className="text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_gross_profit')}><span className="text-cts-gray-600 whitespace-nowrap">{t('GrossProfit')}:</span></Tooltip>
                           <span className="font-medium text-cts-green-600">
                             ${Number(listData?.performance_summary?.gross_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Sum of trading costs such as commissions and swaps."><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_total_fees')}><span className="text-cts-gray-600 whitespace-nowrap">{t('TotalFees')}:</span></Tooltip>
                           <span className="font-medium text-cts-red-600">
                             ${Number(listData?.performance_summary?.total_fees || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <Tooltip title="Total profit after subtracting losses and fees."><span className="text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}:</span></Tooltip>
+                          <Tooltip title={t('tooltip_net_profit')}><span className="text-cts-gray-600 whitespace-nowrap">{t('NetProfit')}:</span></Tooltip>
                           <span className={`font-medium ${Number(listData?.sum_net_profit || 0) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
                             ${Number(listData?.sum_net_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
@@ -4785,7 +4786,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div className="_consistencyScoreHeader_1l4jq_19" data-sentry-component="ScoreHeader" data-sentry-source-file="ScoreHeader.tsx">
                           <h6 className="mb-0 text-headings-h6 whitespace-nowrap">{t('consistency_score')}</h6>
                           <div className="_consistencyScoreTooltip_1l4jq_100">
-                            <Tooltip title="A measure of how stable your trading performance is over time. Higher scores indicate more consistent results.">
+                            <Tooltip title={t('tooltip_consistency_score2')}>
                               <svg className="w-[12px] h-[12px]" width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-sentry-element="InfoIcon" data-sentry-source-file="ScoreHeader.tsx">
                                 <g clipPath="url(#clip0_17_307)">
                                   <path d="M13.2271 10.4172H10.7731V16.6748H13.2271V10.4172Z" fill="currentColor"></path>
@@ -5031,7 +5032,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </thead>
                       <tbody>
                         <tr className="cursor-pointer" data-testid="trading-objectives-minTradingDays">
-                          <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium"><Tooltip title="Maximum loss allowed for today based on account rules."><span>{t('Todayspermittedloss')}</span></Tooltip></div></td>
+                          <td tabIndex={0} style={{ width: 280, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-active md:text-body-medium"><Tooltip title={t('tooltip_Todayspermittedloss')}><span>{t('Todayspermittedloss')}</span></Tooltip></div></td>
                           <td tabIndex={1} style={{ width: 150, minWidth: 20, maxWidth: 9.0072e15 }}><div className="text-body-small text-content-secondary md:text-body-medium md:text-content-primary">
                             {listData && <span>${Number(listData?.today_permitted_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                           </div>
@@ -5040,7 +5041,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </tr>
                         <tr className="cursor-pointer" data-testid="trading-objectives-maxDailyLoss">
                           <td tabIndex={0} style={{ width: '280px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-                            <div className="text-body-small text-content-active md:text-body-medium"><Tooltip title="Total maximum drawdown allowed from the initial balance."><span>{t('Maxpermittedloss')}</span></Tooltip> </div>
+                            <div className="text-body-small text-content-active md:text-body-medium"><Tooltip title={t('tooltip_Maxpermittedloss')}><span>{t('Maxpermittedloss')}</span></Tooltip> </div>
                           </td>
                           <td tabIndex={1} style={{ width: '200px', minWidth: 20, maxWidth: 9.0072e15 }}>
                             {listData &&
@@ -5068,27 +5069,27 @@ const AccountLiveMetriX: React.FC = () => {
                     {/* Behavioral Analysis Section */}
                     <div className="bg-background-secondary rounded-1 p-6 border border-cts-gray-200 no-boder">
                       <div className="flex items-center gap-3 mb-4">
-                        <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Analysis of trading behaviors and patterns that may impact results."><span>{t('BehavioralAnalysis')}</span></Tooltip></h3>
+                        <h3 className="text-headings-h6 text-content-primary"><Tooltip title={t('tooltip_BehavioralAnalysis')}><span>{t('BehavioralAnalysis')}</span></Tooltip></h3>
                       </div>
 
                       <div className="space-y-3">
                         <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                          <Tooltip title="High number of quick, back-to-back trades in a short period."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RapidFireTrades')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_rapid_fire_trades')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RapidFireTrades')}</span></Tooltip>
                           <span className="text-cts-blue-600 font-semibold">{listData?.behavioral_analysis.rapid_fire_trades || 0}</span>
                         </div>
 
                         <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                          <Tooltip title="Trades taken impulsively to recover recent losses."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RevengeTrades')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_revenge_trades')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('RevengeTrades')}</span></Tooltip>
                           <span className="text-cts-red-600 font-semibold">{listData?.behavioral_analysis.revenge_trades || 0}</span>
                         </div>
 
                         <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                          <Tooltip title="Longest streak of winning trades in a row."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveWins')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_max_consecutive_wins')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveWins')}</span></Tooltip>
                           <span className="text-cts-green-600 font-semibold">{listData?.behavioral_analysis.max_consecutive_wins || 0}</span>
                         </div>
 
                         <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                          <Tooltip title="Longest streak of losing trades in a row."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveLosses')}</span></Tooltip>
+                          <Tooltip title={t('tooltip_max_consecutive_losses')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxConsecutiveLosses')}</span></Tooltip>
                           <span className="text-cts-red-600 font-semibold">{listData?.behavioral_analysis.max_consecutive_losses || 0}</span>
                         </div>
                       </div>
@@ -5096,11 +5097,11 @@ const AccountLiveMetriX: React.FC = () => {
                       {/* Behavioral Flags */}
                       {listData && listData?.behavioral_analysis.behavioral_flags && (
                         <div className="mt-4">
-                          <h4 className="text-lg font-semibold text-cts-gray-800 mb-3"><Tooltip title="Indicators that highlight potential risk-prone behaviors."><span>{t('BehavioralFlags')}</span></Tooltip></h4>
+                          <h4 className="text-lg font-semibold text-cts-gray-800 mb-3"><Tooltip title={t('tooltip_BehavioralFlags')}><span>{t('BehavioralFlags')}</span></Tooltip></h4>
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
                               <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
-                              <Tooltip title="Very frequent trading activity, which may increase risk."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('HighFrequencyTrading')}</span></Tooltip>
+                              <Tooltip title={t('tooltip_high_frequency_trading')}><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('HighFrequencyTrading')}</span></Tooltip>
                               <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                                 {listData?.behavioral_analysis.behavioral_flags.high_frequency_trading ? 'Yes' : 'No'}
                               </span>
@@ -5108,7 +5109,7 @@ const AccountLiveMetriX: React.FC = () => {
 
                             <div className="flex items-center gap-2">
                               <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
-                              <Tooltip title="Signals taking trades driven by emotions after losses."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('RevengeTradingDetected')}</span></Tooltip>
+                              <Tooltip title={t('tooltip_revenge_trading_detected')}><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('RevengeTradingDetected')}</span></Tooltip>
                               <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                                 {listData?.behavioral_analysis.behavioral_flags.revenge_trading_detected ? 'Yes' : 'No'}
                               </span>
@@ -5116,7 +5117,7 @@ const AccountLiveMetriX: React.FC = () => {
 
                             <div className="flex items-center gap-2">
                               <div className={`w-3 h-3 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-500' : 'bg-cts-green-500'}`}></div>
-                              <Tooltip title="Extended sequences of losses that may require risk adjustments."><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LongLosingStreaks')}</span></Tooltip>
+                              <Tooltip title={t('tooltip_long_losing_streaks')}><span className="text-sm text-cts-gray-700 whitespace-nowrap">{t('LongLosingStreaks')}</span></Tooltip>
                               <span className={`ml-auto text-xs px-2 py-1 rounded-full ${listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'bg-cts-red-100 text-cts-red-800' : 'bg-cts-green-100 text-cts-green-800'}`}>
                                 {listData?.behavioral_analysis.behavioral_flags.long_losing_streaks ? 'Yes' : 'No'}
                               </span>
@@ -5130,54 +5131,54 @@ const AccountLiveMetriX: React.FC = () => {
                       {/* Risk Management Section */}
                       <div className="bg-background-secondary rounded-1 p-6 border border-cts-gray-200 no-boder">
                         <div className="flex items-center gap-3 mb-4">
-                          <h3 className="text-headings-h6 text-content-primary"><Tooltip title="Key measures that quantify and monitor trading risk."><span>{t('RiskManagement')}</span></Tooltip></h3>
+                          <h3 className="text-headings-h6 text-content-primary"><Tooltip title={t('tooltip_RiskManagement')}><span>{t('RiskManagement')}</span></Tooltip></h3>
                         </div>
 
                         {listData && <div className="space-y-3">
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Ratio of gross profit to gross loss (values > 1 indicate profitability)."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('profitfactor')}</span></Tooltip>
+                            <Tooltip title={t('tooltip_profitfactor')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('profitfactor')}</span></Tooltip>
                             <span className="text-cts-green-600 font-semibold">
                               {listData?.risk_management ? Number(listData?.risk_management.profit_factor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Average expected profit per trade (win/loss adjusted)."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('Expectancy')}</span></Tooltip>
+                            <Tooltip title={t('tooltip_risk_management_expectancy')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('Expectancy')}</span></Tooltip>
                             <span className={`font-semibold ${listData?.risk_management && Number(listData?.risk_management.expectancy) >= 0 ? 'text-cts-green-600' : 'text-cts-red-600'}`}>
                               {listData?.risk_management ? Number(listData?.risk_management.expectancy).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Largest peak-to-trough equity decline."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')}</span></Tooltip>
+                            <Tooltip title={t('tooltip_risk_management_max_drawdown')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')}</span></Tooltip>
                             <span className="text-cts-red-600 font-semibold">
                               {listData?.risk_management ? Number(listData?.risk_management.max_drawdown).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Max drawdown expressed as a percentage of equity."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')} %</span></Tooltip>
+                            <Tooltip title={t('tooltip_risk_management_max_drawdown_percent')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxDrawdown')} %</span></Tooltip>
                             <span className="text-cts-red-600 font-semibold">
                               {listData?.risk_management ? Number(listData?.risk_management.max_drawdown_percent).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}%
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Average trade size (lots) over the evaluated period."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('AverageVolume')}</span></Tooltip>
+                            <Tooltip title={t('tooltip_risk_management_average_volume')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('AverageVolume')}</span></Tooltip>
                             <span className="text-cts-blue-600 font-semibold">
                               {listData?.risk_management ? Number(listData?.risk_management.average_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Largest trade size (lots) recorded."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxVolume')}</span></Tooltip>
+                            <Tooltip title={t('tooltip_risk_management_max_volume')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MaxVolume')}</span></Tooltip>
                             <span className="text-cts-blue-600 font-semibold">
                               {listData?.risk_management?.max_volume ? Number(listData?.risk_management.max_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center p-3 bg-trang rounded-lg shadow-cts-sm">
-                            <Tooltip title="Smallest trade size (lots) recorded."><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MinVolume')}</span></Tooltip>
+                            <Tooltip title={t('tooltip_risk_management_min_volume')}><span className="text-cts-gray-700 font-medium whitespace-nowrap">{t('MinVolume')}</span></Tooltip>
                             <span className="text-cts-blue-600 font-semibold">
                               {listData?.risk_management?.min_volume ? Number(listData?.risk_management.min_volume).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}
                             </span>

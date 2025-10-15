@@ -776,7 +776,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 <div data-testid="today-profit-card" className="flex-grow max-md:order-2 max-md:w-full">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
                                         <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
-                                        <Tooltip title="Today's profit is calculated based on the current balance and the previous day's balance.">
+                                        <Tooltip title={t('tooltip_accOverview_todayProfit')}>
                                             <span className="text-content-secondary" data-state="closed">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_307)">
@@ -817,7 +817,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
                                         <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Equity')}</span>
-                                        <Tooltip title="Equity is the total value of your account, including both realized and unrealized profits and losses.">
+                                        <Tooltip title={t('tooltip_accOverview_Equity')}>
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_307)">
@@ -862,7 +862,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
                                         <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
-                                        <Tooltip title="Unrealized PnL (Profit and Loss) represents the potential profit or loss of your open positions. It is calculated based on the current market price of your assets compared to their purchase price.">
+                                        <Tooltip title={t('tooltip_accOverview_UnrealizedPnL')}>
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_307)">
