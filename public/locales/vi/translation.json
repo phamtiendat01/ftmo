@@ -805,7 +805,7 @@
     "Main indicator categories": "Danh mục chỉ số chính",
     "The Financial group gives traders an overview of the account’s financial health. When combined with the Performance group, traders not only know whether their capital is safe but also understand whether the strategy they are using generates sustainable profits.": "Nhóm Financial cho trader cái nhìn tổng quát về sức khỏe tài chính của tài khoản. Khi kết hợp với nhóm Performance, trader không chỉ biết vốn có an toàn mà còn hiểu chiến lược đang sử dụng có tạo ra lợi nhuận bền vững hay không.",
     "Equity represents the current account value if all open positions were closed immediately. This is the most important metric because it reflects the actual capital health.": "Equity thể hiện giá trị tài khoản hiện tại nếu tất cả các vị thế đang mở được đóng ngay lập tức. Đây là chỉ số quan trọng nhất vì nó phản ánh sức khỏe vốn thực tế.",
-    "Value (example)": "Giá trị",
+    "Value": "Giá trị",
     "% compared to the beginning": "% so với đầu kỳ",
     "Note:": "Ghi chú:",
     "Evaluate capital increase/decrease during the period (compared to opening equity)": "Đánh giá tăng/giảm vốn trong kỳ (so với opening equity)",
