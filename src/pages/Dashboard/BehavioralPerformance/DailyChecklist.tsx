@@ -396,6 +396,7 @@ export default function DailyChecklistHistory() {
   const [selectedEntry, setSelectedEntry] = useState<any>(null);
   const [tradesCountByDate, setTradesCountByDate] = useState<Record<string, number>>({});
   const [isDown, setIsDown] = useState<boolean>(false);
+  const [theme, setTheme] = useState<string>('');
 
   const printRef = useRef<HTMLDivElement>(null);
   const { id } = useParams();
@@ -406,7 +407,7 @@ export default function DailyChecklistHistory() {
   const endISO = useMemo(() => focusDate, [focusDate]);
   const planForFocus = useMemo(() => {
     const result = plans[focusDate];
-    
+
     return result;
   }, [plans, focusDate]);
   const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
@@ -518,7 +519,7 @@ export default function DailyChecklistHistory() {
         }).length;
         preTradeJournalCounts[date] = executedCount;
       });
-       
+
       setApiRuleDefaults(defaults);
       setApiRuleByDate(aggregatedByDate);
       setTradesCountByDate(preTradeJournalCounts);
@@ -783,7 +784,10 @@ export default function DailyChecklistHistory() {
   useEffect(() => {
     setLoading(true);
     loadChecklistRange(trader, startISO, endISO, settings, apiRuleByDate, apiRuleDefaults, tradesCountByDate)
-      .then(setList)
+      .then((result) => {
+        setList(result); // Gán dữ liệu cho state
+        console.log(result); // Log dữ liệu trả về từ loadChecklistRange
+      })
       .finally(() => setLoading(false));
   }, [trader, startISO, endISO, apiRuleByDate, apiRuleDefaults, tradesCountByDate]);
 
@@ -929,13 +933,14 @@ export default function DailyChecklistHistory() {
     [listWithApiStatus, focusDate]
   );
 
+
   return (
     <div id="printArea" ref={printRef} className="mx-auto max-w-6xl px-1 space-y-4 max-w-full">
       {/* HEADER */}
       <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
-            <p className="text-gray-600 text-sm">
+            <p className="text-sm">
               {t("Trader")}: <span className="font-medium">{user.name}</span> | Date: {today}
             </p>
           </div>
@@ -1982,7 +1987,7 @@ export default function DailyChecklistHistory() {
                   >
                     <div className="min-w-0">
                       <div className="font-medium text-gray-900 whitespace-nowrap">
-                        {rc.title}
+                        {t(`${rc.title.toLowerCase().replace(/[ \/-]/g, '_')}`)}
                       </div>
                       {rc.notes && (
                         <div className="text-xs text-gray-500 mt-0.5">
