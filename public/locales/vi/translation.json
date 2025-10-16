@@ -1713,5 +1713,10 @@
     "tooltip_MaxConsecutiveLosers": "Số chuỗi thua liên tiếp nhiều nhất.",
     "tooltip_MaxDrawdown": "Mức giảm vốn tối đa trong tất cả các mô phỏng.",
     "tooltip_Avgdrawdown": "Mức giảm vốn trung bình trong tất cả các mô phỏng.",
-    "tooltip_Avgmaxdrawdown": "Giảm vốn tối đa trung bình của tất cả các đường."
+    "tooltip_Avgmaxdrawdown": "Giảm vốn tối đa trung bình của tất cả các đường.",
+    "notification_total": "Tổng số thông báo",
+    "notification_unread": "Chưa đọc",
+    "notification_mark_all_read": "Đánh dấu tất cả là đã đọc",
+    "notification_read": "Đã đọc",
+    "notification_no_notification": "Không có thông báo nào"
 }
