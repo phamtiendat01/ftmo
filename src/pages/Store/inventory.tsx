@@ -125,6 +125,11 @@ const StoreUserInventory = () => {
                         </ul>
                     </div>
                 </div>
+                <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800 rounded-[3px] border border-gray-200 " >
+                    <p> 
+                        This page is not yet available. This feature is coming soon!
+                    </p>
+                    </div>  
                 <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800 rounded-[3px] border border-gray-200 ">
                     <Radio.Group
                         block

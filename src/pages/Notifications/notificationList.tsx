@@ -60,19 +60,21 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message,
                     <strong>{titleHandled}</strong>
                 </p>
                 <span>
-                    {!isRead && <span className="unread-indicator" style={{
-                        display: 'inline-block',
-                        width: '10px',
-                        height: '10px',
-                        backgroundColor: '#007bff',
-                        borderRadius: '50%',
-                        marginLeft: '8px'
-                    }}>
-                    </span>}
+                    {
+                        !isRead ? (<span className="unread-indicator" style={{
+                            display: 'inline-block',
+                            width: '10px',
+                            height: '10px',
+                            backgroundColor: '#007bff',
+                            borderRadius: '50%',
+                            marginLeft: '8px'
+                        }}>
+                        </span>) : null
+                    }
                 </span>
             </div>
             <p>
-                <em>{subtitle}</em>
+                <em>{subtitle} {isRead}</em>
             </p>
             <div style={{ margin: 0, wordBreak: 'break-word', width: '100%' }}>
                 {/* {message} */}

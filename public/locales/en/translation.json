@@ -1705,5 +1705,10 @@
     "tooltip_MaxConsecutiveLosers":"Most losers in a row.",
     "tooltip_MaxDrawdown":"Maximum drawdown out of all simulations.",
     "tooltip_Avgdrawdown":"Average drawdown out of all simulations.",
-    "tooltip_Avgmaxdrawdown": "Average maximum drawdown of all lines."
+    "tooltip_Avgmaxdrawdown": "Average maximum drawdown of all lines.",
+    "notification_total": "Total Notifications",
+    "notification_unread": "Unread",
+    "notification_mark_all_read": "Mark all as read",
+    "notification_read": "Read",
+    "notification_no_notification": "No notifications available"
 }

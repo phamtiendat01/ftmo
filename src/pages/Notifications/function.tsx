@@ -81,7 +81,7 @@ async function getNotificationPage(page: number, limit: number) {
                 title: item.title,
                 subtitle: item.subtitle,
                 message: item.description,
-                isRead: item.is_read,
+                is_read: item.is_read,
                 createdAt: item.created_at,
             }));
             return {
@@ -118,7 +118,7 @@ async function getNotificationPageUnread(page: number, limit: number, read?: boo
                 title: item.title,
                 subtitle: item.subtitle,
                 message: item.description,
-                isRead: item.is_read,
+                is_read: item.is_read,
                 createdAt: item.created_at,
             }));
             console.log('count',data.data.total);
@@ -156,7 +156,7 @@ async function getNotifications() {
                 title: item.title,
                 subtitle: item.subtitle,
                 message: item.description,
-                isRead: item.is_read,
+                is_read: item.is_read,
                 createdAt: item.created_at,
             }));
             return {
