@@ -37,6 +37,8 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
   const iframeWidthRef = useRef(parseInt(iframeWidth));
   const iframeHeightRef = useRef(parseInt(iframeHeight));
+  const isMaximizedRef = useRef(false);
+  const prevSizeRef = useRef({ width: parseInt(iframeWidth), height: parseInt(iframeHeight) });
 
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
@@ -104,6 +106,79 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     iframe.src = iframeSrc;
 
     iframeContainer.appendChild(iframe);
+
+    // Nút phóng to/thu nhỏ ở góc trên bên phải của iframeContainer
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.position = 'absolute';
+    toggleBtn.style.top = '8px';
+    toggleBtn.style.right = '8px';
+    toggleBtn.style.width = '28px';
+    toggleBtn.style.height = '28px';
+    toggleBtn.style.display = 'flex';
+    toggleBtn.style.alignItems = 'center';
+    toggleBtn.style.justifyContent = 'center';
+    toggleBtn.style.background = 'rgba(0,0,0,0.5)';
+    toggleBtn.style.color = '#fff';
+    toggleBtn.style.borderRadius = '6px';
+    toggleBtn.style.cursor = 'pointer';
+    toggleBtn.style.zIndex = '10001';
+    toggleBtn.style.userSelect = 'none';
+    toggleBtn.title = 'Phóng to';
+    // icon phóng to
+    const expandIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M9 21H3v-6"/><path d="M14 10L3 21"/></svg>';
+    // icon thu nhỏ
+    const shrinkIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v6h-6"/><path d="M21 21l-7-7"/><path d="M3 9V3h6"/><path d="M3 3l7 7"/></svg>';
+    toggleBtn.innerHTML = expandIcon;
+
+    const applyMaxSize = () => {
+      // Lưu kích thước hiện tại trước khi phóng to
+      prevSizeRef.current = { width: iframeWidthRef.current, height: iframeHeightRef.current };
+      const maxW = Math.min(window.innerWidth - 48, 1080);
+      const maxH = Math.min(window.innerHeight - (parseInt(buttonSize) + 128), 720);
+      iframeWidthRef.current = maxW;
+      iframeHeightRef.current = maxH;
+      iframeContainer.style.width = `${maxW}px`;
+      iframeContainer.style.height = `${maxH}px`;
+      toggleBtn.innerHTML = shrinkIcon;
+      toggleBtn.title = 'Thu gọn';
+      isMaximizedRef.current = true;
+    };
+
+    const applyPrevSize = () => {
+      const { width, height } = prevSizeRef.current;
+      iframeWidthRef.current = width;
+      iframeHeightRef.current = height;
+      iframeContainer.style.width = `${width}px`;
+      iframeContainer.style.height = `${height}px`;
+      toggleBtn.innerHTML = expandIcon;
+      toggleBtn.title = 'Phóng to';
+      isMaximizedRef.current = false;
+    };
+
+    toggleBtn.onclick = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!chatStateRef.current.isOpen) return;
+      if (isMaximizedRef.current) {
+        applyPrevSize();
+      } else {
+        applyMaxSize();
+      }
+    };
+
+    // Cập nhật kích thước khi window resize nếu đang phóng to
+    const handleWindowResize = () => {
+      if (!isMaximizedRef.current) return;
+      const maxW = Math.min(window.innerWidth - 48, 1080);
+      const maxH = Math.min(window.innerHeight - (parseInt(buttonSize) + 128), 720);
+      iframeWidthRef.current = maxW;
+      iframeHeightRef.current = maxH;
+      iframeContainer.style.width = `${maxW}px`;
+      iframeContainer.style.height = `${maxH}px`;
+    };
+    window.addEventListener('resize', handleWindowResize);
+
+    iframeContainer.appendChild(toggleBtn);
 
     // Thêm chức năng resize 
     const resizeHandle = document.createElement('div');
@@ -201,6 +276,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     scriptLoadedRef.current = true;
 
     return () => {
+      window.removeEventListener('resize', handleWindowResize);
       if (button.parentNode) {
         button.parentNode.removeChild(button);
       }
