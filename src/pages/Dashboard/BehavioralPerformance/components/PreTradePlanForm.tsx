@@ -361,7 +361,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
               onChange={(e) => setNewTodo(e.target.value)}
             />
             <Button
-              className="bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg"
+              className="bg-default-color bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg"
               onClick={handleAddTodo}
             >
               {t('Add')}
@@ -428,7 +428,7 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       </div>
 
       <div className="flex items-center gap-3">
-        <button onClick={handlePreEntry} className="px-6 py-2 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-base">{t("Save")}</button>
+        <button onClick={handlePreEntry} className="px-6 py-2 bg-default-color bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-base">{t("Save")}</button>
         {value && <span className="text-xs text-gray-500 whitespace-nowrap">{t("Savedat")} {new Date(value.submittedAt).toLocaleTimeString()}</span>}
       </div>
     </div>

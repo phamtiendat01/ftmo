@@ -38,3 +38,113 @@ html, body {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+.theme-dark {
+  header, header.border:not(._tw *) {
+    background-color: #00253c !important;
+    border: none !important;
+    // border: 1px solid rgba(3, 255, 222, 0.4) !important;
+    // box-shadow: 0 0 4px 0.5px rgba(3, 255, 222, 0.2) !important;
+    border-radius: 4px !important;
+
+    .text-sm {
+      color: #ffffff !important;
+    }
+
+    .action-button {
+      span {
+        background-color: transparent !important;
+        color: #ffffff !important;
+      }
+      button {
+        background-color: transparent !important;
+        color: #ffffff !important;
+        border: 1px solid #00668c !important;
+        &:hover {
+          background-color: #00668c !important;
+        }
+      }
+    }
+
+    .header-stat {
+      .header-stat-item {
+        background-color: #00405a !important;
+        border: none !important;
+        // border: 1px solid rgba(3, 255, 222, 0.4) !important;
+        // box-shadow: 0 0 4px 0.5px rgba(3, 255, 222, 0.2) !important;
+
+        .text-gray-500 {
+          color: white !important;
+        }
+        .text-gray-800 {
+          color: #e0e0e0 !important;
+        }
+      }
+    }
+  }
+
+  .rule-card, .rule-card.border:not(._tw *), .plan-card, .plan-card.border:not(._tw *),
+  .journal-card, .journal-card.border:not(._tw *), .controls-card, .controls-card.border:not(._tw *) {
+    background-color: #00253c !important;
+    border: none !important;
+    // border: 1px solid rgba(3, 255, 222, 0.4) !important;
+    // box-shadow: 0 0 4px 0.5px rgba(3, 255, 222, 0.2) !important;
+
+    .text-gray-200 {
+      color: #e0e0e0 !important;
+    }
+    .text-gray-900, .text-gray-700, .text-gray-600, .text-gray-500 {
+      color: #ffffff !important;
+    }
+    .text-blue-600 {
+      color: #00668c !important;
+    }
+    .border-gray-200, .border-gray-300 {
+      border-color: #00405a !important;
+    }
+    .bg-gray-100, .bg-blue-600 {
+      background-color: #00253c !important;
+    }
+    .bg-default-color {
+      background-color: #00405a !important;
+    }
+    .bg-gray-50, .bg-red-50 {
+      background-color: #00253c !important;
+      border: 1px solid #00668c !important;
+    }
+  }
+
+  .overview-card, .overview-card.border:not(._tw *) {
+    background-color: #00253c !important;
+    border: none !important;
+
+    .bg-gray-50, .bg-white {
+      background-color: #00253c !important;
+      border: 1px solid #00668c !important;
+    }
+    .border-gray-100 {
+      border-color: #00405a !important;
+    }
+    .border-gray-100:hover {
+      background-color: #00405a !important;
+    }
+    .text-gray-900, .text-gray-700, .text-gray-600, .text-gray-500 {
+      color: #ffffff !important;
+    }
+  }
+
+  // ant Design Modal
+  :where(.css-dev-only-do-not-override-xepvsj).ant-modal  {
+    .ant-modal-content {
+      background-color: #00253c !important;
+      color: #ffffff !important;
+    }
+    .ant-modal-title, .ant-modal-close {
+      background-color: #00253c !important;
+      color: #ffffff !important;
+    }
+    .ant-modal-close:hover {
+      background-color: #00405a!important;
+    }
+  }
+}

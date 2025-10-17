@@ -241,7 +241,7 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave,
                             onChange={(e) => setNewCondition(e.target.value)}
                         />
                         <Button
-                            className="bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg"
+                            className="bg-default-color bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg"
                             onClick={handleAddCondition}
                         >
                             {t('Add')}
@@ -335,7 +335,7 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave,
             )}
 
             <div className="flex items-center gap-3">
-                <button onClick={save} className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base">
+                <button onClick={save} className="px-4 sm:px-6 py-2 sm:py-3 bg-default-color bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base">
                     {t('Save')}
                 </button>
                 <span className="text-xs text-gray-500">{t("Time")}: {new Date().toLocaleTimeString()}</span>

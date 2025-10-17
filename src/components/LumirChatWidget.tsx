@@ -36,6 +36,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   const scriptLoadedRef = useRef(false);
   const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
   const iframeWidthRef = useRef(parseInt(iframeWidth));
+  const iframeHeightRef = useRef(parseInt(iframeHeight));
 
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
@@ -120,12 +121,16 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     // Logic resize
     let isResizing = false;
     let startX = 0;
+    let startY = 0;
     let startWidth = 0;
+    let startHeight = 0;
 
     resizeHandle.addEventListener('mousedown', (e) => {
       isResizing = true;
       startX = e.clientX;
+      startY = e.clientY;
       startWidth = iframeWidthRef.current;
+      startHeight = iframeHeightRef.current;
       document.body.style.cursor = 'ew-resize';
       document.body.style.userSelect = 'none';
       iframeContainer.style.transition = 'none';
@@ -139,10 +144,16 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
       if (!isResizing) return;
       
       const deltaX = e.clientX - startX;
-      const newWidth = Math.max(350, Math.min(800, startWidth - deltaX));
+      const newWidth = Math.max(350, Math.min(1080, startWidth - deltaX));
       
       iframeWidthRef.current = newWidth;
       iframeContainer.style.width = `${newWidth}px`;
+
+      const deltaY = e.clientY - startY;
+      const newHeight = Math.max(450, Math.min(640, startHeight - deltaY));
+
+      iframeHeightRef.current = newHeight;
+      iframeContainer.style.height = `${newHeight}px`;
 
       iframe.style.pointerEvents = 'none';
     };
@@ -171,7 +182,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
       
       if (chatStateRef.current.isOpen) {
         iframeContainer.style.width = `${iframeWidthRef.current}px`;
-        iframeContainer.style.height = `${iframeHeight}px`;
+        iframeContainer.style.height = `${iframeHeightRef.current}px`;
         iframeContainer.style.bottom = `${parseInt(buttonSize) + 28}px`;
         button.innerHTML = buttonIconOpen;
       } else {
