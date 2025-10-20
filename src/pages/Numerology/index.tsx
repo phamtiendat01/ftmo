@@ -64,7 +64,11 @@ const Numerology = () => {
     if (localeData) {
       const handleData = JSON.parse(localeData)
 
-      setGetName(`${handleData.first_name} ${handleData.last_name}`)
+      const lang = localStorage.getItem('i18nextLng')
+      
+      if (lang === 'en') setGetName(`${handleData.first_name} ${handleData.last_name}`)
+      if (lang === 'vi') setGetName(`${handleData.last_name} ${handleData.first_name}`)
+
       const handleDate = handleData.birthday ? formatDate(handleData.birthday) : ''
       setGetBirth(handleDate)
     }

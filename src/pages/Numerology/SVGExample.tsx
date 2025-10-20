@@ -11,13 +11,16 @@ export default function SvgExample(props: SvgExampleProp) {
   const navigate = useNavigate()
 
   const { dataList } = props
-  
+
   const [checkWeakness, setCheckWeakness] = useState<boolean>(false)
   const [isGeneration, setIsGeneration] = useState<boolean>(false)
   const [strengthArrows, setStrengthArrows] = useState<boolean>(false)
   const [karmicDebt, setKarmicDebt] = useState<boolean>(false)
   const [attitude, setAttitude] = useState<boolean>(false)
   const [subconsciousSelf, setSubconsciousSelf] = useState<boolean>(false)
+  const [getName, setGetName] = useState<string>('')
+
+  const [langSetting, setLangSetting] = useState<string>('')
 
   const handleKey = (data: any) => {
     setCheckWeakness(!!data.numerology_indices.weakness_arrows)
@@ -31,6 +34,26 @@ export default function SvgExample(props: SvgExampleProp) {
   useEffect(() => {
     handleKey(dataList)
   }, dataList)
+
+  const handleDataDate = () => {
+    const localeData = localStorage.getItem('user')
+
+    if (localeData) {
+      const handleData = JSON.parse(localeData)
+
+      const lang = localStorage.getItem('i18nextLng')
+
+      if (lang === 'en') setGetName(`${handleData.first_name} ${handleData.last_name}`)
+      if (lang === 'vi') setGetName(`${handleData.last_name} ${handleData.first_name}`)
+    }
+  }
+
+  useEffect(() => {
+    const data = localStorage.getItem('i18nextLng')
+    handleDataDate()
+
+    if (data) setLangSetting(data)
+  }, [])
 
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
@@ -354,7 +377,8 @@ export default function SvgExample(props: SvgExampleProp) {
           </div>
         </div>
         <div className="name-birth-info">
-          <p>{dataList.input.full_name}</p>
+          {/* <p>{dataList.input.full_name}</p> */}
+          <p>{getName}</p>
           <p>{convertDateFormat(dataList.input.date_of_birth)}</p>
         </div>
         <div className="wrap-half-circle">

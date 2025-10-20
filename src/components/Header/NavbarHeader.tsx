@@ -19,6 +19,7 @@ const NavbarHeader: React.FC = () => {
     const [notificationList, setNotificationList] = useState<NotificationData[]>([])
     const [notificationCount, setNotificationCount] = useState<number>(0)
     const [notificationPage, setNotificationPage] = useState<number>(1)
+    const [getName, setGetName] = useState<string>('')
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
@@ -31,7 +32,12 @@ const NavbarHeader: React.FC = () => {
             const user = JSON.parse(userData);
 
             setAvatar(user.avatar_url)
+            const lang = localStorage.getItem('i18nextLng')
+
+            if (lang === 'en') setGetName(`${user.first_name} ${user.last_name}`)
+            if (lang === 'vi') setGetName(`${user.last_name} ${user.first_name}`)
         }
+
     }, [])
     const toggleActions = () => {
         setShowActions((prev) => !prev);
@@ -180,9 +186,9 @@ const NavbarHeader: React.FC = () => {
                         <span
                             className="navbar-link nav-item text--medium d-none d-sm-flex cursor-pointer"
                             onClick={toggleActions}
-                        >{username}</span>
+                        >{getName}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
-                            <img src={avatar} alt="" className="avatar__img" /> 
+                            <img src={avatar} alt="" className="avatar__img" />
                             {/* <div className="avatar__badge">{avatarLetter}</div> */}
                             {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                         </div>
