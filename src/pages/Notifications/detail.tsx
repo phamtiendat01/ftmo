@@ -47,19 +47,19 @@ export default function NotificationDetailPage() {
 
         let formatted = textPart;
 
-        if (details) {
-            formatted += `\nDetail:`;
-            for (const [key, value] of Object.entries(details)) {
-                let displayVal: string;
-                if (typeof value === "number") {
-                    // hiển thị số có 2 chữ số thập phân
-                    displayVal = value.toFixed(2);
-                } else {
-                    displayVal = String(value ?? "N/A");
-                }
-                formatted += `\n- ${formatKey(key)}: ${displayVal}`;
-            }
-        }
+        // if (details) {
+        //     formatted += `\nDetail:`;
+        //     for (const [key, value] of Object.entries(details)) {
+        //         let displayVal: string;
+        //         if (typeof value === "number") {
+        //             // hiển thị số có 2 chữ số thập phân
+        //             displayVal = value.toFixed(2);
+        //         } else {
+        //             displayVal = String(value ?? "N/A");
+        //         }
+        //         formatted += `\n- ${formatKey(key)}: ${displayVal}`;
+        //     }
+        // }
 
         return formatted;
     }
@@ -104,9 +104,10 @@ export default function NotificationDetailPage() {
                 </Link>
             </div>
             <div className="detailNotification" style={{ padding: '20px', borderRadius: '8px' }}>
-                {titleHandled && <h2>{titleHandled}</h2>}
-                <h3 style={{ color: '#666' }}>{notificationData.subtitle}</h3>
-                <p style={{ color: '#888', fontSize: '0.9em' }}>{new Date(notificationData.createdAt).toLocaleString()}</p>
+                <h3 style={{ color: '#666' }}>
+                    {(notificationData.subtitle ?? '').replace(/^\[|\]$/g, '')}
+                </h3>
+                <p style={{ color: '#888', fontSize: '0.9em' }}>{new Date(notificationData.createdAt).toLocaleString().replace(/^\[|\]$/g, '')}</p>
                 <div style={{ marginTop: '20px', whiteSpace: 'pre-wrap' }}>
                     {formatNotificationMessage(notificationData.message)}
                 </div>
