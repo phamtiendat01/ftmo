@@ -45,24 +45,48 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     return (
         <div className="bg-white flex flex-col rounded-[4px] !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
             <div className="relative h-120 md:h-80">
-                <img
-                    src={props.image}
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-100 img-loading">
+                    <img src="/loading.svg" alt="loading" className="w-16 h-16" />
+                </div>
+
+                <img    
                     alt={props.name}
                     className="w-full h-full object-cover"
-                    loading="lazy"
+                    srcSet={`${props.image}?w=400 400w, ${props.image}?w=800 800w`}
+                    sizes="(max-width: 600px) 400px, 800px"
+                    style={{ opacity: 0 }}
+                    onLoad={e => {
+                        const target = e.currentTarget as HTMLImageElement;
+                        target.style.transition = 'opacity 300ms ease-in';
+                        target.style.opacity = '1';
+
+                        // remove any loading placeholder/overlay if present
+                        const placeholder = target.parentElement?.querySelector('.img-loading, .loading-svg, .loading-placeholder') as HTMLElement | null;
+                        if (placeholder) placeholder.remove();
+                    }}
                     onError={e => {
-                        const target = e.currentTarget;
+                        const target = e.currentTarget as HTMLImageElement;
+                        // prevent repeated error handling
                         target.onerror = null;
+                        // hide the broken image element
                         target.style.display = 'none';
-                        const fallback = document.createElement('div');
-                        fallback.className = "h-full inset-0 flex items-center justify-center bg-gray-100";
-                        fallback.innerHTML = `
-                            <div class="flex flex-col items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M104,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V88l-48,16-16,40-40,16Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M137.73,208l7.94-23.8,39-15.58,15.58-39,23.8-7.94V200a8,8,0,0,1-8,8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,168.69l54.34-54.35a8,8,0,0,1,11.32,0l39,39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>    
-                                <p class="mt-2 text-sm text-gray-500">Image not available</p>
-                            </div>    
-                        `;
-                        target.parentNode?.appendChild(fallback);
+
+                        // remove any loading placeholder/overlay if present
+                        const placeholder = target.parentElement?.querySelector('.img-loading, .loading-svg, .loading-placeholder') as HTMLElement | null;
+                        if (placeholder) placeholder.remove();
+
+                        // only add one fallback element
+                        if (!target.parentElement?.querySelector('.img-fallback')) {
+                            const fallback = document.createElement('div');
+                            fallback.className = "img-fallback h-full inset-0 flex items-center justify-center bg-gray-100";
+                            fallback.innerHTML = `
+                                <div class="flex flex-col items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M104,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V88l-48,16-16,40-40,16Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M137.73,208l7.94-23.8,39-15.58,15.58-39,23.8-7.94V200a8,8,0,0,1-8,8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,168.69l54.34-54.35a8,8,0,0,1,11.32,0l39,39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>    
+                                    <p class="mt-2 text-sm text-gray-500">Image not available</p>
+                                </div>    
+                            `;
+                            target.parentNode?.appendChild(fallback);
+                        }
                     }}
                 />
                 {props.indicator && (
