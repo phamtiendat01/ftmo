@@ -142,7 +142,7 @@ const ProductContent = ({ data, typeC }: any) => {
 								onClick={() => handleShow(item.id, item.introduction)}
 								className={`slider-container ${currentIndex === item.id ? 'selected' : ''} ${currentIndex !== -1 ? 'height-154' : ''}`}
 								style={{
-									backgroundImage: `url(${item.image_url})`,
+									backgroundImage: `url(${langSetting === 'vi' ? JSON.parse(item.image).vi : JSON.parse(item.image).en})`,
 								}}
 							>
 								<div className={`bg-content ${currentIndex === item.id ? 'selected' : ''}`}>
