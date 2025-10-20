@@ -45,7 +45,6 @@ import StoreProductDetail from 'pages/Store/detail';
 import StoreUserInventory from 'pages/Store/inventory';
 import InventoryDetail from 'pages/Store/component/inventoryDetail';
 import ToolFrame from 'pages/Store/ToolFrame';
-import ChatBot from 'pages/ChatBot/ChatBot';
 
 declare global {
   interface Window {
@@ -161,7 +160,6 @@ const App: React.FC = () => {
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
             <Route path="/stores/view/:id" element={<ToolFrame />} />
-            <Route path='/lumir-chatbot' element={<ChatBot />} />
           </Routes >
         }
 
