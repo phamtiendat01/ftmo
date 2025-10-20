@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ClosedTradeItem from './ClosedTradeItem';
+import { useTranslation } from 'react-i18next';
 const PAGE_SIZE = 20;
 
 export default function PaginatedJournalClosedTradesTable({
@@ -38,6 +39,7 @@ export default function PaginatedJournalClosedTradesTable({
   const handleLoadMore = () => {
     setVisibleRows((prev) => prev + PAGE_SIZE);
   };
+  const { t } = useTranslation();
 
   return (
     <>
@@ -45,19 +47,19 @@ export default function PaginatedJournalClosedTradesTable({
         <thead>
           <tr>
             <th colSpan={1} style={{ width: '160px', minWidth: '160px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Close Time</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('CloseTime')}</div>
             </th>
             <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Symbol</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('Symbol')}</div>
             </th>
             <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Side</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('Side')}</div>
             </th>
             <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Volume</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('Volume')}</div>
             </th>
             <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Net Profit</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('NetProfit')}</div>
             </th>
             {/* <th colSpan={1} style={{ width: '120px', minWidth: '100px' }}>
               <div className="select-none text-headings-headline text-content-tertiary">Commission</div>
@@ -66,10 +68,10 @@ export default function PaginatedJournalClosedTradesTable({
               <div className="select-none text-headings-headline text-content-tertiary">Swap</div>
             </th> */}
             <th colSpan={1} style={{ width: '140px', minWidth: '120px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Gross Profit</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('GrossProfit')}</div>
             </th>
             <th colSpan={1} style={{ width: '160px', minWidth: '140px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary">Balance After</div>
+              <div className="select-none text-headings-headline text-content-tertiary">{t('BalanceAfter')}</div>
             </th>
             <th colSpan={1} style={{ width: '100px', minWidth: '90px' }}>
               <div className="select-none text-headings-headline text-content-tertiary">Pips</div>
@@ -90,7 +92,7 @@ export default function PaginatedJournalClosedTradesTable({
             className="btn btn-secondary"
             onClick={handleLoadMore}
           >
-            Load more
+            {t('Loadmore')}
           </button>
         </div>
       )}

@@ -434,6 +434,7 @@ const AccountLiveMetriX: React.FC = () => {
   const shareId = searchParams.get("shareId");
   const [searchTradingJounal, setSearchTradingJournal] = useState<string>('');
   const [isShowSelectPnl, setShowSelectPnl] = useState(false);
+  const [selectedPnl, setSelectedPnl] = useState<string>('Absolute');
   const [isShowSelectGDL, setShowSelectGDL] = useState(false);
   const [sortBy, setSortBy] = useState<'close_time_desc' | 'close_time_asc'>('close_time_asc');
   const [isShowLine, setShowLine] = useState(true);
@@ -1344,7 +1345,7 @@ const AccountLiveMetriX: React.FC = () => {
                           {t('Time_filter')}:
                         </p>
                         <DatePicker
-                          placeholder='Start date'
+                          placeholder={t('start_date')}
                           value={dayjsFrom}
                           allowClear={false}
                           format="YYYY-MM-DD"
@@ -1358,7 +1359,7 @@ const AccountLiveMetriX: React.FC = () => {
                             }
                           } />
                         <DatePicker
-                          placeholder='End date'
+                          placeholder={t('end_date')}
                           value={dayjsTo}
                           allowClear={false}
                           format="YYYY-MM-DD"
@@ -1582,7 +1583,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <div className="mr-2 flex items-center justify-between md:mr-0">
                     <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
                       <div className="_mainSectionContainer_1aplf_56">
-                        <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
+                        <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">{t('AccountNumber')}</h6></div>
                         <div></div>
                       </div>
                     </div>
@@ -1610,7 +1611,7 @@ const AccountLiveMetriX: React.FC = () => {
                       </div>
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
-                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">Free Trial:</div>
+                        <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountNumber')}:</div>
                         <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">{id}</div>
                       </div>
                       <div className="h-px bg-separators-primary"></div>
@@ -1656,7 +1657,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
                         <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountSize')}:</div>
-                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium"><span>${Number(listData?.balance_init).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                       </div>
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
@@ -1807,7 +1808,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div className="css-oe4zih-container">
                           <div className="css-1evir0q-control" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>
                             <div className="css-138nhis">
-                              <div className="css-nfimb8-singleValue">{('Absolute')}</div>
+                              <div className="css-nfimb8-singleValue">{t(selectedPnl)}</div>
                               <div className="css-1b33x7g" data-value="">
                                 <input
                                   autoCapitalize="none"
@@ -1850,9 +1851,15 @@ const AccountLiveMetriX: React.FC = () => {
                               </div>
                             </div>
                           </div>
-                          <div className={`list-options-pnl ${isShowSelectPnl ? 'active' : ''}`}>
-                            <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>{t("Absolute")}</div>
-                            <div className="one-option" onClick={() => setShowSelectPnl(!isShowSelectPnl)}>{t('Percentage')}</div>
+                          <div className={`list-options-pnl !z-[100] ${isShowSelectPnl ? 'active' : ''}`}>
+                            <div className="one-option" onClick={() => {
+                              setShowSelectPnl(!isShowSelectPnl);
+                              setSelectedPnl('Absolute');
+                            }}>{t("Absolute")}</div>
+                            <div className="one-option" onClick={() => {
+                              setShowSelectPnl(!isShowSelectPnl);
+                              setSelectedPnl('Percentage');
+                            }}>{t('Percentage')}</div>
                           </div>
                         </div>
                       </div>
@@ -1951,6 +1958,13 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="_mobileContainer_nes5f_3" data-sentry-component="MobileList" data-sentry-source-file="MobileList.tsx">
                         <div>
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {
+                              (!listData2 || (listData2?.positions?.length ?? 0) === 0) && (
+                                <div className="col-span-1 text-center text-content-secondary">
+                                  {t('NoOpenTrades')}
+                                </div>
+                              )
+                            }
                             {
                               listData2 && listData2.positions?.map((item: TransactionItemProps, index: number) => (
                                 <TransactionItemMobile data={item} key={index} platform={tradePlatform?.toLocaleLowerCase().replace('4', '5')} />
@@ -4043,7 +4057,7 @@ const AccountLiveMetriX: React.FC = () => {
                     <div className="mr-2 flex items-center justify-between md:mr-0">
                       <div className="_sectionHeaderItem_1aplf_3 _showActionScrollButton_1fok4_50 px-3 sm:px-0">
                         <div className="_mainSectionContainer_1aplf_56">
-                          <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">Free Trial</h6></div>
+                          <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6">{t('AccountNumber')}</h6></div>
                           <div></div>
                         </div>
                       </div>
@@ -4071,7 +4085,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         <div className="h-px bg-separators-primary"></div>
                         <div className="_infoItem_1fok4_3 flex justify-start">
-                          <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium flex justify-start">Free Trial:</div>
+                          <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium flex justify-start">{t('AccountNumber')}:</div>
                           <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium flex justify-start">{id}</div>
                         </div>
                         <div className="h-px bg-separators-primary"></div>
@@ -4117,7 +4131,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div className="h-px bg-separators-primary"></div>
                         <div className="_infoItem_1fok4_3 flex justify-start">
                           <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium flex justify-start">{t('AccountSize')}:</div>
-                          <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium flex justify-start"><span>${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                          <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium flex justify-start"><span>${Number(listData?.balance_init).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                         </div>
                         <div className="h-px bg-separators-primary"></div>
                         <div className="_infoItem_1fok4_3 flex justify-start">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     LineChart,
     Line,
@@ -16,6 +17,7 @@ const colors = [
 ];
 
 const CustomTooltip = ({ active, payload, label }: any) => {
+    const { t } = useTranslation();
     if (active && payload && payload.length) {
         return (
             <div style={{
@@ -32,7 +34,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                     color: '#1f2937',
                     fontSize: '14px'
                 }}>
-                    Trade #{label}
+                    {t('Trade')} #{label}
                 </div>
                 {payload
                     .filter((entry: any) => entry.dataKey !== 'avg_equity')
@@ -43,7 +45,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                             fontSize: '13px',
                             marginBottom: '4px'
                         }}>
-                            Curve {idx + 1}: ${entry.value?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
+                            {t('Curve')} {idx + 1}: ${entry.value?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
                         </div>
                     ))}
                 <div style={{
@@ -54,7 +56,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
                     borderTop: '1px solid #e5e7eb',
                     fontSize: '14px'
                 }}>
-                    Average: ${payload.find((e: any) => e.dataKey === 'avg_equity')?.value?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
+                    {t('Average')}: ${payload.find((e: any) => e.dataKey === 'avg_equity')?.value?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
                 </div>
             </div>
         );
@@ -91,7 +93,7 @@ interface TradingChartProps {
 
 const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable }) => {
     const [betweenMinMax, setBetweenMinMax] = useState<number[]>([]);
-
+    const { t, i18n } = useTranslation();
     const handleDistanceBetweenChart = () => {
         const filData = [];
         const range = avgDataTable.max_equity - avgDataTable.min_equity;
@@ -116,7 +118,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
             <div className="flex items-center justify-center h-[350px] rounded-lg" style={{ backgroundColor: '#F9FAFB' }}>
                 <div className="text-center">
                     <div className="text-lg mb-2" style={{ color: '#6B7280' }}>📊</div>
-                    <p style={{ color: '#4B5563' }}>No equity curve data available</p>
+                    <p style={{ color: '#4B5563' }}>{t('NoEquityCurveAvailable')}</p>
                 </div>
             </div>
         );
@@ -142,7 +144,7 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                             tickLine={false}
                             axisLine={false}
                             label={{
-                                value: 'Number of Trades',
+                                value: t('NumberofTrades'),
                                 position: 'insideBottom',
                                 offset: -5,
                                 style: { textAnchor: 'middle', fontSize: 12, fill: '#6b7280' }
@@ -196,9 +198,16 @@ const TradingChart: React.FC<TradingChartProps> = ({ equityCurves, avgDataTable 
                 </ResponsiveContainer>
 
                 <div className="mt-4 text-center">
-                    <p className="text-sm" style={{ color: '#4B5563' }}>
-                        The <span className="font-semibold" style={{ color: '#111827' }}>black line</span> represents the average of all simulation curves.
-                    </p>
+                    {i18n.language === 'en' ? (
+                        <p className="text-sm" style={{ color: '#4B5563' }}>
+                            The <span className="font-semibold" style={{ color: '#111827' }}>black line</span> represents the average of all simulation curves.
+                        </p>
+                    ) : (
+                        <p className="text-sm" style={{ color: '#4B5563' }}>
+                            Đường <span className="font-semibold" style={{ color: '#111827' }}>màu đen</span> đại diện cho giá trị trung bình của tất cả các đường mô phỏng.
+                        </p>
+                    )
+                    }
                 </div>
             </div>
         </div>

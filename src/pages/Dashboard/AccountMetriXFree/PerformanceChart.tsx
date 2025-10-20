@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ComposedChart,
   Bar,
@@ -41,7 +42,7 @@ interface PerformanceChartProps {
 }
 
 export default function PerformanceChart({ data }: PerformanceChartProps) {
-
+  const { t } = useTranslation();
   const [finalData, setFinalData] = useState<any>()
 
   function formatDate(dateTimeStr: string) {
@@ -129,7 +130,7 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
               <YAxis
                 yAxisId="left"
                 tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
-                label={{ value: 'Monthly Return %', angle: -90, position: 'insideLeft', offset: 10, fill: '#6b7280' }}
+                label={{ value: t('Monthly_return_percent'), angle: -90, position: 'insideLeft', offset: 10, fill: '#6b7280' }}
                 tick={{ fontSize: 12, fill: '#6b7280' }}
                 axisLine={{ stroke: '#e5e7eb' }}
                 tickLine={{ stroke: '#e5e7eb' }}
@@ -138,7 +139,7 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
                 yAxisId="right"
                 orientation="right"
                 tickFormatter={(value) => `${Number(value).toFixed(0)}%`}
-                label={{ value: 'Cumulative Return %', angle: -90, position: 'insideRight', offset: 10, fill: '#6b7280' }}
+                label={{ value: t('Cumulative_Return_percent'), angle: -90, position: 'insideRight', offset: 10, fill: '#6b7280' }}
                 tick={{ fontSize: 12, fill: '#6b7280' }}
                 axisLine={{ stroke: '#e5e7eb' }}
                 tickLine={{ stroke: '#e5e7eb' }}
@@ -154,11 +155,11 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
                   transform: 'translateY(-10px)',
                 }}
               />
-              <Bar name="Monthly %" yAxisId="left" dataKey="index_m_rt" fill="url(#gradMonthly)" radius={[6, 6, 0, 0]}>
+              <Bar name={t('Monthly_percent')} yAxisId="left" dataKey="index_m_rt" fill="url(#gradMonthly)" radius={[6, 6, 0, 0]}>
                 <LabelList dataKey="index_m_rt" position="top" formatter={(val: number) => `${val}%`} style={{ fill: '#111827', fontWeight: 600, fontSize: 11 }} />
               </Bar>
               <Line
-                name="Cumulative %"
+                name={t('Cumulative_percent')}
                 yAxisId="right"
                 type="monotone"
                 dataKey="index_m_cumprod"
