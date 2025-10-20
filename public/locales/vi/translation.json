@@ -1804,5 +1804,6 @@
     "ShowAt": "Hiển thị lúc",
     "Forecast": "Dự báo",
     "Before": "Trước",
-    "Work": "Hoạt động"
+    "Work": "Hoạt động",
+    "CalanderAPI_endtitle": "Hiển thị lịch kinh tế trong tuần này"
 }
