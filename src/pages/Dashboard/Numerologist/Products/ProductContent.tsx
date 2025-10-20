@@ -21,6 +21,13 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [phone, setPhone] = useState<string>('')
 	const [tag, setTag] = useState<string>('overview')
 	const { t } = useTranslation();
+	const [langSetting, setLangSetting] = useState<string>('en')
+
+	useEffect(() => {
+		const data = localStorage.getItem('i18nextLng')
+
+		if (data) setLangSetting(data)
+	}, [])
 
 	function formatDate(dateStr: string): string {
 		const date = new Date(dateStr);
@@ -140,8 +147,8 @@ const ProductContent = ({ data, typeC }: any) => {
 							>
 								<div className={`bg-content ${currentIndex === item.id ? 'selected' : ''}`}>
 									<div className="content">
-										<span className="title">{item.title}</span>
-										<span className="sub-title">{item.subtitle}</span>
+										<span className="title">{langSetting === 'vi' ? JSON.parse(item.title).vi : JSON.parse(item.title).en}</span>
+										<span className="sub-title">{langSetting === 'vi' ? JSON.parse(item.subtitle).vi : JSON.parse(item.subtitle).en}</span>
 										<div className="btn-arrow">
 											<img src="./images/icon_arrow.png" alt="icon" />
 										</div>
@@ -185,7 +192,7 @@ const ProductContent = ({ data, typeC }: any) => {
 								<CloseOutlined />
 							</div> */}
 							<div className="content py-10 px-8">
-								<h1 className="titlev1 !text-[18px]">{item.title}</h1>
+								<h1 className="titlev1 !text-[18px]">{langSetting === 'vi' ? JSON.parse(item.title).vi : JSON.parse(item.title).en}</h1>
 								{/* {item.introduction && <div className='contentv1' dangerouslySetInnerHTML={{ __html: JSON.parse(item.introduction).description }} />} */}
 								{detailData?.map((item2: any, index: number) => {
 									const replacedDescription = replaceTemplate(item2.description, { name, birtday, email, phone })
@@ -204,7 +211,7 @@ const ProductContent = ({ data, typeC }: any) => {
 							</div>
 
 							<div className="wrap-img">
-								<img src={`${item.image_url}`} loading="lazy" alt="avatar" />
+								<img src={`${langSetting === 'vi' ? JSON.parse(item.image).vi : JSON.parse(item.image).en}`} loading="lazy" alt="avatar" />
 							</div>
 						</div>
 					</div>
