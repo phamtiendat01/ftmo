@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useAccountNumber } from '../hooks/useAccountNumber';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface LumirChatWidgetProps {
   widgetUrl?: string;
@@ -33,9 +34,29 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
 }) => {
   const { user, isAuthenticated, loading } = useAuth();
   const accountNumber = useAccountNumber();
+  const location = useLocation();
+  const navigate = useNavigate();
   const scriptLoadedRef = useRef(false);
   const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
   const iframeWidthRef = useRef(parseInt(iframeWidth));
+  const iframeHeightRef = useRef(parseInt(iframeHeight));
+  const isMaximizedRef = useRef(false);
+  const elementsRef = useRef<{ button: HTMLElement | null; container: HTMLElement | null }>({ button: null, container: null });
+
+  // Effect để ẩn/hiện widget dựa trên path changes
+  useEffect(() => {
+    const shouldHideWidget = location.pathname.startsWith('/lumir-chatbot');
+    
+    if (elementsRef.current.button && elementsRef.current.container) {
+      if (shouldHideWidget) {
+        elementsRef.current.button.style.display = 'none';
+        elementsRef.current.container.style.display = 'none';
+      } else {
+        elementsRef.current.button.style.display = 'flex';
+        elementsRef.current.container.style.display = chatStateRef.current.isOpen ? 'block' : 'none';
+      }
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!isAuthenticated || scriptLoadedRef.current) return;
@@ -88,7 +109,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
 
     // user_id và account_number
     const urlParams = new URLSearchParams();
-    urlParams.set('user_id', user?.id || '1481');
+    urlParams.set('user_id', user?.id || '');
     
     // lang_code từ localStorage
     const langCode = localStorage.getItem('i18nextLng') || 'vi';
@@ -103,6 +124,49 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     iframe.src = iframeSrc;
 
     iframeContainer.appendChild(iframe);
+
+    // Nút phóng to/thu nhỏ ở góc trên bên phải của iframeContainer
+    const toggleBtn = document.createElement('div');
+    toggleBtn.style.position = 'absolute';
+    toggleBtn.style.top = '8px';
+    toggleBtn.style.right = '8px';
+    toggleBtn.style.width = '28px';
+    toggleBtn.style.height = '28px';
+    toggleBtn.style.display = 'flex';
+    toggleBtn.style.alignItems = 'center';
+    toggleBtn.style.justifyContent = 'center';
+    toggleBtn.style.background = 'rgba(0,0,0,0.5)';
+    toggleBtn.style.color = '#fff';
+    toggleBtn.style.borderRadius = '6px';
+    toggleBtn.style.cursor = 'pointer';
+    toggleBtn.style.zIndex = '10001';
+    toggleBtn.style.userSelect = 'none';
+    toggleBtn.title = 'Phóng to';
+    // icon phóng to
+    const expandIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M9 21H3v-6"/><path d="M14 10L3 21"/></svg>';
+    // icon thu nhỏ
+    toggleBtn.innerHTML = expandIcon;
+
+    toggleBtn.onclick = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      // Navigate to dedicated chatbot page using React Router (no reload)
+      navigate('/lumir-chatbot');
+    };
+
+    // Cập nhật kích thước khi window resize nếu đang phóng to
+    const handleWindowResize = () => {
+      if (!isMaximizedRef.current) return;
+      const maxW = Math.min(window.innerWidth - 48, 1080);
+      const maxH = Math.min(window.innerHeight - (parseInt(buttonSize) + 128), 720);
+      iframeWidthRef.current = maxW;
+      iframeHeightRef.current = maxH;
+      iframeContainer.style.width = `${maxW}px`;
+      iframeContainer.style.height = `${maxH}px`;
+    };
+    window.addEventListener('resize', handleWindowResize);
+
+    iframeContainer.appendChild(toggleBtn);
 
     // Thêm chức năng resize 
     const resizeHandle = document.createElement('div');
@@ -120,12 +184,16 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     // Logic resize
     let isResizing = false;
     let startX = 0;
+    let startY = 0;
     let startWidth = 0;
+    let startHeight = 0;
 
     resizeHandle.addEventListener('mousedown', (e) => {
       isResizing = true;
       startX = e.clientX;
+      startY = e.clientY;
       startWidth = iframeWidthRef.current;
+      startHeight = iframeHeightRef.current;
       document.body.style.cursor = 'ew-resize';
       document.body.style.userSelect = 'none';
       iframeContainer.style.transition = 'none';
@@ -139,10 +207,16 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
       if (!isResizing) return;
       
       const deltaX = e.clientX - startX;
-      const newWidth = Math.max(350, Math.min(800, startWidth - deltaX));
+      const newWidth = Math.max(350, Math.min(1080, startWidth - deltaX));
       
       iframeWidthRef.current = newWidth;
       iframeContainer.style.width = `${newWidth}px`;
+
+      const deltaY = e.clientY - startY;
+      const newHeight = Math.max(450, Math.min(640, startHeight - deltaY));
+
+      iframeHeightRef.current = newHeight;
+      iframeContainer.style.height = `${newHeight}px`;
 
       iframe.style.pointerEvents = 'none';
     };
@@ -171,7 +245,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
       
       if (chatStateRef.current.isOpen) {
         iframeContainer.style.width = `${iframeWidthRef.current}px`;
-        iframeContainer.style.height = `${iframeHeight}px`;
+        iframeContainer.style.height = `${iframeHeightRef.current}px`;
         iframeContainer.style.bottom = `${parseInt(buttonSize) + 28}px`;
         button.innerHTML = buttonIconOpen;
       } else {
@@ -183,6 +257,15 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     };
 
     chatStateRef.current.button = button;
+    elementsRef.current.button = button;
+    elementsRef.current.container = iframeContainer;
+
+    // Kiểm tra ngay khi mount xem có cần ẩn không
+    const shouldHideWidget = location.pathname.startsWith('/lumir-chatbot');
+    if (shouldHideWidget) {
+      button.style.display = 'none';
+      iframeContainer.style.display = 'none';
+    }
 
     document.body.appendChild(button);
     document.body.appendChild(iframeContainer);
@@ -190,6 +273,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     scriptLoadedRef.current = true;
 
     return () => {
+      window.removeEventListener('resize', handleWindowResize);
       if (button.parentNode) {
         button.parentNode.removeChild(button);
       }
@@ -197,8 +281,9 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
         iframeContainer.parentNode.removeChild(iframeContainer);
       }
       scriptLoadedRef.current = false;
+      elementsRef.current = { button: null, container: null };
     };
-  }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, buttonIconOpen, user?.id, accountNumber]);
+  }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, buttonIconOpen, user?.id, accountNumber, location.pathname, navigate]);
 
   if (!isAuthenticated || loading) {
     return null;
