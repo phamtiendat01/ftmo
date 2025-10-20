@@ -66,12 +66,18 @@ const TabMain = (props: TabMainProp) => {
 	useEffect(() => {
 		let imgLink = `/images/numerlogist/dailynumberreading_${listData.calculated_number}.png`
 
+		const dataBehavior = listData.daily_index.filter((item: any) => item.type === "behavior")
+		const dataRisk = listData.daily_index.filter((item: any) => item.type === "risk")
+		const dataEmotion = listData.daily_index.filter((item: any) => item.type === "emotion")
+		const dataPattern = listData.daily_index.filter((item: any) => item.type === "pattern")
+		const dataPractice = listData.daily_index.filter((item: any) => item.type === "practice")
+
 		const data = [
-			{ id: 1, img: "/images/numerlogist/diamond.png", title: `${listData.daily_index[1].type ? listData.daily_index[1].type : '' } Insight`, mainTitle: listData.daily_index[1].title ? listData.daily_index[1].title : '', content: listData.daily_index[1].description ? listData.daily_index[1].description : '' },
-			{ id: 2, img: "/images/numerlogist/star.png", title: `${listData.daily_index[2].type ? listData.daily_index[2].type : '' } Insight`, mainTitle: listData.daily_index[2].title ? listData.daily_index[2].title : '', content: listData.daily_index[2].description ? listData.daily_index[2].description : '' },
-			{ id: 3, img: imgLink, title: `${listData.daily_index[0].type ? listData.daily_index[0].type : '' } Insight`, mainTitle: listData.daily_index[0].title ? listData.daily_index[0].title : '', content: listData.daily_index[0].description ? listData.daily_index[0].description : '' },
-			{ id: 4, img: "/images/numerlogist/crystalreading_6_icon.png", title: `${listData.daily_index[3].type ? listData.daily_index[3].type : '' } Insight`, mainTitle: listData.daily_index[3].title ? listData.daily_index[3].title : '', content: listData.daily_index[3].description ? listData.daily_index[3].description : '' },
-			{ id: 5, img: "/images/numerlogist/planetreading_friday_icon.png", title: `${listData.daily_index[4].type ? listData.daily_index[4].type : '' } Insight`, mainTitle: listData.daily_index[4].title ? listData.daily_index[4].title : '', content: listData.daily_index[4].description ? listData.daily_index[4].description : '' },
+			{ id: 1, img: "/images/numerlogist/diamond.png", title: `${dataBehavior[0].type ? dataBehavior[0].type : '' } Insight`, mainTitle: dataBehavior[0].title ? dataBehavior[0].title : '', content: dataBehavior[0].description ? dataBehavior[0].description : '' },
+			{ id: 2, img: "/images/numerlogist/star.png", title: `${dataRisk[0].type ? dataRisk[0].type : '' } Insight`, mainTitle: dataRisk[0].title ? dataRisk[0].title : '', content: dataRisk[0].description ? dataRisk[0].description : '' },
+			{ id: 3, img: imgLink, title: `${dataEmotion[0].type ? dataEmotion[0].type : '' } Insight`, mainTitle: dataEmotion[0].title ? dataEmotion[0].title : '', content: dataEmotion[0].description ? dataEmotion[0].description : '' },
+			{ id: 4, img: "/images/numerlogist/crystalreading_6_icon.png", title: `${dataPattern[0].type ? dataPattern[0].type : '' } Insight`, mainTitle: dataPattern[0].title ? dataPattern[0].title : '', content: dataPattern[0].description ? dataPattern[0].description : '' },
+			{ id: 5, img: "/images/numerlogist/planetreading_friday_icon.png", title: `${dataPractice[0].type ? dataPractice[0].type : '' } Insight`, mainTitle: dataPractice[0].title ? dataPractice[0].title : '', content: dataPractice[0].description ? dataPractice[0].description : '' },
 		];
 
 		setnav(data)
@@ -79,16 +85,15 @@ const TabMain = (props: TabMainProp) => {
 		// const title = listData.daily_index.map((item: any) => `YOUR DAILY ${item.type}`)
 
 		const title = [
-			`YOUR DAILY ${listData.daily_index[1].type ? listData.daily_index[1].type : ''}`,
-			`YOUR DAILY ${listData.daily_index[2].type ? listData.daily_index[1].type : ''}`,
-			`YOUR DAILY ${listData.daily_index[0].type ? listData.daily_index[1].type : ''}`,
-			`YOUR DAILY ${listData.daily_index[3].type ? listData.daily_index[1].type : ''}`,
-			`YOUR DAILY ${listData.daily_index[4].type ? listData.daily_index[1].type : ''}`,
+			`YOUR DAILY ${dataBehavior[0].type ? dataBehavior[0].type : ''}`,
+			`YOUR DAILY ${dataRisk[0].type ? dataRisk[0].type : ''}`,
+			`YOUR DAILY ${dataEmotion[0].type ? dataEmotion[0].type : ''}`,
+			`YOUR DAILY ${dataPattern[0].type ? dataPattern[0].type : ''}`,
+			`YOUR DAILY ${dataPractice[0].type ? dataPractice[0].type : ''}`,
 		]
 		
 		setListTitle(title)
 
-		console.log(listData.current_date)
 		const dayNow = formatToLongDate(listData.current_date ? listData.current_date : '2025-08-15')
 		const previous = getPreviousDate(listData.current_date ? listData.current_date : '2025-08-15');
 		setDayPre(previous)
