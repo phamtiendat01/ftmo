@@ -115,7 +115,7 @@ const Button: React.FC<PropsWithChildren<ButtonHTMLAttributes<HTMLButtonElement>
 );
 
 const Card: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
-  <div {...rest} className={`bg-white rounded-2xl shadow-sm border border-gray-100 ${className}`}>{children}</div>
+  <div {...rest} className={`overview-card bg-white rounded-2xl shadow-sm border border-gray-100 ${className}`}>{children}</div>
 );
 
 const CardHeader: React.FC<PropsWithChildren<HTMLAttributes<HTMLDivElement> & WithClassName>> = ({ className = "", children, ...rest }) => (
@@ -937,14 +937,14 @@ export default function DailyChecklistHistory() {
   return (
     <div id="printArea" ref={printRef} className="mx-auto max-w-6xl px-1 space-y-4 max-w-full">
       {/* HEADER */}
-      <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm">
+      <header className="rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm header-dark">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
             <p className="text-sm">
               {t("Trader")}: <span className="font-medium">{user.name}</span> | Date: {today}
             </p>
           </div>
-          <div className="flex items-center gap-3 whitespace-nowrap">
+          <div className="flex items-center gap-3 whitespace-nowrap action-button">
             <Badge tone="neutral">
               {t("ComplianceToday")}: {(daily.compliance * 100).toFixed(0)}%
             </Badge>
@@ -963,7 +963,7 @@ export default function DailyChecklistHistory() {
             </button>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 header-stat">
           <HeaderStat label={t("Passratedays", { days: "(7D)" })}>
             <div className="flex items-end gap-3">
               <span className="text-emerald-600 font-medium">{passRate}%</span>
@@ -974,7 +974,7 @@ export default function DailyChecklistHistory() {
             <span className="text-gray-800 font-medium">{currentDay?.tradesCount || 0}</span>
           </HeaderStat>
           <div
-            className="rounded-xl border border-gray-200 bg-white p-3 cursor-pointer hover:shadow-sm transition-shadow"
+            className="header-stat-item rounded-xl border border-gray-200 bg-white p-3 cursor-pointer hover:shadow-sm transition-shadow"
             onClick={() => setShowPersonalInfo((prev) => !prev)}
           >
             <div className="text-xs uppercase tracking-wide text-gray-500 mb-1">
@@ -1044,11 +1044,11 @@ export default function DailyChecklistHistory() {
       </header>
 
       {/* RULE SETTINGS */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="rule-card bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] bg-default-color rounded-lg flex items-center justify-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1101,7 +1101,7 @@ export default function DailyChecklistHistory() {
             <div className="mt-3 flex gap-2">
               <button
                 onClick={handleSaveSettings}
-                className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-[#E9B460] bg-default-color hover:bg-[#d1a154] text-white !rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base"
               >
                 Save
               </button>
@@ -1116,11 +1116,11 @@ export default function DailyChecklistHistory() {
       </div>
 
       {/* PRE-TRADE PLAN */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="plan-card bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-default-color bg-[#E9B460] rounded-lg flex items-center justify-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -1295,10 +1295,10 @@ export default function DailyChecklistHistory() {
       </div>
 
       {/* PRE-ENTRY JOURNAL */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="journal-card bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-default-color bg-[#E9B460] rounded-lg flex items-center justify-center">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -1811,13 +1811,13 @@ export default function DailyChecklistHistory() {
           </div> */}
       {/* OVERVIEW TABLE */}
       {/* Controls */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="controls-card bg-white rounded-xl shadow-sm border border-gray-200">
 
         <div className="rounded-xl border border-gray-200">
           <div className="p-4 sm:p-6 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#E9B460] rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-default-color bg-[#E9B460] rounded-lg flex items-center justify-center">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="24"
@@ -2043,7 +2043,7 @@ export default function DailyChecklistHistory() {
             <table className="w-full text-sm whitespace-nowrap" style={{ minWidth: '1000px' }}>
               <thead>
                 <tr className="text-center text-gray-500 bg-gray-50 !font-thin">
-                  <th className="sticky left-0 z-30 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r !border-gray-100 shadow-sm">
+                  <th className="sticky left-0 z-30 bg-gray-50 px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap !border-r border-gray-100 shadow-sm">
                     {t("Date")}
                   </th>
                   <th className=" px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
@@ -2080,7 +2080,7 @@ export default function DailyChecklistHistory() {
                       className="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
                       onClick={() => setFocusDate(d.date)}
                     >
-                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-20 bg-white !border-r !border-gray-100 shadow-sm">
+                      <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900 sticky left-0 z-20 bg-white !border-r border-gray-100 shadow-sm">
                         {fmt(new Date(d.date + "T00:00:00Z"))}
                       </td>
                       {/* Trades (mới) */}
