@@ -45,6 +45,7 @@
     "Addnewaccount": "Thêm tài khoản mới",
     "Showonlyvisible": "Chỉ hiển thị tài khoản hiển thị",
     "Loadingaccounts": "Đang tải tài khoản...",
+    "Errorloadingaccounts": "Lỗi khi tải danh sách tài khoản.",
     "ImportTradeHistory": "Nhập lịch sử giao dịch",
     "ImportData": "Nhập dữ liệu",
     "uploadText": "Kéo và thả tệp Excel vào đây hoặc nhấp để chọn tệp",

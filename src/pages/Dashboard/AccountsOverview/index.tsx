@@ -38,13 +38,13 @@ const Dashboard: React.FC = () => {
   const [selectedAccount, setSelectedAccount] = useState("");
   const [countUpdate, setCountUpdate] = useState<number>(0)
   const [countSecond, setCountSecond] = useState<number>(11)
-  const [loadings, setLoadings] = useState<boolean>(true);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPage, setTotalPage] = useState<number>(1);
   const [userId, setUserId] = useState<string>('')
   const [notificationUnreadLength, setNotificationUnreadLength] = useState(0)
   const { t } = useTranslation();
   const { notVisibleList, setNotVisibleList } = useAccount();
+  const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
   const [userLevelAccounts, setUserLevelAccounts] = useState<
     Array<{
       idAccount: number
@@ -325,7 +325,7 @@ const Dashboard: React.FC = () => {
 
   const getData = async () => {
     const token = localStorage.getItem('token')
-
+    setStatus('loading');
     fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}`, {
       headers: {
         "Content-Type": "application/json",
@@ -336,7 +336,7 @@ const Dashboard: React.FC = () => {
       .then((data) => {
         // Assuming the API returns an array of accounts in data.items
         const accounts = data?.data?.items || [];
-        setTotalPage(data.data.total)
+        setTotalPage(data.data?.total || 0)
         setUserLevelAccounts(
           accounts.map((account: any, index: number) => ({
             idAccount: account.id,
@@ -382,15 +382,79 @@ const Dashboard: React.FC = () => {
           platform: account.platform,
           broker: account.broker || "Unknown Broker",
         }));
+        setStatus('success');
       })
-      .catch((error) => console.error("Error fetching accounts:", error));
+      .catch((error) => {console.error("Error fetching accounts:", error) ; setStatus('error');});
+
+  }
+
+  const updateData = async () => {
+    const token = localStorage.getItem('token')
+    fetch(API_URL + `/api/v1/be/trade_accounts?user_id=${userId}&page=${currentPage}&limit=${tradeAccountNumber}`, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token || ''}`,
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        // Assuming the API returns an array of accounts in data.items
+        const accounts = data?.data?.items || [];
+        setTotalPage(data.data?.total || 0)
+        setUserLevelAccounts(
+          accounts.map((account: any, index: number) => ({
+            idAccount: account.id,
+            accountId: account.account_number,
+            current_balance_formatted: account.trading_stats.current_balance_formatted,
+            current_equity_formatted: account.trading_stats.current_equity_formatted,
+            current_pnl_formatted: account.trading_stats.current_pnl_formatted,
+            todays_profit_formatted: account.trading_stats.todays_profit_formatted,
+            current_equity: account.trading_stats.current_equity,
+            current_balance: account.trading_stats.current_balance,
+            current_pnl: account.trading_stats.current_pnl,
+            todays_profit: account.trading_stats.todays_profit,
+            created_at: account.created_at,
+            index: index,
+            accountBalance: account.balance || 0,
+            status: "active",
+            accountType: "user",
+            accountLevel: "basic",
+            endDate: new Date(account.created_at),
+            loginCredentials: {
+              loginID: account.account_number,
+              masterPassword: account.account_password,
+              readOnlyPassword: "", // No readonly password in API
+            },
+            currency: "USD",
+            perfomance: {
+              profit: 0,
+              Equity: 0,
+              PnL: 0,
+            },
+            platform: account.platform,
+            user: {
+              userId: account.account_number,
+              userName: account.nickname || "Unknown User",
+              broker: account.broker || "Unknown Broker",
+            },
+          }))
+        );
+        userData = accounts.map((account: any) => ({
+          accountId: account.account_number,
+          masterPassword: account.account_password,
+          readOnlyPassword: "",
+          platform: account.platform,
+          broker: account.broker || "Unknown Broker",
+        }));
+        setStatus('success');
+      })
+      .catch((error) => {console.error("Error fetching accounts:", error) ; setStatus('error');});
 
   }
 
   useEffect(() => {
     if (countSecond === 10) {
-      getData()
-      setLoadings(false);
+      updateData();
     }
 
     if (countSecond === 0) {
@@ -407,7 +471,6 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => {
     getData();
-    setLoadings(false);
     const el = document.querySelector('.page');
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -563,7 +626,7 @@ const Dashboard: React.FC = () => {
           data-sentry-component="AccountList"
           data-sentry-source-file="AccountList.tsx"
         >
-          {loadings === false ? (
+          {status === "success" ? (
             (userLevelAccounts ?? [])
               .filter(account => !checked || !notVisibleList.includes(account.accountId))
               .map((account, index) => (
@@ -606,10 +669,18 @@ const Dashboard: React.FC = () => {
                   deleteAccount={deleteAccount}
                 />
               ))
-          ) : (
+          ) : status === "loading" ? (
+            (
             <div className="flex items-center justify-center h-64">
               <p className="text-content-primary text-headings-h6">
                 {t('Loadingaccounts')}
+              </p>
+            </div>
+          )
+          ) : (
+            <div className="flex items-center justify-center h-64">
+              <p className="text-content-primary text-headings-h6">
+                {t('Errorloadingaccounts')}
               </p>
             </div>
           )}
