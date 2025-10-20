@@ -10,9 +10,11 @@ interface StoreProductCardtype {
     review: number;
     //
     description: string;
+    fileBot?: string;
     //
     price: string;
     discount?: string;
+    isPurcharsed?: boolean;
     finalPrice: string;
     //
 

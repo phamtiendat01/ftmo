@@ -45,6 +45,7 @@
     "Addnewaccount": "Add new account",
     "Showonlyvisible": "Show only visible",
     "Loadingaccounts": "Loading accounts...",
+    "Errorloadingaccounts": "Error loading accounts.",
     "ImportTradeHistory": "Import Trade History",
     "ImportData": "Import Data",
     "uploadText": "Click or drag file to this area to upload",
