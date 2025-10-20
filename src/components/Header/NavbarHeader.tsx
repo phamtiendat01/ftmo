@@ -23,12 +23,17 @@ const NavbarHeader: React.FC = () => {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
     const [avatar, setAvatar] = useState('')
+    const [getName, setGetName] = useState<string>('')
 
     useEffect(() => {
         const userData = localStorage.getItem('user');
 
         if (userData) {
             const user = JSON.parse(userData);
+            const lang = localStorage.getItem('i18nextLng')
+
+            if (lang === 'vi') setGetName(user.last_name + ' ' + user.first_name)
+            if (lang === 'en') setGetName(user.first_name + ' ' + user.last_name)
 
             setAvatar(user.avatar_url)
         }
@@ -180,7 +185,7 @@ const NavbarHeader: React.FC = () => {
                         <span
                             className="navbar-link nav-item text--medium d-none d-sm-flex cursor-pointer"
                             onClick={toggleActions}
-                        >{username}</span>
+                        >{getName}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
                             <img src={avatar} alt="" className="avatar__img" /> 
                             {/* <div className="avatar__badge">{avatarLetter}</div> */}

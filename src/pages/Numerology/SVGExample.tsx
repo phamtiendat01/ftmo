@@ -11,13 +11,14 @@ export default function SvgExample(props: SvgExampleProp) {
   const navigate = useNavigate()
 
   const { dataList } = props
-  
+
   const [checkWeakness, setCheckWeakness] = useState<boolean>(false)
   const [isGeneration, setIsGeneration] = useState<boolean>(false)
   const [strengthArrows, setStrengthArrows] = useState<boolean>(false)
   const [karmicDebt, setKarmicDebt] = useState<boolean>(false)
   const [attitude, setAttitude] = useState<boolean>(false)
   const [subconsciousSelf, setSubconsciousSelf] = useState<boolean>(false)
+  const [getName, setGetName] = useState<string>('')
 
   const handleKey = (data: any) => {
     setCheckWeakness(!!data.numerology_indices.weakness_arrows)
@@ -31,6 +32,18 @@ export default function SvgExample(props: SvgExampleProp) {
   useEffect(() => {
     handleKey(dataList)
   }, dataList)
+
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+
+    if (userData) {
+      const user = JSON.parse(userData);
+      const lang = localStorage.getItem('i18nextLng')
+
+      if (lang === 'vi') setGetName(user.last_name + ' ' + user.first_name)
+      if (lang === 'en') setGetName(user.first_name + ' ' + user.last_name)
+    }
+  }, [])
 
   const convertDateFormat = (date: string): string => {
     return date.replace(/\//g, '-');
@@ -354,7 +367,8 @@ export default function SvgExample(props: SvgExampleProp) {
           </div>
         </div>
         <div className="name-birth-info">
-          <p>{dataList.input.full_name}</p>
+          {/* <p>{dataList.input.full_name}</p> */}
+          <p>{getName}</p>
           <p>{convertDateFormat(dataList.input.date_of_birth)}</p>
         </div>
         <div className="wrap-half-circle">
