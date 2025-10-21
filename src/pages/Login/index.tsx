@@ -98,7 +98,7 @@ const LoginPage = () => {
           <Input
             prefix={<MailOutlined className="!text-white/90" />}
             placeholder="Enter your email address"
-            className="custom-input !rounded-full !bg-transparent !text-white"
+            className="custom-input !rounded-full !bg-transparent !text-white" 
           />
         </Form.Item>
 

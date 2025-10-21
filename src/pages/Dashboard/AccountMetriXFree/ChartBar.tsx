@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
+import { useTranslation } from 'react-i18next';
 
 const chartStyle = { height: 350, width: '100%' };
 
@@ -10,6 +11,7 @@ type BarChartProps = {
 };
 
 const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+    const { t } = useTranslation();
     const formattedData = data.map((value: number) => {
         const isNegative = value < 0;
         return {
@@ -73,14 +75,19 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
                 const resultColor = isPositive ? '#059669' : '#dc2626';
                 const icon = isPositive ? '📈' : '📉';
 
+                const monthLabel = String(month).split(' ')[0];
+                const yearLabel = String(month).split(' ')[1];
+                const displayMonth = t(monthLabel);
+                const itemColor = item.color ?? item.itemStyle?.color ?? (isPositive ? '#059669' : '#dc2626');
+
                 return `
                   <div style="padding: 4px 0;">
                     <div style="font-size: 14px; font-weight: 600; color: #1f2937; margin-bottom: 8px;">
-                      ${icon} ${month}
+                      ${icon} ${displayMonth} ${yearLabel}
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
-                      <div style="width: 12px; height: 12px; border-radius: 50%; background: ${item.color};"></div>
-                      <span style="color: #6b7280;">Profit:</span>
+                      <div style="width: 12px; height: 12px; border-radius: 50%; background: ${itemColor};"></div>
+                      <span style="color: #6b7280; margin-right: 6px;">${t('Profit')}:</span>
                       <span style="color: ${resultColor}; font-weight: 600; font-size: 14px;">${resultFormatted}</span>
                     </div>
                   </div>
@@ -96,6 +103,12 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
                 color: '#6b7280',
                 fontSize: 12,
                 fontWeight: '500',
+                formatter: (value: string) => {
+                    const monthLabel = String(value).split(' ')[0];
+                    const yearLabel = String(value).split(' ')[1];
+                    const displayMonth = t(monthLabel);
+                    return `${displayMonth} ${yearLabel}`;
+                },
             },
             axisLine: {
                 show: true,
@@ -188,7 +201,7 @@ interface MonthlyAnalysis extends BaseAnalysis {
 
 
 const DashboardCharts = (props: DashboardChartsProp) => {
-
+    const { t } = useTranslation();
     const { monthlyAnalysis, pdfShow } = props
 
     return (
@@ -197,7 +210,7 @@ const DashboardCharts = (props: DashboardChartsProp) => {
                 width: pdfShow ? "1075px" : '100%',
             }}>
                 <BarChart
-                    title="Profit by Month"
+                    title={t('ProfitbyMonth')}
                     xAxis={monthlyAnalysis.map(item => item.month_name)}
                     data={monthlyAnalysis.map(item => item.profit)}
                 />

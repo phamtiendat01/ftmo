@@ -4,10 +4,27 @@ import { Tabs, Modal, Radio, ConfigProvider } from 'antd';
 import type { TabsProps } from 'antd';
 import type { CheckboxGroupProps } from 'antd/es/checkbox';
 import StoreInventoryItem from "./component/inventoryItemList";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import InventoryBuyHistory from "./component/inventoryBuyHistoryItem";
 import { useSearchParams } from "react-router-dom";
+import { API_URL } from "env";
+import { toast } from "react-toastify";
+
+interface OrderItemType {
+    id: number;
+    created_at: string;
+    updated_at?: string;
+    points_paid?: number;
+    points_paid_formatted?: string;
+    product_id?: number | null;
+    status?: string;
+    tool_id?: number | null;
+    name?: string;
+    image?: string;
+    platform?: string;
+    download_url?: string;
+}
 
 
 const options: CheckboxGroupProps<string>['options'] = [
@@ -21,6 +38,13 @@ const StoreUserInventory = () => {
     const handleTabChange = (key: string) => {
         setSelectedTab(key);
     };
+    const [purchasedItems, setPurchasedItems] = useState<OrderItemType[]>([]);
+    const [inventoryItems, setInventoryItems] = useState<any[]>([]);
+
+
+    const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null;
+
+    
 
     return (
         <Layout>
@@ -125,6 +149,11 @@ const StoreUserInventory = () => {
                         </ul>
                     </div>
                 </div>
+                <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800 rounded-[3px] border border-gray-200 " >
+                    <p>
+                        This page is not yet available. This feature is coming soon!
+                    </p>
+                </div>
                 <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800 rounded-[3px] border border-gray-200 ">
                     <Radio.Group
                         block
@@ -136,7 +165,7 @@ const StoreUserInventory = () => {
 
                     />
                     <div className="mt-6">
-                        {selectedTab === 'MyProducts' && <StoreInventoryItem />}
+                        {selectedTab === 'MyProducts' && <StoreInventoryItem/>}
                         {selectedTab === 'PurchaseHistory' && <InventoryBuyHistory />}
                     </div>
                 </div>

@@ -150,8 +150,8 @@ function Products() {
 					{notificationCount === 0
 						? ''
 						: `(${notificationCount}) `}
-					Lumir Products</title>
-				<meta name="description" content="Lumir Products" />
+					Ecmarkets Products</title>
+				<meta name="description" content="Ecmarkets Products" />
 			</Helmet>
 			<ScrollUnlocker />
 			<div className='numerologist-product'>

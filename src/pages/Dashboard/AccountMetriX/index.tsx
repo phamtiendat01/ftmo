@@ -117,7 +117,7 @@ const AccountMetriX: React.FC = () => {
   const [isShowModalReadOnlyPasswordChange, setIsShowModalReadOnlyPasswordChange] = useState(false);
   const [open, setOpen] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
-  const [listData2, setListData2] = useState<listData2Prop>()
+  const [listData2, setListData2] = useState<any>()
   const [dailySummary, setDailySummary] = useState<dailySummaryProps[]>()
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -435,7 +435,7 @@ const AccountMetriX: React.FC = () => {
               {t('Time_filter')}:
             </p>
             <DatePicker
-              placeholder='Start date'
+              placeholder={t('start_date')}
               onChange={
                 (date, dateString) => {
                   if (date) {
@@ -446,7 +446,7 @@ const AccountMetriX: React.FC = () => {
                 }
               } />
             <DatePicker
-              placeholder='End date'
+              placeholder={t('end_date')}
               onChange={
                 (date, dateString) => {
                   if (date) {
@@ -569,13 +569,13 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>{t('AccountSize')}</td>
                       <td className="text-end text-nowrap">
-                        ${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        ${Number(listData2?.balance_init).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                       </td>
                     </tr>
                     <tr>
                       <td>{t('AccountType')}</td>
                       <td className="text-end">
-                        LUMIR
+                        Ecmarkets
                       </td>
                     </tr>
 
@@ -698,7 +698,7 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives ? '-' : '+'}</span>
                       </strong>
-                      <Tooltip title="Info" >
+                      <Tooltip title={t('tooltip_count_trading_days')} >
                         <span>{t('trading_days')} </span>
                       </Tooltip>
                     </td>
@@ -730,7 +730,7 @@ const AccountMetriX: React.FC = () => {
                       <strong>
                         <span className="plus-sign">{isShowObjectives1 ? '-' : '+'}</span>
                       </strong>
-                      <Tooltip title="Info" >
+                      <Tooltip title={t('tooltip_max_daily_loss')} >
                         <span> {t('max_daily_loss')}  </span>
                       </Tooltip>
                     </td>
@@ -762,7 +762,7 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives2 ? '-' : '+'}</span>
                       </strong>
 
-                      <Tooltip title="Info" >
+                      <Tooltip title={t('tooltip_max_loss')} >
                         <span> {t('max_loss')} </span>
                       </Tooltip>
                     </td>
@@ -797,7 +797,7 @@ const AccountMetriX: React.FC = () => {
                         <span className="plus-sign">{isShowObjectives3 ? '-' : '+'}</span>
                       </strong>
 
-                      <Tooltip title="Info" >
+                      <Tooltip title={t('profit_tooltip')} >
                         <span> {t('profit')} </span>
                       </Tooltip>
                     </td>
@@ -835,7 +835,7 @@ const AccountMetriX: React.FC = () => {
             <a href="#trading_journal" className="btn btn--fluid btn--metrix"> {t('TradingJournal')} </a>
           </div>
           <div className="col-6 col-md-3 mt-2 mt-md-auto">
-            <Tooltip title="To utilize our Mentor App, it is necessary to have an active LUMIR Challenge, Verification, or an LUMIR Account.">
+            <Tooltip title={t('tooltip_MentorAppTooltip')} >
               <span data-bs-toggle="tooltip" data-bs-placement="right" >
                 <a className="btn btn--fluid btn--metrix disabled">
                   <span> {t('MentorApp')} <i className="bi bi-info-circle ms-2"></i> </span>
@@ -895,7 +895,7 @@ const AccountMetriX: React.FC = () => {
                         className="d-flex align-items-center"
                       >
                         <div className="fw-bold text-muted">{t('AverageRRR')}</div>
-                        <Tooltip title="RRR (Reward-Risk-Ratio) is the ratio between the average profit and average loss of your account positions. RRR alone does not necessarily signify a profitable trading system if not considered together with Win rate. ">
+                        <Tooltip title={t('tooltip_mean_RRR')}>
                           <i className="bi bi-info-circle tooltip-icon text-muted"></i>
                         </Tooltip>
                       </div>
@@ -958,7 +958,7 @@ const AccountMetriX: React.FC = () => {
               <div className="col-12">
                 <h6>
                   <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Summary of daily results is calculated in CE(S)T time"> {t('daily_summary')}
-                    <Tooltip title="Summary of daily results is calculated in CE(S)T time"><i className="bi bi-info-circle journal__tooltip-icon"></i></Tooltip>
+                    <Tooltip title={t('daily_summary_tooltip')}><i className="bi bi-info-circle journal__tooltip-icon"></i></Tooltip>
                   </span>
 
                   <span data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Show" className="cursor-pointer">

@@ -420,8 +420,7 @@ const Modal2FAActive: React.FC<Modal2FAActiveProps> = ({ active, setIsActive, ad
                             <QRCode
                                 className='w-40 h-40'
                                 errorLevel="H"
-                                value="https://ant.design/"
-                                icon="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
+                                value="https://apps.apple.com/us/app/google-authenticator/id388497605"
                             />
                             <a href="#" className="text-sm text-blue-600 underline mt-2">{t('App_Store')}</a>
                         </div>
@@ -430,8 +429,7 @@ const Modal2FAActive: React.FC<Modal2FAActiveProps> = ({ active, setIsActive, ad
                             <QRCode
                                 errorLevel="H"
                                 className='w-40 h-40'
-                                value="https://ant.design/"
-                                icon="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
+                                value="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=en"
                             />
                             <a href="#" className="text-sm text-blue-600 underline mt-2">{t('Google_Play')}</a>
                         </div>
@@ -551,7 +549,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                             {/* Tên thiết bị */}
                             <div>
                                 <label className=" font-semibold mb-1">
-                                   {t('f2astep1')}
+                                    {t('f2astep1')}
                                 </label>
                                 <input
                                     type="text"
@@ -566,14 +564,13 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                             {/* Mã QR */}
                             <div>
                                 <label className=" font-semibold mb-2">
-                                   {t('f2astep2')}
+                                    {t('f2astep2')}
                                 </label>
                                 <div className="flex items-start gap-4">
                                     <QRCode
                                         className='w-28 h-28'
                                         errorLevel="H"
                                         value={getRandomAuthUrl(mail)}
-                                        icon="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
                                     />
                                     <div className="text-sm space-y-1 mt-1">
                                         <p>
@@ -593,7 +590,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                             {/* Mã OTP */}
                             <div>
                                 <label className=" font-semibold mb-1">
-                                   {t('f2astep3')}
+                                    {t('f2astep3')}
                                 </label>
                                 <input
                                     type="text"
@@ -670,7 +667,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                                 {/* Tên thiết bị */}
                                 <div>
                                     <label className="block font-semibold mb-1">
-                                       {t('f2astep1')}
+                                        {t('f2astep1')}
                                     </label>
                                     <input
                                         type="text"
@@ -691,9 +688,7 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                                         <QRCode
                                             className='w-28 h-28'
                                             errorLevel="H"
-                                            value={getRandomAuthUrl(mail)}
-                                            icon="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
-                                        />
+                                            value={getRandomAuthUrl(mail)} />
                                         <div className="text-sm space-y-1 mt-1">
                                             <p>{t('allowedApp')}</p>
                                             <p className="text-blue-400">
@@ -812,7 +807,6 @@ const F2AAddDevide: React.FC<F2AAddDevideProps> = ({ type, addDevice, setActive,
                                             className='w-28 h-28'
                                             errorLevel="H"
                                             value={getRandomAuthUrl(mail)}
-                                            icon="https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg"
                                         />
                                         <div className="text-sm space-y-1 mt-1">
                                             <p>{t('allowedApp')}</p>

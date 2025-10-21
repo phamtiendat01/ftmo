@@ -1,3 +1,4 @@
+import { BOT_TELEGRAM } from 'env';
 import React, { useEffect } from 'react';
 
 // Define props interface
@@ -12,12 +13,16 @@ const TelegramButton: React.FC<TelegramButtonProps> = ({ userId }) => {
     const script = document.createElement('script');
     script.src = "https://telegram.org/js/telegram-widget.js";
     script.async = true;
-    script.setAttribute('data-telegram-login', 'beq_lumir_bot');
+    if (BOT_TELEGRAM === 'dev') {
+      script.setAttribute('data-telegram-login', 'beq_dev_lumir_bot');
+    } else {
+      script.setAttribute('data-telegram-login', 'beq_lumir_bot');
+    }
     script.setAttribute('data-size', 'large');
     script.setAttribute('data-auth-url', `${window.location.origin}/api/v1/telegram/callback?user_id=${userId}`);
 
     console.log(`${window.location.origin}/api/v1/telegram/callback?user_id=${userId}`)
-    
+
     // Find the element with class "telegram" and append the script to it
     const telegramDiv = document.querySelector('.telegram');
     if (telegramDiv) {

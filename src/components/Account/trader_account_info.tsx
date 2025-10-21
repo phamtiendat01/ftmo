@@ -17,7 +17,15 @@ const { Dragger } = Upload;
 interface AccountInfoProps {        
     idAccount: number
     accountId: string;
-    accountBalance: number;
+    current_balance_formatted: string;
+    current_equity_formatted: string;
+    current_pnl_formatted: string;
+    todays_profit_formatted: string;
+    current_equity: number;
+    current_balance: number;
+    current_pnl: number;
+    todays_profit: number;
+    created_at: string;
     index: number;
     status: "active" | "inactive" | "suspended";
     accountType: "admin" | "user" | "guest";
@@ -82,7 +90,15 @@ interface listData2Prop {
 const AccountDetail: React.FC<AccountInfoProps> = ({
     idAccount,
     accountId,
-    accountBalance,
+    current_balance_formatted,
+    current_equity_formatted,
+    current_pnl_formatted,
+    todays_profit_formatted,
+    current_equity,
+    current_balance,
+    current_pnl,
+    todays_profit,
+    created_at,
     status,
     index,
     accountType,
@@ -109,10 +125,10 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         positions: [],
         alarm: { positions: [], orders: [] },
     })
-    const [listData2, setListData2] = useState<any>({
-        start_time: "",
-        net_profit_today: "",
-    })
+    // const [listData2, setListData2] = useState<any>({
+    //     start_time: "",
+    //     net_profit_today: "",
+    // })
     const [countSecond, setCountSecond] = useState<number>(11)
     const [openModal, setOpenModal] = useState(false);
     const [selectModalOption, setSelectModalOption] = useState<string>('MT5');
@@ -133,48 +149,27 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
         return `${day} ${month} ${year}`;
     }
 
-    const getData = async () => {
-        const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
-        const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
-        // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
+    // const getData = async () => {
+    //     const res = await mixGetV1(`/api/v1/live-trading?account_number=${accountId}`)
+    //     const res3 = await mixGetV1(`/api/v1/be/trade-history/reports?account_number=${accountId}`)
+    //     // const res2 = await mixGetV2(`/${platform?.toLocaleLowerCase().replace('4', '5')}/page/metrix?account_number=${accountId}`)
 
-        if (res.status && res3.success) {
-            setListData({
-                login_id: res.data.login_id,
-                extra_id: res.data.extra_id,
-                equity: res.data.equity,
-                balance: res.data.balance,
-                profit: res.data.profit,
-                time: formatDateTime(res.data.time),
-                orders: res.data.orders || [],
-                positions: res.data.positions || [],
-                alarm: res.alarm || []
-            })
+    //     if (res.status && res3.success) {
+    //         setListData({
+    //             login_id: res.data.login_id,
+    //             extra_id: res.data.extra_id,
+    //             equity: res.data.equity,
+    //             balance: res.data.balance,
+    //             profit: res.data.profit,
+    //             time: formatDateTime(res.data.time),
+    //             orders: res.data.orders || [],
+    //             positions: res.data.positions || [],
+    //             alarm: res.alarm || []
+    //         })
 
-            setListData2(res3.data)
-        }
-    }
-
-    useEffect(() => {
-        getData()
-    }, [accountId])
-
-    useEffect(() => {
-        if (countSecond === 10) {
-            getData()
-        }
-
-        if (countSecond === 0) {
-            setCountSecond(10)
-            return
-        }
-
-        const timer = setTimeout(() => {
-            setCountSecond(prev => prev - 1)
-        }, 1000)
-
-        return () => clearTimeout(timer)
-    }, [countSecond])
+    //         //setListData2(res3.data)
+    //     }
+    // }
 
 
     const props: UploadProps = {
@@ -668,14 +663,16 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                         <div className="mt-3">
                             <div className="flex flex-wrap items-center gap-3 xl:!text-[13px] text-body-medium sm:gap-4">
                                 <div className="flex">
-                                    <span className="text-content-tertiary">{t("Balance")}:</span><span className="ml-1 text-content-primary"><span>${Number(listData2?.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency}</span></span>
+                                    <span className="text-content-tertiary">{t("Balance")}:</span><span className="ml-1 text-content-primary"><span>$
+                                            {current_balance_formatted ? current_balance_formatted : (listData && listData.balance ? parseFloat(listData.balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A')}
+                                        </span></span>
                                 </div>
                                 <div className="flex"><span className="text-content-tertiary">{t('Start')}:</span>
-                                    {listData2 && (
+                                    {created_at && (
                                         <span className="ml-1 text-content-primary">
-                                            {listData2?.start_time
+                                            {created_at
                                                 ? (() => {
-                                                    const date = new Date(listData2.start_time);
+                                                    const date = new Date(created_at);
                                                     const day = date.getDate().toString().padStart(2, '0');
                                                     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                                         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -779,7 +776,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                 <div data-testid="today-profit-card" className="flex-grow max-md:order-2 max-md:w-full">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
                                         <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Todayprofit')}</span>
-                                        <Tooltip title="Today's profit is calculated based on the current balance and the previous day's balance.">
+                                        <Tooltip title={t('tooltip_accOverview_todayProfit')}>
                                             <span className="text-content-secondary" data-state="closed">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_307)">
@@ -803,31 +800,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                     <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
                                                 ${(() => {
-                                                    if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
-                                                        return Number(listData2?.sum_net_profit) > 0
-                                                            ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                            : Number(listData2?.sum_net_profit) < 0
-                                                                ? 'text-functional-danger bg-symbol-badge-danger-opacity'
-                                                                : 'text-functional-warning bg-symbol-badge-warning-opacity';
-                                                    }
-                                                    
-                                                    const today = new Date().toISOString().split('T')[0];
-                                                    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-                                                    
-                                                    const todayData = listData2.daily_summary.find((item: any) => item.date === today);
-                                                    const yesterdayData = listData2.daily_summary.find((item: any) => item.date === yesterday);
-                                                    
-                                                    if (!todayData || !yesterdayData) {
-                                                        return Number(listData2?.sum_net_profit) > 0
-                                                            ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                            : Number(listData2?.sum_net_profit) < 0
-                                                                ? 'text-functional-danger bg-symbol-badge-danger-opacity'
-                                                                : 'text-functional-warning bg-symbol-badge-warning-opacity';
-                                                    }
-                                                    
-                                                    const todayResult = Number(todayData.result);
-                                                    const yesterdayResult = Number(yesterdayData.result);
-                                                    const difference = todayResult - yesterdayResult;
+                                                    const difference =  Number(todays_profit) 
                                                     
                                                     return difference > 0
                                                         ? 'text-functional-success bg-symbol-badge-success-opacity'
@@ -838,36 +811,13 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-
-                                        {(() => {
-                                            if (!listData2?.daily_summary || listData2.daily_summary.length < 2) {
-                                                return listData2.sum_net_profit ? 
-                                                    <span>{Number(listData2?.sum_net_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span> :
-                                                    <span>{t('Noresult')}</span>;
-                                            }
-                                            
-                                            const today = new Date().toISOString().split('T')[0];
-                                            const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-                                            
-                                            const todayData = listData2.daily_summary.find((item: any) => item.date === today);
-                                            const yesterdayData = listData2.daily_summary.find((item: any) => item.date === yesterday);
-                                            
-                                            if (!todayData || !yesterdayData) {
-                                                    return <span>0 {currency}</span>;
-                                            }
-                                            
-                                            const todayResult = Number(todayData.result);
-                                            const yesterdayResult = Number(yesterdayData.result);
-                                            const difference = todayResult - yesterdayResult;
-                                            
-                                            return <span>{difference.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency}</span>;
-                                        })()}
+                                        {todays_profit_formatted} 
                                     </div>
                                 </div>
                                 <div data-testid="equity-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
                                         <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('Equity')}</span>
-                                        <Tooltip title="Equity is the total value of your account, including both realized and unrealized profits and losses.">
+                                        <Tooltip title={t('tooltip_accOverview_Equity')}>
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_307)">
@@ -888,31 +838,31 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                    {listData2 && listData2?.today_balance && <div
+                                    <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
-                                                ${listData2?.today_balance ? Number(listData2?.today_balance) > 0
+                                                ${current_equity ? Number(current_equity) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.today_balance) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
+                                                : Number(current_equity) < 0 ? 'text-functional-danger bg-symbol-badge-danger-opacity' : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                                 : 'text-functional-success bg-symbol-badge-success-opacity'
                                             }`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2 && <span>{listData2.today_balance ? Number(listData2.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency : 0}</span>}
-                                    </div>}
+                                       <span>{current_equity_formatted}</span>
+                                    </div>
 
-                                    {listData2 && !listData2?.today_balance && <div
+                                    {!current_equity_formatted && <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[12px] text-labels-medium min-h-14 text-functional-success bg-symbol-badge-success-opacity`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2 && <span>{t('Noresult')}</span>}
+                                        {<span>{t('Noresult')}</span>}
                                     </div>}
                                 </div>
                                 <div data-testid="unrealized-pnl-card" className="flex-grow max-md:max-w-1/2 max-md:flex-1">
                                     <div className="align-center mb-2 flex items-center gap-2" data-testid="label">
                                         <span className="truncate xl:!text-[12px] text-labels-medium text-content-secondary">{t('UnrealizedPnL')}</span>
-                                        <Tooltip title="Unrealized PnL (Profit and Loss) represents the potential profit or loss of your open positions. It is calculated based on the current market price of your assets compared to their purchase price.">
+                                        <Tooltip title={t('tooltip_accOverview_UnrealizedPnL')}>
                                             <span className="text-content-secondary">
                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                                     <g clip-path="url(#clip0_17_307)">
@@ -933,28 +883,25 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                                             </span>
                                         </Tooltip>
                                     </div>
-                                    {listData2 && <div
+                                    <div
                                         className={`rounded-1 flex items-center justify-center overflow-hidden px-4 py-3 text-center xl:!text-[11px] text-labels-medium min-h-14
-                                                ${Number(listData2?.equity_analysis?.final_balance) > 0
+                                                ${Number(current_pnl) > 0
                                                 ? 'text-functional-success bg-symbol-badge-success-opacity'
-                                                : Number(listData2?.equity_analysis?.final_balance) < 0
+                                                : Number(current_pnl) < 0
                                                     ? 'text-functional-danger bg-symbol-badge-danger-opacity'
                                                     : 'text-functional-warning bg-symbol-badge-warning-opacity'
                                             }`}
                                         data-sentry-component="BalanceNumber"
                                         data-sentry-source-file="BalanceNumber.tsx"
                                     >
-                                        {listData2?.equity_analysis?.final_balance && (
+                                        {current_pnl_formatted && (
                                             <span>
-                                                {Number(listData2?.equity_analysis?.final_balance).toLocaleString('en-US', {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2,
-                                                }) + " " + currency}
+                                                {current_pnl_formatted}
                                             </span>
                                         )}
 
-                                        {!listData2?.equity_analysis?.final_balance && <span>{t('Noresult')}</span>}
-                                    </div>}
+                                        {!current_pnl_formatted && <span>{t('Noresult')}</span>}
+                                    </div>
                                 </div>
                             </div>
                         </div>

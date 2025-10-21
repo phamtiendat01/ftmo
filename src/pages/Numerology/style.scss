@@ -1468,7 +1468,10 @@
                   }
 
                   label{
-                    transform: translateX(-4px);
+                    transform: translateX(-2px);
+                    transform: translateY(-6px);
+                    font-weight: 400;
+                    font-size: 13px;
                   }
                 }
               }
@@ -1937,7 +1940,7 @@
 .theme-dark .wave-item, .theme-dark .wrap-circle, .theme-dark .wrap-circle-img, .theme-dark .wrap-circle svg, 
 .theme-dark .wrap-wave svg, .theme-dark .text-info p, .theme-dark .third-connect-line, .theme-dark .nut span,
 .theme-dark .first-title, .theme-dark .block-item p, .theme-dark .wrap-numbers span, .theme-dark .wrap-half-circle p, .theme-dark .wrap-half-circle svg,
-.theme-dark .rectangle, .theme-dark .wrap-rectangle-img p, .theme-dark .name-birth-info p{
+.theme-dark .rectangle, .theme-dark .wrap-rectangle-img p, .theme-dark .name-birth-info p, .theme-dark .nut label{
   color: #e9b460 !important;
 }
 .theme-dark .first-connect-line p, .theme-dark .second-connect-line p, .theme-dark .third-connect-line p, .theme-dark .line, .theme-dark .last-part .first-col p, .theme-dark .nut p
@@ -1954,8 +1957,6 @@
 .cts-svg-hover{
   text{
     font-size: 72px;
-    fill: #000;
-    color: #000;
   }
 
   @media only screen and (max-width: 480px) {
@@ -1989,12 +1990,12 @@
   }
 }
 
-.cts-span-hover{
-  &:hover{
-    background-color: #e9b460!important;
-    color: #ffffff;
-  }
-}
+// .cts-span-hover{
+//   &:hover{
+//     background-color: #e9b460!important;
+//     color: #ffffff;
+//   }
+// }
 
 .cts-text-hover-link:hover {
   color: #e9b460 !important;

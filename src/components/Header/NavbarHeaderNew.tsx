@@ -1,5 +1,5 @@
 import { changeLanguage } from "i18next";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from "react-router-dom";
 import { mixPostV1 } from "services/mixin";
@@ -15,9 +15,22 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
   const lng = user.language || 'en';
   const location = useLocation();
 
+   useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    const htmlTag = document.documentElement;
+    
+    if (savedTheme === "dark") {
+      htmlTag.classList.add("theme-dark");
+    } else {
+      htmlTag.classList.remove("theme-dark");
+    }
+  }, []);
+
   const toggleTheme = () => {
     const htmlTag = document.documentElement; // tương đương <html>
     htmlTag.classList.toggle("theme-dark");
+    const newTheme = htmlTag.classList.contains("theme-dark") ? "dark" : "light";
+    localStorage.setItem("theme", newTheme);
   };
 
   const toggleSidebar = () => {
@@ -186,7 +199,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
               </a>
             </li>
             <li className="sidebar__item">
-              <Link className="sidebar__link " data-testid="navProfile" data-notification-target="3" id="menuProfile" to="/profile">
+              <Link className={`sidebar__link${useLocation().pathname === "/profile" ? " active" : ""}`} data-testid="navProfile" data-notification-target="3" id="menuProfile" to="/profile">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--user"></i>
                   <span className="icon-link__text">{t('Profile')}</span>
@@ -194,7 +207,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
               </Link>
             </li>
             <li className="sidebar__item">
-              <Link className="sidebar__link " data-testid="navTradingAcademy" id="menuTradingAcademy" to="/academy">
+              <Link className={`sidebar__link${useLocation().pathname === "/academy" ? " active" : ""}`} data-testid="navTradingAcademy" id="menuTradingAcademy" to="/academy">
                 <div className="icon-link">
                   <i className="icon-link__icon fi fi--tutor"></i>
                   <span className="icon-link__text">{t('LUMIR Academy')}</span>

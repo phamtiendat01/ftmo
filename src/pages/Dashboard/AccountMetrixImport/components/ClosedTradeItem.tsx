@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 interface ClosedTradeItemProps {
   data: {
@@ -19,7 +20,7 @@ interface ClosedTradeItemProps {
 const ClosedTradeItem = (props: ClosedTradeItemProps) => {
 
   const {data} = props
-
+  const { t } = useTranslation();
   const [getDate, setGetDate] = useState<string>('')
   const [getTime, setGetTime] = useState<string>('')
 
@@ -74,7 +75,7 @@ const ClosedTradeItem = (props: ClosedTradeItemProps) => {
             ? 'bg-green-100 text-functional-success'
             : 'bg-red-100 text-functional-danger'
         }`}>
-          {['mua', 'buy'].includes(String(data.side).toLowerCase()) ? 'Buy' : 'Sell'}
+          {['mua', 'buy'].includes(String(data.side).toLowerCase()) ? t('Buy') : t('Sell')}
         </div>
       </td>
       <td style={{ width: '100px', minWidth: '90px' }}>
