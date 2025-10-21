@@ -25,6 +25,13 @@
   opacity: 0.9 !important;
   font-size: 14px;
 }
+.custom-input .ant-picker-input > input:-webkit-autofill{
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  -webkit-text-fill-color: white !important;
+  caret-color: #ffffff ; /* màu con trỏ */
+  transition: background-color 5000s ease-in-out 0s ;
+} 
 .ant-picker-suffix, .ant-picker-clear {
   color: rgb(215, 200, 200) !important;
 }

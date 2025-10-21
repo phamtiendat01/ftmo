@@ -449,7 +449,7 @@ const EconomicCalendar = () => {
               target="_blank"
               className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 text-center _fullWidth_rcmwj_278"
             >
-             
+               {t('CalanderAPI_endtitle')}             
             </a>
           </div>
         </div>

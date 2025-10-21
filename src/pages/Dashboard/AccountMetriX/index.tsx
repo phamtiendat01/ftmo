@@ -117,7 +117,7 @@ const AccountMetriX: React.FC = () => {
   const [isShowModalReadOnlyPasswordChange, setIsShowModalReadOnlyPasswordChange] = useState(false);
   const [open, setOpen] = useState(false);
   const [listData, setListData] = useState<listDataProps>()
-  const [listData2, setListData2] = useState<listData2Prop>()
+  const [listData2, setListData2] = useState<any>()
   const [dailySummary, setDailySummary] = useState<dailySummaryProps[]>()
   const [tags, setTags] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -435,7 +435,7 @@ const AccountMetriX: React.FC = () => {
               {t('Time_filter')}:
             </p>
             <DatePicker
-              placeholder='Start date'
+              placeholder={t('start_date')}
               onChange={
                 (date, dateString) => {
                   if (date) {
@@ -446,7 +446,7 @@ const AccountMetriX: React.FC = () => {
                 }
               } />
             <DatePicker
-              placeholder='End date'
+              placeholder={t('end_date')}
               onChange={
                 (date, dateString) => {
                   if (date) {
@@ -569,7 +569,7 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>{t('AccountSize')}</td>
                       <td className="text-end text-nowrap">
-                        ${Number(listData2?.balance).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        ${Number(listData2?.balance_init).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                       </td>
                     </tr>
                     <tr>

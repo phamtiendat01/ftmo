@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { useTranslation } from 'react-i18next';
-import { format } from 'path';
 
 const chartStyle = { height: 350, width: '100%' };
 

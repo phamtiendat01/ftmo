@@ -72,16 +72,16 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
           padding: '10px 12px',
           minWidth: 180,
         }}>
-          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>Date</div>
+          <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 6 }}>{t('Date')}</div>
           <div style={{ fontWeight: 600, color: '#111827', marginBottom: 8 }}>{label}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: '#1677ff' }} />
-            <span style={{ fontSize: 12, color: '#374151', flex: 1 }}>Monthly Return</span>
+            <span style={{ fontSize: 12, color: '#374151', flex: 1 }}>{t('Monthly_return')}</span>
             <span style={{ fontWeight: 600, color: '#111827' }}>{monthly ? numberWithPct(monthly.value) : '-'}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: '#ef4444' }} />
-            <span style={{ fontSize: 12, color: '#374151', flex: 1 }}>Cumulative Return</span>
+            <span style={{ fontSize: 12, color: '#374151', flex: 1 }}>{t('Cumulative_Return')}</span>
             <span style={{ fontWeight: 600, color: '#111827' }}>{cumulative ? numberWithPct(cumulative.value) : '-'}</span>
           </div>
         </div>
