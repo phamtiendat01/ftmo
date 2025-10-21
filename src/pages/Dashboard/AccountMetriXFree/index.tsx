@@ -6594,32 +6594,32 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">✅ {t('Good (≥ 2 × Avg Loss):')}</span>{" "}
                       <span>{t('Lệnh tốt tạo biên lợi nhuận cao.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Nhân rộng mẫu setup đã đem lại lãi lớn.')}</li>
                         <li>{t('Giữ RR tối thiểu 1.5.')}</li>
                         <li>{t('Lưu lại chiến lược vào playbook.')}</li>
-                      </ol>
+                      </ul>
                     </li>}
                   {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > 1 &&
                     Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < 2 &&
                     <li>
                       <span className="font-bold">⚠ {t('Warning (1 – < 2 × Avg Loss):')}</span>{" "}
                       <span>{t('Lãi tối đa chỉ ngang lỗ')} <i>{t('trung bình')}</i>.</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Nâng TP với setup có xác suất cao.')}</li>
                         <li>{t('Tránh chốt lời quá sớm.')}</li>
                         <li>{t('Chọn khung thời gian có biên dao động lớn.')}</li>
-                      </ol>
+                      </ul>
                     </li>}
                   {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= 1 &&
                     <li>
                       <span className="font-bold">❌ {t('Danger (< 1 × Avg Loss):')}</span>{" "}
                       <span>{t('Không có lệnh vượt quá lỗ')} <i>{t('trung bình')}</i>.</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Ngừng chiến lược hiện tại.')}</li>
                         <li>{t('Xem lại cách chọn TP.')}</li>
                         <li>{t('Ưu tiên setup RR ≥ 2.')}</li>
-                      </ol>
+                      </ul>
                     </li>}
                 </ul>
               </div>
@@ -6676,32 +6676,32 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">✅ {t('Good (≥ -1.5 × Avg Loss):')}</span>{" "}
                       <span>{t('Thua lỗ lớn được kiểm soát.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Tiếp tục duy trì discipline SL.')}</li>
                         <li>{t('Giữ risk ≤ 1%.')}</li>
                         <li>{t('Nhật ký cách xử lý lệnh lỗ ít.')}</li>
-                      </ol>
+                      </ul>
                     </li>}
                   {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) > -2.5 &&
                     Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) < -1.5 &&
                     <li>
                       <span className="font-bold">⚠ {t('Warning (-2.5 đến -1.5 × Avg Loss):')}</span>{" "}
                       <span>{t('Lỗ tối đa hơi lớn.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Kiểm tra nguyên nhân: không đặt SL hoặc kéo SL sai.')}</li>
                         <li>{t('Giảm khối lượng lệnh rủi ro cao.')}</li>
                         <li>{t('Loại bỏ setup dễ tạo lỗ sâu.')}</li>
-                      </ol>
+                      </ul>
                     </li>}
                   {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1) <= -2.5 &&
                     <li>
                       <span className="font-bold">❌ {t('Danger (< -2.5 × Avg Loss):')}</span>{" "}
                       <span>{t('Lỗ cực lớn ngoài kiểm soát.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Ngưng trading ngay.')}</li>
                         <li>{t('Rà soát hệ thống SL.')}</li>
                         <li>{t('Reset chiến lược quản trị vốn.')}</li>
-                      </ol>
+                      </ul>
                     </li>}
                 </ul>
               </div>
@@ -6755,29 +6755,29 @@ const AccountLiveMetriX: React.FC = () => {
                   {Number(listData?.behavioral_analysis.max_consecutive_wins) >= 4 && <li>
                     <span className="font-bold">✅ {t('Good (≥ 4):')}</span>{" "}
                     <span>{t('Chuỗi thắng ổn định.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Giữ nguyên chiến lược entry.')}</li>
                       <li>{t('Tập trung vào các setup đem lại chuỗi chiến thắng.')}</li>
                       <li>{t('Nâng dần lot size cho lệnh chất lượng cao.')}</li>
-                    </ol>
+                    </ul>
                   </li>}
                   {(Number(listData?.behavioral_analysis.max_consecutive_wins) === 3 || Number(listData?.behavioral_analysis.max_consecutive_wins) === 2) && <li>
                     <span className="font-bold">⚠ {t('Warning (2–3):')}</span>{" "}
                     <span>{t('Chuỗi thắng ngắn.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Xem lại xác suất từng setup.')}</li>
                       <li>{t('Giảm số lệnh không đạt tiêu chuẩn.')}</li>
                       <li>{t('Ưu tiên setup có Win Rate cao.')}</li>
-                    </ol>
+                    </ul>
                   </li>}
                   {Number(listData?.behavioral_analysis.max_consecutive_wins) <= 1 && <li>
                     <span className="font-bold">❌ {t('Danger (≤ 1):')}</span>{" "}
                     <span>{t('Không duy trì được chuỗi thắng.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Ngưng trading thật')}</li>
                       <li>{t('Backtest để tìm setup mạnh.')}</li>
                       <li>{t('Chỉ giữ các mô hình đã chứng minh hiệu quả.')}</li>
-                    </ol>
+                    </ul>
                   </li>}
                 </ul>
               </div>
@@ -6835,11 +6835,11 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">✅ {t('Good (≤ 3):')}</span>{" "}
                       <span>{t('Chuỗi thua ngắn, kiểm soát tốt.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Tiếp tục giữ discipline SL.')}</li>
                         <li>{t('Nhật ký nguyên nhân lỗ để học.')}</li>
                         <li>{t('Giữ rủi ro nhỏ mỗi lệnh.')}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
 
@@ -6848,11 +6848,11 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>
                         <span className="font-bold">⚠ {t('Warning (4–5):')}</span>{" "}
                         <span>{t('Chuỗi thua dài.')}</span>
-                        <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                           <li>{t('Giảm tần suất giao dịch.')}</li>
                           <li>{t('Tạm dừng khi thua 3 lệnh liên tiếp.')}</li>
                           <li>{t('Review setup gây drawdown.')}</li>
-                        </ol>
+                        </ul>
                       </li>
                     )}
 
@@ -6860,11 +6860,11 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">❌ {t('Danger (≥ 6):')}</span>{" "}
                       <span>{t('Chuỗi thua kéo dài.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Ngưng giao dịch ngay.')}</li>
                         <li>{t('Rà soát toàn bộ chiến lược.')}</li>
                         <li>{t('Quay lại demo để phục hồi kỷ luật.')}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                 </ul>
@@ -6983,29 +6983,29 @@ const AccountLiveMetriX: React.FC = () => {
                   <li>
                     <span className="font-bold">✅ {t("Good (Trong ±20% kế hoạch):")}</span>{" "}
                     <span>{t("Khối lượng phù hợp với kế hoạch.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
                       <li>{t("Tiếp tục giữ nhịp độ khối lượng giao dịch.")}</li>
                       <li>{t("Điều chỉnh nhẹ theo vốn tăng/giảm.")}</li>
                       <li>{t("Duy trì quản trị vốn ổn định.")}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">⚠ {t("Warning (Lệch 20–50%):")}</span>{" "}
                     <span>{t("Khối lượng lệch nhẹ.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
                       <li>{t("Kiểm tra nguyên nhân (overtrade hoặc bỏ lỡ cơ hội).")}</li>
                       <li>{t("Giới hạn lots/ngày theo khung quản trị vốn.")}</li>
                       <li>{t("Cập nhật lại kế hoạch sát với thực tế thị trường.")}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">❌ {t("Danger (Lệch > 50%):")}</span>{" "}
                     <span>{t("Khối lượng lệch xa kế hoạch.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
                       <li>{t("Ngừng trading để tránh rủi ro.")}</li>
                       <li>{t("Reset kế hoạch lot phù hợp equity.")}</li>
                       <li>{t("Rà soát lại tâm lý gây over/under trade")}</li>
-                    </ol>
+                    </ul>
                   </li>
                 </ul>
               </div>
@@ -7063,29 +7063,29 @@ const AccountLiveMetriX: React.FC = () => {
                   <li>
                     <span className="font-bold">✅ {t("Good (CV ≤ 100%):")}</span>{" "}
                     <span>{t("Volume ổn định.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
                       <li>{t("Giữ lot size nhất quán")}</li>
                       <li>{t("Duy trì risk cố định ≤ 1%/lệnh.")}</li>
                       <li>{t("Nhật ký volume cho từng setup.")}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">⚠ {t("Warning (100% < CV ≤ 300%):")}</span>{" "}
                     <span>{t("Volume biến động trung bình.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
                       <li>{t("Kiểm tra việc tăng hoặc giảm khối lượng giao dịch dựa trên cảm nhận của bạn.")}</li>
                       <li>{t("Chuẩn hóa quy tắc chọn LOT cho từng chiến lược.")}</li>
                       <li>{t("Tránh mở rộng khối lượng giao dịch khi giao dịch trả thù.")}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">❌ {t("Danger (> 300%):")}</span>{" "}
                     <span>{t("Volume quá biến động.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: "34px" }}>
                       <li>{t("Ngưng trading để tránh rủi ro vốn.")}</li>
                       <li>{t("Đặt cố định max lot/ trade")}</li>
                       <li>{t("Reset chiến lược quản trị vốn.")}</li>
-                    </ol>
+                    </ul>
                   </li>
                 </ul>
               </div>
@@ -7233,32 +7233,32 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">✅ {t("Good (≥ 0.1 lots và phù hợp kế hoạch vốn):")}</span>{" "}
                       <span>{t("Min lot hợp lý.")}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t("Giữ nhất quán min lot với quản trị vốn.")}</li>
                         <li>{t("Sử dụng min lot khi thử nghiệm setup mới.")}</li>
                         <li>{t("Tiếp tục tối ưu phí/lot.")}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                   {Number(listData?.risk_management.min_volume) <= 0.1 && (
                     <li>
                       <span className="font-bold">⚠ {t("Warning (< 0.1 lots hoặc lệch khỏi chuẩn risk):")}</span>{" "}
                       <span>{t("Min lot quá nhỏ hoặc bất thường.")}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t("Tránh chia nhỏ lệnh quá mức gây phí cao.")}</li>
                         <li>{t("Cân đối min lot ≥ 0.1 cho tài khoản tiêu chuẩn.")}</li>
                         <li>{t("Chuẩn hóa min lot trong kế hoạch rủi ro")}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                   <li>
                     <span className="font-bold">❌ {t("Danger (Không nhất quán, min volume chênh quá xa max volume (>10×):")}</span>{" "}
                     <span>{t("Min lot cực thấp, không nhất quán với max lot.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t("Ngừng việc mở lệnh micro không cần thiết.")}</li>
                       <li>{t("Reset lại size chuẩn theo vốn.")}</li>
                       <li>{t("Giữ nhất quán để tính toán rủi ro chính xác.")}</li>
-                    </ol>
+                    </ul>
                   </li>
                 </ul>
               </div>
@@ -7382,11 +7382,11 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">✅ {t("Good (0):")}</span>{" "}
                       <span>{t("Không có hành vi vào lệnh bốc đồng.")}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t("Duy trì kỷ luật vào lệnh theo kế hoạch.")}</li>
                         <li>{t("Tiếp tục kiểm soát tâm lý sau lệnh thua.")}</li>
                         <li>{t("Giữ quy định tối thiểu 15 phút giữa các lệnh.")}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
 
@@ -7395,11 +7395,11 @@ const AccountLiveMetriX: React.FC = () => {
                       <li>
                         <span className="font-bold">⚠ {t("Warning (1 – 5):")}</span>{" "}
                         <span>{t("Có vài lệnh nhanh sau thua.")}</span>
-                        <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                        <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                           <li>{t("Đặt quy định “cooldown” sau lệnh lỗ.")}</li>
                           <li>{t("Giới hạn max 2 lệnh/phiên.")}</li>
                           <li>{t("Ghi lại nhật ký cảm xúc khi giao dịch.")}</li>
-                        </ol>
+                        </ul>
                       </li>
                     )}
 
@@ -7407,11 +7407,11 @@ const AccountLiveMetriX: React.FC = () => {
                     <li>
                       <span className="font-bold">❌ {t("Danger (> 5):")}</span>{" "}
                       <span>{t("Chuỗi lệnh liên tục vượt kiểm soát.")}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t("Ngưng giao dịch ngay.")}</li>
                         <li>{t("Đặt cơ chế khoá tài khoản sau X lệnh.")}</li>
                         <li>{t("Tìm huấn luyện tâm lý để kiểm soát bốc đồng.")}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                 </ul>
@@ -7469,11 +7469,11 @@ const AccountLiveMetriX: React.FC = () => {
                         ✅ {t('Good (0):')}
                       </span>{" "}
                       <span>{t('Không có giao dịch trả thù.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Duy trì kỷ luật quản trị vốn.')}</li>
                         <li>{t('Tiếp tục viết nhật ký giao dịch để kiểm soát tâm lý.')}</li>
                         <li>{t('Giữ nguyên khối lượng giao dịch nhất quán.')}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                   {Number(listData?.behavioral_analysis.revenge_trades) === 1 && (
@@ -7482,11 +7482,11 @@ const AccountLiveMetriX: React.FC = () => {
                         ⚠ {t('Warning (1)')}
                       </span>{" "}
                       <span>{t('Xuất hiện giao dịch trả thù.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Đặt nguyên tắc cứng (hard rule) không tăng lot sau lỗ.')}</li>
                         <li>{t('Ghi chú nguyên nhân tâm lý.')}</li>
                         <li>{t('Tạm dừng giao dịch khi bực tức')}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                   {Number(listData?.behavioral_analysis.revenge_trades) >= 2 && (
@@ -7495,11 +7495,11 @@ const AccountLiveMetriX: React.FC = () => {
                         ❌ {t('Danger (≥ 2):')}
                       </span>{" "}
                       <span>{t('Giao dịch trả thù nhiều lần.')}</span>
-                      <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                         <li>{t('Dừng trading ngay.')}</li>
                         <li>{t('Giới hạn max lot cố định.')}</li>
                         <li>{t('Thực hiện kiểm soát tâm lý bắt buộc.')}</li>
-                      </ol>
+                      </ul>
                     </li>
                   )}
                 </ul>
@@ -7556,33 +7556,33 @@ const AccountLiveMetriX: React.FC = () => {
                       ✅ {t('Good (≤ 50 lệnh/ngày - tùy kế hoạch):')}
                     </span>{" "}
                     <span>{t('Tần suất giao dịch hợp lý.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Giữ khối lượng lệnh trong plan.')}</li>
                       <li>{t('Duy trì setup ít nhưng chất lượng.')}</li>
                       <li>{t('Tập trung vào phiên có thanh khoản.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">
                       ⚠ {t('Warning (51 – 100)')}
                     </span>{" "}
                     <span>{t('Số lệnh tăng cao.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Giới hạn max lệnh/ngày.')}</li>
                       <li>{t('Lọc bỏ setup không đủ tiêu chuẩn.')}</li>
                       <li>{t('Theo dõi phí/lot để tránh ăn mòn lãi.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">
                       ❌ {t('Danger (> 100):')}
                     </span>{" "}
                     <span>{t('Over-trading nghiêm trọng.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Ngưng trading ngay.')}</li>
                       <li>{t('Reset lại kế hoạch giao dịch theo tần suất.')}</li>
                       <li>{t('Sử dụng cài đặt quy định giới hạn (max trade/day).')}</li>
-                    </ol>
+                    </ul>
                   </li>
                 </ul>
               </div>
@@ -7638,33 +7638,33 @@ const AccountLiveMetriX: React.FC = () => {
                       ✅ {t('Good (0):')}
                     </span>{" "}
                     <span>{t('Tần suất giao dịch hợp lý. Không phát hiện giao dịch trả thù.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Tiếp tục tuân thủ quản lý rủi ro.')}</li>
                       <li>{t('Giữ việc viết nhật ký chi tiết.')}</li>
                       <li>{t('Duy trì tâm lý bình ổn.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">
                       ⚠ {t('Warning (1)')}
                     </span>{" "}
                     <span>{t('Có dấu hiệu trả thù thị trường.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Tạm dừng giao dịch 1–2 ngày.')}</li>
                       <li>{t('Rà soát chuỗi lệnh lỗ để rút kinh nghiệm')}</li>
                       <li>{t('Áp dụng giới hạn max lot cố định.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">
                       ❌ {t('Danger (≥ 2):')}
                     </span>{" "}
                     <span>{t('Trả thù thị trường lặp lại nhiều lần.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Ngưng toàn bộ hoạt động giao dịch.')}</li>
                       <li>{t('Tìm coaching tâm lý trading.')}</li>
                       <li>{t('Chỉ quay lại khi kỷ luật được phục hồi.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                 </ul>
               </div>
@@ -7720,29 +7720,29 @@ const AccountLiveMetriX: React.FC = () => {
                   <li>
                     <span className="font-bold">✅ {t('Good (≤ 3):')}</span>{" "}
                     <span>{t('Chuỗi thua ngắn, kiểm soát tốt.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Giữ kỷ luật SL/TP')}</li>
                       <li>{t('Tiếp tục quản trị vốn ≤ 1%')}</li>
                       <li>{t('Viết nhật ký để phân tích nguyên nhân lỗ.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">⚠ {t('Warning (4 – 5)')}</span>{" "}
                     <span>{t('Chuỗi thua bắt đầu kéo dài.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Giảm khối lượng xuống 50%.')}</li>
                       <li>{t('Tạm dừng sau 3 lệnh thua liên tiếp.')}</li>
                       <li>{t('Đánh giá setup và thị trường hiện tại.')}</li>
-                    </ol>
+                    </ul>
                   </li>
                   <li>
                     <span className="font-bold">❌ {t('Danger (≥ 6):')}</span>{" "}
                     <span>{t('Chuỗi thua quá dài.')}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Ngưng trading ngay')}</li>
                       <li>{t('Đánh giá lại toàn bộ hệ thống.')}</li>
                       <li>{t('Chỉ quay lại khi có bằng chứng setup ổn định (demo/backtest).')}</li>
-                    </ol>
+                    </ul>
                   </li>
                 </ul>
               </div>
@@ -7862,11 +7862,11 @@ const AccountLiveMetriX: React.FC = () => {
                       ✅ {t("Good (≤ 10%):")}
                     </span>{" "}
                     <span>{t("Drawdown nhỏ, vốn an toàn.")}</span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t("Giữ risk/lệnh ≤ 1%.")}</li>
                       <li>{t("Duy trì giới hạn lỗ/ngày.")}</li>
                       <li>{t("Ghi nhận chuỗi drawdown ngắn để học kinh nghiệm.")}</li>
-                    </ol>
+                    </ul>
                   </li>}
                   {Number(listData?.risk_management.max_drawdown_percent) > 10 && Number(listData?.risk_management.max_drawdown_percent) < 20 && <li>
                     <span className="font-bold">
@@ -7875,11 +7875,11 @@ const AccountLiveMetriX: React.FC = () => {
                     <span>
                       {t("Drawdown bắt đầu cao.")}
                     </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t("Giảm khối lượng xuống 50–70%.")}</li>
                       <li>{t("Tạm dừng khi lỗ ≥ 3R/ngày.")}</li>
                       <li>{t("Review chiến lược gây drawdown.")}</li>
-                    </ol>
+                    </ul>
                   </li>}
                   {Number(listData?.risk_management.max_drawdown_percent) >= 20 && <li>
                     <span className="font-bold">
@@ -7888,11 +7888,11 @@ const AccountLiveMetriX: React.FC = () => {
                     <span>
                       {t("Drawdown quá sâu.")}
                     </span>
-                    <ol className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t("Ngưng trading ngay")}</li>
                       <li>{t("Đánh giá lại toàn bộ hệ thống.")}</li>
                       <li>{t("Quay lại demo/backtest trước khi giao dịch thật.")}</li>
-                    </ol>
+                    </ul>
                   </li>}
                 </ul>
               </div>
@@ -8474,29 +8474,29 @@ const AccountLiveMetriX: React.FC = () => {
                   {t('Tương lai giao dịch của bạn bắt đầu từ những quy tắc kỷ luật bạn thực hiện hôm nay.')}
                 </p>
                 <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
-                <ol className="text-3xl leading-[32px] font-medium text-cts-gray-800 space-y-3 list-decimal pl-5">
-                  <li className="text-cts-blue-600">
+                <ul className="text-3xl leading-[32px] font-medium text-cts-gray-800 space-y-3 list-decimal pl-5">
+                  <li className="text-cts-blue-650">
                     {t('Mỗi cuối ngày/tuần: cập nhật')}{" "}
-                    <span className="text-cts-orange-500 font-bold">{t('33 chỉ số')}</span>{t(', tick trạng thái (')}
+                    <span className="text-cts-orange-550 font-bold">{t('33 chỉ số')}</span>{t(', tick trạng thái (')}
                     <span className="text-cts-green-600">✅</span>{" "}
                     <span className="text-cts-yellow-500">⚠️</span>{" "}
                     <span className="text-cts-red-600">❌</span>).
                   </li>
 
-                  <li className="text-cts-blue-600">
+                  <li className="text-cts-blue-650">
                     {t('Khi có hệ thống cảnh báo khuyến nghị')}{" "}
                     <span className="text-cts-yellow-500">⚠️</span> {t('hoặc')}{" "}
-                    <span className="text-cts-blue-600">❌</span>: {t('thực thi')}
-                    <span className="text-cts-orange-500 font-bold"> {t('3 insight')}</span> {t('ngay trong')}
-                    <span className="text-cts-blue-600 font-bold"> {t('phiên kế tiếp')}</span>.
+                    <span className="text-cts-blue-650">❌</span>: {t('thực thi')}
+                    <span className="text-cts-orange-550 font-bold"> {t('3 insight')}</span> {t('ngay trong')}
+                    <span className="text-cts-blue-650 font-bold"> {t('phiên kế tiếp')}</span>.
                   </li>
 
-                  <li className="text-cts-blue-600">
+                  <li className="text-cts-blue-650">
                     {t('Kích hoạt')}
-                    <span className="text-cts-orange-500 font-bold"> {t('Rules R1–R14')}</span> {t('để bật cảnh báo tự động trên')}
-                    <span className="text-cts-blue-600 font-bold"> {t('dashboard')}</span>.
+                    <span className="text-cts-orange-550 font-bold"> {t('Rules R1–R14')}</span> {t('để bật cảnh báo tự động trên')}
+                    <span className="text-cts-blue-650 font-bold"> {t('dashboard')}</span>.
                   </li>
-                </ol>
+                </ul>
               </div>
               <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
               <p className="pt-3 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
@@ -8512,9 +8512,7 @@ const AccountLiveMetriX: React.FC = () => {
                 {t('hoàn chỉnh – nơi dữ liệu dẫn đường, và hành động tạo ra kết quả.')}
               </p>
               <p className="pt-3 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
-                {t('Hãy cập nhật tại')}
-                <a href="#" className="text-cts-blue-600 underline"> https://ecmarkets.lumir.finance </a>
-                {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
+                {t('Hãy cập nhật tại')} https://ecmarkets.lumir.finance {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
               </p>
               {listData?.behavioral_analysis && (
                 <div className="grid grid-cols-1 md:grid-cols-2 mt-6 gap-6">
