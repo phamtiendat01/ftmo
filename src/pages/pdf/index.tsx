@@ -26,11 +26,13 @@ const PdfCustomPage = () => {
     }}
   >
     <Page1 />
+    <Page2 />
     <Page3 />
     <Page4 />
     <Page5 />
     <Page6 />
     <Page7 />
+    <Page8 />
     <Page9 />
     <Page10 />
     <Page11 />
@@ -76,9 +78,89 @@ const Page1 = () => {
       height: "100%",
       objectFit: "cover",
     }} />
-
+    <h1 className="" style={{
+      position: "absolute",
+      bottom: "32px",
+      left: "50%",
+      transform: "translate(-50%, -50%)",
+      color: "#fff",
+      fontSize: "1.75rem",
+      fontWeight: "400",
+      width: "100%",
+      textAlign: "center",
+    }}>
+      {name.toUpperCase()} - {dob}
+    </h1>
   </div>
 }
+
+const Page2 = () => {
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 42px",
+    justifyContent: "start",
+    alignItems: "flex-start",
+    gap: "8px",
+    position: "relative",
+  }}>
+    <div style={{
+      position: "absolute",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+      top: "50%",
+      left: "50%",
+      transform: "translate(-50%, -50%)",
+    }}>
+      <h3 style={{
+        fontSize: "2rem",
+        fontWeight: "600",
+        textAlign: "center",
+      }}>
+        BẢN ĐỒ THÀNH CÔNG
+      </h3>
+      <h1 className="blueColorText michroma" style={{
+        fontSize: "5rem",
+        fontWeight: "700",
+        textAlign: "center",
+      }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center' }}
+        > M
+          <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="4.5rem" viewBox="2.281 6.162 64.301 68.07" enable-background="new 0 0 68 89">
+            <path fill="#33348C" opacity="1.000000" stroke="none" d="M 36.199 9.846 C 45.845 30.484 55.348 50.783 64.833 71.091 C 64.916 71.268 66.643 74.159 64.849 72.944 C 57.663 69.232 50.535 66.237 44.171 62.075 C 37.34 57.608 31.532 57.834 24.769 62.149 C 18.147 66.374 10.856 69.552 2.958 73.658 C 13.502 51.172 23.54 29.761 33.589 8.355 C 33.796 7.913 34.129 7.53 34.544 6.908 C 35.099 7.864 35.577 8.686 36.199 9.846 M 34.717 28.878 C 34.717 27.188 34.717 25.498 34.717 23.808 C 34.353 23.77 33.989 23.731 33.625 23.693 C 28.352 34.987 23.08 46.281 17.215 58.845 C 22.549 56.102 26.407 53.824 30.5 52.105 C 33.993 50.637 35.026 48.427 34.792 44.78 C 34.473 39.801 34.715 34.786 34.717 28.878 Z"></path>
+          </svg>
+          P FOR </div> <br /> SUCCESS
+      </h1>
+      <h4 style={{
+        fontSize: "1.25rem",
+        fontWeight: "500",
+        textAlign: "center",
+      }}>
+        THẤU HIỂU BẢN THÂN - LÀM CHỦ CUỘC ĐỜI
+      </h4>
+    </div>
+    <div  style={{
+      position: "absolute",
+      bottom: "42px",
+      left: "50%",
+      width: "100%",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center",
+      alignItems: "center",
+      fontSize: "1rem",
+      transform: "translate(-50%, -50%)",
+    }}>
+      <h2 className="blueColorText" style={{ margin: 0, fontSize: '2rem' , letterSpacing: '3px', fontWeight: 400 }}>{name.toUpperCase()}</h2>
+      <h3 className="blueColorText" style={{ margin: 0, fontSize: '1.85rem', letterSpacing: '3px' , fontWeight: 400}}>{dob}</h3>
+    </div>
+  </div>
+};
+
 const Page3 = () => {
   const name = "Phan Cao Huân"
   return <div style={{
@@ -242,7 +324,7 @@ const Page6 = () => {
     alignItems: "flex-start",
     gap: "16px",
     position: "relative",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: "#fff",
   }}>
     <Header name={name} dob={dob} />
     <Footer pageNumber={6} />
@@ -305,24 +387,24 @@ const Page6 = () => {
           value={
             "https://changeforsuccess.com/login/19890115LV9M5X"
           } />
-          <h3 style={{
-            fontSize: "1.5rem",
-            fontWeight: "600",
-            textAlign: "center",
-            marginTop: "8px",
-            zIndex: 100,
-          }}>
-            Nhập Mã
-            </h3>
-          <p style={{
-            fontSize: "1.25rem",
-            fontWeight: "600",
-            textAlign: "center",
-            marginTop: "0px",
-            zIndex: 100,
-          }}>
-            19890115LV9M5X
-          </p>
+        <h3 style={{
+          fontSize: "1.5rem",
+          fontWeight: "600",
+          textAlign: "center",
+          marginTop: "8px",
+          zIndex: 100,
+        }}>
+          Nhập Mã
+        </h3>
+        <p style={{
+          fontSize: "1.25rem",
+          fontWeight: "600",
+          textAlign: "center",
+          marginTop: "0px",
+          zIndex: 100,
+        }}>
+          19890115LV9M5X
+        </p>
       </div>
       <div style={{
         display: "flex",
@@ -434,6 +516,173 @@ const Page7 = () => {
     </div>
   </div>;
 };
+const Page8 = () => {
+  const data = [
+    {
+      number: 1,
+      label: "Nhà lãnh đạo",
+      detail: [
+        "Lãnh đạo",
+        "Chủ động",
+        "Dẫn đầu",
+        "Độc lập",
+        "Quyết liệt"
+      ]
+    },
+    {
+      number: 2,
+      label: "Nhà ngoại giao",
+      detail: [
+        "Lắng nghe",
+        "Kết nối",
+        "Yêu thương",
+        "Đồng cảm",
+        "Hòa hợp"
+      ]
+    },
+    {
+      number: 3,
+      label: "Nhà diễn thuyết",
+      detail: [
+        "Hoạt ngôn",
+        "Tự tin",
+        "Thu hút",
+        "Hài hước",
+        "Khôn khéo"
+      ]
+    },
+    {
+      number: 4,
+      label: "Chuyên gia",
+      detail: [
+        "Logic",
+        "Chắc chắn",
+        "Kỷ luật",
+        "Bền bỉ",
+        "Chi tiết"
+      ]
+    },
+    {
+      number: 5,
+      label: "Nhà cải cách",
+      detail: [
+        "Sáng tạo",
+        "Trải nghiệm",
+        "Linh hoạt",
+        "Đột phá",
+        "Mạo hiểm"
+      ]
+    },
+    {
+      number: 6,
+      label: "Nhà bác ái",
+      detail: [
+        "Gia đình",
+        "Tình yêu",
+        "Chăm sóc",
+        "Bao dung",
+        "Trách nhiệm"
+      ]
+    },
+    {
+      number: 7,
+      label: "Chiến lược gia",
+      detail: [
+        "Trí tuệ",
+        "Tâm linh",
+        "Chiến lược",
+        "Niềm tin",
+        "Nội tâm"
+      ]
+    },
+    {
+      number: 8,
+      label: "Nhà kinh doanh",
+      detail: [
+        "Nhạy bén",
+        "Vật chất",
+        "Có gu thẩm mỹ",
+        "Tận tâm",
+        "Thực tế"
+      ]
+    },
+    {
+      number: 9,
+      label: "Thủ lĩnh tinh thần",
+      detail: [
+        "Từ bi",
+        "Hào phóng",
+        "Khai sáng",
+        "Thủ lĩnh",
+        "Chín chắn"
+      ]
+    },
+    {
+      number: 11,
+      label: "Bậc thầy đào tạo",
+      detail: [
+        "Kết nối",
+        "Tầm nhìn",
+        "Ngoại giao",
+        "Trực giác tốt",
+        "Công tâm"
+      ]
+    },
+    {
+      number: 22,
+      label: "Nhà kiến tạo",
+      detail: [
+        "Tận tụy",
+        "Tập trung",
+        "Tư duy cấp tiến",
+        "Thực thi",
+        "Độc đáo"
+      ]
+    },
+    {
+      number: 33,
+      label: "Nhà chữa lành",
+      detail: [
+        "Giàu lòng trắc ẩn",
+        "Giàu lòng yêu thương",
+        "Quan tâm",
+        "Phụng sự",
+        "Giao tiếp"
+      ]
+    }
+  ];
+  return <div style={{
+    width: "794px",
+    height: "1123px",
+    display: "flex",
+    flexDirection: "column",
+    padding: "12px 12px",
+    justifyContent: "start",
+    alignItems: "flex-start",
+    borderBottom: "1px solid #000000",
+    position: "relative",
+    gap: "8px",
+    backgroundColor: "#fefefe",
+  }}>
+    <Header name={name} dob={dob} />
+    <Footer pageNumber={8} />
+    <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TÓM TẮT NĂNG LƯỢNG CÁC CON SỐ</h2>
+    <div style={{ display: "flex", width: "100%", height: "750px", justifyContent: "center", alignItems: "center" }}>
+      <img
+        src="/pdf/numberSummary.jpg"
+        alt="number-summary"
+        style={{
+          width: "80%",
+          height: "auto",
+          maxHeight: "800px",
+          objectFit: "contain",
+
+        }}
+      />
+    </div>
+  </div>
+
+}
 
 const Page9 = () => {
   const data = [

@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Style+Script&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&family=Michroma&display=swap');
 
 .style-script-regular {
   font-family: "Style Script", cursive;
@@ -38,10 +38,16 @@
   font-weight: 300;
   font-style: normal;
 }
+.michroma {
+  font-family: "Michroma", sans-serif;
+  font-style: normal;
+}
 
 .blueColorText {
-  color: #133e83;
+  color: #2e2f89;
+  /*#2e2f89;*/
 }
+
 
 .number-card {
   background: #fff;
@@ -53,7 +59,7 @@
   padding: 24px;
   text-align: center;
   font-family: 'Roboto', sans-serif;
-  color: #33348B;
+  color: #2e2f89;
   overflow: hidden;
   z-index: 1; /* cho phép after hiển thị bên dưới */
 }
