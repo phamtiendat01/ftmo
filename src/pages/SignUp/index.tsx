@@ -43,14 +43,14 @@ function SignUp() {
 			<div className='absolute top-4 left-4 cursor-pointer w-38 h-12 md:w-48 md:h-22' onClick={() => navigate('/')}>
 				<img className='' src='./images/logo2.png' alt='logo'/>
 			</div>
-			<div className='signUp-container'>
+			<div className='signUp-container z-10 w-full max-w-lg mx-auto flex justify-center items-center'>
 				{activeIndex === 0 ? (
-					<Card className="card-custom !p-4 !bg-transparent !bg-white/5 !backdrop-blur-lg !border !border-white/30 !shadow-2xl">
+					<Card className="card-custom !p-4 !bg-transparent !bg-white/5 !backdrop-blur-lg !border !border-white/30 !shadow-2xl w-full max-w-md">
 						<Typography.Title level={2} className="text-center !text-3xl text-white !mb-8">
 							Login
 						</Typography.Title>
 
-						<div className='form'>
+						<div className='form w-full'>
 							<LoginPage />
 						</div>
 
