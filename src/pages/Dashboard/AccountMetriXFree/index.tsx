@@ -3789,7 +3789,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
 
-            <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section hide-mod">
+            {/* <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section hide-mod">
               <div className="_mainSectionContainer_1aplf_56">
                 <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">{t('EconomicCalendar')}</h6></div>
                 <div></div>
@@ -3798,7 +3798,7 @@ const AccountLiveMetriX: React.FC = () => {
 
             <div className="pdf-section hide-mod">
               <CalanderApi />
-            </div>
+            </div> */}
           </div>
 
           <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section hide-mod">
