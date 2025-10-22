@@ -5292,47 +5292,51 @@ const AccountLiveMetriX: React.FC = () => {
                 Insight {t('suggestion')}
               </p>
 
-              <ul className='text-2xl list-disc ml-8 text-black-normal'>
-                {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
-                  <li className='list-disc' style={{ lineHeight: '48px' }}>
-                    <strong>✅ Good (≥ 0%): </strong>{t('Stable capital growth')}
-                  </li>
-                )}
-                {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Maintain current strategy, keep risk ≤ 1%.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Reinvest part of profits to scale sustainably.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Journal best trades to replicate success.')}</li>
-                  </ul>
-                )}
+              <ul className="text-2xl ml-8 text-black-normal [list-style:none]" style={{ listStyle: 'none' }}>
+                {(() => {
+                  const percent = ((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100;
 
-                {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
-                  Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
-                    <li className='list-disc' style={{ lineHeight: '48px' }}>
-                      <strong>⚠ Warning (-0% {t('to')} -5%): </strong>{t('Slight capital decrease')}
-                    </li>
-                  )}
-                {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
-                  Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
-                    <ul className='text-2xl list-decimal mt-3 ml-14'>
-                      <li style={{ lineHeight: '48px' }}>{t('Reduce trade size by 20–30%.')}</li>
-                      <li style={{ lineHeight: '48px' }}>{t('Review recent losing trades to adjust entry/exit points.')}</li>
-                      <li style={{ lineHeight: '48px' }}>{t('Pause new capital injection until recovery.')}</li>
-                    </ul>
-                  )}
+                  if (percent > 0) {
+                    return (
+                      <li className="[list-style:none]" style={{ lineHeight: '48px' }}>
+                        <strong>✅ Good (≥ 0%): </strong>{t('Stable capital growth')}
+                        <ul className="mt-3 ml-14 [list-style:none]" style={{ lineHeight: '48px' }}>
+                          <li className="[list-style:none]">{t('Maintain current strategy, keep risk ≤ 1%.')}</li>
+                          <li className="[list-style:none]">{t('Reinvest part of profits to scale sustainably.')}</li>
+                          <li className="[list-style:none]">{t('Journal best trades to replicate success.')}</li>
+                        </ul>
+                      </li>
+                    );
+                  }
 
-                {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
-                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                    <strong>❌ Danger (&lt;-5%): </strong>{t('Significant capital drawdown > 5%.')}
-                  </li>
-                )}
-                {Number(((Number(dataPdf2[0]?.equity) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Activate capital preservation mode: cut size by 50%.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Stop experimental strategies, keep only core setup.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Immediately reassess risk management system.')}</li>
-                  </ul>
-                )}
+                  if (percent < 0 && percent > -5) {
+                    return (
+                      <li className="[list-style:none]" style={{ lineHeight: '48px' }}>
+                        <strong>⚠ Warning (-0% {t('to')} -5%): </strong>{t('Slight capital decrease')}
+                        <ul className="mt-3 ml-14 [list-style:none]" style={{ lineHeight: '48px' }}>
+                          <li className="[list-style:none]">{t('Reduce trade size by 20–30%.')}</li>
+                          <li className="[list-style:none]">{t('Review recent losing trades to adjust entry/exit points.')}</li>
+                          <li className="[list-style:none]">{t('Pause new capital injection until recovery.')}</li>
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  if (percent <= -5) {
+                    return (
+                      <li className="[list-style:none] mt-6" style={{ lineHeight: '48px' }}>
+                        <strong>❌ Danger (&lt;-5%): </strong>{t('Significant capital drawdown > 5%.')}
+                        <ul className="mt-3 ml-14 [list-style:none]" style={{ lineHeight: '48px' }}>
+                          <li className="[list-style:none]">{t('Activate capital preservation mode: cut size by 50%.')}</li>
+                          <li className="[list-style:none]">{t('Stop experimental strategies, keep only core setup.')}</li>
+                          <li className="[list-style:none]">{t('Immediately reassess risk management system.')}</li>
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  return null;
+                })()}
               </ul>
 
             </div>
@@ -5370,46 +5374,53 @@ const AccountLiveMetriX: React.FC = () => {
                 Insight {t('suggestion')}:
               </p>
 
-              <ul className='text-2xl list-disc ml-8 text-black-normal'>
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
-                  <li className='list-disc' style={{ lineHeight: '48px' }}>
-                    <strong>✅ Good (≥ 0%): </strong>{t('Account balance is growing well.')}
-                  </li>
-                )}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Account balance is growing well.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Consider tracking capital growth weekly/monthly.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Note periods of favorable market conditions.')}</li>
-                  </ul>
-                )}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
-                  Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
-                    <li className='list-disc' style={{ lineHeight: '48px' }}>
-                      <strong>⚠ Warning (-0% {t('to')} -5%): </strong>{t('Balance decreased slightly.')}
-                    </li>
-                  )}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 &&
-                  Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) > -5 && (
-                    <ul className='text-2xl list-decimal mt-3 ml-14'>
-                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Identify the cause: fees, drawdown, or losing streak.')}</li>
-                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Limit daily trades to control losses.')}</li>
-                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Focus on high Win Rate strategies.')}</li>
-                    </ul>
-                  )}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
-                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                    <strong>❌ Danger (&lt;-5%): </strong>{t('Balance dropped sharply.')}
-                  </li>
-                )}
-                {Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100) < -5 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Stop trading immediately for 1–2 days.')}</li>
-                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Review top 10 losing trades to find system errors.')}</li>
-                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Replan capital with max allowable DD ≤ 20%.')}</li>
-                  </ul>
-                )}
+              <ul className="text-2xl ml-8 text-black-normal [list-style:none]" style={{ listStyle: 'none' }}>
+                {(() => {
+                  const percent = ((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100;
+
+                  if (percent > 0) {
+                    return (
+                      <li className="[list-style:none]" style={{ lineHeight: '48px' }}>
+                        <strong>✅ Good (≥ 0%): </strong>{t('Account balance is growing well.')}
+                        <ul className="mt-3 ml-14 [list-style:none]" style={{ lineHeight: '48px' }}>
+                          <li className="[list-style:none]">{t('Account balance is growing well.')}</li>
+                          <li className="[list-style:none]">{t('Consider tracking capital growth weekly/monthly.')}</li>
+                          <li className="[list-style:none]">{t('Note periods of favorable market conditions.')}</li>
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  if (percent < 0 && percent > -5) {
+                    return (
+                      <li className="[list-style:none]" style={{ lineHeight: '48px' }}>
+                        <strong>⚠ Warning (-0% {t('to')} -5%): </strong>{t('Balance decreased slightly.')}
+                        <ul className="mt-3 ml-14 [list-style:none]" style={{ lineHeight: '48px' }}>
+                          <li className="[list-style:none]">{t('Identify the cause: fees, drawdown, or losing streak.')}</li>
+                          <li className="[list-style:none]">{t('Limit daily trades to control losses.')}</li>
+                          <li className="[list-style:none]">{t('Focus on high Win Rate strategies.')}</li>
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  if (percent <= -5) {
+                    return (
+                      <li className="[list-style:none] mt-6" style={{ lineHeight: '48px' }}>
+                        <strong>❌ Danger (&lt;-5%): </strong>{t('Balance dropped sharply.')}
+                        <ul className="mt-3 ml-14 [list-style:none]" style={{ lineHeight: '48px' }}>
+                          <li className="[list-style:none]">{t('Stop trading immediately for 1–2 days.')}</li>
+                          <li className="[list-style:none]">{t('Review top 10 losing trades to find system errors.')}</li>
+                          <li className="[list-style:none]">{t('Replan capital with max allowable DD ≤ 20%.')}</li>
+                        </ul>
+                      </li>
+                    );
+                  }
+
+                  return null;
+                })()}
               </ul>
+
             </div>
             <div className={`px-20`}>
               <FooterPart page={6} />
@@ -5441,46 +5452,58 @@ const AccountLiveMetriX: React.FC = () => {
                 </ul>
               </ul>
               <p className='normal-text font-bold text-black-normal'>Insight {t('suggestion')}:</p>
-              <ul className='text-2xl list-disc ml-8 text-black-normal'>
+
+              <ul
+                className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                style={{ lineHeight: '34px' }}
+              >
                 {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && (
-                  <li className='list-disc' style={{ lineHeight: '48px' }}>
-                    <strong>✅ Good (≥ 0%): </strong>{t('Profit is stable.')}
+                  <li>
+                    <span className="font-bold">✅ {t('Good (≥ 0%)')}:</span>{" "}
+                    <span>{t('Profit is stable.')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Maintain strategy with PF ≥ 1.5.')}</li>
+                      <li>{t('Log detailed winning trades for replication.')}</li>
+                      <li>{t('Reinvest part of the profit.')}</li>
+                    </ul>
                   </li>
                 )}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) >= 0 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Maintain strategy with PF ≥ 1.5.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Log detailed winning trades for replication.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Reinvest part of the profit.')}</li>
-                  </ul>
-                )}
+
                 {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 &&
                   Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
-                    <li className='list-disc' style={{ lineHeight: '48px' }}>
-                      <strong>⚠ Warning (-2% equity {t('to')} &lt; 0): </strong>{t('Profit decreased slightly (near breakeven).')}
+                    <li>
+                      <span className="font-bold">⚠ {t('Warning (-2% equity to < 0)')}:</span>{" "}
+                      <span>{t('Profit decreased slightly (near breakeven).')}</span>
+                      <ul
+                        className="list-decimal pl-6 mt-2 space-y-1"
+                        style={{ lineHeight: '34px' }}
+                      >
+                        <li>{t('Limit experimental trades.')}</li>
+                        <li>{t('Reduce volume until recovery expectation.')}</li>
+                        <li>{t('Reduce volume until recovery expectation.')}</li>
+                      </ul>
                     </li>
                   )}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > -2 &&
-                  Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
-                    <ul className='text-2xl list-decimal mt-3 ml-14'>
-                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Limit experimental trades.')}</li>
-                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Reduce volume until recovery expectation.')}</li>
-                      <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Reduce volume until recovery expectation.')}</li>
-                    </ul>
-                  )}
+
                 {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && (
-                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                    <strong>❌ Danger (≤ -2% equity): </strong>{t('Significant loss.')}
+                  <li>
+                    <span className="font-bold">❌ {t('Danger (≤ -2% equity)')}:</span>{" "}
+                    <span>{t('Significant loss.')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Activate risk reduction mode (cut 50% volume).')}</li>
+                      <li>{t('Stop non-core strategies.')}</li>
+                      <li>{t('Coaching or review the system.')}</li>
+                    </ul>
                   </li>
                 )}
-                {Number(((Number(listData?.performance_summary?.net_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) <= -2 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Activate risk reduction mode (cut 50% volume).')}</li>
-                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Stop non-core strategies.')}</li>
-                    <li className="list-decimal" style={{ lineHeight: '48px' }}>{t('Coaching or review the system.')}</li>
-                  </ul>
-                )}
               </ul>
+
             </div>
 
             <div className={`px-20`}>
@@ -5516,44 +5539,57 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
 
               <p className='normal-text font-bold text-black-normal'>Insight {t('suggestion')}:</p>
-              <ul className='text-2xl list-disc ml-8 text-black-normal'>
+
+              <ul
+                className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                style={{ lineHeight: '34px' }}
+              >
                 {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
-                  <li className='list-disc' style={{ lineHeight: '48px' }}>
-                    <strong>✅ Good (≥ 0%): </strong> {t('Gross profit is positive.')}
+                  <li>
+                    <span className="font-bold">✅ {t('Good (≥ 0%)')}:</span>{" "}
+                    <span>{t('Gross profit is positive.')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Maintain current risk management.')}</li>
+                      <li>{t('Increase volume gradually when equity rises.')}</li>
+                      <li>{t('Monitor fees/profit ratio.')}</li>
+                    </ul>
                   </li>
                 )}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) > 0 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Maintain current risk management.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Increase volume gradually when equity rises.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Monitor fees/profit ratio.')}</li>
-                  </ul>
-                )}
+
                 {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && (
-                  <li className='list-disc' style={{ lineHeight: '48px' }}>
-                    <strong>Warning (= 0): </strong> {t('Break-even.')}
+                  <li>
+                    <span className="font-bold">⚠ {t('Warning (= 0)')}:</span>{" "}
+                    <span>{t('Break-even.')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Pause strategy expansion.')}</li>
+                      <li>{t('Reassess RR for each setup.')}</li>
+                      <li>{t('Prioritize periods with high liquidity.')}</li>
+                    </ul>
                   </li>
                 )}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) === 0 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Pause strategy expansion.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Reassess RR for each setup.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Prioritize periods with high liquidity.')}</li>
-                  </ul>
-                )}
+
                 {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
-                  <li className="list-disc mt-6" style={{ lineHeight: '48px' }}>
-                    <strong>❌ Danger (&lt; 0): </strong> {t('Gross loss.')}
+                  <li>
+                    <span className="font-bold">❌ {t('Danger (< 0)')}:</span>{" "}
+                    <span>{t('Gross loss.')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Stop trading immediately.')}</li>
+                      <li>{t('Review strategy in backtest/demo.')}</li>
+                      <li>{t('Eliminate ineffective setup.')}</li>
+                    </ul>
                   </li>
-                )}
-                {Number(((Number(listData?.performance_summary?.gross_profit) + dataPdf.balance_init) / dataPdf.balance_init) * 100) < 0 && (
-                  <ul className='text-2xl list-decimal mt-3 ml-14'>
-                    <li style={{ lineHeight: '48px' }}>{t('Stop trading immediately.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Review strategy in backtest/demo.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Eliminate ineffective setup.')}</li>
-                  </ul>
                 )}
               </ul>
+
             </div>
 
             <div className={`px-20`}>
@@ -5589,45 +5625,68 @@ const AccountLiveMetriX: React.FC = () => {
 
               {/* Good */}
               {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) <= 15 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '48px' }}>
-                    <strong>✅ Good (≤ 15% {t('Gross Profit')}): </strong> {t('Trading cost is reasonable.')}
+                <ul
+                  className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                  style={{ lineHeight: '34px' }}
+                >
+                  <li>
+                    <span className="font-bold">✅ {t('Good (≤ 15% Gross Profit):')}</span>{" "}
+                    <span>{t('Trading cost is reasonable.')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Maintain current broker/timeframe.')}</li>
+                      <li>{t('Prioritize fewer but higher-quality trades.')}</li>
+                      <li>{t('Continue controlling unnecessary small trades.')}</li>
+                    </ul>
                   </li>
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>{t('Maintain current broker/timeframe.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Prioritize fewer but higher-quality trades.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Continue controlling unnecessary small trades.')}</li>
-                  </ul>
                 </ul>
               )}
 
               {/* Warning */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 && (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6 text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '48px' }}>
-                    <strong>⚠ Warning (&gt;15% – 25%): </strong> {t('Costs are starting to get high.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>{t('Reduce small trades, focus on A+ setup.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Reassess broker, spread, swap.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Avoid trading low-liquidity sessions.')}</li>
+              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) > 15 &&
+                (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) < 25 && (
+                  <ul
+                    className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                    style={{ lineHeight: '34px' }}
+                  >
+                    <li>
+                      <span className="font-bold">⚠ {t('Warning (>15% – 25%):')}</span>{" "}
+                      <span>{t('Costs are starting to get high.')}</span>
+                      <ul
+                        className="list-decimal pl-6 mt-2 space-y-1"
+                        style={{ lineHeight: '34px' }}
+                      >
+                        <li>{t('Reduce small trades, focus on A+ setup.')}</li>
+                        <li>{t('Reassess broker, spread, swap.')}</li>
+                        <li>{t('Avoid trading low-liquidity sessions.')}</li>
+                      </ul>
+                    </li>
                   </ul>
-                </ul>
-              )}
+                )}
 
               {/* Danger */}
               {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit)) * 100) >= 25 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6 text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '48px' }}>
-                    <strong>❌ Danger (&gt;25%): </strong> {t('Costs exceed threshold (>25%).')}
+                <ul
+                  className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                  style={{ lineHeight: '34px' }}
+                >
+                  <li>
+                    <span className="font-bold">❌ {t('Danger (>25%):')}</span>{" "}
+                    <span>{t('Costs exceed threshold (>25%).')}</span>
+                    <ul
+                      className="list-decimal pl-6 mt-2 space-y-1"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>{t('Renegotiate fees with broker or switch broker.')}</li>
+                      <li>{t('Cut unnecessary trades drastically.')}</li>
+                      <li>{t('Review scalping strategy with high costs.')}</li>
+                    </ul>
                   </li>
-                  <ul className="text-2xl list-decimal mt-3 ml-14">
-                    <li style={{ lineHeight: '48px' }}>{t('Renegotiate fees with broker or switch broker.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Cut unnecessary trades drastically.')}</li>
-                    <li style={{ lineHeight: '48px' }}>{t('Review scalping strategy with high costs.')}</li>
-                  </ul>
                 </ul>
               )}
+
             </div>
             <div className={`px-20`}>
               <FooterPart page={9} />
@@ -5660,48 +5719,56 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold text-black-normal'>{t('Insight')} {t('suggestion')}:</p>
 
-              {/* Good */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) <= 15 &&
-                <ul className="text-2xl list-disc ml-8 text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    ✅ {t('Good (≤ 15%):')} {t('Trading costs are under control.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Maintain brokers and high-liquidity sessions.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Focus on high-quality setups (A+).')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Continue controlling small trades to limit fees.')}</li>
-                  </ul>
-                </ul>
-              }
+              {(() => {
+                const totalFees = Number(listData?.performance_summary?.total_fees || 0)
+                const netProfit = Number(listData?.performance_summary?.net_profit || 0)
+                const feeRate = netProfit !== 0 ? (totalFees / netProfit) * 100 : 0
 
-              {/* Warning */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) > 15 &&
-                (Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) < 25 &&
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    ⚠ {t('Warning (&gt; 15% – 25%):')} {t('Costs are starting to rise, affecting profit.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Review entry frequency, reduce overtrading.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Avoid trading sessions with high spread (Asia/late sessions).')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Renegotiate broker fees or consider changing fee plans.')}</li>
-                  </ul>
-                </ul>
-              }
+                return (
+                  <ul className="list-disc pl-6 mb-6 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
+                    {/* Good */}
+                    {feeRate <= 15 && (
+                      <li>
+                        <span className="font-bold">✅ {t('Good (≤ 15%):')}</span>{" "}
+                        <span>{t('Trading costs are under control.')}</span>
+                        <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                          <li>{t('Maintain brokers and high-liquidity sessions.')}</li>
+                          <li>{t('Focus on high-quality setups (A+).')}</li>
+                          <li>{t('Continue controlling small trades to limit fees.')}</li>
+                        </ul>
+                      </li>
+                    )}
 
-              {/* Danger */}
-              {(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100) >= 25 &&
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    ❌ {t('Danger (&gt; 25%):')} {t('Costs take too much share, eroding profit.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Cut scalping/overly small trade strategies.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Switch broker or use lower-fee account.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Rebuild strategy to focus on fewer trades but higher quality to reduce fees per lot.')}</li>
+                    {/* Warning */}
+                    {feeRate > 15 && feeRate < 25 && (
+                      <li>
+                        <span className="font-bold">⚠ {t('Warning (> 15% – 25%):')}</span>{" "}
+                        <span>{t('Costs are starting to rise, affecting profit.')}</span>
+                        <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                          <li>{t('Review entry frequency, reduce overtrading.')}</li>
+                          <li>{t('Avoid trading sessions with high spread (Asia/late sessions).')}</li>
+                          <li>{t('Renegotiate broker fees or consider changing fee plans.')}</li>
+                        </ul>
+                      </li>
+                    )}
+
+                    {/* Danger */}
+                    {feeRate >= 25 && (
+                      <li>
+                        <span className="font-bold">❌ {t('Danger (> 25%):')}</span>{" "}
+                        <span>{t('Costs take too much share, eroding profit.')}</span>
+                        <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                          <li>{t('Cut scalping/overly small trade strategies.')}</li>
+                          <li>{t('Switch broker or use lower-fee account.')}</li>
+                          <li>{t('Rebuild strategy to focus on fewer trades but higher quality to reduce fees per lot.')}</li>
+                        </ul>
+                      </li>
+                    )}
                   </ul>
-                </ul>
-              }
+                )
+              })()}
+
+
             </div>
 
             <div className={`px-20`}>
@@ -5796,41 +5863,78 @@ const AccountLiveMetriX: React.FC = () => {
               </ul>
               <p className='normal-text font-bold text-black-normal'>{t('Insight suggestion:')}</p>
 
-              {/* Good */}
-              {(Number(listData?.win_rate) * 100) >= 55 && <ul className="text-2xl list-disc ml-8 text-black-normal">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>✅ Good (≥ 55%): </strong> {t('Win Rate is stable.')}
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>{t('Maintain checklist before entering trades.')}</li>
-                  <li style={{ lineHeight: '47px' }}>{t('Focus on A+ setups.')}</li>
-                  <li style={{ lineHeight: '47px' }}>{t('Record successful patterns for replication.')}</li>
-                </ul>
-              </ul>}
+              {(() => {
+                const winRate = Number(listData?.win_rate || 0) * 100
 
-              {/* Warning */}
-              {(Number(listData?.win_rate) * 100) < 55 && (Number(listData?.win_rate) * 100) > 45 && <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>⚠ Warning (45% – &lt; 55%): </strong> {t('Slight decrease in win rate.')}
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>{t('Review last 20 trades to find the cause.')}</li>
-                  <li style={{ lineHeight: '47px' }}>{t('Reduce test trades.')}</li>
-                  <li style={{ lineHeight: '47px' }}>{t('Adjust exit points to improve Win Rate.')}</li>
-                </ul>
-              </ul>}
+                if (winRate >= 55) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">✅ {t('Good (≥ 55%):')}</span>{' '}
+                        <span>{t('Win Rate is stable.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Maintain checklist before entering trades.')}</li>
+                          <li>{t('Focus on A+ setups.')}</li>
+                          <li>{t('Record successful patterns for replication.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
 
-              {/* Danger */}
-              {(Number(listData?.win_rate) * 100) < 45 && <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                <li className="list-disc" style={{ lineHeight: '47px' }}>
-                  <strong>❌ Danger (&lt; 45%): </strong> {t('Low Win Rate.')}
-                </li>
-                <ul className="text-2xl list-decimal mt-1 ml-14">
-                  <li style={{ lineHeight: '47px' }}>{t('Temporarily stop real account trading.')}</li>
-                  <li style={{ lineHeight: '47px' }}>{t('Backtest the strategy.')}</li>
-                  <li style={{ lineHeight: '47px' }}>{t('Reduce trade size to limit losses.')}</li>
-                </ul>
-              </ul>}
+                if (winRate < 55 && winRate > 45) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">⚠ {t('Warning (45% – < 55%):')}</span>{' '}
+                        <span>{t('Slight decrease in win rate.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Review last 20 trades to find the cause.')}</li>
+                          <li>{t('Reduce test trades.')}</li>
+                          <li>{t('Adjust exit points to improve Win Rate.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
+
+                if (winRate <= 45) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">❌ {t('Danger (< 45%):')}</span>{' '}
+                        <span>{t('Low Win Rate.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Temporarily stop real account trading.')}</li>
+                          <li>{t('Backtest the strategy.')}</li>
+                          <li>{t('Reduce trade size to limit losses.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
+
+                return null
+              })()}
+
             </div>
 
             <div className={`px-20`}>
@@ -5867,48 +5971,82 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className='normal-text font-bold text-black-normal'>{t('Insight gợi ý:')}</p>
 
-              {/* Good */}
-              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) >= 1.5 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>✅ {t('Good (≥ 1.5 × Avg Loss):')}</strong> {t('Lãi trung bình cao hơn lỗ trung bình.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Duy trì mức TP hiện tại.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Nhật ký các lệnh lời lớn để nhân bản.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Tăng trưởng bền vững với RR tốt.')}</li>
-                  </ul>
-                </ul>
-              )}
+              {(() => {
+                const avgWin = Number(listData?.performance_summary?.avg_profit_per_win || 0)
+                const avgLoss = Number(listData?.performance_summary?.avg_loss_per_loss || 0) * -1
+                const ratio = avgLoss ? avgWin / avgLoss : 0
 
-              {/* Warning */}
-              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) < 1.5 &&
-                (Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) > 1 && (
-                  <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                    <li className="list-disc" style={{ lineHeight: '47px' }}>
-                      <strong>⚠ {t('Warning (1.0 – < 1.5 × Avg Loss):')}</strong> {t('Lãi trung bình chỉ ngang ngửa lỗ trung bình.')}
-                    </li>
-                    <ul className="text-2xl list-decimal mt-1 ml-14">
-                      <li style={{ lineHeight: '47px' }}>{t('Nâng TP tối thiểu ≥ 1.5R.')}</li>
-                      <li style={{ lineHeight: '47px' }}>{t('Tránh chốt lời non.')}</li>
-                      <li style={{ lineHeight: '47px' }}>{t('Tập trung vào setup có biên lợi nhuận rõ ràng.')}</li>
+                if (ratio >= 1.5) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">✅ {t('Good (≥ 1.5 × Avg Loss):')}</span>{' '}
+                        <span>{t('Lãi trung bình cao hơn lỗ trung bình.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Duy trì mức TP hiện tại.')}</li>
+                          <li>{t('Nhật ký các lệnh lời lớn để nhân bản.')}</li>
+                          <li>{t('Tăng trưởng bền vững với RR tốt.')}</li>
+                        </ul>
+                      </li>
                     </ul>
-                  </ul>
-                )}
+                  )
+                }
 
-              {/* Danger */}
-              {(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)) <= 1 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>❌ {t('Danger (< 1.0 × Avg Loss):')}</strong> {t('Lãi trung bình thấp hơn lỗ trung bình.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Ngưng chiến lược hiện tại.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Rà soát lại setup để tăng TP.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Dùng trailing stop để bảo vệ lãi.')}</li>
-                  </ul>
-                </ul>
-              )}
+                if (ratio < 1.5 && ratio > 1.0) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">
+                          ⚠ {t('Warning (1.0 – < 1.5 × Avg Loss):')}
+                        </span>{' '}
+                        <span>{t('Lãi trung bình chỉ ngang ngửa lỗ trung bình.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Nâng TP tối thiểu ≥ 1.5R.')}</li>
+                          <li>{t('Tránh chốt lời non.')}</li>
+                          <li>{t('Tập trung vào setup có biên lợi nhuận rõ ràng.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
+
+                if (ratio <= 1.0) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">❌ {t('Danger (< 1.0 × Avg Loss):')}</span>{' '}
+                        <span>{t('Lãi trung bình thấp hơn lỗ trung bình.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Ngưng chiến lược hiện tại.')}</li>
+                          <li>{t('Rà soát lại setup để tăng TP.')}</li>
+                          <li>{t('Dùng trailing stop để bảo vệ lãi.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
+
+                return null
+              })()}
+
             </div>
 
             <div className={`px-20`}>
@@ -5945,48 +6083,82 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className='normal-text font-bold text-black-normal'>{t('Insight gợi ý:')}</p>
 
-              {/* Good */}
-              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) >= -0.67 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>✅ {t('Good (≤ -0.67 × Avg Profit):')}</strong> {t('Lỗ trung bình nhỏ hơn lãi trung bình.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Giữ nguyên nguyên tắc RR ≥ 1.5.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Duy trì SL hợp lý theo setup.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Ghi chú mẫu lệnh lỗ ít để học.')}</li>
-                  </ul>
-                </ul>
-              )}
+              {(() => {
+                const avgLoss = Number(listData?.performance_summary?.avg_loss_per_loss || 0)
+                const avgWin = Number(listData?.performance_summary?.avg_profit_per_win || 0)
+                const ratio = avgWin ? avgLoss / avgWin : 0
 
-              {/* Warning */}
-              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) > -0.67 &&
-                Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) < -1 && (
-                  <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                    <li className="list-disc" style={{ lineHeight: '47px' }}>
-                      <strong>⚠ {t('Warning (-0.67 đến -1.0 × Avg Profit):')}</strong> {t('Lỗ trung bình gần bằng lãi trung bình.')}
-                    </li>
-                    <ul className="text-2xl list-decimal mt-1 ml-14">
-                      <li style={{ lineHeight: '47px' }}>{t('Điều chỉnh SL để giảm mức lỗ.')}</li>
-                      <li style={{ lineHeight: '47px' }}>{t('Cải thiện entry để tránh false break.')}</li>
-                      <li style={{ lineHeight: '47px' }}>{t('Giới hạn chuỗi lỗ liên tiếp.')}</li>
+                if (ratio >= -0.67) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">✅ {t('Good (≤ -0.67 × Avg Profit):')}</span>{' '}
+                        <span>{t('Lỗ trung bình nhỏ hơn lãi trung bình.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Giữ nguyên nguyên tắc RR ≥ 1.5.')}</li>
+                          <li>{t('Duy trì SL hợp lý theo setup.')}</li>
+                          <li>{t('Ghi chú mẫu lệnh lỗ ít để học.')}</li>
+                        </ul>
+                      </li>
                     </ul>
-                  </ul>
-                )}
+                  )
+                }
 
-              {/* Danger */}
-              {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)) <= -1 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>❌ {t('Danger (< -1.0 × Avg Profit):')}</strong> {t('Lỗ trung bình lớn hơn lãi trung bình.')}
-                  </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Ngưng giao dịch.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Review toàn bộ SL placement.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Backtest lại hệ thống quản trị lệnh.')}</li>
-                  </ul>
-                </ul>
-              )}
+                if (ratio > -1 && ratio < -0.67) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">
+                          ⚠ {t('Warning (-0.67 đến -1.0 × Avg Profit):')}
+                        </span>{' '}
+                        <span>{t('Lỗ trung bình gần bằng lãi trung bình.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Điều chỉnh SL để giảm mức lỗ.')}</li>
+                          <li>{t('Cải thiện entry để tránh false break.')}</li>
+                          <li>{t('Giới hạn chuỗi lỗ liên tiếp.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
+
+                if (ratio <= -1) {
+                  return (
+                    <ul
+                      className="list-disc pl-6 mb-6 text-2xl text-black-normal"
+                      style={{ lineHeight: '34px' }}
+                    >
+                      <li>
+                        <span className="font-bold">❌ {t('Danger (< -1.0 × Avg Profit):')}</span>{' '}
+                        <span>{t('Lỗ trung bình lớn hơn lãi trung bình.')}</span>
+                        <ul
+                          className="list-decimal pl-6 mt-2 space-y-1"
+                          style={{ lineHeight: '34px' }}
+                        >
+                          <li>{t('Ngưng giao dịch.')}</li>
+                          <li>{t('Review toàn bộ SL placement.')}</li>
+                          <li>{t('Backtest lại hệ thống quản trị lệnh.')}</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  )
+                }
+
+                return null
+              })()}
+
             </div>
 
             <div className={`px-20`}>
@@ -6023,47 +6195,48 @@ const AccountLiveMetriX: React.FC = () => {
 
               <p className='normal-text font-bold text-black-normal'>{t('Insight gợi ý:')}</p>
 
-              {/* Good */}
-              {Number(listData?.expectancy) >= 5 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>✅ {t('Good (≥ 5):')}</strong> {t('Mỗi lệnh kỳ vọng dương.')}
+              {/* Expectancy Analysis */}
+              <ul className="list-disc pl-6 mb-6 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
+                {/* Good */}
+                {Number(listData?.expectancy) >= 5 && (
+                  <li>
+                    <span className="font-bold">✅ {t('Good (≥ 5):')}</span>{" "}
+                    <span>{t('Mỗi lệnh kỳ vọng dương.')}</span>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <li>{t('Duy trì chiến lược hiện tại.')}</li>
+                      <li>{t('Mở rộng giao dịch với mẫu hình hiệu quả.')}</li>
+                      <li>{t('Giữ risk per trade ≤ 1%.')}</li>
+                    </ul>
                   </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Duy trì chiến lược hiện tại.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Mở rộng giao dịch với mẫu hình hiệu quả.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Giữ risk per trade ≤ 1%.')}</li>
-                  </ul>
-                </ul>
-              )}
+                )}
 
-              {/* Warning */}
-              {Number(listData?.expectancy) < 5 && Number(listData?.expectancy) > 0 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>⚠ {t('Warning (0 – < 5):')}</strong> {t('Expectancy gần bằng 0.')}
+                {/* Warning */}
+                {Number(listData?.expectancy) < 5 && Number(listData?.expectancy) > 0 && (
+                  <li>
+                    <span className="font-bold">⚠ {t('Warning (0 – < 5):')}</span>{" "}
+                    <span>{t('Expectancy gần bằng 0.')}</span>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <li>{t('Giảm lệnh noise.')}</li>
+                      <li>{t('Chỉ trade trong phiên thanh khoản cao.')}</li>
+                      <li>{t('Review lại setup chưa hiệu quả.')}</li>
+                    </ul>
                   </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Giảm lệnh noise.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Chỉ trade trong phiên thanh khoản cao.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Review lại setup chưa hiệu quả.')}</li>
-                  </ul>
-                </ul>
-              )}
+                )}
 
-              {/* Danger */}
-              {Number(listData?.expectancy) < 0 && (
-                <ul className="text-2xl list-disc ml-8 text-black-normal mt-6">
-                  <li className="list-disc" style={{ lineHeight: '47px' }}>
-                    <strong>❌ {t('Danger (< 0):')}</strong> {t('Expectancy âm.')}
+                {/* Danger */}
+                {Number(listData?.expectancy) < 0 && (
+                  <li>
+                    <span className="font-bold">❌ {t('Danger (< 0):')}</span>{" "}
+                    <span>{t('Expectancy âm.')}</span>
+                    <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
+                      <li>{t('Dừng giao dịch tài khoản thật.')}</li>
+                      <li>{t('Backtest hệ thống.')}</li>
+                      <li>{t('Điều chỉnh RR để kéo expectancy về dương.')}</li>
+                    </ul>
                   </li>
-                  <ul className="text-2xl list-decimal mt-1 ml-14">
-                    <li style={{ lineHeight: '47px' }}>{t('Dừng giao dịch tài khoản thật.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Backtest hệ thống.')}</li>
-                    <li style={{ lineHeight: '47px' }}>{t('Điều chỉnh RR để kéo expectancy về dương.')}</li>
-                  </ul>
-                </ul>
-              )}
+                )}
+              </ul>
+
             </div>
 
             <div className={`px-20`}>
