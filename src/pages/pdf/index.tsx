@@ -2,6 +2,7 @@ import Footer from "./elements/Footer";
 import Header from "./elements/Header";
 import NumberCard from "./NumberCard";
 import NumberCardRev from "./NumberCardRevStyle";
+import { Page33, Page34 } from "./others/OthersPage";
 import "./pdf.css";
 import TestimonialCard from "./TestimonialCard";
 import TriangleChart from "./TriangleChart";
@@ -57,6 +58,8 @@ const PdfCustomPage = () => {
     <Page30 />
     <Page31 />
     <Page32 />
+    <Page33 />
+    <Page34 />
   </div>;
 };
 
