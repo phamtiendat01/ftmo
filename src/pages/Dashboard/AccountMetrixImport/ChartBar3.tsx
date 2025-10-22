@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactECharts from 'echarts-for-react';
+import { useTranslation } from 'react-i18next';
 
 const chartStyle = { height: 350, width: '100%' };
 
@@ -10,6 +11,7 @@ type BarChartProps = {
 };
 
 const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+    const { t } = useTranslation();
     const formattedData = data.map((value: number) => {
         const isNegative = value < 0;
         return {
@@ -80,7 +82,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <div style="width: 12px; height: 12px; border-radius: 50%; background: ${item.color};"></div>
-                      <span style="color: #6b7280;">Profit:</span>
+                      <span style="color: #6b7280;">${t('Profit')}:</span>
                       <span style="color: ${resultColor}; font-weight: 600; font-size: 14px;">${resultFormatted}</span>
                     </div>
                   </div>
@@ -170,6 +172,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
 
 interface DashboardChartsProp {
     hourlyAnalysis: HourlyAnalysis[]
+    pdfShow?: boolean
 }
 
 interface BaseAnalysis {
@@ -186,14 +189,16 @@ interface HourlyAnalysis extends BaseAnalysis {
 
 
 const DashboardCharts = (props: DashboardChartsProp) => {
-
-    const { hourlyAnalysis } = props
+    const { t } = useTranslation();
+    const { hourlyAnalysis, pdfShow } = props
 
     return (
-        <div className="space-y-6">
-            <div className="portlet">
+        <div className={`space-y-6 ${pdfShow ? 'max-w-full' : 'min-w-full'}`}>
+            <div className={`portlet ${pdfShow ? 'max-w-full' : 'min-w-full'}`} style={{
+                width: pdfShow ? "1075px" : '100%',
+            }}>
                 <BarChart
-                    title="Profit by Hour"
+                    title={t('ProfitbyHour')}
                     xAxis={hourlyAnalysis.map(item => item.hour)}
                     data={hourlyAnalysis.map(item => item.profit)}
                 />

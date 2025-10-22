@@ -1,5 +1,6 @@
 import dayjs from "dayjs"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 export interface TransactionItemProps {
   platform: string | undefined
   data: {
@@ -42,6 +43,7 @@ export interface TransactionItemProps {
 }
 
 const TransactionItem = (props: any) => {
+  const {t} = useTranslation();
 
   const { data } = props
   const rawOrder = data?.order
@@ -97,9 +99,9 @@ const TransactionItem = (props: any) => {
               }
               {
                 props.platform === 'mt5' ? (
-                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: pos?.side === 'Buy' ? '#03C7B4' : '#FF3648' }}>{pos?.side}</span>
+                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: pos?.side === 'Buy' ? '#03C7B4' : '#FF3648' }}>{t(pos?.side)}</span>
                 ) : (
-                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: pos?.side === 'Buy' ? '#03C7B4' : '#FF3648' }}>{pos?.side}</span>
+                  <span className="_buyIcon_1le52_53 ml-2 text-labels-tiny md:text-labels-medium" style={{ color: pos?.side === 'Buy' ? '#03C7B4' : '#FF3648' }}>{t(pos?.side)}</span>
                 )
               }
 
@@ -172,14 +174,14 @@ const TransactionItem = (props: any) => {
         <td style={{ width: '100px', minWidth: '100px', maxWidth: '100px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
             <span className={`${(pos?.pips ?? 0) < 0 ? '!text-red-500' : '!text-green-400'}`}>
-              {Number(pos?.pips ?? 0 ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {Number(pos?.pips ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
         </td>
         <td style={{ width: '132px', minWidth: '132px', maxWidth: '132px' }}>
           <div className="flex items-center justify-center rounded-[4px] bg-background-primary py-2 text-buttons-large xl:py-1 xl:text-labels-medium">
             <span className="text-labels-medium text-content-primary">
-              {parsedOrder ? 'Limit' : (data?.position ? 'Market' : '-')}
+              {parsedOrder ? t('limit_command') : (data?.position ? t('market_command') : '-')}
             </span>
           </div>
         </td>
@@ -214,16 +216,16 @@ const TransactionItem = (props: any) => {
                     {
                       props.platform === 'mt5' ? (
                         data.type === 0 ? (
-                          <span className="text-functional-danger">Sell</span>
+                          <span className="text-functional-danger">{t('Sell')}</span>
                         ) : (
-                          <span className="text-functional-success">Buy</span>
+                          <span className="text-functional-success">{t('Buy')}</span>
                         )
 
                       ) : (
                         data.TradeType === 1 ? (
-                          <span className="text-functional-danger">Sell</span>
+                          <span className="text-functional-danger">{t('Sell')}</span>
                         ) : (
-                          <span className="text-functional-success">Buy</span>
+                          <span className="text-functional-success">{t('Buy')}</span>
                         )
 
                       )
@@ -232,18 +234,18 @@ const TransactionItem = (props: any) => {
                   </span></span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('Open')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{Number(pos?.entry_price ?? pos?.target_price ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Đóng</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('Close')}</span><span className="flex-1 text-labels-small text-content-primary"><span>-</span></span>
                 </div>
                 <div className="_currentSubSection_1jkqp_42">
-                  <div className="mb-2"><span>Hiện tại</span></div>
+                  <div className="mb-2"><span>{t('Current')}</span></div>
                   <div className="flex pb-2">
-                    <span className="flex-1 text-labels-small text-content-tertiary">Bid</span>
+                    <span className="flex-1 text-labels-small text-content-tertiary">{t('bid')}</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
                         <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">
@@ -253,7 +255,7 @@ const TransactionItem = (props: any) => {
                     </span>
                   </div>
                   <div className="flex pb-2">
-                    <span className="flex-1 text-labels-small text-content-tertiary">Ask</span>
+                    <span className="flex-1 text-labels-small text-content-tertiary">{t('ask')}</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
                         <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">
@@ -263,7 +265,7 @@ const TransactionItem = (props: any) => {
                     </span>
                   </div>
                   <div className="flex pb-2">
-                    <span className="flex-1 text-labels-small text-content-tertiary">Spread</span>
+                    <span className="flex-1 text-labels-small text-content-tertiary">{t('spread')}</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
                         <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">
@@ -284,28 +286,28 @@ const TransactionItem = (props: any) => {
                       ></path>
                     </svg>
                   </span>
-                  <span className="text-headings-headline text-content-primary">Quản lý giao dịch</span>
+                  <span className="text-headings-headline text-content-primary">{t('Trade_manager')}</span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Cắt Lỗ</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('Cut_loss')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{pos?.stop_loss != null ? Number(pos?.stop_loss).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">SL Pips</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('SL_Pips')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">{pos?.stop_loss_pips != null ? Number(pos?.stop_loss_pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Chốt Lời</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('Take_profit')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">{pos?.take_profit != null ? Number(pos?.take_profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2">
-                  <span className="flex-1 text-labels-small text-content-tertiary">TP Pips</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('TP_Pips')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">{pos?.take_profit_pips != null ? Number(pos?.take_profit_pips).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span></span>
                   </span>
@@ -319,30 +321,30 @@ const TransactionItem = (props: any) => {
                       <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path>
                     </svg>
                   </span>
-                  <span className="text-headings-headline text-content-primary">Kết quả</span>
+                  <span className="text-headings-headline text-content-primary">{t('Results')}</span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận gộp</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('stack_profit')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data?.profit) < 0 ? (Number(data?.profit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data?.profit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Phí qua đêm</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('overNight_cost')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>${Number(data.Swap).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>{data.Swap ? (Number(data.Swap).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '?'}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Phí hoa hồng</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('commissions_cost')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>${Number(data.Commissions).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>{data.Commissions ? '$' +Number(data.Commissions).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '?'}</span></span>
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Lợi nhuận ròng</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('Net_profit')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
-                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>-${Number(data.NetProfit) < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                    <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span>{data.NetProfit ? (Number(data.NetProfit) < 0 ? (Number(data.NetProfit) * -1).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(data.NetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : '?'}</span></span>
                   </span>
                 </div>
               </div>
@@ -357,10 +359,10 @@ const TransactionItem = (props: any) => {
                       <path d="M8.75003 9.85586V6.30371H7.26855V10.5552C7.26855 10.9325 7.60436 11.2454 8.00929 11.2454H12.5722V9.86506H8.75003V9.85586Z" fill="currentColor"></path>
                     </svg>
                   </span>
-                  <span className="text-headings-headline text-content-primary">Thời gian</span>
+                  <span className="text-headings-headline text-content-primary">{t('Time')}</span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Mở</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('Open')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span>
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">{dayjs(data.open_time?.replace(/^(\d{4})\.(\d{2})\.(\d{2})/, '$1-$2-$3')).format('DD MMM YYYY HH:mm:ss')}</span></span>
@@ -368,7 +370,7 @@ const TransactionItem = (props: any) => {
                   </span>
                 </div>
                 <div className="flex pb-2 mb-1 flex-col">
-                  <span className="flex-1 text-labels-small text-content-tertiary">Đã đóng</span>
+                  <span className="flex-1 text-labels-small text-content-tertiary">{t('closed')}</span>
                   <span className="flex-1 text-labels-small text-content-primary">
                     <span><span>-</span></span>
                   </span>
@@ -390,28 +392,28 @@ const TransactionItem = (props: any) => {
                       </defs>
                     </svg>
                   </span>
-                  <span className="text-headings-headline text-content-primary">Thống kê giao dịch</span>
+                  <span className="text-headings-headline text-content-primary">{t('trade_stats')}</span>
                 </div>
                 <div>
                   <div className="flex pb-2">
                     <span className="flex-1 text-labels-small text-content-tertiary">MAE pip</span>
                     <span className="flex-1 text-labels-small text-content-primary">
-                      <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">-18.0</span></span>
+                      <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">?</span></span>
                     </span>
                   </div>
                   <div className="flex pb-2">
                     <span className="flex-1 text-labels-small text-content-tertiary">MAE</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,07865</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">?</span>
                       </span>
                     </span>
                   </div>
                   <div className="flex pb-2">
-                    <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MAE</span>
+                    <span className="flex-1 text-labels-small text-content-tertiary">{t('Time_MAE')}</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span>
-                        <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">12:50:01</span></span>
+                        <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">?</span></span>
                       </span>
                     </span>
                   </div>
@@ -420,22 +422,22 @@ const TransactionItem = (props: any) => {
                   <div className="flex pb-2">
                     <span className="flex-1 text-labels-small text-content-tertiary">MFE pip</span>
                     <span className="flex-1 text-labels-small text-content-primary">
-                      <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">4.0</span></span>
+                      <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="FormattedPips" data-sentry-source-file="FormattedPips.tsx">?</span></span>
                     </span>
                   </div>
                   <div className="flex pb-2">
                     <span className="flex-1 text-labels-small text-content-tertiary">MFE</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx">
-                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">1,08085</span>
+                        <span data-sentry-component="LocalizedSymbolWithoutCurrency" data-sentry-source-file="LocalizedSymbolWithoutCurrency.tsx">?</span>
                       </span>
                     </span>
                   </div>
                   <div className="flex pb-2">
-                    <span className="flex-1 text-labels-small text-content-tertiary">Thời gian MFE</span>
+                    <span className="flex-1 text-labels-small text-content-tertiary">{t('Time_MFE')}</span>
                     <span className="flex-1 text-labels-small text-content-primary">
                       <span>
-                        <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">07:26:33</span></span>
+                        <span data-sentry-component="TradeValue" data-sentry-source-file="TradeValue.tsx"><span data-sentry-component="DateWithPlatformOffset" data-sentry-source-file="DateWithPlatformOffset.tsx">?</span></span>
                       </span>
                     </span>
                   </div>

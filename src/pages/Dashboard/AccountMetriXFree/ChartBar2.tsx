@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
+import { useTranslation } from 'react-i18next';
 
 const chartStyle = { height: 350, width: '100%' };
 
@@ -10,6 +11,7 @@ type BarChartProps = {
 };
 
 const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
+    const { t } = useTranslation();
     const formattedData = data.map((value: number) => {
         const isNegative = value < 0;
         return {
@@ -66,7 +68,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
             },
             formatter: (params: any) => {
                 const item = params[0];
-                const day = item.name;
+                const day = t(item.name);
                 const result = item.value;
                 const isPositive = result >= 0;
                 const resultFormatted = `${isPositive ? '+' : '-'}$${Math.abs(result).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -80,7 +82,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <div style="width: 12px; height: 12px; border-radius: 50%; background: ${item.color};"></div>
-                      <span style="color: #6b7280;">Profit:</span>
+                      <span style="color: #6b7280;">${t('Profit')}:</span>
                       <span style="color: ${resultColor}; font-weight: 600; font-size: 14px;">${resultFormatted}</span>
                     </div>
                   </div>
@@ -96,6 +98,10 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
                 color: '#6b7280',
                 fontSize: 12,
                 fontWeight: '500',
+                formatter: (value: string) => {
+                    const day = t(value);
+                    return day;
+                }
             },
             axisLine: { 
                 show: true,
@@ -186,7 +192,7 @@ interface DailyAnalysis extends BaseAnalysis {
 }
 
 const DashboardCharts = (props: DashboardChartsProp) => {
-
+    const { t } = useTranslation();
     const { dailyAnalysis, pdfShow } = props
 
     return (
@@ -195,7 +201,7 @@ const DashboardCharts = (props: DashboardChartsProp) => {
                 width: pdfShow ? "1075px" : '100%',
             }}>
                 <BarChart
-                    title="Profit by Day"
+                    title={t('ProfitbyDay')}
                     xAxis={dailyAnalysis.map(item => item.day)}
                     data={dailyAnalysis.map(item => item.profit)}
                 />
