@@ -1,8 +1,7 @@
-
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useAccountNumber } from '../hooks/useAccountNumber';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 interface LumirChatWidgetProps {
   widgetUrl?: string;
@@ -27,7 +26,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   buttonSize = '60',
   iframeWidth = '340',
   iframeHeight = '560',
-  theme = 'light',
+  theme = (localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'),
   buttonIcon = `<svg width="24" height="24" fill="white" viewBox="0 0 24 24">
     <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
   </svg>`,
@@ -36,13 +35,33 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   const { user, isAuthenticated, loading } = useAuth();
   const accountNumber = useAccountNumber();
   const location = useLocation();
-  const navigate = useNavigate();
   const scriptLoadedRef = useRef(false);
   const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
-  const iframeWidthRef = useRef(parseInt(iframeWidth));
-  const iframeHeightRef = useRef(parseInt(iframeHeight));
   const isMaximizedRef = useRef(false);
-  const elementsRef = useRef<{ button: HTMLElement | null; container: HTMLElement | null }>({ button: null, container: null });
+  const elementsRef = useRef<{ button: HTMLElement | null; container: HTMLElement | null; iframe: HTMLIFrameElement | null }>({ 
+    button: null, 
+    container: null,
+    iframe: null 
+  });
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const currentTheme = localStorage.getItem('theme') || 'light';
+      const iframe = elementsRef.current.iframe;
+      
+      if (iframe && iframe.src) {
+        const url = new URL(iframe.src);
+        url.searchParams.set('theme', currentTheme);
+        iframe.src = url.toString();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('themeChanged', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('themeChanged', handleStorageChange);
+    };
+  }, []);
 
   // Effect để ẩn/hiện widget dựa trên path changes
   useEffect(() => {
@@ -115,19 +134,24 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     // lang_code từ localStorage
     const langCode = localStorage.getItem('i18nextLng') || 'vi';
     urlParams.set('lang_code', langCode);
-    urlParams.set('theme', theme);
-    urlParams.set('bot_name', 'Ecmarket');
     
     if (accountNumber) {
       urlParams.set('account_number', accountNumber);
     }
     
+    // Lấy theme từ localStorage thay vì prop
+    const currentTheme = localStorage.getItem('theme') || theme || 'light';
+    urlParams.set('bot_name', 'Ecmarket');
+    urlParams.set('theme', currentTheme);
+    
     const iframeSrc = `${widgetUrl}?${urlParams.toString()}`;
     iframe.src = iframeSrc;
 
     iframeContainer.appendChild(iframe);
+    
+    // Lưu iframe vào ref để có thể update sau
+    elementsRef.current.iframe = iframe;
 
-    // Nút phóng to/thu nhỏ ở góc trên bên phải của iframeContainer
     const toggleBtn = document.createElement('div');
     toggleBtn.style.position = 'absolute';
     toggleBtn.style.top = '8px';
@@ -152,90 +176,99 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     toggleBtn.onclick = (e) => {
       e.stopPropagation();
       e.preventDefault();
-      // Navigate to dedicated chatbot page using React Router (no reload)
-      navigate('/lumir-chatbot');
+      
+      isMaximizedRef.current = !isMaximizedRef.current;
+      
+      if (isMaximizedRef.current) {
+        const headerHeight = 70;
+        const bottomPadding = parseInt(buttonSize) + 52;
+        const rightPadding = 24;
+        
+        const pageElement = document.querySelector('.page') || document.querySelector('.layout-wrapper');
+        const leftGapFromSidebar = 0;
+        let availableWidth = window.innerWidth - rightPadding * 2;
+        
+        if (pageElement) {
+          const pageRect = pageElement.getBoundingClientRect();
+          availableWidth = (window.innerWidth - pageRect.left) - leftGapFromSidebar - rightPadding;
+          console.log('Page element found:', { 
+            windowWidth: window.innerWidth,
+            pageLeft: pageRect.left,
+            pageWidth: pageRect.width,
+            leftGap: leftGapFromSidebar,
+            rightPadding,
+            calculatedWidth: availableWidth 
+          });
+        } else {
+          console.log('Page element NOT found, using fallback');
+        }
+        
+        const maxWidth = Math.min(availableWidth, 1320);
+        const maxHeight = Math.min(window.innerHeight - headerHeight - bottomPadding, 900);
+        
+        iframeContainer.style.width = `${maxWidth}px`;
+        iframeContainer.style.height = `${maxHeight}px`;
+        iframeContainer.style.bottom = `${parseInt(buttonSize) + 28}px`;
+        iframeContainer.style.right = `${rightPadding}px`;
+        
+        console.log('Maximized:', { maxWidth, maxHeight });
+        
+        // Đổi icon thành thu nhỏ
+        const minimizeIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>';
+        toggleBtn.innerHTML = minimizeIcon;
+        toggleBtn.title = 'Thu nhỏ';
+      } else {
+        iframeContainer.style.width = `${parseInt(iframeWidth)}px`;
+        iframeContainer.style.height = `${parseInt(iframeHeight)}px`;
+        iframeContainer.style.bottom = `${parseInt(buttonSize) + 28}px`;
+        iframeContainer.style.right = '24px';
+        
+        // Đổi icon thành phóng to
+        const expandIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M9 21H3v-6"/><path d="M14 10L3 21"/></svg>';
+        toggleBtn.innerHTML = expandIcon;
+        toggleBtn.title = 'Phóng to';
+      }
     };
 
-    // Cập nhật kích thước khi window resize nếu đang phóng to
     const handleWindowResize = () => {
       if (!isMaximizedRef.current) return;
-      const maxW = Math.min(window.innerWidth - 48, 1080);
-      const maxH = Math.min(window.innerHeight - (parseInt(buttonSize) + 128), 720);
-      iframeWidthRef.current = maxW;
-      iframeHeightRef.current = maxH;
-      iframeContainer.style.width = `${maxW}px`;
-      iframeContainer.style.height = `${maxH}px`;
+      
+      const headerHeight = 70;
+      const bottomPadding = parseInt(buttonSize) + 52;
+      const rightPadding = 24;
+      
+      const pageElement = document.querySelector('.page') || document.querySelector('.layout-wrapper');
+      const leftGapFromSidebar = 20; // Khoảng cách từ chatbot đến sidebar
+      let availableWidth = window.innerWidth - rightPadding * 2;
+      
+      if (pageElement) {
+        const pageRect = pageElement.getBoundingClientRect();
+        availableWidth = (window.innerWidth - pageRect.left) - leftGapFromSidebar - rightPadding;
+      }
+      
+      const maxWidth = Math.min(availableWidth, 1320);
+      const maxHeight = Math.min(window.innerHeight - headerHeight - bottomPadding, 900);
+      
+      iframeContainer.style.width = `${maxWidth}px`;
+      iframeContainer.style.height = `${maxHeight}px`;
     };
     window.addEventListener('resize', handleWindowResize);
 
+    const appElement = document.querySelector('.app');
+    const sidebarObserver = new MutationObserver(() => {
+      if (isMaximizedRef.current) {
+        handleWindowResize(); // Recalculate khi sidebar thay đổi
+      }
+    });
+    
+    if (appElement) {
+      sidebarObserver.observe(appElement, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    }
+
     iframeContainer.appendChild(toggleBtn);
-
-    // Thêm chức năng resize 
-    const resizeHandle = document.createElement('div');
-    resizeHandle.style.position = 'absolute';
-    resizeHandle.style.left = '0';
-    resizeHandle.style.top = '0';
-    resizeHandle.style.bottom = '0';
-    resizeHandle.style.width = '8px'; 
-    resizeHandle.style.cursor = 'ew-resize';
-    resizeHandle.style.zIndex = '10000';
-    resizeHandle.style.background = 'transparent';
-    resizeHandle.style.borderRadius = '0';
-    resizeHandle.style.marginLeft = '-2px'; // Mở rộng vùng kéo
-
-    // Logic resize
-    let isResizing = false;
-    let startX = 0;
-    let startY = 0;
-    let startWidth = 0;
-    let startHeight = 0;
-
-    resizeHandle.addEventListener('mousedown', (e) => {
-      isResizing = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      startWidth = iframeWidthRef.current;
-      startHeight = iframeHeightRef.current;
-      document.body.style.cursor = 'ew-resize';
-      document.body.style.userSelect = 'none';
-      iframeContainer.style.transition = 'none';
-      iframe.style.pointerEvents = 'none';
-      
-      e.preventDefault();
-      e.stopPropagation();
-    });
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isResizing) return;
-      
-      const deltaX = e.clientX - startX;
-      const newWidth = Math.max(350, Math.min(1080, startWidth - deltaX));
-      
-      iframeWidthRef.current = newWidth;
-      iframeContainer.style.width = `${newWidth}px`;
-
-      const deltaY = e.clientY - startY;
-      const newHeight = Math.max(450, Math.min(640, startHeight - deltaY));
-
-      iframeHeightRef.current = newHeight;
-      iframeContainer.style.height = `${newHeight}px`;
-
-      iframe.style.pointerEvents = 'none';
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-
-    document.addEventListener('mouseup', () => {
-      isResizing = false;
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-      
-      iframeContainer.style.transition = 'width 0.2s ease, height 0.2s ease, bottom 0.2s ease';
-      
-      iframe.style.pointerEvents = 'auto';
-    });
-
-    iframeContainer.appendChild(resizeHandle);
 
     button.onclick = (e) => {
       e.preventDefault();
@@ -246,8 +279,8 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
       chatStateRef.current.isOpen = !chatStateRef.current.isOpen;
       
       if (chatStateRef.current.isOpen) {
-        iframeContainer.style.width = `${iframeWidthRef.current}px`;
-        iframeContainer.style.height = `${iframeHeightRef.current}px`;
+        iframeContainer.style.width = `${parseInt(iframeWidth)}px`;
+        iframeContainer.style.height = `${parseInt(iframeHeight)}px`;
         iframeContainer.style.bottom = `${parseInt(buttonSize) + 28}px`;
         button.innerHTML = buttonIconOpen;
       } else {
@@ -255,6 +288,13 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
         iframeContainer.style.height = '0px';
         iframeContainer.style.bottom = '24px';
         button.innerHTML = buttonIcon;
+        
+        if (isMaximizedRef.current) {
+          isMaximizedRef.current = false;
+          const expandIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M9 21H3v-6"/><path d="M14 10L3 21"/></svg>';
+          toggleBtn.innerHTML = expandIcon;
+          toggleBtn.title = 'Phóng to';
+        }
       }
     };
 
@@ -262,7 +302,6 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     elementsRef.current.button = button;
     elementsRef.current.container = iframeContainer;
 
-    // Kiểm tra ngay khi mount xem có cần ẩn không
     const shouldHideWidget = location.pathname.startsWith('/lumir-chatbot');
     if (shouldHideWidget) {
       button.style.display = 'none';
@@ -276,6 +315,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
 
     return () => {
       window.removeEventListener('resize', handleWindowResize);
+      sidebarObserver.disconnect();
       if (button.parentNode) {
         button.parentNode.removeChild(button);
       }
@@ -283,9 +323,9 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
         iframeContainer.parentNode.removeChild(iframeContainer);
       }
       scriptLoadedRef.current = false;
-      elementsRef.current = { button: null, container: null };
+      elementsRef.current = { button: null, container: null, iframe: null };
     };
-  }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, buttonIconOpen, user?.id, accountNumber, location.pathname, navigate]);
+  }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, buttonIconOpen, user?.id, accountNumber, location.pathname]);
 
   if (!isAuthenticated || loading) {
     return null;

@@ -31,6 +31,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, setIsSidebarColla
     htmlTag.classList.toggle("theme-dark");
     const newTheme = htmlTag.classList.contains("theme-dark") ? "dark" : "light";
     localStorage.setItem("theme", newTheme);
+    window.dispatchEvent(new Event('themeChanged'));
   };
 
   const toggleSidebar = () => {

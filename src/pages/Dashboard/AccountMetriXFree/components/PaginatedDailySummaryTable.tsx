@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 20;
 
@@ -17,23 +18,23 @@ export default function PaginatedDailySummaryTable({
   const handleLoadMore = () => {
     setVisibleRows((prev) => prev + PAGE_SIZE);
   };
-
+  const { t } = useTranslation();
   return (
     <>
       <table className="_table_11ccc_13 _dailySummaryTable_v5c2k_3">
         <thead>
           <tr>
             <th colSpan={1} style={{ width: 150, minWidth: 20, maxWidth: Number.MAX_VALUE }}>
-              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Date</div>
+              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">{t('Date')}</div>
             </th>
             <th colSpan={1} style={{ width: '150px', minWidth: 20, maxWidth: 9.0072e15 }}>
-              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Trades</div>
+              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">{t('Trades')}</div>
             </th>
             <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">Lots</div>
+              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">{t('Lots')}</div>
             </th>
             <th colSpan={1} style={{ width: '150px', minWidth: '20px', maxWidth: '9.0072e15px' }}>
-              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">Result</div></div>
+              <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="text-right">{t('ResultsText')}</div></div>
             </th>
           </tr>
         </thead>
@@ -74,7 +75,7 @@ export default function PaginatedDailySummaryTable({
       {hasMore && (
         <div className='hide-mod' style={{ textAlign: 'center', margin: '16px 0' }}>
           <button type="button" className="btn btn-secondary" onClick={handleLoadMore}>
-            Load more
+            {t('Loadmore')}
           </button>
         </div>
       )}

@@ -1,10 +1,175 @@
 import { ConfigProvider } from "antd";
+import { API_URL } from "env";
 import Layout from "Layout";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 
+const platformMapingData = [
+    { key: 'MT4', name: 'MetaTrader 4', color: 'bg-blue-500' },
+    { key: 'MT5', name: 'MetaTrader 5', color: 'bg-green-500' },
+    { key: 'cTrader', name: 'cTrader', color: 'bg-purple-500' },
+]
+
 const InventoryDetail = () => {
     const { t } = useTranslation();
+    const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null;
+    const id = window.location.pathname.split('/').pop();
+    const [lang, setLang] = useState('en');
+    const [productType, setProductType] = useState<'tool' | 'product' | null>(null);
+    const [product, setProduct] = useState<any>(null);
+    const [paymentDetail, setPaymentDetail] = useState<any>(null);
+    async function fetchInventoryDetail() {
+        try {
+            if (!user || !user.id) return;
+            const response = await fetch(API_URL + `/api/v1/be/orders/${id}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
+            const data = await response.json();
+            if (data.status) {
+                getPurchaseDetail(data.data.id);
+                if (data.data.tool_id) {
+                    setProductType('tool');
+                    const dataTool = await getDetailTool(data.data.tool_id);
+                }
+                else if (data.data.product_id) {
+                    setProductType('product');
+                }
+            } else {
+                console.error("Response not ok" + response.statusText);
+            }
+        }
+        catch (error) {
+            console.error("Error fetching inventory detail:", error);
+        }
+    }
+    async function getDetailTool(toolId: number) {
+        try {
+            const response = await fetch(API_URL + `/api/v1/be/tools/${toolId}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
+            const data = await response.json();
+            if (data.status) {
+                setProduct(data.data);
+            } else {
+                console.error("Response not ok" + response.statusText);
+            }
+        }
+        catch (error) {
+            console.error("Error fetching tool detail:", error);
+        }
+    }
+
+    async function getPurchaseDetail(orderId: number) {
+        try {
+            const response = await fetch(API_URL + `/api/v1/be/payments/${orderId}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
+            const data = await response.json();
+            if (data.status) {
+                setPaymentDetail(data.data);
+            } else {
+                console.error("Response not ok" + data.error);
+            }
+        }
+        catch (error) {
+            console.error("Error fetching purchase detail:", error);
+        }
+    }
+
+    function downloadFromLink(url: string, filename: string) {
+        if (!url) return;
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    async function downloadFromBase64(base64Data: string, filename: string) {
+        if (!base64Data) return;
+        try {
+            // If the input is an HTTP(s) URL, delegate to downloadFromLink
+            if (/^https?:\/\//i.test(base64Data)) {
+                downloadFromLink(base64Data, filename);
+                return;
+            }
+
+            // If input is a data URL, extract mime and base64 payload
+            let mime = 'application/octet-stream';
+            let b64 = base64Data;
+            const dataUrlMatch = base64Data.match(/^data:([^;]+);base64,(.*)$/);
+            if (dataUrlMatch) {
+                mime = dataUrlMatch[1];
+                b64 = dataUrlMatch[2];
+            }
+
+            // Clean base64 string: remove whitespace/newlines and convert URL-safe chars
+            b64 = b64.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+
+            // Fix padding if necessary
+            const pad = b64.length % 4;
+            if (pad > 0) {
+                b64 += '='.repeat(4 - pad);
+            }
+
+            let blob: Blob | null = null;
+
+            // Try decoding with atob first
+            try {
+                const binaryString = atob(b64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                blob = new Blob([bytes], { type: mime });
+            } catch (decodeError) {
+                // Fallback: construct a data URL and fetch it to obtain a blob
+                try {
+                    const dataUrl = `data:${mime};base64,${b64}`;
+                    const res = await fetch(dataUrl);
+                    blob = await res.blob();
+                } catch (fetchError) {
+                    console.error('Error decoding base64 file (both atob and fetch failed):', fetchError);
+                    return;
+                }
+            }
+
+            if (!blob) return;
+
+            // Create object URL and trigger download
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename || 'download';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            // Cleanup
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+            console.error('Error downloading base64 file:', error);
+        }
+    }
+
+    useEffect(() => {
+        fetchInventoryDetail();
+    }, [id]);
     return (
         <Layout>
             <Helmet>
@@ -109,31 +274,79 @@ const InventoryDetail = () => {
                     </div>
                 </div>
                 <div className="max-w-6xl">
-                    <div className="bg-white rounded-[3px] shadow-sm border mb-6">
-                        <div className="p-6">
-                            <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-4">
-                                    <img
-                                        src="https://images.pexels.com/photos/6801648/pexels-photo-6801648.jpeg"
-                                        alt="ScalperPro EA"
-                                        className="w-16 h-16 rounded-lg object-cover"
-                                    />
-                                    <div>
-                                        <h2 className="!text-xl font-semibold text-gray-900 mb-1">ScalperPro EA</h2>
-                                        <div className="flex items-center gap-3">
-                                            <div className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-500 text-white">
-                                                <span className="mr-1">💹</span>MetaTrader 4
+                    <div className="flex flex-row gap-4 w-full">
+                        <div className="flex items-center justify-center cursor-pointer bg-white w-16 rounded-[3px] shadow-sm border mb-6" onClick={() => window.history.back()}>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg>
+                        </div>
+                        <div className="bg-white rounded-[3px] shadow-sm border mb-6 w-full">
+                            <div className="p-6">
+
+                                <div className="flex items-start justify-between">
+                                    <div className="flex items-center gap-4 relative">
+                                        <div className="relative w-16 h-16 flex-shrink-0">
+                                            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 img-loading">
+                                                <img src="/loading.svg" alt="loading" className="w-16 h-16" />
                                             </div>
-                                            <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border bg-green-50 text-green-700 border-green-200">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check-circle h-5 w-5 text-green-500"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></svg>
-                                                <span className="ml-1 capitalize">completed</span>
+                                            <img
+                                                src={product?.image ? product?.image : 'https://via.placeholder.com/150'}
+                                                alt="ScalperPro EA"
+                                                className="w-16 h-16 rounded-lg object-cover"
+                                                onLoad={e => {
+                                                    const target = e.currentTarget as HTMLImageElement;
+                                                    target.style.transition = 'opacity 300ms ease-in';
+                                                    target.style.opacity = '1';
+
+                                                    // remove any loading placeholder/overlay if present
+                                                    const placeholder = target.parentElement?.querySelector('.img-loading, .loading-svg, .loading-placeholder') as HTMLElement | null;
+                                                    if (placeholder) placeholder.remove();
+                                                }}
+                                                onError={e => {
+                                                    const target = e.currentTarget as HTMLImageElement;
+                                                    // prevent repeated error handling
+                                                    target.onerror = null;
+                                                    // hide the broken image element
+                                                    target.style.display = 'none';
+
+                                                    // remove any loading placeholder/overlay if present
+                                                    const placeholder = target.parentElement?.querySelector('.img-loading, .loading-svg, .loading-placeholder') as HTMLElement | null;
+                                                    if (placeholder) placeholder.remove();
+
+                                                    // only add one fallback element
+                                                    if (!target.parentElement?.querySelector('.img-fallback')) {
+                                                        const fallback = document.createElement('div');
+                                                        fallback.className = "img-fallback h-full inset-0 flex items-center justify-center bg-gray-100";
+                                                        fallback.innerHTML = `
+                                                        <div class="flex flex-col items-center">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16h64a8,8,0,0,0,7.59-5.47l14.83-44.48L163,151.43a8.07,8.07,0,0,0,4.46-4.46l14.62-36.55,44.48-14.83A8,8,0,0,0,232,88V56A16,16,0,0,0,216,40ZM112.41,157.47,98.23,200H40V172l52-52,30.42,30.42L117,152.57A8,8,0,0,0,112.41,157.47ZM216,82.23,173.47,96.41a8,8,0,0,0-4.9,4.62l-14.72,36.82L138.58,144l-35.27-35.27a16,16,0,0,0-22.62,0L40,149.37V56H216Zm12.68,33a8,8,0,0,0-7.21-1.1l-23.8,7.94a8,8,0,0,0-4.9,4.61l-14.31,35.77-35.77,14.31a8,8,0,0,0-4.61,4.9l-7.94,23.8A8,8,0,0,0,137.73,216H216a16,16,0,0,0,16-16V121.73A8,8,0,0,0,228.68,115.24ZM216,200H148.83l3.25-9.75,35.51-14.2a8.07,8.07,0,0,0,4.46-4.46l14.2-35.51,9.75-3.25Z"></path></svg>    
+                                                        </div>    
+                                                    `;
+                                                        target.parentNode?.appendChild(fallback);
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <h2 className="!text-xl font-semibold text-gray-900 mb-1">{
+                                                product?.title[lang] || 'Unknow Name'
+                                            }</h2>
+                                            <div className="flex items-center gap-3">
+                                                <div className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${platformMapingData.find(p => p.key === product?.platform)?.color || 'bg-gray-500'
+                                                    } text-white`}>
+                                                    {platformMapingData.find(p => p.key === product?.platform)?.name || product?.platform || 'Unknown Platform'}
+                                                </div>
+                                                <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border bg-green-50 text-green-700 border-green-200">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-check-circle h-5 w-5 text-green-500"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></svg>
+                                                    <span className="ml-1 capitalize">
+                                                        {paymentDetail?.status || 'Unknown Status'}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div className="text-right">
-                                    <div className="!text-2xl font-bold text-gray-900">$299</div>
-                                    <div className="!text-sm text-gray-500 line-through">$399</div>
+                                    {/* <div className="text-right">
+                                        <div className="!text-2xl font-bold text-gray-900">$299</div>
+                                        <div className="!text-sm text-gray-500 line-through">$399</div>
+                                    </div> */}
                                 </div>
                             </div>
                         </div>
@@ -151,11 +364,15 @@ const InventoryDetail = () => {
                                             <div className="space-y-3">
                                                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
                                                     <span className="text-sm text-gray-600">Transaction ID:</span>
-                                                    <span className="text-sm font-mono bg-gray-100 px-2 py-1 rounded text-gray-800">TXN-ABC123456</span>
+                                                    <span className="text-sm font-mono bg-gray-100 px-2 py-1 rounded text-gray-800">
+                                                        {paymentDetail?.external_ref || 'N/A'}
+                                                    </span>
                                                 </div>
                                                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
                                                     <span className="text-sm text-gray-600">Date:</span>
-                                                    <span className="text-sm font-medium text-gray-900">December 15, 2024 at 05:30 PM</span>
+                                                    <span className="text-sm font-medium text-gray-900">
+                                                        {paymentDetail?.updated_at ? new Date(paymentDetail.updated_at).toLocaleString(lang) : 'N/A'}
+                                                    </span>
                                                 </div>
                                                 <div className="flex justify-between items-center py-2">
                                                     <span className="text-sm text-gray-600">Method:</span>
@@ -172,19 +389,17 @@ const InventoryDetail = () => {
                                                 Customer Info
                                             </h3>
                                             <div className="space-y-3">
+                                                <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                                                    <span className="text-sm text-gray-600">Order Number:</span>
+                                                    <span className="text-sm font-mono bg-gray-100 px-2 py-1 rounded text-gray-800">{paymentDetail?.id || 'N/A'}</span>
+                                                </div>
                                                 <div className="flex justify-between items-start py-2 border-b border-gray-100">
                                                     <span className="text-sm text-gray-600">Email:</span>
-                                                    <span className="text-sm font-medium text-gray-900 text-right max-w-48 break-all">john.doe@email.com</span>
+                                                    <span className="text-sm font-medium text-gray-900 text-right max-w-48 break-all">
+                                                        {paymentDetail?.meta.paypal_response?.payer?.email_address || 'N/A'}
+                                                    </span>
                                                 </div>
-                                                <div className="flex justify-between items-center py-2">
-                                                    <span className="text-sm text-gray-600">Downloads:</span>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-sm font-medium text-gray-900">2/5</span>
-                                                        <div className="w-16 bg-gray-200 rounded-full h-2">
-                                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: "40%" }}></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
+
                                             </div>
                                         </div>
                                     </div>
@@ -197,7 +412,12 @@ const InventoryDetail = () => {
                                         Available Downloads
                                     </h3>
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                        <a href="/downloads/scalperpro-ea.ex4" className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition duration-200">
+                                        <a
+                                            onClick={() => downloadFromLink(product.file_bot_url, product.title.en + (product.platform === 'MT4' ? '.ex4' : product.platform === 'MT5' ? '.ex5' : product.platform === 'cTrader' ? '.cbot' : ''))}
+                                            style={
+                                                !product?.file_bot_url ? { pointerEvents: 'none', cursor: 'default', opacity: '0.5' } : {}
+                                            }
+                                            className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition duration-200">
                                             <div className="p-2 bg-blue-100 rounded-[3px] group-hover:bg-blue-200 transition duration-200">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-5 w-5 text-blue-600"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                                             </div>
@@ -206,7 +426,11 @@ const InventoryDetail = () => {
                                                 <div className="text-xs text-gray-500">.ex4/.ex5/.cbot</div>
                                             </div>
                                         </a>
-                                        <a href="/guides/scalperpro-manual.pdf" className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition duration-200">
+                                        <a href={product?.file_pdf_url?.en}
+                                            style={
+                                                !product?.file_pdf_url?.en ? { pointerEvents: 'none', cursor: 'default', opacity: '0.5' } : {}
+                                            }
+                                            className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition duration-200">
                                             <div className="p-2 bg-green-100 rounded-[3px] group-hover:bg-green-200 transition duration-200">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text h-5 w-5 text-green-600"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                                             </div>
@@ -215,7 +439,11 @@ const InventoryDetail = () => {
                                                 <div className="text-xs text-gray-500">PDF Guide</div>
                                             </div>
                                         </a>
-                                        <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-red-300 hover:bg-red-50 transition duration-200">
+                                        <a href={product?.video?.en}
+                                            style={
+                                                !product?.video?.en ? { pointerEvents: 'none', cursor: 'default', opacity: '0.5' } : {}
+                                            }
+                                            target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-red-300 hover:bg-red-50 transition duration-200">
                                             <div className="p-2 bg-red-100 rounded-[3px] group-hover:bg-red-200 transition duration-200">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play h-5 w-5 text-red-600"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                             </div>
@@ -235,21 +463,36 @@ const InventoryDetail = () => {
                                         <h3 className="!text-lg font-semibold text-gray-900 mb-4">Payment Summary</h3>
                                         <div className="space-y-3">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-gray-600">Product Price:</span>
-                                                <span className="font-semibold text-gray-900">$299</span>
+                                                <span className="text-gray-600 ">Product Price:</span>
+                                                <span className="font-semibold text-gray-900 text-sm text-gray-500">
+                                                    {(product?.price || '0') + ' ' + (paymentDetail?.currency || 'USD')}
+                                                </span>
                                             </div>
-                                            <div className="flex justify-between items-center text-green-600">
-                                                <span>Discount:</span>
-                                                <span className="font-semibold">-$100</span>
-                                            </div>
-                                            <div className="flex justify-between items-center text-sm text-gray-500">
-                                                <span>Original Price:</span>
-                                                <span className="line-through">$399</span>
+                                            {
+                                                product?.price_discount && (
+                                                    <div className="flex justify-between items-center text-green-600">
+                                                        <span>Discount:</span>
+                                                        <span className="font-semibold">
+                                                            {product?.price_discount ? `- ${product.price_discount} ${paymentDetail?.currency}` : '$0'}
+                                                        </span>
+                                                    </div>
+                                                )
+                                            }
+                                            <div className="flex justify-between items-center text-lg">
+                                                <span>Price:</span>
+                                                <span className="">
+                                                    {(product?.price_finalize || '0') + ' ' + (paymentDetail?.currency || "USD")}
+                                                </span>
                                             </div>
                                             <div className="border-t pt-3">
                                                 <div className="flex justify-between items-center text-lg font-bold">
                                                     <span>Total Paid:</span>
-                                                    <span className="text-blue-600">$299</span>
+                                                    <span className="text-blue-600">
+                                                        {paymentDetail?.amount_formatted || 'Free'}
+                                                    </span>
+                                                    <span className="text-sm font-medium text-gray-500 line-through">
+                                                        {product?.price_finalize || ''} {paymentDetail?.currency}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>

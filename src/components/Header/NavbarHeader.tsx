@@ -29,7 +29,7 @@ const NavbarHeader: React.FC = () => {
         const userData = localStorage.getItem('user');
 
         if (userData) {
-            const user = JSON.parse(userData);
+            const user = JSON.parse(userData)
 
             setAvatar(user.avatar_url)
             const lang = localStorage.getItem('i18nextLng')
