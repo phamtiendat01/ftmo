@@ -1,7 +1,7 @@
 import { Tooltip } from "antd";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import { StarNameMap } from "../Numerology/DetailStar";
 interface SvgExampleProp {
   dataList: any
 }
@@ -62,7 +62,7 @@ export default function SvgExample(props: SvgExampleProp) {
               <svg
                 viewBox="0 0 150 150"
                 style={{ cursor: 'pointer' }}
-                onClick={() => detailPage('maturity', dataList.numerology_indices.maturity.number)}
+                onClick={() => detailPage('RI', dataList.numerology_indices.maturity.number)}
                 className="cts-svg-hover"
               >
                 <circle
@@ -95,13 +95,13 @@ export default function SvgExample(props: SvgExampleProp) {
               <Tooltip title="The ability to handle drawdowns and crises.">
                 <p className="first-title">CMI</p>
               </Tooltip>
-              <p className="cts-text-hover-link" style={{ cursor: 'pointer' }} onClick={() => detailPage('balance', dataList.numerology_indices.balance.number)}>{dataList.numerology_indices.balance.number}</p>
+              <p className="cts-text-hover-link" style={{ cursor: 'pointer' }} onClick={() => detailPage('CMI', dataList.numerology_indices.balance.number)}>{dataList.numerology_indices.balance.number}</p>
             </div>
             <div className="block-item">
               <Tooltip title="Rational bandwidth in decision-making: the extent to which one relies on reasoning rather than emotions or the crowd.">
                 <p className="first-title">ARI</p>
               </Tooltip>
-              <p className="cts-text-hover-link" style={{ cursor: 'pointer' }} onClick={() => detailPage('rational_thinking', dataList.numerology_indices.rational_thinking.number)}>{dataList.numerology_indices.rational_thinking.number}</p>
+              <p className="cts-text-hover-link" style={{ cursor: 'pointer' }} onClick={() => detailPage('ARI', dataList.numerology_indices.rational_thinking.number)}>{dataList.numerology_indices.rational_thinking.number}</p>
             </div>
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 <svg
                   viewBox="0 0 150 150"
                   style={{ cursor: 'pointer' }}
-                  onClick={() => detailPage('life_path', dataList.numerology_indices.life_path.number)}
+                  onClick={() => detailPage('PPA', dataList.numerology_indices.life_path.number)}
                   className="cts-svg-hover"
                 >
                   <circle
@@ -149,7 +149,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 <svg
                   viewBox="0 0 150 150"
                   style={{ cursor: 'pointer' }}
-                  onClick={() => detailPage('link_connection', dataList.numerology_indices.link_connection.number)}
+                  onClick={() => detailPage('PPAI', dataList.numerology_indices.link_connection.number)}
                   className="cts-svg-hover"
                 >
                   <circle
@@ -181,7 +181,7 @@ export default function SvgExample(props: SvgExampleProp) {
                 <svg
                   viewBox="0 0 150 150"
                   style={{ cursor: 'pointer' }}
-                  onClick={() => detailPage('life_purpose', dataList.numerology_indices.life_purpose.number)}
+                  onClick={() => detailPage('SPI', dataList.numerology_indices.life_purpose.number)}
                   className="cts-svg-hover"
                 >
                   <circle
@@ -240,20 +240,20 @@ export default function SvgExample(props: SvgExampleProp) {
               </div>
               <div className="wrap-number-info">
                 <div className="text-info">
-                  <p className="cts-text-hover-link" onClick={() => detailPage('milestone_1', dataList.numerology_indices.milestone_phase.milestone_1.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_1.number}</p>
-                  <p className="cts-text-hover-link" onClick={() => detailPage('challenge_1', dataList.numerology_indices.challenge.challenge_1.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_1.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('TCI1', dataList.numerology_indices.milestone_phase.milestone_1.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_1.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('BCI1', dataList.numerology_indices.challenge.challenge_1.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_1.number}</p>
                 </div>
                 <div className="text-info">
-                  <p className="cts-text-hover-link" onClick={() => detailPage('milestone_2', dataList.numerology_indices.milestone_phase.milestone_2.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_2.number}</p>
-                  <p className="cts-text-hover-link" onClick={() => detailPage('challenge_2', dataList.numerology_indices.challenge.challenge_2.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_2.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('TCI2', dataList.numerology_indices.milestone_phase.milestone_2.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_2.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('BCI2', dataList.numerology_indices.challenge.challenge_2.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_2.number}</p>
                 </div>
                 <div className="text-info">
-                  <p className="cts-text-hover-link" onClick={() => detailPage('milestone_3', dataList.numerology_indices.milestone_phase.milestone_3.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_3.number}</p>
-                  <p className="cts-text-hover-link" onClick={() => detailPage('challenge_3', dataList.numerology_indices.challenge.challenge_3.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_3.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('TCI3', dataList.numerology_indices.milestone_phase.milestone_3.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_3.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('BCI3', dataList.numerology_indices.challenge.challenge_3.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_3.number}</p>
                 </div>
                 <div className="text-info">
-                  <p className="cts-text-hover-link" onClick={() => detailPage('milestone_4', dataList.numerology_indices.milestone_phase.milestone_4.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_4.number}</p>
-                  <p className="cts-text-hover-link" onClick={() => detailPage('challenge_4', dataList.numerology_indices.challenge.challenge_4.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_4.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('TCI4', dataList.numerology_indices.milestone_phase.milestone_4.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.milestone_phase.milestone_4.number}</p>
+                  <p className="cts-text-hover-link" onClick={() => detailPage('BCI4', dataList.numerology_indices.challenge.challenge_4.number)} style={{ cursor: 'pointer' }}>{dataList.numerology_indices.challenge.challenge_4.number}</p>
                 </div>
               </div>
             </div>
@@ -276,7 +276,7 @@ export default function SvgExample(props: SvgExampleProp) {
               <svg
                 viewBox="0 0 150 150"
                 style={{ cursor: 'pointer' }}
-                onClick={() => detailPage('birth_day', dataList.numerology_indices.birth_day.number)}
+                onClick={() => detailPage('NEI', dataList.numerology_indices.birth_day.number)}
                 className="cts-svg-hover"
               >
                 <circle
@@ -308,7 +308,7 @@ export default function SvgExample(props: SvgExampleProp) {
               <svg
                 viewBox="0 0 150 150"
                 style={{ cursor: 'pointer' }}
-                onClick={() => detailPage('soul', dataList.numerology_indices.soul.number)}
+                onClick={() => detailPage('EDI', dataList.numerology_indices.soul.number)}
                 className="cts-svg-hover"
               >
                 <circle
@@ -340,7 +340,7 @@ export default function SvgExample(props: SvgExampleProp) {
               <svg
                 viewBox="0 0 150 150"
                 style={{ cursor: 'pointer' }}
-                onClick={() => detailPage('personality', dataList.numerology_indices.personality.number)}
+                onClick={() => detailPage('MPI', dataList.numerology_indices.personality.number)}
                 className="cts-svg-hover"
               >
                 <circle
@@ -382,7 +382,7 @@ export default function SvgExample(props: SvgExampleProp) {
           </Tooltip>
           <div className="wrap-numbers">
             {dataList.numerology_indices.missing_aspects.map((item: any) => (
-              <span className="cts-text-hover-link" onClick={() => detailPage('missing_aspects', item.number)} style={{ cursor: 'pointer' }} key={item.number}>{item.number}</span>
+              <span className="cts-text-hover-link" onClick={() => detailPage('WMI', item.number)} style={{ cursor: 'pointer' }} key={item.number}>{item.number}</span>
             ))}
           </div>
         </div>
@@ -397,10 +397,10 @@ export default function SvgExample(props: SvgExampleProp) {
             <Tooltip title="The special strength area that helps a trader break through.">
               <div className="rectangle">SAI</div>
               <div className="wrap-p">
-              {dataList && dataList.numerology_indices.passion.map((item: any) => (
-                <p onClick={() => detailPage('passion', item.number)}>{item.number}</p>
-              ))}
-            </div>
+                {dataList && dataList.numerology_indices.passion.map((item: any) => (
+                  <p onClick={() => detailPage('SAI', item.number)}>{item.number}</p>
+                ))}
+              </div>
             </Tooltip>
           </div>}
           <div className="wrap-circle-img">
@@ -408,7 +408,7 @@ export default function SvgExample(props: SvgExampleProp) {
               <svg
                 viewBox="0 0 150 150"
                 style={{ cursor: 'pointer' }}
-                onClick={() => detailPage('soul_personality_link', dataList.numerology_indices.soul_personality_link.number)}
+                onClick={() => detailPage('IOCI', dataList.numerology_indices.soul_personality_link.number)}
                 className="cts-svg-hover"
               >
                 <circle
@@ -443,7 +443,7 @@ export default function SvgExample(props: SvgExampleProp) {
               <svg
                 viewBox="0 0 150 150"
                 style={{ cursor: 'pointer' }}
-                onClick={() => detailPage('subconscious_strength', dataList.numerology_indices.subconscious_strength.number)}
+                onClick={() => detailPage('SSI', dataList.numerology_indices.subconscious_strength.number)}
                 className="cts-svg-hover"
               >
                 <circle
@@ -507,112 +507,112 @@ export default function SvgExample(props: SvgExampleProp) {
             <div className="wrap-nuts">
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">0</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">0</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 0 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">1</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">1</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 1 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">2</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">2</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 2 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">3</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">3</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 3 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">4</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">4</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 4 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">5</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">5</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 5 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">6</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">6</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 6 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">7</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">7</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 7 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">8</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">8</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 8 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
               <div className="nut">
                 <p />
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('alignment_signals', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">9</span>}
-                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && 
-                <label> 
-                  <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
-                    AMI
-                  </Tooltip>
-                </label>
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 && <span style={{ cursor: 'pointer' }} onClick={() => detailPage('AMI', dataList.numerology_indices.alignment_signals.personal_year.number)} className="cts-span-hover">9</span>}
+                {dataList.numerology_indices.alignment_signals.personal_year.number === 9 &&
+                  <label>
+                    <Tooltip className="!border-0" title="Big Yearly Trends & Pace – tells traders whether they are likely to “go with the flow” or have resistance over the next 12 months.">
+                      AMI
+                    </Tooltip>
+                  </label>
                 }
               </div>
             </div>

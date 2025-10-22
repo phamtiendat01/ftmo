@@ -40,7 +40,7 @@ const Dashboard: React.FC = () => {
   };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [avatarPreview, setAvatarPreview] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState(JSON.parse(localStorage.getItem('user') || '{}').avatar_url);
   const [dragOver, setDragOver] = useState(false);
 
   useEffect(() => {
@@ -352,8 +352,71 @@ const Dashboard: React.FC = () => {
           <div className="profile-bio__container">
             <div className="profile-bio__picture-wrap" data-avatar-with-picture="false">
               <div className="d-block text-decoration-none text-center">
-                <div className="avatar avatar--2xl   profile-bio__picture" style={{ width: '80px', height: '80px' }}>
-                  <img src={avatarPreview} alt="" className="avatar__img" />
+                <div className="avatar avatar--2xl profile-bio__picture"
+                  onClick={handleShowFormEdit}
+                  style={{ width: '80px', height: '80px' }}>
+                  <img src={avatarPreview} alt="" className="avatar__img"
+                    onError={(e) => {
+                      const img = e.currentTarget as HTMLImageElement;
+                      const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+
+                      const fallback = document.createElement('div');
+                      fallback.className = 'avatar__img avatar__fallback';
+                      fallback.style.display = 'flex';
+                      fallback.style.alignItems = 'center';
+                      fallback.style.justifyContent = 'center';
+                      fallback.style.background = color;
+                      fallback.style.color = '#fff';
+                      fallback.style.fontWeight = '700';
+                      fallback.style.fontSize = '32px';
+                      fallback.style.width = '100%';
+                      fallback.style.height = '100%';
+                      fallback.style.borderRadius = getComputedStyle(img).borderRadius || '50%';
+                      const svgns = "http://www.w3.org/2000/svg";
+                      const svg = document.createElementNS(svgns, "svg");
+                      svg.setAttribute("viewBox", "0 0 256 256");
+                      svg.setAttribute("xmlns", svgns);
+                      svg.setAttribute("width", "48");
+                      svg.setAttribute("height", "48");
+                      svg.style.maxWidth = "100%";
+                      svg.style.height = "auto";
+
+                      const rect = document.createElementNS(svgns, "rect");
+                      rect.setAttribute("width", "256");
+                      rect.setAttribute("height", "256");
+                      rect.setAttribute("fill", "none");
+
+                      const circle = document.createElementNS(svgns, "circle");
+                      circle.setAttribute("cx", "128");
+                      circle.setAttribute("cy", "96");
+                      circle.setAttribute("r", "64");
+                      circle.setAttribute("fill", "none");
+                      circle.setAttribute("stroke", "currentColor");
+                      circle.setAttribute("stroke-linecap", "round");
+                      circle.setAttribute("stroke-linejoin", "round");
+                      circle.setAttribute("stroke-width", "16");
+
+                      const path = document.createElementNS(svgns, "path");
+                      path.setAttribute("d", "M32,216c19.37-33.47,54.55-56,96-56s76.63,22.53,96,56");
+                      path.setAttribute("fill", "none");
+                      path.setAttribute("stroke", "currentColor");
+                      path.setAttribute("stroke-linecap", "round");
+                      path.setAttribute("stroke-linejoin", "round");
+                      path.setAttribute("stroke-width", "16");
+
+                      svg.appendChild(rect);
+                      svg.appendChild(circle);
+                      svg.appendChild(path);
+
+                      fallback.appendChild(svg);
+
+                      img.replaceWith(fallback);
+                    }}
+                    onLoad={(e) => {
+                      const img = e.currentTarget as HTMLImageElement;
+                      img.style.display = 'block';
+                    }}
+                  />
                   {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                   {/* <div className="avatar__badge">{avatarLetter}</div> */}
                 </div>
@@ -400,8 +463,77 @@ const Dashboard: React.FC = () => {
                 <div className="row">
                   <div className="col-12 text-center">
                     <div id="close_img_wrapper">
+                      <div className="profile-bio__picture flex justify-center items-center" >
+                        <img src={avatarPreview} alt="" className="avatar__img avatar-preview-image"
+                        style={{
+                          width: '120px',
+                          height: '120px',
+                          borderRadius: '9999px',
+                        }}
+                          onError={(e) => {
+                            const img = e.currentTarget as HTMLImageElement;
+                            const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+
+                            const fallback = document.createElement('div');
+                            fallback.className = 'avatar__img avatar__fallback';
+                            fallback.style.display = 'flex';
+                            fallback.style.alignItems = 'center';
+                            fallback.style.justifyContent = 'center';
+                            fallback.style.background = color;
+                            fallback.style.color = '#fff';
+                            fallback.style.fontWeight = '700';
+                            fallback.style.fontSize = '32px';
+                            fallback.style.width = '100%';
+                            fallback.style.height = '100%';
+                            fallback.style.borderRadius = getComputedStyle(img).borderRadius || '50%';
+                            const svgns = "http://www.w3.org/2000/svg";
+                            const svg = document.createElementNS(svgns, "svg");
+                            svg.setAttribute("viewBox", "0 0 256 256");
+                            svg.setAttribute("xmlns", svgns);
+                            svg.setAttribute("width", "48");
+                            svg.setAttribute("height", "48");
+                            svg.style.maxWidth = "100%";
+                            svg.style.height = "auto";
+
+                            const rect = document.createElementNS(svgns, "rect");
+                            rect.setAttribute("width", "256");
+                            rect.setAttribute("height", "256");
+                            rect.setAttribute("fill", "none");
+
+                            const circle = document.createElementNS(svgns, "circle");
+                            circle.setAttribute("cx", "128");
+                            circle.setAttribute("cy", "96");
+                            circle.setAttribute("r", "64");
+                            circle.setAttribute("fill", "none");
+                            circle.setAttribute("stroke", "currentColor");
+                            circle.setAttribute("stroke-linecap", "round");
+                            circle.setAttribute("stroke-linejoin", "round");
+                            circle.setAttribute("stroke-width", "16");
+
+                            const path = document.createElementNS(svgns, "path");
+                            path.setAttribute("d", "M32,216c19.37-33.47,54.55-56,96-56s76.63,22.53,96,56");
+                            path.setAttribute("fill", "none");
+                            path.setAttribute("stroke", "currentColor");
+                            path.setAttribute("stroke-linecap", "round");
+                            path.setAttribute("stroke-linejoin", "round");
+                            path.setAttribute("stroke-width", "16");
+
+                            svg.appendChild(rect);
+                            svg.appendChild(circle);
+                            svg.appendChild(path);
+
+                            fallback.appendChild(svg);
+
+                            img.replaceWith(fallback);
+                          }}
+                          onLoad={(e) => {
+                            const img = e.currentTarget as HTMLImageElement;
+                            img.style.display = 'block';
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div id="avatar-delete-image" className="btn btn-sm link link-danger mt-2 avatar-dropzone__delete delete-image">
+                    <div id="avatar-delete-image" className="btn btn-sm link link-danger disabled mt-2 avatar-dropzone__delete delete-image">
                       {t('Delete')}
                     </div>
                     <div className="alert alert--primary mb-3">
@@ -495,7 +627,24 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
         <div className={`modal-backdrop fade ${isModalShown ? 'show' : ''}`} onClick={handleShowModal}></div>
-
+        <div className="portlet mb-4 " id="error_avatar_message_port">
+          <div id="avatar-error-container">
+            <span id="avatar-error-msg" className="text-danger d-none">Failed to load avatar image.</span>
+            <img
+              src={avatarPreview}
+              alt=""
+              style={{ display: 'none' }}
+              onError={() => {
+                const msg = document.getElementById('avatar-error-msg');
+                if (msg) msg.classList.remove('d-none');
+              }}
+              onLoad={() => {
+                const msg = document.getElementById('error_avatar_message_port');
+                if (msg) msg.classList.add('d-none');
+              }}
+            />
+          </div>
+        </div>
         {/* action="/profile/change_personal_info" method="post" */}
 
         <div className="needs-validation mt-4" id="form_profile" data-submit-prevent-message="Biểu mẫu có chứa dữ liệu không được phép gửi đi.">
@@ -516,7 +665,7 @@ const Dashboard: React.FC = () => {
               </div>
               <div className="row">
                 <div className="col-12 col-md-6">
-                  <label htmlFor="title" className="form-label">{t('Title')}</label>
+                  <label htmlFor="title" className="form-label">{t('Gender')}</label>
                   {/* <select id="title" name="title" className="form-select " required value={gender ?? ""} onChange={(e) => setGender(Number(e.target.value))}>
                     <option value="Mr" selected={true}> Mr </option>
                     <option value="Mrs"> Mrs </option>
