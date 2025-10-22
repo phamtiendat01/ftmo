@@ -855,7 +855,6 @@
     "Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.": "The total number of trades executed during the analysis period. This number reflects activity level, and too many or too few may indicate inefficiency.",
     "Ghi chú:": "Note:",
     "Tổng số lệnh thực hiện so với kế hoạch.": "Total trades executed compared to the plan.",
-    "Value (ví dụ):": "Value:",
     "lệnh": "trades",
     "Chiều hướng:": "Direction:",
     "Trung tính - Neutral - không đánh giá theo hướng cao/thấp.": "Neutral – not evaluated as high or low.",

@@ -5354,7 +5354,7 @@ const AccountLiveMetriX: React.FC = () => {
 
               <ul className='text-2xl list-disc ml-8 text-black-normal'>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Value ({t('example')}): </strong>{Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% {t('compared to the beginning of the period')}
+                  <strong>{t('Value')}: </strong>{Number(((Number(dataPdf.today_balance) - dataPdf.balance_init) / dataPdf.balance_init) * 100).toFixed(2)}% {t('compared to the beginning of the period')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>{t('Note:')}</strong> {t('Account balance after closing all trades (compared to opening balance).')}
@@ -5436,7 +5436,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className='text-2xl list-disc ml-8 text-black-normal'>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>Value ({t('example')}): </strong>{listData?.performance_summary?.net_profit}
+                  <strong>{t('Value')}: </strong>{listData?.performance_summary?.net_profit}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>{t('Note:')}</strong>{t('Net profit during the period (preferably positive).')}
@@ -5522,7 +5522,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className='text-2xl list-disc ml-8 text-black-normal'>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.performance_summary?.gross_profit)}
+                  <strong>{t('Value')}:</strong> {Number(listData?.performance_summary?.gross_profit)}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>{t('Ghi chú:')}</strong> {t('Total profit before deducting losses/fees.')}
@@ -5605,7 +5605,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className='text-2xl list-disc ml-8 text-black-normal'>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.performance_summary?.total_fees)} ({t('accounts for')} {Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit) * 100).toFixed(2)}% {t('Gross Profit')})
+                  <strong>{t('Value')}:</strong> {Number(listData?.performance_summary?.total_fees)} ({t('accounts for')} {Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.gross_profit) * 100).toFixed(2)}% {t('Gross Profit')})
                 </li>
                 <li className='list-disc' style={{ lineHeight: '48px' }}>
                   <strong>{t('Ghi chú:')}</strong> {t('Total cost:')} commission, spread, swap.
@@ -5704,7 +5704,7 @@ const AccountLiveMetriX: React.FC = () => {
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>{t('Ghi chú:')}</strong> {t('Ratio of fees to gross profit.')}
                 </li>
-                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100).toFixed(2)}%</li>
+                <li className='list-disc' style={{ lineHeight: '47px' }}><strong>{t('Value')}:</strong> {Number(Number(Number(listData?.performance_summary?.total_fees) / Number(listData?.performance_summary?.net_profit)) * 100).toFixed(2)}%</li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Lower better')}
                 </li>
@@ -5841,7 +5841,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Note:')}</strong> {t('Percentage of winning trades out of total trades.')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>Value (ví dụ): </strong>{(Number(listData?.win_rate) * 100).toFixed(2)}%
+                  <strong>Value: </strong>{(Number(listData?.win_rate) * 100).toFixed(2)}%
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>{t('Trend:')}</strong> {t('Higher value is better')} - Higher better
@@ -5954,7 +5954,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Ghi chú:')}</strong> {t('Lợi nhuận trung bình mỗi lệnh thắng (so với độ lớn lỗ trung bình).')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> +{listData?.performance_summary?.avg_profit_per_win} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)).toFixed(2)}x)
+                  <strong>{t('Value')}:</strong> +{listData?.performance_summary?.avg_profit_per_win} USD (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD → {Number(Number(listData?.performance_summary?.avg_profit_per_win) / (Number(listData?.performance_summary?.avg_loss_per_loss) * -1)).toFixed(2)}x)
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}
@@ -6066,7 +6066,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Ghi chú:')}</strong> {t('Mức lỗ trung bình mỗi lệnh thua (so với lãi trung bình).')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {listData?.performance_summary?.avg_loss_per_loss} USD (Avg Profit = +{listData?.performance_summary?.avg_profit_per_win} USD → {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)).toFixed(2)}x)
+                  <strong>{t('Value')}:</strong> {listData?.performance_summary?.avg_loss_per_loss} USD (Avg Profit = +{listData?.performance_summary?.avg_profit_per_win} USD → {Number(Number(listData?.performance_summary?.avg_loss_per_loss) / Number(listData?.performance_summary?.avg_profit_per_win)).toFixed(2)}x)
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -6178,7 +6178,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Ghi chú:')}</strong> {t('Giá trị kỳ vọng lợi nhuận trên mỗi lệnh.')}
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.expectancy).toFixed(2)} USD
+                  <strong>{t('Value')}:</strong> {Number(listData?.expectancy).toFixed(2)} USD
                 </li>
                 <li className='list-disc' style={{ lineHeight: '47px' }}>
                   <strong>{t('Direction:')}</strong> {t('Higher better')}
@@ -6256,7 +6256,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Ghi chú:')}</strong> {t('Kích thước lệnh lớn nhất trong kỳ (lots).')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {Number(listData?.profit_factor)?.toFixed(2)} lots
+                  <strong>{t('Value')}:</strong> {Number(listData?.profit_factor)?.toFixed(2)} lots
                 </li>
                 <li style={{ lineHeight: '48px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -6319,7 +6319,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8 text-black-normal">
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Lợi nhuận trên đơn vị biến động (proxy Sharpe).')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value')}:</strong> {Number(listData?.sharpe_ratio || 0)?.toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -6371,7 +6371,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8 text-black-normal">
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tỷ lệ lợi nhuận kỳ vọng so với rủi ro.')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(listData?.mean_RRR)?.toFixed(2)}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value')}:</strong> {Number(listData?.mean_RRR)?.toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -6423,7 +6423,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8 text-black-normal">
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tỷ số số lệnh thắng / số lệnh thua.')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)).toFixed(2)}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value')}:</strong> {Number(Number(listData?.performance_summary?.profitable_trades) / Number(listData?.performance_summary?.losing_trades)).toFixed(2)}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -6524,7 +6524,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="text-2xl list-disc ml-8 text-black-normal">
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ghi chú:')}</strong> {t('Tổng số lệnh thực hiện so với kế hoạch.')}</li>
-                <li style={{ lineHeight: '48px' }}><strong>{t('Value (ví dụ):')}</strong> {listData?.total_trades} {t('lệnh')}</li>
+                <li style={{ lineHeight: '48px' }}><strong>{t('Value')}:</strong> {listData?.total_trades} {t('lệnh')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Chiều hướng:')}</strong> {t('Trung tính - Neutral - không đánh giá theo hướng cao/thấp.')}</li>
                 <li style={{ lineHeight: '48px' }}><strong>{t('Ranges')}:</strong></li>
                 <ul className="text-2xl list-decimal mt-3 ml-14">
@@ -6580,7 +6580,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Ghi chú:')}</strong> {t('Số lượng lệnh thắng.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {listData?.performance_summary?.profitable_trades} {t('lệnh')}
+                  <strong>{t('Value')}:</strong> {listData?.performance_summary?.profitable_trades} {t('lệnh')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng cao càng tốt - Higher better')}
@@ -6656,7 +6656,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <strong>{t('Ghi chú:')}</strong> {t('Số lượng lệnh thua.')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
-                  <strong>{t('Value (ví dụ):')}</strong> {listData?.performance_summary?.losing_trades} {t('lệnh')}
+                  <strong>{t('Value')}:</strong> {listData?.performance_summary?.losing_trades} {t('lệnh')}
                 </li>
                 <li style={{ lineHeight: '48px' }}>
                   <strong>{t('Chiều hướng:')}</strong> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -6735,7 +6735,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Lợi nhuận cao nhất của một lệnh (so với |Avg Loss|).')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> +{listData?.performance_summary?.best_trade?.profit} USD
+                  <b>{t('Value')}:</b> +{listData?.performance_summary?.best_trade?.profit} USD
                   (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD →
                   {Number(Number(Number(listData?.performance_summary?.best_trade?.profit) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
                 </li>
@@ -6817,7 +6817,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Mức lỗ lớn nhất của một lệnh (so với |Avg Loss|).')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {listData?.performance_summary?.worst_trade.loss} USD
+                  <b>{t('Value')}:</b> {listData?.performance_summary?.worst_trade.loss} USD
                   (Avg Loss = {listData?.performance_summary?.avg_loss_per_loss} USD →
                   {Number(Number(Number(listData?.performance_summary?.worst_trade.loss) / Number(listData?.performance_summary?.avg_loss_per_loss)) * -1).toFixed(2)}×)
                 </li>
@@ -6899,7 +6899,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Số lệnh thắng liên tiếp nhiều nhất.')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {listData?.behavioral_analysis.max_consecutive_wins} {t('lệnh')}
+                  <b>{t('Value')}:</b> {listData?.behavioral_analysis.max_consecutive_wins} {t('lệnh')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt')} - <i>{t('Higher better')}</i>
@@ -6976,7 +6976,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Chuỗi lệnh thua liên tiếp nhiều nhất.')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {listData?.behavioral_analysis.max_consecutive_losses} {t('lệnh')}
+                  <b>{t('Value')}:</b> {listData?.behavioral_analysis.max_consecutive_losses} {t('lệnh')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -7126,7 +7126,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t("Ghi chú:")}</b> {t("Tổng khối lượng lot giao dịch so với kế hoạch đề ra.")}
                 </li>
                 <li>
-                  <b>{t("Value (ví dụ):")}</b> {t("52 lots (plan = 50 lots → +4%)")}
+                  <b>{t("Value")}</b> {t("52 lots (plan = 50 lots → +4%)")}
                 </li>
                 <li>
                   <b>{t("Chiều hướng:")}</b> {t("Trung tính - Neutral - không đánh giá theo hướng cao/thấp.")}
@@ -7206,7 +7206,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t("Ghi chú:")}</b> {t("Độ ổn định kích thước lệnh (CV = sd/mean).")}
                 </li>
                 <li>
-                  <b>{t("Value (ví dụ):")}</b> {t("CV = 120%")}
+                  <b>{t("Value")}</b> {t("CV = 120%")}
                 </li>
                 <li>
                   <b>{t("Chiều hướng:")}</b> {t("Trung tính - Neutral - không đánh giá theo hướng cao/thấp.")}
@@ -7284,7 +7284,7 @@ const AccountLiveMetriX: React.FC = () => {
                   {t("Kích thước lệnh lớn nhất trong kỳ (lots).")}
                 </li>
                 <li style={{ lineHeight: "48px" }}>
-                  <strong>{t("Value (ví dụ):")}</strong>{" "}
+                  <strong>{t("Value")}</strong>{" "}
                   {Number(listData?.risk_management.max_volume).toFixed(2)} {t("lots")}
                 </li>
                 <li style={{ lineHeight: "48px" }}>
@@ -7387,7 +7387,7 @@ const AccountLiveMetriX: React.FC = () => {
               </p>
               <ul className="list-disc pl-6 space-y-2 mb-6 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
                 <li><b>{t("Ghi chú:")}</b> {t("Kích thước lệnh nhỏ nhất trong kỳ (lots).")}</li>
-                <li><b>{t("Value (ví dụ):")}</b> {Number(listData?.risk_management.min_volume).toFixed(2)} {t("lots")}</li>
+                <li><b>{t("Value")}</b> {Number(listData?.risk_management.min_volume).toFixed(2)} {t("lots")}</li>
                 <li><b>{t("Chiều hướng:")}</b> {t("Trung tính - Neutral - không đánh giá theo hướng cao/thấp. (quá nhỏ → phí cao, quá lớn → risk cao)")}</li>
                 <li>
                   <b className="block pb-2">{t("Ranges")}</b>
@@ -7524,7 +7524,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t("Ghi chú:")}</b> {t("Chuỗi lệnh mở liên tiếp trong thời gian ngắn sau thua lỗ.")}
                 </li>
                 <li>
-                  <b>{t("Value (ví dụ):")}</b> {listData?.behavioral_analysis.rapid_fire_trades} {t("lệnh liên tục trong 30 phút")}
+                  <b>{t("Value")}</b> {listData?.behavioral_analysis.rapid_fire_trades} {t("lệnh liên tục trong 30 phút")}
                 </li>
                 <li>
                   <b>{t("Chiều hướng:")}</b> {t("Giá trị càng thấp càng tốt - Lower better")}
@@ -7610,7 +7610,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Lệnh mở ngay sau thua với khối lượng lớn hơn.')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {listData?.behavioral_analysis.revenge_trades} {t('lần/tuần')}
+                  <b>{t('Value')}:</b> {listData?.behavioral_analysis.revenge_trades} {t('lần/tuần')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -7698,7 +7698,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Số lệnh quá nhiều trong ngày (không theo chiến lược).')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {t('120 lệnh/ngày')}
+                  <b>{t('Value')}:</b> {t('120 lệnh/ngày')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -7780,7 +7780,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Hành vi trả thù sau chuỗi lỗ (pattern AI detect).')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {t('2 lần trong tháng')}
+                  <b>{t('Value')}:</b> {t('2 lần trong tháng')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -7864,7 +7864,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Chuỗi thua kéo dài, gây tâm lý tiêu cực.')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> {t('8 lệnh thua liên tiếp')}
+                  <b>{t('Value')}:</b> {t('8 lệnh thua liên tiếp')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -8003,7 +8003,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t("Ghi chú:")}</b> {t("Mức sụt giảm vốn lớn nhất so với đỉnh.")}
                 </li>
                 <li>
-                  <b>{t("Value (ví dụ):")}</b> {listData?.risk_management.max_drawdown_percent}%
+                  <b>{t("Value")}</b> {listData?.risk_management.max_drawdown_percent}%
                 </li>
                 <li>
                   <b>{t("Chiều hướng:")}</b> {t("Giá trị càng thấp càng tốt - Lower better")}
@@ -8343,7 +8343,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Mức sử dụng đòn bẩy hoặc margin so với vốn.')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> 1:35 (Margin Used = 30%)
+                  <b>{t('Value')}:</b> 1:35 (Margin Used = 30%)
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng thấp càng tốt - Lower better')}
@@ -8427,7 +8427,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Tỷ lệ lệnh có SL hợp lệ (server-side).')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b> 85% {t('lệnh có SL')}
+                  <b>{t('Value')}:</b> 85% {t('lệnh có SL')}
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt - Higher better')}
@@ -8504,7 +8504,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <b>{t('Ghi chú:')}</b> {t('Điểm tổng hợp kỷ luật (dựa trên checklist, journaling, hành vi).')}
                 </li>
                 <li>
-                  <b>{t('Value (ví dụ):')}</b>72/100
+                  <b>{t('Value')}:</b>72/100
                 </li>
                 <li>
                   <b>{t('Chiều hướng:')}</b> {t('Giá trị càng cao càng tốt - Higher better')}
