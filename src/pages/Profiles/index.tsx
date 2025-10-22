@@ -365,7 +365,7 @@ const Dashboard: React.FC = () => {
                       fallback.style.display = 'flex';
                       fallback.style.alignItems = 'center';
                       fallback.style.justifyContent = 'center';
-                      fallback.style.background = '#ffebcd';
+                      fallback.style.background = '#e9b460';
                       fallback.style.color = '#fff';
                       fallback.style.fontWeight = '700';
                       fallback.style.fontSize = '32px';
@@ -479,7 +479,7 @@ const Dashboard: React.FC = () => {
                             fallback.style.display = 'flex';
                             fallback.style.alignItems = 'center';
                             fallback.style.justifyContent = 'center';
-                            fallback.style.background = '#ffebcd';
+                            fallback.style.background = '#e9b460';
                             fallback.style.color = '#fff';
                             fallback.style.fontWeight = '700';
                             fallback.style.fontSize = '32px';
