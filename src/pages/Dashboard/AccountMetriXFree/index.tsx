@@ -8648,7 +8648,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
                 <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' />
                 <ul className="text-3xl leading-[32px] font-medium text-cts-gray-800 space-y-3 list-decimal pl-5">
-                  <li className="text-cts-blue-650">
+                  <li className="text-cts-blue-650" style={{ color: '#0B769F' }}>
                     {t('Mỗi cuối ngày/tuần: cập nhật')}{" "}
                     <span className="text-cts-orange-550 font-bold">{t('33 chỉ số')}</span>{t(', tick trạng thái (')}
                     <span className="text-cts-green-600">✅</span>{" "}
@@ -8656,17 +8656,17 @@ const AccountLiveMetriX: React.FC = () => {
                     <span className="text-cts-red-600">❌</span>).
                   </li>
 
-                  <li className="text-cts-blue-650">
+                  <li className="text-cts-blue-650" style={{ color: '#0B769F' }}>
                     {t('Khi có hệ thống cảnh báo khuyến nghị')}{" "}
                     <span className="text-cts-yellow-500">⚠️</span> {t('hoặc')}{" "}
                     <span className="text-cts-blue-650">❌</span>: {t('thực thi')}
-                    <span className="text-cts-orange-550 font-bold"> {t('3 insight')}</span> {t('ngay trong')}
-                    <span className="text-cts-blue-650 font-bold"> {t('phiên kế tiếp')}</span>.
+                    <span className="text-cts-orange-550 font-bold" style={{ color: '#CC9900' }}> {t('3 insight')}</span> {t('ngay trong')}
+                    <span className="text-cts-blue-650 font-bold" style={{ color: '#CC9900' }}> {t('phiên kế tiếp')}</span>.
                   </li>
 
-                  <li className="text-cts-blue-650">
+                  <li className="text-cts-blue-650" style={{ color: '#0B769F' }}>
                     {t('Kích hoạt')}
-                    <span className="text-cts-orange-550 font-bold"> {t('Rules R1–R14')}</span> {t('để bật cảnh báo tự động trên')}
+                    <span className="text-cts-orange-550 font-bold" style={{ color: '#CC9900' }}> {t('Rules R1–R14')}</span> {t('để bật cảnh báo tự động trên')}
                     <span className="text-cts-blue-650 font-bold"> {t('dashboard')}</span>.
                   </li>
                 </ul>
