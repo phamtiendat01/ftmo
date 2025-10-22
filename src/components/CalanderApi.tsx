@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const EconomicCalendar = () => {
   const [economicCalendar, setEconomicCalendar] = useState<any[]>([]);
+  const { t } = useTranslation();
   const formatDateTime = (isoString: any) => {
     if (!isoString) return "";
     const d = new Date(isoString);
@@ -55,32 +57,32 @@ const EconomicCalendar = () => {
               <thead>
                 <tr>
                   <th colSpan={1} style={{ width: 219, minWidth: 219, maxWidth: 219 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Description:</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">{t('Description')}:</div></div>
                   </th>
                   <th colSpan={1} style={{ width: 108, minWidth: 100, maxWidth: 108 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Instrument:</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">{t('Instrument')}:</div></div>
                   </th>
                   <th colSpan={1} style={{ width: 108, minWidth: 108, maxWidth: 108 }}>
-                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">Date:</div></div>
+                    <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx"><div className="flex flex-col justify-end h-[88px] pb-[12px]">{t('Date')}:</div></div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Show at:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">{t('ShowAt')}:</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Forecast:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">{t('Forecast')}:</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Before:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">{t('Before')}:</div>
                     </div>
                   </th>
                   <th colSpan={1} style={{ width: '92px', minWidth: '64px', maxWidth: '92px' }}>
                     <div className="select-none text-headings-headline text-content-tertiary" data-sentry-component="HeaderWrapper" data-sentry-source-file="Table.tsx">
-                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">Work:</div>
+                      <div className="flex flex-col justify-end text-right h-[88px] pb-[12px]">{t('Work')}:</div>
                     </div>
                   </th>
                 </tr>
@@ -447,7 +449,7 @@ const EconomicCalendar = () => {
               target="_blank"
               className="_button_rcmwj_3 _size-medium_rcmwj_254 _type-secondary_rcmwj_71 _kind-filled_rcmwj_31 text-center _fullWidth_rcmwj_278"
             >
-              Show this week economic calendar
+               {t('CalanderAPI_endtitle')}             
             </a>
           </div>
         </div>

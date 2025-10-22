@@ -98,7 +98,7 @@ const LoginPage = () => {
           <Input
             prefix={<MailOutlined className="!text-white/90" />}
             placeholder="Enter your email address"
-            className="custom-input !rounded-full !bg-transparent !text-white"
+            className="custom-input !rounded-full !bg-transparent !text-white" 
           />
         </Form.Item>
 
@@ -145,17 +145,17 @@ const LoginPage = () => {
           Continue with Google
         </button> */}
         <GoogleLogin />
-        <button
+        {/* <button
           type="button"
           onClick={handleLoginTwitter}
           className="w-full min-w-[240px] bg-[#e5e5e5] !text-[#000000] !text-[15px] py-2 px-4 !rounded-sm hover:!bg-white/60 transition duration-300 flex items-center justify-center gap-2"
         >
           <BsTwitterX className="w-5 h-5" />
           Continue with X
-        </button>
+        </button> */}
       </div>
 
-      <div className='flex flex-col md:flex-row gap-2 mb-4'>
+      {/* <div className='flex flex-col md:flex-row gap-2 mb-4'>
         <button
           type="button"
           onClick={handleLoginFacebook}
@@ -172,7 +172,7 @@ const LoginPage = () => {
           <FaApple className="w-5 h-5" />
           Continue with Apple
         </button>
-      </div>
+      </div> */}
     </div>
 
     // <div className="Login-page">
