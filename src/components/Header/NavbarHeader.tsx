@@ -187,7 +187,67 @@ const NavbarHeader: React.FC = () => {
                             onClick={toggleActions}
                         >{getName}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
-                            <img src={avatar} alt="" className="avatar__img" /> 
+                            <img src={avatar} alt="" className="avatar__img" 
+                                onError={(e) => {
+                                    const img = e.currentTarget as HTMLImageElement;
+                                    const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+
+                                    const fallback = document.createElement('div');
+                                    fallback.className = 'avatar__img avatar__fallback';
+                                    fallback.style.display = 'flex';
+                                    fallback.style.alignItems = 'center';
+                                    fallback.style.justifyContent = 'center';
+                                    fallback.style.background = color;
+                                    fallback.style.color = '#fff';
+                                    fallback.style.fontWeight = '700';
+                                    fallback.style.fontSize = '32px';
+                                    fallback.style.width = '100%';
+                                    fallback.style.height = '100%';
+                                    fallback.style.borderRadius = getComputedStyle(img).borderRadius || '50%';
+                                    const svgns = "http://www.w3.org/2000/svg";
+                                    const svg = document.createElementNS(svgns, "svg");
+                                    svg.setAttribute("viewBox", "0 0 256 256");
+                                    svg.setAttribute("xmlns", svgns);
+                                    svg.setAttribute("width", "48");
+                                    svg.setAttribute("height", "48");
+                                    svg.style.maxWidth = "100%";
+                                    svg.style.height = "auto";
+
+                                    const rect = document.createElementNS(svgns, "rect");
+                                    rect.setAttribute("width", "256");
+                                    rect.setAttribute("height", "256");
+                                    rect.setAttribute("fill", "none");
+
+                                    const circle = document.createElementNS(svgns, "circle");
+                                    circle.setAttribute("cx", "128");
+                                    circle.setAttribute("cy", "96");
+                                    circle.setAttribute("r", "64");
+                                    circle.setAttribute("fill", "none");
+                                    circle.setAttribute("stroke", "currentColor");
+                                    circle.setAttribute("stroke-linecap", "round");
+                                    circle.setAttribute("stroke-linejoin", "round");
+                                    circle.setAttribute("stroke-width", "16");
+
+                                    const path = document.createElementNS(svgns, "path");
+                                    path.setAttribute("d", "M32,216c19.37-33.47,54.55-56,96-56s76.63,22.53,96,56");
+                                    path.setAttribute("fill", "none");
+                                    path.setAttribute("stroke", "currentColor");
+                                    path.setAttribute("stroke-linecap", "round");
+                                    path.setAttribute("stroke-linejoin", "round");
+                                    path.setAttribute("stroke-width", "16");
+
+                                    svg.appendChild(rect);
+                                    svg.appendChild(circle);
+                                    svg.appendChild(path);
+                                    fallback.appendChild(svg);
+
+                                    img.replaceWith(fallback);
+                                    }}
+                                    onLoad={(e) => {
+                                    const img = e.currentTarget as HTMLImageElement;
+                                    img.style.display = 'block';
+                                }}
+                            /> 
                             {/* <div className="avatar__badge">{avatarLetter}</div> */}
                             {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                         </div>
@@ -306,7 +366,67 @@ const NavbarHeader: React.FC = () => {
                             <div className="quick-actions__header">
                                 <div className="quick-actions__header-icon">
                                     <div className="avatar  avatar--xl">
-                                        <img src={avatar} alt="" className="avatar__img" />
+                                        <img src={avatar} alt="" className="avatar__img" 
+                                          onError={(e) => {
+                                            const img = e.currentTarget as HTMLImageElement;
+                                            const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+
+                                            const fallback = document.createElement('div');
+                                            fallback.className = 'avatar__img avatar__fallback';
+                                            fallback.style.display = 'flex';
+                                            fallback.style.alignItems = 'center';
+                                            fallback.style.justifyContent = 'center';
+                                            fallback.style.background = color;
+                                            fallback.style.color = '#fff';
+                                            fallback.style.fontWeight = '700';
+                                            fallback.style.fontSize = '32px';
+                                            fallback.style.width = '100%';
+                                            fallback.style.height = '100%';
+                                            fallback.style.borderRadius = getComputedStyle(img).borderRadius || '50%';
+                                            const svgns = "http://www.w3.org/2000/svg";
+                                            const svg = document.createElementNS(svgns, "svg");
+                                            svg.setAttribute("viewBox", "0 0 256 256");
+                                            svg.setAttribute("xmlns", svgns);
+                                            svg.setAttribute("width", "48");
+                                            svg.setAttribute("height", "48");
+                                            svg.style.maxWidth = "100%";
+                                            svg.style.height = "auto";
+
+                                            const rect = document.createElementNS(svgns, "rect");
+                                            rect.setAttribute("width", "256");
+                                            rect.setAttribute("height", "256");
+                                            rect.setAttribute("fill", "none");
+
+                                            const circle = document.createElementNS(svgns, "circle");
+                                            circle.setAttribute("cx", "128");
+                                            circle.setAttribute("cy", "96");
+                                            circle.setAttribute("r", "64");
+                                            circle.setAttribute("fill", "none");
+                                            circle.setAttribute("stroke", "currentColor");
+                                            circle.setAttribute("stroke-linecap", "round");
+                                            circle.setAttribute("stroke-linejoin", "round");
+                                            circle.setAttribute("stroke-width", "16");
+
+                                            const path = document.createElementNS(svgns, "path");
+                                            path.setAttribute("d", "M32,216c19.37-33.47,54.55-56,96-56s76.63,22.53,96,56");
+                                            path.setAttribute("fill", "none");
+                                            path.setAttribute("stroke", "currentColor");
+                                            path.setAttribute("stroke-linecap", "round");
+                                            path.setAttribute("stroke-linejoin", "round");
+                                            path.setAttribute("stroke-width", "16");
+
+                                            svg.appendChild(rect);
+                                            svg.appendChild(circle);
+                                            svg.appendChild(path);
+                                                                    fallback.appendChild(svg);
+
+                                            img.replaceWith(fallback);
+                                            }}
+                                            onLoad={(e) => {
+                                            const img = e.currentTarget as HTMLImageElement;
+                                            img.style.display = 'block';
+                                            }}
+                                        />
                                         {/* {!avatar && <div className="avatar__badge">{avatarLetter}</div>} */}
                                         {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                                     </div>
@@ -334,10 +454,10 @@ const NavbarHeader: React.FC = () => {
                                             <i className="fi fi--primary fi--user quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    My Profile
+                                                    {t('acc_title_profile')}
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Account settings and more
+                                                    {t('acc_title_desc')}
                                                 </div>
                                             </div>
                                         </Link>
@@ -347,10 +467,10 @@ const NavbarHeader: React.FC = () => {
                                             <i className="fi fi--primary fi--price-tag quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    Inventory
+                                                    {t('acc_inventory_title')}
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Purchased products & purchase history
+                                                    {t('acc_inventory_desc')}
                                                 </div>
                                             </div>
                                         </Link>
@@ -360,10 +480,10 @@ const NavbarHeader: React.FC = () => {
                                             <i className="fi fi--primary fi--settings quick-actions__item-icon"></i>
                                             <div className="quick-actions__item-body">
                                                 <div className="quick-actions__item-title">
-                                                    Personalisation
+                                                    {t('acc_personalisation_title')}
                                                 </div>
                                                 <div className="quick-actions__item-subtitle">
-                                                    Personalisation options
+                                                    {t('acc_personalisation_desc')}
                                                 </div>
                                             </div>
                                         </Link>
@@ -372,7 +492,7 @@ const NavbarHeader: React.FC = () => {
                             </div>
                             <div className="quick-actions__footer" style={{ padding: "0 24px" }}>
                                 <div className="btn btn-primary w-100" data-clear-local-storage="true" onClick={buyPoint}>
-                                    Buy Point
+                                    {t('acc_buy_point')}
                                 </div>
                             </div>
                             <div className="quick-actions__footer">
@@ -382,7 +502,7 @@ const NavbarHeader: React.FC = () => {
                                     localStorage.removeItem('lastname')
                                     window.location.href = '/sign-up'
                                 }} className="btn btn-primary w-100" data-clear-local-storage="true">
-                                    Log Out
+                                    {t('acc_logout')}
                                 </div>
                             </div>
                         </div>
