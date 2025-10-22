@@ -186,6 +186,14 @@ const NavbarHeader: React.FC = () => {
                         >{getName}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
                             <img src={avatar} alt="" className="avatar__img"
+                                ref={(img: HTMLImageElement | null) => {
+                                    if (!img) return;
+                                    if (!img.dataset.cacheBusted) {
+                                        const separator = avatar && avatar.includes('?') ? '&' : '?';
+                                        img.src = `${avatar}${separator}cb=${Date.now()}`;
+                                        img.dataset.cacheBusted = '1';
+                                    }
+                                }}
                                 onError={(e) => {
                                     const img = e.currentTarget as HTMLImageElement;
                                     const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
@@ -366,6 +374,14 @@ const NavbarHeader: React.FC = () => {
                                 <div className="quick-actions__header-icon">
                                     <div className="avatar  avatar--xl">
                                         <img src={avatar} alt="" className="avatar__img"
+                                            ref={(img: HTMLImageElement | null) => {
+                                                if (!img) return;
+                                                if (!img.dataset.cacheBusted) {
+                                                    const separator = avatar && avatar.includes('?') ? '&' : '?';
+                                                    img.src = `${avatar}${separator}cb=${Date.now()}`;
+                                                    img.dataset.cacheBusted = '1';
+                                                }
+                                            }}
                                             onError={(e) => {
                                                 const img = e.currentTarget as HTMLImageElement;
                                                 const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');

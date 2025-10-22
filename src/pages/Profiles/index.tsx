@@ -29,7 +29,7 @@ const Dashboard: React.FC = () => {
   const [birthdayNotice, setBirthdayNotice] = useState<boolean>(false)
   const [postalNotice, setPostalNotice] = useState<boolean>(false)
   const [avatarLetter, setAvatarLetter] = useState<string>('')
-
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const { t } = useTranslation();
 
   const handleShowFormEdit = () => {
@@ -80,7 +80,9 @@ const Dashboard: React.FC = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      handleUpload(file);
+      setAvatarFile(file);
+      const previewURL = URL.createObjectURL(file);
+      setAvatarPreview(previewURL);
     }
   };
 
@@ -90,7 +92,9 @@ const Dashboard: React.FC = () => {
 
     const file = e.dataTransfer.files?.[0];
     if (file) {
-      handleUpload(file);
+      setAvatarFile(file);
+      const previewURL = URL.createObjectURL(file);
+      setAvatarPreview(previewURL);
     }
   };
 
@@ -168,6 +172,7 @@ const Dashboard: React.FC = () => {
     }
 
     const payload = removeEmpty({
+      avatar: avatarFile ? await fileToBase64(avatarFile) : undefined,
       first_name: firstName,
       last_name: lastName,
       phone,
@@ -356,6 +361,14 @@ const Dashboard: React.FC = () => {
                   onClick={handleShowFormEdit}
                   style={{ width: '80px', height: '80px' }}>
                   <img src={avatarPreview} alt="" className="avatar__img"
+                    ref={(img: HTMLImageElement | null) => {
+                      if (!img) return;
+                      if (!img.dataset.cacheBusted) {
+                        const separator = avatarPreview && avatarPreview.includes('?') ? '&' : '?';
+                        img.src = `${avatarPreview}${separator}cb=${Date.now()}`;
+                        img.dataset.cacheBusted = '1';
+                      }
+                    }}
                     onError={(e) => {
                       const img = e.currentTarget as HTMLImageElement;
                       //const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
@@ -465,11 +478,19 @@ const Dashboard: React.FC = () => {
                     <div id="close_img_wrapper">
                       <div className="profile-bio__picture flex justify-center items-center" >
                         <img src={avatarPreview} alt="" className="avatar__img avatar-preview-image"
-                        style={{
-                          width: '120px',
-                          height: '120px',
-                          borderRadius: '9999px',
-                        }}
+                          style={{
+                            width: '120px',
+                            height: '120px',
+                            borderRadius: '9999px',
+                          }}
+                          ref={(img: HTMLImageElement | null) => {
+                            if (!img) return;
+                            if (!img.dataset.cacheBusted) {
+                              const separator = avatarPreview && avatarPreview.includes('?') ? '&' : '?';
+                              img.src = `${avatarPreview}${separator}cb=${Date.now()}`;
+                              img.dataset.cacheBusted = '1';
+                            }
+                          }}
                           onError={(e) => {
                             const img = e.currentTarget as HTMLImageElement;
                             const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
