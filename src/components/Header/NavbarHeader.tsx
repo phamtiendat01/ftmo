@@ -22,7 +22,7 @@ const NavbarHeader: React.FC = () => {
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
-    const [avatar, setAvatar] = useState('')
+    const [avatar, setAvatar] = useState(JSON.parse(localStorage.getItem('user') || '{}').avatar_url || '/images/avatar.jpg')
     const [getName, setGetName] = useState<string>('')
 
     useEffect(() => {
@@ -34,8 +34,6 @@ const NavbarHeader: React.FC = () => {
 
             if (lang === 'vi') setGetName(user.last_name + ' ' + user.first_name)
             if (lang === 'en') setGetName(user.first_name + ' ' + user.last_name)
-
-            setAvatar(user.avatar_url)
         }
     }, [])
     const toggleActions = () => {
@@ -187,7 +185,7 @@ const NavbarHeader: React.FC = () => {
                             onClick={toggleActions}
                         >{getName}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
-                            <img src={avatar} alt="" className="avatar__img" 
+                            <img src={avatar} alt="" className="avatar__img"
                                 onError={(e) => {
                                     const img = e.currentTarget as HTMLImageElement;
                                     const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
@@ -197,7 +195,7 @@ const NavbarHeader: React.FC = () => {
                                     fallback.style.display = 'flex';
                                     fallback.style.alignItems = 'center';
                                     fallback.style.justifyContent = 'center';
-                                    fallback.style.background = color;
+                                    fallback.style.background = '#ffebcd';
                                     fallback.style.color = '#fff';
                                     fallback.style.fontWeight = '700';
                                     fallback.style.fontSize = '32px';
@@ -242,12 +240,13 @@ const NavbarHeader: React.FC = () => {
                                     fallback.appendChild(svg);
 
                                     img.replaceWith(fallback);
-                                    }}
-                                    onLoad={(e) => {
+
+                                }}
+                                onLoad={(e) => {
                                     const img = e.currentTarget as HTMLImageElement;
                                     img.style.display = 'block';
                                 }}
-                            /> 
+                            />
                             {/* <div className="avatar__badge">{avatarLetter}</div> */}
                             {/* <img src='/images/avatar.jpg' alt="" className="avatar__img" /> */}
                         </div>
@@ -366,65 +365,65 @@ const NavbarHeader: React.FC = () => {
                             <div className="quick-actions__header">
                                 <div className="quick-actions__header-icon">
                                     <div className="avatar  avatar--xl">
-                                        <img src={avatar} alt="" className="avatar__img" 
-                                          onError={(e) => {
-                                            const img = e.currentTarget as HTMLImageElement;
-                                            const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+                                        <img src={avatar} alt="" className="avatar__img"
+                                            onError={(e) => {
+                                                const img = e.currentTarget as HTMLImageElement;
+                                                const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
 
-                                            const fallback = document.createElement('div');
-                                            fallback.className = 'avatar__img avatar__fallback';
-                                            fallback.style.display = 'flex';
-                                            fallback.style.alignItems = 'center';
-                                            fallback.style.justifyContent = 'center';
-                                            fallback.style.background = color;
-                                            fallback.style.color = '#fff';
-                                            fallback.style.fontWeight = '700';
-                                            fallback.style.fontSize = '32px';
-                                            fallback.style.width = '100%';
-                                            fallback.style.height = '100%';
-                                            fallback.style.borderRadius = getComputedStyle(img).borderRadius || '50%';
-                                            const svgns = "http://www.w3.org/2000/svg";
-                                            const svg = document.createElementNS(svgns, "svg");
-                                            svg.setAttribute("viewBox", "0 0 256 256");
-                                            svg.setAttribute("xmlns", svgns);
-                                            svg.setAttribute("width", "48");
-                                            svg.setAttribute("height", "48");
-                                            svg.style.maxWidth = "100%";
-                                            svg.style.height = "auto";
+                                                const fallback = document.createElement('div');
+                                                fallback.className = 'avatar__img avatar__fallback';
+                                                fallback.style.display = 'flex';
+                                                fallback.style.alignItems = 'center';
+                                                fallback.style.justifyContent = 'center';
+                                                fallback.style.background = '#ffebcd';
+                                                fallback.style.color = '#fff';
+                                                fallback.style.fontWeight = '700';
+                                                fallback.style.fontSize = '32px';
+                                                fallback.style.width = '100%';
+                                                fallback.style.height = '100%';
+                                                fallback.style.borderRadius = getComputedStyle(img).borderRadius || '50%';
+                                                const svgns = "http://www.w3.org/2000/svg";
+                                                const svg = document.createElementNS(svgns, "svg");
+                                                svg.setAttribute("viewBox", "0 0 256 256");
+                                                svg.setAttribute("xmlns", svgns);
+                                                svg.setAttribute("width", "48");
+                                                svg.setAttribute("height", "48");
+                                                svg.style.maxWidth = "100%";
+                                                svg.style.height = "auto";
 
-                                            const rect = document.createElementNS(svgns, "rect");
-                                            rect.setAttribute("width", "256");
-                                            rect.setAttribute("height", "256");
-                                            rect.setAttribute("fill", "none");
+                                                const rect = document.createElementNS(svgns, "rect");
+                                                rect.setAttribute("width", "256");
+                                                rect.setAttribute("height", "256");
+                                                rect.setAttribute("fill", "none");
 
-                                            const circle = document.createElementNS(svgns, "circle");
-                                            circle.setAttribute("cx", "128");
-                                            circle.setAttribute("cy", "96");
-                                            circle.setAttribute("r", "64");
-                                            circle.setAttribute("fill", "none");
-                                            circle.setAttribute("stroke", "currentColor");
-                                            circle.setAttribute("stroke-linecap", "round");
-                                            circle.setAttribute("stroke-linejoin", "round");
-                                            circle.setAttribute("stroke-width", "16");
+                                                const circle = document.createElementNS(svgns, "circle");
+                                                circle.setAttribute("cx", "128");
+                                                circle.setAttribute("cy", "96");
+                                                circle.setAttribute("r", "64");
+                                                circle.setAttribute("fill", "none");
+                                                circle.setAttribute("stroke", "currentColor");
+                                                circle.setAttribute("stroke-linecap", "round");
+                                                circle.setAttribute("stroke-linejoin", "round");
+                                                circle.setAttribute("stroke-width", "16");
 
-                                            const path = document.createElementNS(svgns, "path");
-                                            path.setAttribute("d", "M32,216c19.37-33.47,54.55-56,96-56s76.63,22.53,96,56");
-                                            path.setAttribute("fill", "none");
-                                            path.setAttribute("stroke", "currentColor");
-                                            path.setAttribute("stroke-linecap", "round");
-                                            path.setAttribute("stroke-linejoin", "round");
-                                            path.setAttribute("stroke-width", "16");
+                                                const path = document.createElementNS(svgns, "path");
+                                                path.setAttribute("d", "M32,216c19.37-33.47,54.55-56,96-56s76.63,22.53,96,56");
+                                                path.setAttribute("fill", "none");
+                                                path.setAttribute("stroke", "currentColor");
+                                                path.setAttribute("stroke-linecap", "round");
+                                                path.setAttribute("stroke-linejoin", "round");
+                                                path.setAttribute("stroke-width", "16");
 
-                                            svg.appendChild(rect);
-                                            svg.appendChild(circle);
-                                            svg.appendChild(path);
-                                                                    fallback.appendChild(svg);
+                                                svg.appendChild(rect);
+                                                svg.appendChild(circle);
+                                                svg.appendChild(path);
+                                                fallback.appendChild(svg);
 
-                                            img.replaceWith(fallback);
+                                                img.replaceWith(fallback);
                                             }}
                                             onLoad={(e) => {
-                                            const img = e.currentTarget as HTMLImageElement;
-                                            img.style.display = 'block';
+                                                const img = e.currentTarget as HTMLImageElement;
+                                                img.style.display = 'block';
                                             }}
                                         />
                                         {/* {!avatar && <div className="avatar__badge">{avatarLetter}</div>} */}

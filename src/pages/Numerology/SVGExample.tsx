@@ -50,7 +50,7 @@ export default function SvgExample(props: SvgExampleProp) {
   };
 
   const detailPage = (slug: string, id: number) => {
-    navigate(`/detail-numerology/${slug}/${id}`)
+    navigate(`/TBI/${slug}/${id}`)
   }
 
   return (

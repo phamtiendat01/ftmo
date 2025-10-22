@@ -358,14 +358,14 @@ const Dashboard: React.FC = () => {
                   <img src={avatarPreview} alt="" className="avatar__img"
                     onError={(e) => {
                       const img = e.currentTarget as HTMLImageElement;
-                      const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+                      //const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
 
                       const fallback = document.createElement('div');
                       fallback.className = 'avatar__img avatar__fallback';
                       fallback.style.display = 'flex';
                       fallback.style.alignItems = 'center';
                       fallback.style.justifyContent = 'center';
-                      fallback.style.background = color;
+                      fallback.style.background = '#ffebcd';
                       fallback.style.color = '#fff';
                       fallback.style.fontWeight = '700';
                       fallback.style.fontSize = '32px';
@@ -479,7 +479,7 @@ const Dashboard: React.FC = () => {
                             fallback.style.display = 'flex';
                             fallback.style.alignItems = 'center';
                             fallback.style.justifyContent = 'center';
-                            fallback.style.background = color;
+                            fallback.style.background = '#ffebcd';
                             fallback.style.color = '#fff';
                             fallback.style.fontWeight = '700';
                             fallback.style.fontSize = '32px';
