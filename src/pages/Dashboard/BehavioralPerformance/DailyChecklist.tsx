@@ -1221,7 +1221,7 @@ export default function DailyChecklistHistory() {
                     </svg>
                     {t('Pre-TradePlanHistory')}
                   </h4>
-                  {preTradePlan.length > 4 && (
+                  {preTradePlan.length > 0 && (
                     <button
                       onClick={() => setIsDialogOpen(true)}
                       className="text-xs text-[#E9B460] hover:text-[#d1a154] font-medium transition-colors"
@@ -1615,16 +1615,16 @@ export default function DailyChecklistHistory() {
                                   />
                                 </div>
                               </div>
-
                               {/* Price Expectations */}
-                              {((selectedEntry as any).condition.expectedHighPrice || (selectedEntry as any).condition.expectedLowPrice) && (
+                              {(((selectedEntry as any).condition.expectedHighPrice && (selectedEntry as any).condition.expectedHighPrice !== 0) || 
+                                ((selectedEntry as any).condition.expectedLowPrice && (selectedEntry as any).condition.expectedLowPrice !== 0)) && (
                                 <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
                                   <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                                     <BarChart3 size={16} className="text-green-600" />
                                     {t('PriceExpectations')}
                                   </h4>
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {(selectedEntry as any).condition.expectedHighPrice && (
+                                    {(selectedEntry as any).condition.expectedHighPrice && (selectedEntry as any).condition.expectedHighPrice !== 0 && (
                                       <InfoRow
                                         icon={<ArrowUp size={16} className="text-green-600" />}
                                         label={t('ExpectedHighPrice')}
@@ -1632,7 +1632,7 @@ export default function DailyChecklistHistory() {
                                         valueClassName="text-green-700 font-bold"
                                       />
                                     )}
-                                    {(selectedEntry as any).condition.expectedLowPrice && (
+                                    {(selectedEntry as any).condition.expectedLowPrice && (selectedEntry as any).condition.expectedLowPrice !== 0 && (
                                       <InfoRow
                                         icon={<ArrowDown size={16} className="text-red-600" />}
                                         label={t('ExpectedLowPrice')}
