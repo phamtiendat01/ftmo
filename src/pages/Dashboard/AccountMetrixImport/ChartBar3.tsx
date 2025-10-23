@@ -37,7 +37,8 @@ const BarChart: React.FC<BarChartProps> = ({ title, data, xAxis }) => {
             textStyle: { 
                 fontSize: 18,
                 fontWeight: 'bold',
-                color: '#1f2937'
+                color: '#1f2937',
+                fontFamily: "Roboto, sans-serif",
             },
         },
         grid: {
