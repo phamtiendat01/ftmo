@@ -18,5 +18,5 @@ export const API_URL_IMAGE = 'http://beq-image.buso.asia';
 export const LIMIT_EXPORT_EXCEL = 10000
 export const API_GET_IMAGE = ''
 
-export const REACT_APP_PAYPAL_MODE = 'live' // sandbox for dev, live for real
-export const BOT_TELEGRAM = 'live' // sandbox for dev, live for real
+export const REACT_APP_PAYPAL_MODE = 'sandbox' // sandbox for dev, live for real
+export const BOT_TELEGRAM = 'sandbox' // sandbox for dev, live for real
