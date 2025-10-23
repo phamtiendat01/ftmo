@@ -30,6 +30,22 @@ const Dashboard: React.FC = () => {
   const [postalNotice, setPostalNotice] = useState<boolean>(false)
   const [avatarLetter, setAvatarLetter] = useState<string>('')
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [getName, setGetName] = useState<string>('')
+
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+
+    if (userData) {
+      const user = JSON.parse(userData)
+
+      const lang = localStorage.getItem('i18nextLng')
+
+      if (lang === 'en') setGetName(`${user.first_name} ${user.last_name}`)
+      if (lang === 'vi') setGetName(`${user.last_name} ${user.first_name}`)
+    }
+
+  }, [])
+
   const { t } = useTranslation();
 
   const handleShowFormEdit = () => {
@@ -437,7 +453,7 @@ const Dashboard: React.FC = () => {
             </div>
             <div className="profile-bio__info-wrap">
               <div className="profile-bio__info-name profile-bio__row mb-2">
-                <span className="profile-bio__row-label">{username == 'null null' ? 'Unknown' : username}</span>
+                <span className="profile-bio__row-label">{getName == 'null null' ? 'Unknown' : getName}</span>
                 <i
                   className="fi fi--edit profile-bio__row-icon--md"
                   onClick={handleShowFormEdit}
