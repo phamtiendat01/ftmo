@@ -12,8 +12,21 @@ const NavbarHeader: React.FC = () => {
     const [showActions, setShowActions] = useState(false);
     const [showMessages, setShowMessages] = useState(false);
     const [isSidebarShown, setSidebarShown] = useState(false);
-    const [username, setUsername] = useState<string>('')
-    const [emailUser, setEmailUser] = useState<string>('')
+    const [username, setUsername] = useState<string>(() => {
+        const userData = localStorage.getItem('user');
+        if (!userData) return 'Unknown';
+        try {
+            const user = JSON.parse(userData);
+            const first = user.first_name ?? '';
+            const last = user.last_name ?? '';
+            const full = `${first} ${last}`.trim();
+            if (!full || full === 'null null') return user.username || 'Unknown';
+            return full;
+        } catch {
+            return 'Unknown';
+        }
+    });
+    const [emailUser, setEmailUser] = useState<string>(JSON.parse(localStorage.getItem('user') || '{}').email || '')
     const [avatarLetter, setAvatarLetter] = useState<string>('')
     const [idLast, setIdLast] = useState<number>()
     const [notificationList, setNotificationList] = useState<NotificationData[]>([])
@@ -107,26 +120,6 @@ const NavbarHeader: React.FC = () => {
             setNotificationList((prev) => [...prev, ...newNotifications.data]);
         }
     }
-
-    useEffect(() => {
-        const getUser = localStorage.getItem('user')
-        if (getUser) {
-            try {
-                const user = JSON.parse(getUser)
-                const getUsername = `${user.first_name} ${user.last_name}`
-                const getAvatar = user.last_name?.slice(0, 1)
-                setAvatarLetter(getAvatar)
-                if (getUsername === 'null null') {
-                    setUsername('Unknown')
-                } else {
-                    setUsername(getUsername)
-                }
-                setEmailUser(user.email)
-            } catch (error) {
-                console.error('Lỗi parse JSON:', error)
-            }
-        }
-    }, [])
     // Click outside để ẩn
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -186,14 +179,14 @@ const NavbarHeader: React.FC = () => {
                         >{getName}</span>
                         <div className="navbar-link nav-item cursor-pointer avatar  avatar--lg" onClick={toggleActions}>
                             <img src={avatar} alt="" className="avatar__img"
-                                ref={(img: HTMLImageElement | null) => {
-                                    if (!img) return;
-                                    if (!img.dataset.cacheBusted) {
-                                        const separator = avatar && avatar.includes('?') ? '&' : '?';
-                                        img.src = `${avatar}${separator}cb=${Date.now()}`;
-                                        img.dataset.cacheBusted = '1';
-                                    }
-                                }}
+                                // ref={(img: HTMLImageElement | null) => {
+                                //     if (!img) return;
+                                //     if (!img.dataset.cacheBusted) {
+                                //         const separator = avatar && avatar.includes('?') ? '&' : '?';
+                                //         img.src = `${avatar}${separator}cb=${Date.now()}`;
+                                //         img.dataset.cacheBusted = '1';
+                                //     }
+                                // }}
                                 onError={(e) => {
                                     const img = e.currentTarget as HTMLImageElement;
                                     const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
@@ -374,14 +367,14 @@ const NavbarHeader: React.FC = () => {
                                 <div className="quick-actions__header-icon">
                                     <div className="avatar  avatar--xl">
                                         <img src={avatar} alt="" className="avatar__img"
-                                            ref={(img: HTMLImageElement | null) => {
-                                                if (!img) return;
-                                                if (!img.dataset.cacheBusted) {
-                                                    const separator = avatar && avatar.includes('?') ? '&' : '?';
-                                                    img.src = `${avatar}${separator}cb=${Date.now()}`;
-                                                    img.dataset.cacheBusted = '1';
-                                                }
-                                            }}
+                                            // ref={(img: HTMLImageElement | null) => {
+                                            //     if (!img) return;
+                                            //     if (!img.dataset.cacheBusted) {
+                                            //         const separator = avatar && avatar.includes('?') ? '&' : '?';
+                                            //         img.src = `${avatar}${separator}cb=${Date.now()}`;
+                                            //         img.dataset.cacheBusted = '1';
+                                            //     }
+                                            // }}
                                             onError={(e) => {
                                                 const img = e.currentTarget as HTMLImageElement;
                                                 const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
