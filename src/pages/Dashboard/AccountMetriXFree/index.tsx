@@ -3932,7 +3932,7 @@ const AccountLiveMetriX: React.FC = () => {
                 </p>
 
                 <p className='m-0 mt-3 text-2xl text-black-normal' style={{ lineHeight: '30px' }}>
-                  {t('Each indicator comes with thresholds')} <strong>{t('Good/Warning/Danger')}</strong>
+                  {t('Each indicator comes with thresholds')} <strong>{t('Good/Warning/Danger')} </strong>
                   {t('along with')} <strong>{t('3 suggested actions')} </strong>
                   {t('for each level, helping you promptly identify risks, preserve capital, and optimize profits.')}
                 </p>
@@ -6226,7 +6226,7 @@ const AccountLiveMetriX: React.FC = () => {
                 {/* Danger */}
                 {Number(listData?.expectancy) < 0 && (
                   <li>
-                    <span className="font-bold">❌ {t('Danger (< 0):')}</span>{" "}
+                    <span className="font-bold">{t('Danger (< 0):')}</span>{" "}
                     <span>{t('Expectancy âm.')}</span>
                     <ul className="list-decimal pl-6 mt-2 space-y-1" style={{ lineHeight: '34px' }}>
                       <li>{t('Dừng giao dịch tài khoản thật.')}</li>
@@ -6287,7 +6287,7 @@ const AccountLiveMetriX: React.FC = () => {
                   <li style={{ lineHeight: '48px' }}>
                     <strong>⚠ {t('Warning (1.2 – <1.5):')}</strong> {t('PF trung bình.')}
                     <ul className="text-2xl list-decimal mt-3 ml-14">
-                      <li style={{ lineHeight: '48px' }}>{t('Loại bỏ entry vớ/vnoise.')}</li>
+                      <li style={{ lineHeight: '48px' }}>{t('Loại bỏ entry yếu/noise.')}</li>
                       <li style={{ lineHeight: '48px' }}>{t('Giảm scalping tốn phí.')}</li>
                       <li style={{ lineHeight: '48px' }}>{t('Nâng chuẩn lọc setup A+.')}</li>
                     </ul>
@@ -8584,7 +8584,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
               <div className="space-y-6 text-2xl leading-[34px]">
                 <p className="pt-3 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
-                  {t('Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm soát tốt nhất.')} <strong>{t('Metrix Rule Report')}</strong> {t('của LUMIR không hứa hẹn một “chiếc đũa thần”, nhưng mang đến một hệ thống: đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ luật.')}
+                  {t('Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm soát tốt nhất.')} <strong>{t('Metrix Rule Report')}</strong> {t('của LUMIR không hứa hẹn một “chiếc đũa thần”, nhưng mang đến một hệ thống đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ luật.')}
                 </p>
               </div>
             </div>
@@ -8601,7 +8601,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
               <div className="space-y-6 text-2xl leading-[34px]">
                 <p className="pt-3 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
-                  {t('Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm soát tốt nhất.')} <strong>{t('Metrix Rule Report')}</strong> {t('của LUMIR không hứa hẹn một “chiếc đũa thần”, nhưng mang đến một hệ thống: đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ luật.')}
+                  {t('Trong thế giới trading, kẻ sống sót không phải là người nhanh nhất, mà là người kiểm soát tốt nhất.')} <strong>{t('Metrix Rule Report')}</strong> {t('của LUMIR không hứa hẹn một “chiếc đũa thần”, nhưng mang đến một hệ thống đo lường rõ ràng, cảnh báo kịp thời, và hành động có kỷ luật.')}
                 </p>
                 <p className="pt-3 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
                   {t('Toàn bộ hệ thống 6 nhóm chỉ số đã tạo nên một')} <strong>{t('bức tranh toàn diện')}</strong> {t('về hoạt động giao dịch, từ sức khỏe tài chính, chất lượng chiến lược, hành vi thực thi, quy mô vốn, tâm lý đến kỷ luật và quản trị rủi ro. Mỗi nhóm có vai trò riêng, nhưng khi kết hợp lại, chúng tạo thành một khung tham chiếu đầy đủ để trader vừa có thể')} <strong>{t('đo lường, vừa điều chỉnh, vừa tối ưu')}</strong> {t('phong cách giao dịch của mình.')}
@@ -8858,9 +8858,9 @@ const AccountLiveMetriX: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ height: '3392px', overflow: 'hidden' }} className="w-full p-12">
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
             <HeaderPart />
-            <div className="px-20 pt-10" style={{ height: '3092px', overflow: 'hidden' }}>
+            <div className="px-20 pt-10" style={{ height: '1396px', overflow: 'hidden' }}>
               <p className="text-2xl mt-30" style={{ color: '#00789D' }}>
                 {t('Khuyến cáo & Miễn trừ trách nhiệm')}
               </p>
@@ -9222,17 +9222,20 @@ const AccountLiveMetriX: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="text-center my-8" style={{ marginTop: '840px', color: '#000' }}>
+            </div>
+            <div className="px-20">
+              <FooterPart page={43} />
+            </div>
+          </div>
+
+          <div style={{ height: '1696px', overflow: 'hidden' }} className="w-full p-12">
+            <div className="text-center my-8" style={{ marginTop: '780px', color: '#000' }}>
                 <p className="font-bold text-2xl mb-2">{t('Cảm ơn bạn đã dành thời gian đọc báo cáo.')}</p>
                 <p className="font-bold text-2xl">{t('Chúc bạn luôn giữ vững bản lĩnh và tiến xa trên con đường trở thành Elite Trader. 🚀')}</p>
               </div>
               <div className="flex justify-center mt-12 mb-4">
                 <img src="/downPdf/logo2.png" alt={t('Group 4')} className="w-80 h-40" />
               </div>
-            </div>
-            <div className="px-20">
-              <FooterPart page={43} />
-            </div>
           </div>
         </div>
       </div>}
