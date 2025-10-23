@@ -1616,8 +1616,10 @@ export default function DailyChecklistHistory() {
                                 </div>
                               </div>
                               {/* Price Expectations */}
-                              {(((selectedEntry as any).condition.expectedHighPrice && (selectedEntry as any).condition.expectedHighPrice !== 0) || 
-                                ((selectedEntry as any).condition.expectedLowPrice && (selectedEntry as any).condition.expectedLowPrice !== 0)) && (
+                              {(
+                                Number((selectedEntry as any).condition.expectedHighPrice) !== 0 || 
+                                Number((selectedEntry as any).condition.expectedLowPrice) !== 0 
+                                ) && (
                                 <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
                                   <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                                     <BarChart3 size={16} className="text-green-600" />
