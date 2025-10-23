@@ -9243,11 +9243,11 @@ const AccountLiveMetriX: React.FC = () => {
 const HeaderPart = () => {
   return (
     <div className='relative'>
-      <div className="flex justify-end w-full absolute top-0 right-0">
+      <div className="flex justify-end w-full absolute -top-6 right-0">
         <img src="/downPdf/logo2.png" className='w-48 h-24' alt="" />
       </div>
       <div className="px-20">
-        <p className='text-center yellow-color text-xl pt-4'>https://ecmarkets.lumir.finance</p>
+        <p className='text-center yellow-color text-xl pt-8'>https://ecmarkets.lumir.finance</p>
         {/* <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' /> */}
       </div>
     </div>
@@ -9265,12 +9265,12 @@ const FooterPart = (props: any) => {
         <div className="flex gap-3 items-center">
           <img src="/downPdf/genIcon.svg" className='w-10 h-10' style={{ transform: 'translateY(8px)' }} alt="" />
           <div className="flex gap-6 items-center">
-            <p className='m-0 whitespace-nowrap font-bold text-2xl'>BeQ Ops Ecmarkets</p>
+            <p className='m-0 whitespace-nowrap font-bold text-2xl text-black-normal'>BeQ Ops Ecmarkets</p>
             <p className='m-0 w-0.5 h-8 bg-yellow-color' style={{ transform: 'translateY(8px)' }} />
             <p className='m-0 whitespace-nowrap font-bold text-2xl yellow-color'>Metrix Rules Report</p>
           </div>
         </div>
-        <div className="flex gap-1 items-center text-xl">
+        <div className="flex gap-1 items-center text-xl text-black-normal">
           Page <span className='font-bold yellow-color'>{page}</span>
         </div>
       </div>

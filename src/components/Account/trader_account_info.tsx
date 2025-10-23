@@ -609,7 +609,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             </div>
                             <div className="flex flex-row items-center">
                                 <Modal
-                                    title={`Edit Account ${accountId}`}
+                                    title={`${t('EditAccount')} ${accountId}`}
                                     open={editModal}
                                     onOk={() => setEditModal(false)}
                                     onCancel={() => setEditModal(false)}

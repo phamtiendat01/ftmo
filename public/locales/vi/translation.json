@@ -434,6 +434,7 @@
     "EditMyProfile": "Chỉnh sửa hồ sơ của tôi",
     "nicknameNote": "Bí danh không thể thay đổi. Nếu bạn có câu hỏi hoặc yêu cầu thay đổi, vui lòng liên hệ support@Ecmarkets.com.",
     "Title": "Danh xưng",
+    "Gender": "Giới tính",
     "SelectGender": "Chọn giới tính",
     "female": "Nữ",
     "male": "Nam",
@@ -864,7 +865,6 @@
     "Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.": "Tổng số lệnh được thực hiện trong giai đoạn phân tích. Con số này phản ánh mức độ hoạt động, quá nhiều hoặc quá ít đều có thể là dấu hiệu không tối ưu.",
     "Ghi chú:": "Ghi chú:",
     "Tổng số lệnh thực hiện so với kế hoạch.": "Tổng số lệnh thực hiện so với kế hoạch.",
-    "Value (ví dụ)": "Value",
     "lệnh có SL": "lệnh có SL",
     "lệnh": "lệnh",
     "Chiều hướng:": "Chiều hướng:",
@@ -1809,5 +1809,15 @@
     "Forecast": "Dự báo",
     "Before": "Trước",
     "Work": "Hoạt động",
-    "CalanderAPI_endtitle": "Hiển thị lịch kinh tế trong tuần này"
+    "Inventory": "Quản lý công cụ",
+    "CalanderAPI_endtitle": "Hiển thị lịch kinh tế trong tuần này",
+
+    "acc_title_profile": "Tài khoản của tôi",
+    "acc_title_desc": "Cài đặt tài khoản và tùy chọn",
+    "acc_inventory_title": "Giỏ hàng",
+    "acc_inventory_desc": "Sản phẩm đã mua & lịch sử mua hàng",
+    "acc_personalisation_title": "Cá nhân hóa",
+    "acc_personalisation_desc": "Tùy chọn cá nhân hóa",
+    "acc_buy_point": "Mua điểm",
+    "acc_logout": "Đăng xuất"
 }

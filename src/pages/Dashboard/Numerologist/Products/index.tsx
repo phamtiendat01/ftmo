@@ -35,11 +35,13 @@ interface productProps {
 	image_url: string
 }
 
+
 function Products() {
 
 	const [products, setProducts] = useState<productProps[]>([])
 	const [boughtProducts, setBoughtProducts] = useState<productProps[]>([])
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const lang = i18n.language;
 	const [product2, setProducts2] = useState<productProps[]>([])
 	const [notificationCount, setNotificationCount] = useState(0)
 	useEffect(() => {
@@ -74,9 +76,9 @@ function Products() {
 			const handledData = JSON.parse(localData)
 
 			try {
-				const res = await mixGetV1(`/api/v1/be/products?locale=en&full_name=${handledData.fullname}&date_of_birth=${formatToDDMMYYYY(handledData.birthday)}`)
+				const res = await mixGetV1(`/api/v1/be/products?locale=${lang}&full_name=${handledData.fullname}&date_of_birth=${formatToDDMMYYYY(handledData.birthday)}`)
 
-				const res2 = await mixGetV1(`/api/v1/be/products?locale=en&page=1&is_featured=1&limit=50`)
+				const res2 = await mixGetV1(`/api/v1/be/products?locale=${lang}&page=1&is_featured=1&limit=50`)
 
 				if (res.status) {
 					const fillterData = res.data.items.filter((item: any) => item.image !== null)
@@ -100,7 +102,7 @@ function Products() {
 			const data = JSON.parse(localData)
 			try {
 				const res = await mixGetV1(
-					`/api/v1/be/orders?locale=en&user_id=${data.id}`
+					`/api/v1/be/orders?locale=${lang}&user_id=${data.id}`
 				);
 
 				//`/api/v1/be/orders?locale=en&user_id=${data.id}&status=paid`
