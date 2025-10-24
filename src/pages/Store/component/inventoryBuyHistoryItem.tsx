@@ -1,7 +1,7 @@
 import { API_URL } from "env";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { t } from "i18next";
 const tempData = [
     {
         id: 1,
@@ -106,12 +106,12 @@ const InventoryBuyHistory = () => {
             <table className="min-w-full divide-y divide-gray-200 inventory-table rounded-lg shadow-md">
                 <thead className="inventory-table-header">
                     <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Platform</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Method</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t("inventory_purchased_product")}</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t("inventory_purchase_platform")}</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t("inventory_purchase_amount")}</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t("inventory_purchase_date")}</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t("inventory_purchase_status")}</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{t("inventory_purchase_payment")}</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">

@@ -1817,9 +1817,15 @@
 
     "coming_soon_notification": "This page is not yet completed. This feature is coming soon!",
     "search_by_name_or_platform": "Filter by bot name or platform...",
-    "name": "NAME",
-    "amount": "AMOUNT",
-    "date": "DATE",
-    "status": "STATUS",
-    "action": "ACTIONS"
+    "inventory_name": "NAME",
+    "inventory_amount": "AMOUNT",
+    "inventory_date": "DATE",
+    "inventory_status": "STATUS",
+    "inventory_action": "ACTIONS",
+    "inventory_purchased_product": "PRODUCT",
+    "inventory_purchase_platform": "PLATFORM",
+    "inventory_purchase_amount": "AMOUNT",
+    "inventory_purchase_date": "DATE",
+    "inventory_purchase_status": "STATUS",
+    "inventory_purchase_payment": "PAYMENT METHOD"
 }

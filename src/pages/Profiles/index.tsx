@@ -745,7 +745,7 @@ const Dashboard: React.FC = () => {
             userId={idUser !== null ? idUser : undefined}
           />
 
-          <h6>Contact Information</h6>
+          <h6>{t('ContactInformation')}</h6>
           <div className="portlet mt-3 mb-5 pt-0">
             <div className="portlet__body">
               <div className="row">

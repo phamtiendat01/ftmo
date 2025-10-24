@@ -1831,6 +1831,11 @@
     "inventory_amount": "SỐ TIỀN",
     "inventory_date": "NGÀY",
     "inventory_status": "TRẠNG THÁI",
-    "inventory_action": "HÀNH ĐỘNG"
-
-}
+    "inventory_action": "HÀNH ĐỘNG",
+    "inventory_purchased_product": "TÊN SẢN PHẨM",
+    "inventory_purchase_platform": "NỀN TẢNG",
+    "inventory_purchase_amount": "SỐ TIỀN",
+    "inventory_purchase_date": "NGÀY",
+    "inventory_purchase_status": "TRẠNG THÁI",
+    "inventory_purchase_payment": "PHƯƠNG THỨC THANH TOÁN"
+    }
