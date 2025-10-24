@@ -35,7 +35,7 @@ const NavbarHeader: React.FC = () => {
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const wrapperRefMessages = useRef<HTMLDivElement>(null);
-    const [avatar, setAvatar] = useState(JSON.parse(localStorage.getItem('user') || '{}').avatar_url || '/images/avatar.jpg')
+    const [avatar, setAvatar] = useState(JSON.parse(localStorage.getItem('user') || '{}').avatar_url || '')
     const [getName, setGetName] = useState<string>('')
 
     useEffect(() => {
@@ -192,8 +192,6 @@ const NavbarHeader: React.FC = () => {
                                 // }}
                                 onError={(e) => {
                                     const img = e.currentTarget as HTMLImageElement;
-                                    const color = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
-
                                     const fallback = document.createElement('div');
                                     fallback.className = 'avatar__img avatar__fallback';
                                     fallback.style.display = 'flex';

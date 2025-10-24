@@ -169,8 +169,8 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
     }, []);
 
     return (
-        <div className="bg-white rounded-[3px] shadow-md overflow-hidden">
-            <div className="flex justify-between items-center py-4 border-b border-gray-200">
+        <div className="inventory-container rounded-[3px] shadow-md overflow-hidden">
+            <div className="flex justify-between items-center py-4 border-b inventory-filler border-gray-200">
                 <div className="flex items-center gap-4 w-1/3">
                     <input
                         type="text"
@@ -201,16 +201,16 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                         <div className="p-4 text-center text-red-500">Error loading inventory items. Please try again later.</div>
                     ) : (
                         <table className="w-full divide-y divide-gray-200 overflow-x-auto">
-                            <thead className="bg-gray-50">
+                            <thead className="inventory-table-header">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Name</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Amount</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Date</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Status</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="inventory-table divide-y divide-gray-200">
                                 {purchasedItems
                                     .filter(item => {
                                         return (
@@ -219,7 +219,7 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                         );
                                     })
                                     .map(item => (
-                                        <tr key={item.id} className="hover:bg-gray-50"
+                                        <tr key={item.id} className="inventory-item-card"
 
                                         >
                                             <td className="px-6 py-4 whitespace-nowrap"
@@ -233,9 +233,9 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                                 }}
                                             >
                                                 <div className="flex items-start justify-center">
-                                                    <div className="h-40 w-40 rounded-lg overflow-hidden bg-gray-100 relative">
+                                                    <div className="h-40 w-40 rounded-lg inventory-item-card overflow-hidden bg-gray-100 relative">
                                                         <img src={item.image} alt={item.botName}
-                                                            className="h-40 w-40 rounded-lg object-cover"
+                                                            className="h-40 w-40 rounded-lg object-cover inventory-item-card"
                                                             onLoad={e => {
                                                                 const target = e.currentTarget as HTMLImageElement;
                                                                 target.style.transition = 'opacity 300ms ease-in';
@@ -259,7 +259,7 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                                                 // only add one fallback element
                                                                 if (!target.parentElement?.querySelector('.img-fallback')) {
                                                                     const fallback = document.createElement('div');
-                                                                    fallback.className = "img-fallback h-full inset-0 flex items-center justify-center bg-gray-100";
+                                                                    fallback.className = "img-fallback h-full inset-0 flex items-center justify-center";
                                                                     fallback.innerHTML = `
                                                             <div class="flex flex-col items-center">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="40" height="40" fill="none"/><path d="M104,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V88l-48,16-16,40-40,16Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M137.73,208l7.94-23.8,39-15.58,15.58-39,23.8-7.94V200a8,8,0,0,1-8,8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,168.69l54.34-54.35a8,8,0,0,1,11.32,0l39,39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>    
@@ -283,12 +283,12 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                                             width: '250px',
                                                             wordBreak: 'break-all'
                                                         }}>
-                                                            <p className="inline-block mb-0">{item.botName}</p>
+                                                            <p className="inline-block text mb-0">{item.botName}</p>
                                                             <span className={`ml-2 inline-block px-2 py-1 text-xs font-semibold text-white rounded ${platformMapingData.find(p => p.name === item.platform)?.color || 'bg-gray-500'}`}>
                                                                 {item.platform}
                                                             </span>
                                                         </div>
-                                                        <p className="ml-4 mt-1 text-xs text-gray-500" style={{
+                                                        <p className="ml-4 mt-1 text-xs text-muted" style={{
                                                             display: '-webkit-box',
                                                             WebkitLineClamp: 2,
                                                             WebkitBoxOrient: 'vertical',
@@ -300,7 +300,7 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="text-sm font-medium text-gray-900">{item.amount}</div>
+                                                <div className="text-sm font-medium text">{item.amount}</div>
                                                 <div className="text-xs text-gray-500 line-through">{item.originalAmount}</div>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -308,7 +308,7 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                                     const d = new Date(item.date);
                                                     return (
                                                         <div>
-                                                            <div className="text-sm text-gray-900">{d.toLocaleDateString()}</div>
+                                                            <div className="text-sm text">{d.toLocaleDateString()}</div>
                                                             <div className="text-xs text-gray-500">{d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                                                         </div>
                                                     );
@@ -334,8 +334,11 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                                 <div className="flex items-center gap-2">
                                                     <button
-                                                        onClick={() => window.location.href = `/profile/inventory/${item.id}`}
-                                                        className="text-blue-600 hover:text-blue-900 p-1 rounded" title="View Details">
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            window.location.href = `/profile/inventory/${item.id}`;
+                                                        }}
+                                                        className="text-blue-600 hover:text-white hover:bg-blue-500 p-2 rounded transition-all duration-300" title="View Details">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye h-4 w-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                                     </button>
                                                     <button
@@ -344,7 +347,7 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                                                             e.stopPropagation();
                                                             window.location.href = `/profile/inventory/${item.id}`;
                                                         }}
-                                                        className="text-green-600 hover:text-green-900 p-1 rounded" title="Download Files">
+                                                        className="text-green-600 hover:text-green-900 hover:bg-green-500 p-2 rounded transition-all duration-300" title="Download Files">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-4 w-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                                                     </button>
                                                 </div>

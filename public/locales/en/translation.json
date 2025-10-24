@@ -1801,7 +1801,9 @@
     "Work": "Work",
     "Inventory": "Inventory",
     "CalanderAPI_endtitle": " Show this week economic calendar",
-
+    "product_tool_alreadyPurchased": "You have already purchased this product.",
+    "product_tool_buy_reciept": "Purchase Receipt",
+    "product_tool_download": "Download File",
     "acc_title_profile": "My Profile",
     "acc_title_desc": "Account settings and more",
     "acc_inventory_title": "Inventory",
@@ -1809,5 +1811,7 @@
     "acc_personalisation_title": "Personalization",
     "acc_personalisation_desc": "Personalization options",
     "acc_buy_point": "Buy Point",
-    "acc_logout": "Log Out"
+    "acc_logout": "Log Out",
+    "my_products": "My Products",
+    "purchase_history": "Purchase History"
 }

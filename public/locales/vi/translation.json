@@ -1811,7 +1811,9 @@
     "Work": "Hoạt động",
     "Inventory": "Quản lý công cụ",
     "CalanderAPI_endtitle": "Hiển thị lịch kinh tế trong tuần này",
-
+    "product_tool_alreadyPurchased": "Bạn đã mua sản phẩm này.",
+    "product_tool_buy_reciept": "Biên nhận mua hàng",
+    "product_tool_download": "Tải xuống tệp",
     "acc_title_profile": "Tài khoản của tôi",
     "acc_title_desc": "Cài đặt tài khoản và tùy chọn",
     "acc_inventory_title": "Giỏ hàng",
@@ -1819,5 +1821,7 @@
     "acc_personalisation_title": "Cá nhân hóa",
     "acc_personalisation_desc": "Tùy chọn cá nhân hóa",
     "acc_buy_point": "Mua điểm",
-    "acc_logout": "Đăng xuất"
+    "acc_logout": "Đăng xuất",
+    "my_products": "Sản phẩm của tôi",
+    "purchase_history": "Lịch sử mua hàng"
 }

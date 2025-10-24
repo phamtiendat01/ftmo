@@ -1,0 +1,179 @@
+.theme-dark .inventory-container {
+    background-color: #01253C;
+    color: white;
+}
+
+.inventory-container {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+}
+
+.theme-dark .inventory-container select {
+    background-color: #001f33;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.theme-dark .inventory-container .img-fallback {
+    background-color: #00334d;
+    color: white;
+}
+
+.inventory-container select {
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+    background-color: white;
+    color: black;
+    border-color: #d1d5db;
+}
+
+.theme-dark .inventory-table-header {
+    background-color: #01253C;
+    color: white;
+}
+
+.inventory-table-header {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+}
+
+.theme-dark .inventory-filler {
+    background-color: #01253C;
+    color: white;
+}
+
+.theme-dark .inventory-table-header:hover {
+    background-color: #00334d;
+}
+
+.inventory-table-header:hover {
+    background-color: #f3f4f6;
+}
+
+.theme-dark .inventory-table {
+    background-color: #001f33;
+    color: white;
+}
+
+.inventory-table {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+}
+
+.theme-dark .inventory-item-card {
+    background-color: #001f33;
+    color: white;
+}
+
+.inventory-item-card {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+    cursor: pointer;
+}
+
+.inventory-item-card:hover {
+    background-color: #f3f4f6;
+}
+
+.theme-dark .inventory-item-card:hover {
+    background-color: #00334d;
+}
+
+.theme-dark .text {
+    color: white;
+}
+
+.text {
+    transition: color 0.3s;
+    color: black;
+}
+
+.theme-dark .text-muted {
+    color: #9ca3af;
+}
+
+.text-muted {
+    transition: color 0.3s;
+    color: #6b7280;
+}
+
+// Detail section styles
+.theme-dark .inventory-detail-section {
+    background-color: #01253C;
+    color: white;
+}
+
+.inventory-detail-section {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+}
+
+.theme-dark .inventory-detail-section>svg {
+    color: white;
+    fill: white;
+}
+
+.inventory-detail-section>svg {
+    transition: color 0.3s;
+    color: black;
+    fill: black;
+}
+
+.theme-dark .inventory-detail-section .text {
+    color: white;
+}
+
+.inventory-detail-section .text {
+    transition: color 0.3s;
+    color: black;
+}
+
+.theme-dark .inventory-detail-section .text-muted {
+    color: #d9dbdf;
+}
+
+.inventory-detail-section .text-muted {
+    transition: color 0.3s;
+    color: #8790a1;
+}
+
+.theme-dark {
+    .group-file:hover {
+        background-color: #00334d;
+    }
+
+    .group-pdf:hover {
+        background-color: #00334d;
+    }
+
+    .group-video:hover {
+        background-color: #00334d;
+    }
+
+
+
+    .support .invert-text {
+        color: black;
+    }
+}
+
+.support .invert-text {
+    color: black;
+}
+
+.group-file:hover {
+    background-color: #dde6f1;
+}
+
+.group-pdf:hover {
+    background-color: #e7f5ec;
+}
+
+.group-video:hover {
+    background-color: #f3eded;
+}

@@ -4,6 +4,9 @@ import Layout from "Layout";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
+// @ts-ignore: Allow importing SCSS modules without type declarations
+import '../inventory.scss';
+import { toast } from "react-toastify";
 
 const platformMapingData = [
     { key: 'MT4', name: 'MetaTrader 4', color: 'bg-blue-500' },
@@ -275,10 +278,10 @@ const InventoryDetail = () => {
                 </div>
                 <div className="max-w-6xl">
                     <div className="flex flex-row gap-4 w-full">
-                        <div className="flex items-center justify-center cursor-pointer bg-white w-16 rounded-[3px] shadow-sm border mb-6" onClick={() => window.history.back()}>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg>
+                        <div className="flex items-center justify-center cursor-pointer inventory-detail-section w-16 rounded-[3px] shadow-sm border mb-6" onClick={() => window.location.href = '/profile/inventory'}>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path></svg>
                         </div>
-                        <div className="bg-white rounded-[3px] shadow-sm border mb-6 w-full">
+                        <div className="inventory-detail-section rounded-[3px] shadow-sm border mb-6 w-full">
                             <div className="p-6">
 
                                 <div className="flex items-start justify-between">
@@ -326,7 +329,7 @@ const InventoryDetail = () => {
                                             />
                                         </div>
                                         <div className="flex flex-col">
-                                            <h2 className="!text-xl font-semibold text-gray-900 mb-1">{
+                                            <h2 className="!text-xl font-semibold text mb-1">{
                                                 product?.title[lang] || 'Unknow Name'
                                             }</h2>
                                             <div className="flex items-center gap-3">
@@ -344,7 +347,7 @@ const InventoryDetail = () => {
                                         </div>
                                     </div>
                                     {/* <div className="text-right">
-                                        <div className="!text-2xl font-bold text-gray-900">$299</div>
+                                        <div className="!text-2xl font-bold text-muted">$299</div>
                                         <div className="!text-sm text-gray-500 line-through">$399</div>
                                     </div> */}
                                 </div>
@@ -353,49 +356,58 @@ const InventoryDetail = () => {
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div className="lg:col-span-2 space-y-6">
-                            <div className="bg-white rounded-[3px] shadow-sm border">
+                            <div className="inventory-detail-section rounded-[3px] shadow-sm border">
                                 <div className="p-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                         <div>
-                                            <h3 className="!text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                                            <h3 className="!text-lg font-semibold text mb-4 flex items-center gap-2">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-hash h-5 w-5 text-gray-500"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg>
                                                 Transaction Details
                                             </h3>
                                             <div className="space-y-3">
                                                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                                                    <span className="text-sm text-gray-600">Transaction ID:</span>
-                                                    <span className="text-sm font-mono bg-gray-100 px-2 py-1 rounded text-gray-800">
-                                                        {paymentDetail?.external_ref || 'N/A'}
+                                                    <span className="text-sm text">Transaction ID:</span>
+                                                    <span className="text-sm inline-flex gap-2 font-mono bg-gray-100 px-2 py-1 rounded text-gray-800">
+                                                        {paymentDetail?.external_ref || 'N/A'} 
+                                                        <svg
+                                                        onClick={() => {
+                                                            if (paymentDetail?.external_ref) {
+                                                                navigator.clipboard.writeText(paymentDetail.external_ref);
+                                                                toast.success('Transaction ID copied to clipboard');
+                                                            }
+                                                        }}
+                                                        className="cursor-pointer"
+                                                        xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"></path></svg>
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                                                    <span className="text-sm text-gray-600">Date:</span>
-                                                    <span className="text-sm font-medium text-gray-900">
+                                                    <span className="text-sm text">Date:</span>
+                                                    <span className="text-sm font-medium text-muted">
                                                         {paymentDetail?.updated_at ? new Date(paymentDetail.updated_at).toLocaleString(lang) : 'N/A'}
                                                     </span>
                                                 </div>
                                                 <div className="flex justify-between items-center py-2">
-                                                    <span className="text-sm text-gray-600">Method:</span>
+                                                    <span className="text-sm text">Method:</span>
                                                     <div className="flex items-center gap-2">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-4 w-4 text-blue-600"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
-                                                        <span className="text-sm font-medium text-gray-900 capitalize">paypal</span>
+                                                        <span className="text-sm font-medium text-muted capitalize">paypal</span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div>
-                                            <h3 className="!text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                                            <h3 className="!text-lg font-semibold text mb-4 flex items-center gap-2">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-user h-5 w-5 text-gray-500"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                                                 Customer Info
                                             </h3>
                                             <div className="space-y-3">
                                                 <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                                                    <span className="text-sm text-gray-600">Order Number:</span>
+                                                    <span className="text-sm text">Order Number:</span>
                                                     <span className="text-sm font-mono bg-gray-100 px-2 py-1 rounded text-gray-800">{paymentDetail?.id || 'N/A'}</span>
                                                 </div>
                                                 <div className="flex justify-between items-start py-2 border-b border-gray-100">
-                                                    <span className="text-sm text-gray-600">Email:</span>
-                                                    <span className="text-sm font-medium text-gray-900 text-right max-w-48 break-all">
+                                                    <span className="text-sm text">Email:</span>
+                                                    <span className="text-sm font-medium text-muted text-right max-w-48 break-all">
                                                         {paymentDetail?.meta.paypal_response?.payer?.email_address || 'N/A'}
                                                     </span>
                                                 </div>
@@ -405,9 +417,9 @@ const InventoryDetail = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="bg-white rounded-[3px] shadow-sm border">
+                            <div className="inventory-detail-section rounded-[3px] shadow-sm border">
                                 <div className="p-6">
-                                    <h3 className="!text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                                    <h3 className="!text-lg font-semibold text mb-4 flex items-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-package h-5 w-5 text-gray-500"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
                                         Available Downloads
                                     </h3>
@@ -417,12 +429,12 @@ const InventoryDetail = () => {
                                             style={
                                                 !product?.file_bot_url ? { pointerEvents: 'none', cursor: 'default', opacity: '0.5' } : {}
                                             }
-                                            className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition duration-200">
-                                            <div className="p-2 bg-blue-100 rounded-[3px] group-hover:bg-blue-200 transition duration-200">
+                                            className="group-file flex items-center gap-3 p-4 border border-gray-200 rounded-lg transition duration-200">
+                                            <div className="p-2 bg-blue-100 rounded-[3px] transition duration-200">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-download h-5 w-5 text-blue-600"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                                             </div>
                                             <div>
-                                                <div className="font-medium text-gray-900">Bot File</div>
+                                                <div className="font-medium text">Bot File</div>
                                                 <div className="text-xs text-gray-500">.ex4/.ex5/.cbot</div>
                                             </div>
                                         </a>
@@ -430,12 +442,12 @@ const InventoryDetail = () => {
                                             style={
                                                 !product?.file_pdf_url?.en ? { pointerEvents: 'none', cursor: 'default', opacity: '0.5' } : {}
                                             }
-                                            className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition duration-200">
-                                            <div className="p-2 bg-green-100 rounded-[3px] group-hover:bg-green-200 transition duration-200">
+                                            className="group-pdf flex items-center gap-3 p-4 border border-gray-200 rounded-lg transition duration-200">
+                                            <div className="p-2 bg-green-100 rounded-[3px] transition duration-200">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text h-5 w-5 text-green-600"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                                             </div>
                                             <div>
-                                                <div className="font-medium text-gray-900">User Manual</div>
+                                                <div className="font-medium text">User Manual</div>
                                                 <div className="text-xs text-gray-500">PDF Guide</div>
                                             </div>
                                         </a>
@@ -443,12 +455,12 @@ const InventoryDetail = () => {
                                             style={
                                                 !product?.video?.en ? { pointerEvents: 'none', cursor: 'default', opacity: '0.5' } : {}
                                             }
-                                            target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-red-300 hover:bg-red-50 transition duration-200">
-                                            <div className="p-2 bg-red-100 rounded-[3px] group-hover:bg-red-200 transition duration-200">
+                                            target="_blank" rel="noopener noreferrer" className="group-video flex items-center gap-3 p-4 border border-gray-200 rounded-lg transition duration-200 cursor-pointer">
+                                            <div className="p-2 bg-red-100 rounded-[3px] transition duration-200">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-play h-5 w-5 text-red-600"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                             </div>
                                             <div>
-                                                <div className="font-medium text-gray-900">Video Tutorial</div>
+                                                <div className="font-medium text">Video Tutorial</div>
                                                 <div className="text-xs text-gray-500">YouTube</div>
                                             </div>
                                         </a>
@@ -458,13 +470,13 @@ const InventoryDetail = () => {
                         </div>
                         <div className="lg:col-span-1">
                             <div className="sticky top-8 space-y-6">
-                                <div className="bg-white rounded-[3px] shadow-sm border">
+                                <div className="inventory-detail-section rounded-[3px] shadow-sm border">
                                     <div className="p-6">
-                                        <h3 className="!text-lg font-semibold text-gray-900 mb-4">Payment Summary</h3>
+                                        <h3 className="!text-lg font-semibold text mb-4">Payment Summary</h3>
                                         <div className="space-y-3">
                                             <div className="flex justify-between items-center">
-                                                <span className="text-gray-600 ">Product Price:</span>
-                                                <span className="font-semibold text-gray-900 text-sm text-gray-500">
+                                                <span className="text ">Product Price:</span>
+                                                <span className="font-semibold text text-sm ">
                                                     {(product?.price || '0') + ' ' + (paymentDetail?.currency || 'USD')}
                                                 </span>
                                             </div>
@@ -499,10 +511,10 @@ const InventoryDetail = () => {
                                     </div>
                                 </div>
                                 <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-[3px] border border-blue-200">
-                                    <div className="p-6">
+                                    <div className="p-6 support">
                                         <div className="flex items-center gap-2 mb-3">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-shield h-5 w-5 text-blue-600"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
-                                            <h3 className="font-semibold text-blue-900 !mb-0 !text-lg">Secure &amp; Supported</h3>
+                                            <h3 className="font-semibold text-blue-900 invert-text !mb-0 !text-lg">Secure &amp; Supported</h3>
                                         </div>
                                         <div className="space-y-2 text-sm text-blue-800">
                                             <div className="flex items-center gap-2">
@@ -515,7 +527,7 @@ const InventoryDetail = () => {
                                             </div>
                                         </div>
                                         <div className="mt-4 pt-4 border-t border-blue-200">
-                                            <h4 className="font-medium text-blue-900 mb-2">Need Help?</h4>
+                                            <h4 className="font-medium text-blue-900 invert-text mb-2">Need Help?</h4>
                                             <div className="space-y-1 text-sm text-blue-700">
                                                 <div className="flex items-center gap-2">
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-mail h-4 w-4"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
