@@ -7,6 +7,7 @@ import StoreInventoryItem from "./component/inventoryItemList";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import InventoryBuyHistory from "./component/inventoryBuyHistoryItem";
+import { t } from "i18next";
 
 // @ts-ignore: Allow importing SCSS modules without type declarations
 import './inventory.scss';
@@ -150,8 +151,7 @@ const StoreUserInventory = () => {
                 </div>
                 <div className="container mx-auto px-4 py-8 rounded-[3px] border border-gray-200 " >
                     <p>
-                        This page is not yet completed.
-                        This feature is coming soon!
+                        {t("coming_soon_notification")}
                     </p>
                 </div>
                 <div className="container inventory-container mx-auto px-4 py-8 rounded-[3px] border border-gray-200 ">

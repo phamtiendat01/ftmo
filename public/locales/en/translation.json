@@ -1813,5 +1813,13 @@
     "acc_buy_point": "Buy Point",
     "acc_logout": "Log Out",
     "my_products": "My Products",
-    "purchase_history": "Purchase History"
+    "purchase_history": "Purchase History",
+
+    "coming_soon_notification": "This page is not yet completed. This feature is coming soon!",
+    "search_by_name_or_platform": "Filter by bot name or platform...",
+    "name": "NAME",
+    "amount": "AMOUNT",
+    "date": "DATE",
+    "status": "STATUS",
+    "action": "ACTIONS"
 }

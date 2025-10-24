@@ -174,7 +174,7 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                 <div className="flex items-center gap-4 w-1/3">
                     <input
                         type="text"
-                        placeholder="Filter by bot name or platform..."
+                        placeholder={t('search_by_name_or_platform')}
                         className="border rounded px-3 py-2 w-full !text-sm text-gray-700"
                         value={nameFillter}
                         onChange={e => setNameFilter(e.target.value)}
@@ -203,11 +203,11 @@ const StoreInventoryItem = (props: StoreInventoryItemProps) => {
                         <table className="w-full divide-y divide-gray-200 overflow-x-auto">
                             <thead className="inventory-table-header">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Amount</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Date</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Status</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">Actions</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">{t('inventory_name')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">{t('inventory_amount')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">{t('inventory_date')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">{t('inventory_status')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text uppercase tracking-wider">{t('inventory_action')}</th>
                                 </tr>
                             </thead>
                             <tbody className="inventory-table divide-y divide-gray-200">

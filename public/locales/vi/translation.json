@@ -1823,5 +1823,14 @@
     "acc_buy_point": "Mua điểm",
     "acc_logout": "Đăng xuất",
     "my_products": "Sản phẩm của tôi",
-    "purchase_history": "Lịch sử mua hàng"
+    "purchase_history": "Lịch sử mua hàng",
+
+    "coming_soon_notification": "Trang này vẫn chưa hoàn thành. Tính năng này sẽ sớm ra mắt!",
+    "search_by_name_or_platform": "Tìm kiếm theo tên bot hoặc nền tảng...",
+    "inventory_name": "TÊN",
+    "inventory_amount": "SỐ TIỀN",
+    "inventory_date": "NGÀY",
+    "inventory_status": "TRẠNG THÁI",
+    "inventory_action": "HÀNH ĐỘNG"
+
 }

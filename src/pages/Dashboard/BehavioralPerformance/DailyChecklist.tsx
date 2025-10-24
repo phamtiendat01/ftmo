@@ -370,7 +370,20 @@ export default function DailyChecklistHistory() {
   const [preTradePlan, setPreTradePlan] = useState<any[]>([]);
   const [apiRuleDefaults, setApiRuleDefaults] = useState<Record<string, RuleCheck>>({});
   const [apiRuleByDate, setApiRuleByDate] = useState<Record<string, Record<string, RuleCheck>>>({});
-  const [fullname, setFullName] = useState<string>('');
+  const [fullName, setFullName] = useState<string>(() => {
+          const userData = localStorage.getItem('user');
+          if (!userData) return 'Unknown';
+          try {
+              const user = JSON.parse(userData);
+              const first = user.first_name ?? '';
+              const last = user.last_name ?? '';
+              const full = `${last} ${first}`.trim();
+              if (!full || full === 'null null') return user.username || 'Unknown';
+              return full;
+          } catch {
+              return 'Unknown';
+          }
+      });
   const [passRate, setPassRate] = useState<number>(0);
   const [passRate7, setPassRate7] = useState<number[]>([]);
   const [todayTrade, setTodayTrade] = useState<number>(0);
@@ -410,7 +423,7 @@ export default function DailyChecklistHistory() {
 
     return result;
   }, [plans, focusDate]);
-  const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
+  // const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const daily = useMemo(() => ({ compliance: 0.72, trades: todayTrade }), [todayTrade]);
 
@@ -610,11 +623,11 @@ export default function DailyChecklistHistory() {
       const sevenDaysAgo = new Date(today);
       sevenDaysAgo.setDate(today.getDate() - 7);
 
-      const userData = localStorage.getItem('user');
-      if (userData) {
-        const userObject = JSON.parse(userData);
-        setFullName(userObject.fullname);
-      }
+      // const userData = localStorage.getItem('user');
+      // if (userData) {
+      //   const userObject = JSON.parse(userData);
+      //   setFullName(userObject.fullname);
+      // }
 
       const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`);
       const data = await response.json();
@@ -941,7 +954,7 @@ export default function DailyChecklistHistory() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
             <p className="text-sm">
-              {t("Trader")}: <span className="font-medium">{user.name}</span> | Date: {today}
+              {t("Trader")}: <span className="font-medium">{fullName}</span> | Date: {today}
             </p>
           </div>
           <div className="flex items-center gap-3 whitespace-nowrap action-button">
