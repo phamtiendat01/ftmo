@@ -30749,6 +30749,10 @@ html.theme-dark {
     border-color: #343638
 }
 
+.theme-dark .text-black {
+    color: #ffffff !important
+}
+
 .table--stretched tbody,
 .table--stretched tr:last-child,
 .table--stretched tr:last-child>td {
