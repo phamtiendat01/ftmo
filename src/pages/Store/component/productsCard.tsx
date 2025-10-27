@@ -20,6 +20,7 @@ interface StoreProductCardProps extends StoreProductCardtype {
 const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const { t } = useTranslation();
+    const theme = localStorage.getItem('theme');
     const handleViewOrBuy = () => {
 
         if (props.isPurchased) {
@@ -43,15 +44,15 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
     const isPurchased = props.isPurchased || false;
 
     return (
-        <div className="bg-white flex flex-col rounded-[4px] !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden">
-            <div className="relative h-120 md:h-80">
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-100 img-loading">
+        <div className={`product-card flex flex-col rounded-[4px] !shadow-md hover:!shadow-xl transition-shadow duration-300 overflow-hidden`}>
+            <div className={`relative h-120 md:h-80   `}>
+                <div className={`absolute inset-0 flex items-center justify-center bg-gray-100 img-loading product-card`}>
                     <img src="/loading.svg" alt="loading" className="w-16 h-16" />
                 </div>
 
                 <img    
                     alt={props.name}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full object-cover product-card`}
                     srcSet={`${props.image}?w=400 400w, ${props.image}?w=800 800w`}
                     sizes="(max-width: 600px) 400px, 800px"
                     style={{ opacity: 0 }}
@@ -78,9 +79,9 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                         // only add one fallback element
                         if (!target.parentElement?.querySelector('.img-fallback')) {
                             const fallback = document.createElement('div');
-                            fallback.className = "img-fallback h-full inset-0 flex items-center justify-center bg-gray-100";
+                            fallback.className = `img-fallback h-full inset-0 flex items-center justify-center `;
                             fallback.innerHTML = `
-                                <div class="flex flex-col items-center">
+                                <div class="flex flex-col items-center  ">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M104,208H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8V88l-48,16-16,40-40,16Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M137.73,208l7.94-23.8,39-15.58,15.58-39,23.8-7.94V200a8,8,0,0,1-8,8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M32,168.69l54.34-54.35a8,8,0,0,1,11.32,0l39,39" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>    
                                     <p class="mt-2 text-sm text-gray-500">Image not available</p>
                                 </div>    
@@ -98,7 +99,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     🚀 {props.platform[0].toLocaleUpperCase()}{props.platform.slice(1)}
                 </div>
             </div>
-            <div className="p-4 flex flex-col justify-between flex-1 max-h-[350px]">
+            <div className={`p-4 flex flex-col justify-between flex-1 max-h-[350px] border-t border-gray-200 product-info`}>
                 <div className="">
                     <div className="flex items-start justify-between">
                         <h3 className="!text-2xl line-clamp-2 font-bold text-gray-900">{props.name}</h3>
@@ -108,14 +109,14 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                             <span className="!text-xs text-gray-500">({props.review})</span>
                         </div>
                     </div>
-                    <p className="text-gray-600 !text-sm mb-0 line-clamp-4 lg:line-clamp-2">{props.description}</p>
+                    <p className="text-gray-600 !text-sm mb-0 line-clamp-4 lg:line-clamp-2 ">{props.description}</p>
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col product-text">
                     <div className="flex items-center justify-between mb-4">
                         {props.finalPrice !== "$null" &&
                             (
                                 <div className="flex items-center gap-2">
-                                    <span className="text-2xl font-bold text-gray-900">
+                                    <span className="text-2xl font-bold product-text">
                                         {
                                             props.finalPrice == "$0" ? t('store_free') : `${props.finalPrice} USD`
                                         }
@@ -127,10 +128,10 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                             )
                         }
                     </div>
-                    <div className="flex flex-col lg:flex-row gap-2">
+                    <div className="flex flex-col lg:flex-row gap-2 btn-product-text">
                         <button
                             onClick={() => window.location.href = `/stores/${props.id}`}
-                            className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-[3px] hover:bg-gray-200 transition duration-300">
+                            className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-[3px] hover:bg-gray-300 transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye h-4 w-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             {t('store_detail')}
                         </button>

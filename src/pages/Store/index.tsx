@@ -7,6 +7,8 @@ import { Helmet } from "react-helmet-async";
 import { toast } from "react-toastify";
 import { API_URL } from "env";
 import { Pagination } from "antd";
+// @ts-ignore: Allow importing SCSS modules without type declarations
+import 'pages/Store/store.scss';
 
 const indicatorColorTemplate = [
     { indicator: "New", color: "bg-green-500" },
@@ -23,21 +25,22 @@ const platformColorTemplate = [
 
 
 const MainStorePage = () => {
-    const { t } = useTranslation();
+    const { t ,i18n } = useTranslation();
     const [page, setPage] = useState(1);
     const [totalData, setTotalData] = useState(0);
     const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
     const [allProducts, setAllProducts] = useState<StoreProductCardtype[]>([]);
     const [purchasedToolIds, setPurchasedToolIds] = useState<Set<number>>(new Set());
     const [fillterPlatform, setFillterPlatform] = useState("all");
-    const lang = 'en';
+    
+    const lang = i18n.language;
 
     const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null;
 
     async function fetchPurchasedToolIds(): Promise<Set<number>> {
         try {
             if (!user || !user.id) return new Set<number>();
-            const response = await fetch(API_URL + `/api/v1/be/orders?status=paid&user_id=${user.id}&limit=0`, {
+            const response = await fetch(API_URL + `/api/v1/be/orders?status=paid&user_id=${user.id}&limit=0&type=tool`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -83,7 +86,7 @@ const MainStorePage = () => {
                 console.log('Data total',data.data.total)
                 const mappedData: StoreProductCardtype[] = data.data.items.map((item: any) => ({
                     id: item.id,
-                    image: item.image_url || "images/bot-store/mt5_auto_pips.png",
+                    image: item.image_url || "",
                     platform: item.platform,
                     indicator: item.indicator,
                     name: item.title && item.title[lang] ? item.title[lang] : 'No Title',
@@ -135,20 +138,21 @@ const MainStorePage = () => {
                     <h2 className="text-lg font-semibold title-latest-product text-[var(--primary-color)]">{t('lastedTools')}</h2>
                 </div>
             </div>
-            <div className="flex flex-col gap-4 p-4 items-center bg-white min-h-[90vh] rounded-[6px]">
+            <div className={`flex flex-col gap-4 p-4 items-center min-h-[90vh] store-container`}>
 
                 {/* Available Products Section */}
-                <div className="w-full max-w-7xl">
+                <div className={`w-full max-w-7xl  `}>
 
                     <div className="mb-2 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div className="text-gray-700">
+                        <div className="product-text">
                             {t('store_filter') || 'Filter'}
                         </div>
                         <div className="flex items-center gap-4">
                             <select
+                                name={"platform"}
                                 value={fillterPlatform}
                                 onChange={(e) => setFillterPlatform(e.target.value)}
-                                className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                className={`border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500  store-container`}>
                                 <option value="all">{t('store_all')}</option>
                                 <option value="MT4">MetaTrader 4 (MT4)</option>
                                 <option value="MT5">MetaTrader 5 (MT5)</option>
@@ -158,7 +162,7 @@ const MainStorePage = () => {
                     </div>
                 </div>
 
-                <div className="grid md:grid-cols-1 grid-cols-2 lg:grid-cols-3  gap-6 w-full">
+                <div className={`grid md:grid-cols-1 grid-cols-2 lg:grid-cols-3  gap-6 w-full  store-container`}>
                     {status === 'loading' ? (
                         <div className="col-span-3 text-center text-gray-500">
                             Loading...

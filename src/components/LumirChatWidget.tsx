@@ -26,7 +26,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   buttonSize = '60',
   iframeWidth = '340',
   iframeHeight = '560',
-  theme = 'light',
+  theme = (localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'),
   buttonIcon = `<svg width="24" height="24" fill="white" viewBox="0 0 24 24">
     <path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4l4 4 4-4h4c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
   </svg>`,
@@ -38,7 +38,30 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
   const scriptLoadedRef = useRef(false);
   const chatStateRef = useRef({ isOpen: false, button: null as HTMLElement | null });
   const isMaximizedRef = useRef(false);
-  const elementsRef = useRef<{ button: HTMLElement | null; container: HTMLElement | null }>({ button: null, container: null });
+  const elementsRef = useRef<{ button: HTMLElement | null; container: HTMLElement | null; iframe: HTMLIFrameElement | null }>({ 
+    button: null, 
+    container: null,
+    iframe: null 
+  });
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const currentTheme = localStorage.getItem('theme') || 'light';
+      const iframe = elementsRef.current.iframe;
+      
+      if (iframe && iframe.src) {
+        const url = new URL(iframe.src);
+        url.searchParams.set('theme', currentTheme);
+        iframe.src = url.toString();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('themeChanged', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('themeChanged', handleStorageChange);
+    };
+  }, []);
 
   // Effect để ẩn/hiện widget dựa trên path changes
   useEffect(() => {
@@ -115,12 +138,19 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     if (accountNumber) {
       urlParams.set('account_number', accountNumber);
     }
-    urlParams.set('theme', theme);
+    
+    // Lấy theme từ localStorage thay vì prop
+    const currentTheme = localStorage.getItem('theme') || theme || 'light';
+    urlParams.set('bot_name', 'Ecmarket');
+    urlParams.set('theme', currentTheme);
     
     const iframeSrc = `${widgetUrl}?${urlParams.toString()}`;
     iframe.src = iframeSrc;
 
     iframeContainer.appendChild(iframe);
+    
+    // Lưu iframe vào ref để có thể update sau
+    elementsRef.current.iframe = iframe;
 
     const toggleBtn = document.createElement('div');
     toggleBtn.style.position = 'absolute';
@@ -293,7 +323,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
         iframeContainer.parentNode.removeChild(iframeContainer);
       }
       scriptLoadedRef.current = false;
-      elementsRef.current = { button: null, container: null };
+      elementsRef.current = { button: null, container: null, iframe: null };
     };
   }, [isAuthenticated, widgetUrl, buttonColor, buttonSize, iframeWidth, iframeHeight, theme, buttonIcon, buttonIconOpen, user?.id, accountNumber, location.pathname]);
 

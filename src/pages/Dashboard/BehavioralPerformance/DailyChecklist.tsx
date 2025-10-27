@@ -370,7 +370,20 @@ export default function DailyChecklistHistory() {
   const [preTradePlan, setPreTradePlan] = useState<any[]>([]);
   const [apiRuleDefaults, setApiRuleDefaults] = useState<Record<string, RuleCheck>>({});
   const [apiRuleByDate, setApiRuleByDate] = useState<Record<string, Record<string, RuleCheck>>>({});
-  const [fullname, setFullName] = useState<string>('');
+  const [fullName, setFullName] = useState<string>(() => {
+          const userData = localStorage.getItem('user');
+          if (!userData) return 'Unknown';
+          try {
+              const user = JSON.parse(userData);
+              const first = user.first_name ?? '';
+              const last = user.last_name ?? '';
+              const full = `${last} ${first}`.trim();
+              if (!full || full === 'null null') return user.username || 'Unknown';
+              return full;
+          } catch {
+              return 'Unknown';
+          }
+      });
   const [passRate, setPassRate] = useState<number>(0);
   const [passRate7, setPassRate7] = useState<number[]>([]);
   const [todayTrade, setTodayTrade] = useState<number>(0);
@@ -410,7 +423,7 @@ export default function DailyChecklistHistory() {
 
     return result;
   }, [plans, focusDate]);
-  const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
+  // const user = useMemo(() => ({ name: fullname, level: "Disciplined" }), [fullname]);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const daily = useMemo(() => ({ compliance: 0.72, trades: todayTrade }), [todayTrade]);
 
@@ -610,11 +623,11 @@ export default function DailyChecklistHistory() {
       const sevenDaysAgo = new Date(today);
       sevenDaysAgo.setDate(today.getDate() - 7);
 
-      const userData = localStorage.getItem('user');
-      if (userData) {
-        const userObject = JSON.parse(userData);
-        setFullName(userObject.fullname);
-      }
+      // const userData = localStorage.getItem('user');
+      // if (userData) {
+      //   const userObject = JSON.parse(userData);
+      //   setFullName(userObject.fullname);
+      // }
 
       const response = await fetch(`${API_URL}/api/v1/trade-rules?account_number=${accountNumber}&date_from=${sevenDaysAgo.toISOString().split('T')[0]}&date_to=${today.toISOString().split('T')[0]}`);
       const data = await response.json();
@@ -941,7 +954,7 @@ export default function DailyChecklistHistory() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1 min-w-[220px]">
             <p className="text-sm">
-              {t("Trader")}: <span className="font-medium">{user.name}</span> | Date: {today}
+              {t("Trader")}: <span className="font-medium">{fullName}</span> | Date: {today}
             </p>
           </div>
           <div className="flex items-center gap-3 whitespace-nowrap action-button">
@@ -1221,7 +1234,7 @@ export default function DailyChecklistHistory() {
                     </svg>
                     {t('Pre-TradePlanHistory')}
                   </h4>
-                  {preTradePlan.length > 4 && (
+                  {preTradePlan.length > 0 && (
                     <button
                       onClick={() => setIsDialogOpen(true)}
                       className="text-xs text-[#E9B460] hover:text-[#d1a154] font-medium transition-colors"
@@ -1465,336 +1478,347 @@ export default function DailyChecklistHistory() {
                       </div>
                     ))}
                   </div>
-                  <Dialog
-                    open={isDialogOpen}
-                    onClose={() => setIsDialogOpen(false)}
-                  >
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-semibold text-gray-900">{t('AllJournalEntries')}</h2>
-                        <button
-                          onClick={() => setIsDialogOpen(false)}
-                          className="text-gray-400 hover:text-gray-600 transition-colors"
-                        >
-                          <X className="w-5 h-5" />
-                        </button>
-                      </div>
-                      <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-                        {preEntry.map((j) => (
-                          <div
-                            key={j.id}
-                            className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
-                            onClick={() => {
-                              setSelectedEntry(j);
-                              setIsDetailDialogOpen(true);
-                            }}
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <span className="text-sm font-medium text-gray-700">
-                                    {new Date(j.createdAt).toLocaleTimeString()}
-                                  </span>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3 text-sm">
-                                  <div className="space-y-1">
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">{t("Entry")}:</span>
-                                      <span className="font-mono font-medium">{j.entry}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">SL:</span>
-                                      <span className="font-mono font-medium">{j.sl}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">{t("Lots")}:</span>
-                                      <span className="font-mono font-medium">{j.lots}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">RR:</span>
-                                      <span className="font-mono font-medium">{j.rr}</span>
-                                    </div>
-                                  </div>
-                                  <div className="space-y-1">
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">{t("Risk")}:</span>
-                                      <span className="font-mono font-medium">{(j.riskCash ?? 0).toFixed(2)}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">{t("Risk")}%:</span>
-                                      <span className="font-mono font-medium">{(j.riskPct ?? 0).toFixed(2)}%</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">TP P/L:</span>
-                                      <span className="font-mono font-medium text-green-600">{(j.profitAtTP ?? 0).toFixed(2)}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                      <span className="text-gray-500">SL P/L:</span>
-                                      <span className="font-mono font-medium text-red-600">{(j.lossAtSL ?? 0).toFixed(2)}</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeJournalEntry(j.id);
-                                }}
-                                className="flex items-center gap-1 px-3 py-1 text-red-600 hover:bg-red-50 rounded transition-colors text-sm"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                {t("Delete")}
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </Dialog>
-                  <Dialog
-                    open={isDetailDialogOpen}
-                    onClose={() => setIsDetailDialogOpen(false)}
-                  >
-                    <div className="bg-white rounded-lg max-w-4xl">
-                      {/* Header */}
-                      <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-blue-100 p-2 rounded-lg">
-                            <FileText size={20} className="text-blue-600" />
-                          </div>
-                          <h3 className="text-xl font-bold text-gray-900">
-                            {(selectedEntry as any)?.condition ? t('Pre-TradePlanDetails') : t('JournalEntryDetails')}
-                          </h3>
-                        </div>
-                        <button
-                          onClick={() => setIsDetailDialogOpen(false)}
-                          className="text-gray-400 hover:text-gray-600 transition-colors"
-                        >
-                          <X size={20} />
-                        </button>
-                      </div>
 
-                      {/* Content */}
-                      {selectedEntry && (
-                        <div className="space-y-6">
-                          {(selectedEntry as any).condition ? (
-                            // Pre-Trade Plan Details
-                            <div className="space-y-6">
-                              {/* Main Info Section */}
-                              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
-                                <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                  <Info size={16} className="text-blue-600" />
-                                  {t('BasicInformation')}
-                                </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <InfoRow
-                                    icon={<Calendar size={16} className="text-gray-500" />}
-                                    label={t('CreatedAt')}
-                                    value={formatTo12Hour((selectedEntry as any).condition.submittedAt || (selectedEntry as any).created_at)}
-                                  />
-                                  <InfoRow
-                                    icon={<Smile size={16} className="text-blue-500" />}
-                                    label={t('Mood')}
-                                    value={
-                                      <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-medium">
-                                        {(selectedEntry as any).condition.mood}
-                                      </span>
-                                    }
-                                  />
-                                  <InfoRow
-                                    icon={<TrendingUp size={16} className="text-purple-500" />}
-                                    label={t('Symbol')}
-                                    value={(selectedEntry as any).condition.symbol || 'N/A'}
-                                    valueClassName="font-bold text-purple-700"
-                                  />
-                                  <InfoRow
-                                    icon={<Target size={16} className="text-amber-500" />}
-                                    label={t('RRTarget')}
-                                    value={`≥ ${(selectedEntry as any).condition.rrTarget || (selectedEntry as any).condition.rr || 'N/A'}`}
-                                    valueClassName="font-bold text-[#E9B460]"
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Price Expectations */}
-                              {((selectedEntry as any).condition.expectedHighPrice || (selectedEntry as any).condition.expectedLowPrice) && (
-                                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
-                                  <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                    <BarChart3 size={16} className="text-green-600" />
-                                    {t('PriceExpectations')}
-                                  </h4>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {(selectedEntry as any).condition.expectedHighPrice && (
-                                      <InfoRow
-                                        icon={<ArrowUp size={16} className="text-green-600" />}
-                                        label={t('ExpectedHighPrice')}
-                                        value={(selectedEntry as any).condition.expectedHighPrice}
-                                        valueClassName="text-green-700 font-bold"
-                                      />
-                                    )}
-                                    {(selectedEntry as any).condition.expectedLowPrice && (
-                                      <InfoRow
-                                        icon={<ArrowDown size={16} className="text-red-600" />}
-                                        label={t('ExpectedLowPrice')}
-                                        value={(selectedEntry as any).condition.expectedLowPrice}
-                                        valueClassName="text-red-700 font-bold"
-                                      />
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* Trading Windows */}
-                              {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
-                                <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
-                                  <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                    <Clock size={16} className="text-amber-600" />
-                                    {t('TradingWindows')}
-                                  </h4>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    {(selectedEntry as any).condition.plannedWindows.map((window: any, index: number) => (
-                                      <div
-                                        key={index}
-                                        className="flex items-center justify-between bg-white p-4 rounded-lg border border-amber-200 shadow-sm hover:shadow-md transition-shadow"
-                                      >
-                                        <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                                          <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                                          {window.label}
-                                        </span>
-                                        <span className="text-sm font-bold text-gray-900 font-mono bg-amber-100 px-3 py-1 rounded">
-                                          {window.start} - {window.end}
-                                        </span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          ) : (
-                            // Journal Entry Details
-                            <div className="space-y-6">
-                              {/* Entry Details Section */}
-                              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 border border-purple-200">
-                                <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                  <Layers size={16} className="text-purple-600" />
-                                  {t('EntryDetails')}
-                                </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <InfoRow
-                                    icon={<Calendar size={16} className="text-gray-500" />}
-                                    label={t(' ')}
-                                    value={new Date(selectedEntry.createdAt).toLocaleString()}
-                                  />
-                                  <InfoRow
-                                    icon={<ArrowRightCircle size={16} className="text-blue-500" />}
-                                    label={t("Entry")}
-                                    value={selectedEntry.entry}
-                                    valueClassName="font-bold text-blue-700"
-                                  />
-                                  <InfoRow
-                                    icon={<Shield size={16} className="text-red-500" />}
-                                    label={t('StopLoss')}
-                                    value={selectedEntry.sl}
-                                    valueClassName="font-bold text-red-600"
-                                  />
-                                  <InfoRow
-                                    icon={<Package size={16} className="text-indigo-500" />}
-                                    label={t("Lots")}
-                                    value={selectedEntry.lots}
-                                    valueClassName="font-bold text-indigo-700"
-                                  />
-                                  <InfoRow
-                                    icon={<TrendingUp size={16} className="text-amber-500" />}
-                                    label={t("RRRatio")}
-                                    value={selectedEntry.rr}
-                                    valueClassName="font-bold text-[#E9B460]"
-                                  />
-                                  <InfoRow
-                                    icon={<DollarSign size={16} className="text-gray-500" />}
-                                    label={t('ValuePerPoint')}
-                                    value={selectedEntry.valuePerPoint}
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Risk & Profit Section */}
-                              <div className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-6 border border-slate-200">
-                                <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                  <Activity size={16} className="text-slate-600" />
-                                  {t('RiskAndProfit')}
-                                </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <InfoRow
-                                    icon={<AlertTriangle size={16} className="text-orange-500" />}
-                                    label={t('Risk_Cash')}
-                                    value={(selectedEntry.riskCash ?? 0).toFixed(2)}
-                                    valueClassName="font-bold text-orange-600"
-                                  />
-                                  <InfoRow
-                                    icon={<Percent size={16} className="text-orange-500" />}
-                                    label={`${t("Risk")} (%)`}
-                                    value={`${(selectedEntry.riskPct ?? 0).toFixed(2)}%`}
-                                    valueClassName="font-bold text-orange-600"
-                                  />
-                                  <InfoRow
-                                    icon={<TrendingUp size={16} className="text-green-500" />}
-                                    label="TP P/L"
-                                    value={(selectedEntry.profitAtTP ?? 0).toFixed(2)}
-                                    valueClassName="font-bold text-green-600"
-                                  />
-                                  <InfoRow
-                                    icon={<TrendingDown size={16} className="text-red-500" />}
-                                    label="SL P/L"
-                                    value={(selectedEntry.lossAtSL ?? 0).toFixed(2)}
-                                    valueClassName="font-bold text-red-600"
-                                  />
-                                  <InfoRow
-                                    icon={<Wallet size={16} className="text-blue-500" />}
-                                    label={t('EquityatEntry')}
-                                    value={selectedEntry.equityAtEntry ?? "N/A"}
-                                    valueClassName="font-bold text-blue-700"
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Conditions Section */}
-                              {(selectedEntry?.conditions && Array.isArray(selectedEntry?.conditions) && selectedEntry?.conditions?.length > 0) && (
-                                <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-6 border border-cyan-200">
-                                  <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                                    <CheckCircle size={16} className="text-cyan-600" />
-                                    {t('Conditions')}
-                                  </h4>
-                                  <div className="space-y-2">
-                                    {selectedEntry?.conditions?.map((condition: any, index: number) => (
-                                      condition.active && (
-                                        <div
-                                          key={index}
-                                          className="flex items-start gap-3 bg-white p-3 rounded-lg border border-cyan-200"
-                                        >
-                                          <div className="mt-1">
-                                            <CheckCircle size={16} className="text-cyan-600" />
-                                          </div>
-                                          <span className="text-sm text-gray-700 flex-1">
-                                            {condition?.content}
-                                          </span>
-                                        </div>
-                                      )
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </Dialog>
                 </div>
               )}
             </div>
           )}
         </div>
       </div>
+      <Modal
+        open={isDialogOpen}
+        title={
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900">{t('AllJournalEntries')}</h2>
+            <button
+              onClick={() => setIsDialogOpen(false)}
+              className="text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        }
+        width={750}
+        footer={null}
+        onCancel={() => setIsDialogOpen(false)}
+      >
+        <div className="p-6">
+          <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+            {preEntry.map((j) => (
+              <div
+                key={j.id}
+                className="bg-gray-50 rounded-lg p-4 border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
+                onClick={() => {
+                  setSelectedEntry(j);
+                  setIsDetailDialogOpen(true);
+                }}
+              >
+                <div className="flex items-start justify-between gap-3">
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-sm font-medium text-gray-700">
+                        {new Date(j.createdAt).toLocaleTimeString()}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">{t("Entry")}:</span>
+                          <span className="font-mono font-medium">{j.entry}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">SL:</span>
+                          <span className="font-mono font-medium">{j.sl}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">{t("Lots")}:</span>
+                          <span className="font-mono font-medium">{j.lots}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">RR:</span>
+                          <span className="font-mono font-medium">{j.rr}</span>
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">{t("Risk")}:</span>
+                          <span className="font-mono font-medium">{(j.riskCash ?? 0).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">{t("Risk")}%:</span>
+                          <span className="font-mono font-medium">{(j.riskPct ?? 0).toFixed(2)}%</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">TP P/L:</span>
+                          <span className="font-mono font-medium text-green-600">{(j.profitAtTP ?? 0).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">SL P/L:</span>
+                          <span className="font-mono font-medium text-red-600">{(j.lossAtSL ?? 0).toFixed(2)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeJournalEntry(j.id);
+                    }}
+                    className="flex items-center gap-1 px-3 py-1 text-red-600 hover:bg-red-50 rounded transition-colors text-sm"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    {t("Delete")}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Modal>
+      <Modal
+        open={isDetailDialogOpen}
+        onCancel={() => {
+          setIsDetailDialogOpen(!isDetailDialogOpen)
+        }}
+        width={750}
+        footer={null}
+        title={
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+            <div className="flex items-center gap-3">
+              <div className="bg-blue-100 p-2 rounded-lg">
+                <FileText size={20} className="text-blue-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900">
+                {(selectedEntry as any)?.condition ? t('Pre-TradePlanDetails') : t('JournalEntryDetails')}
+              </h3>
+            </div>
+          </div>
+        }
+      >
+        <div className="bg-white rounded-lg max-w-4xl max-h-[70vh] overflow-y-auto p-6"
+          style={{
+            scrollbarWidth: 'none'
+          }}
+        >
+          {/* Header */}
+
+
+          {/* Content */}
+          {selectedEntry && (
+            <div className="space-y-6">
+              {(selectedEntry as any).condition ? (
+                // Pre-Trade Plan Details
+                <div className="space-y-6">
+                  {/* Main Info Section */}
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                      <Info size={16} className="text-blue-600" />
+                      {t('BasicInformation')}
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow
+                        icon={<Calendar size={16} className="text-gray-500" />}
+                        label={t('CreatedAt')}
+                        value={formatTo12Hour((selectedEntry as any).condition.submittedAt || (selectedEntry as any).created_at)}
+                      />
+                      <InfoRow
+                        icon={<Smile size={16} className="text-blue-500" />}
+                        label={t('Mood')}
+                        value={
+                          <span className="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-medium">
+                            {(selectedEntry as any).condition.mood}
+                          </span>
+                        }
+                      />
+                      <InfoRow
+                        icon={<TrendingUp size={16} className="text-purple-500" />}
+                        label={t('Symbol')}
+                        value={(selectedEntry as any).condition.symbol || 'N/A'}
+                        valueClassName="font-bold text-purple-700"
+                      />
+                      <InfoRow
+                        icon={<Target size={16} className="text-amber-500" />}
+                        label={t('RRTarget')}
+                        value={`≥ ${(selectedEntry as any).condition.rrTarget || (selectedEntry as any).condition.rr || 'N/A'}`}
+                        valueClassName="font-bold text-[#E9B460]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Price Expectations */}
+                  {((selectedEntry as any).condition.expectedHighPrice || (selectedEntry as any).condition.expectedLowPrice) && (
+                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+                      <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <BarChart3 size={16} className="text-green-600" />
+                        {t('PriceExpectations')}
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {(selectedEntry as any).condition.expectedHighPrice && (
+                          <InfoRow
+                            icon={<ArrowUp size={16} className="text-green-600" />}
+                            label={t('ExpectedHighPrice')}
+                            value={(selectedEntry as any).condition.expectedHighPrice}
+                            valueClassName="text-green-700 font-bold"
+                          />
+                        )}
+                        {(selectedEntry as any).condition.expectedLowPrice && (
+                          <InfoRow
+                            icon={<ArrowDown size={16} className="text-red-600" />}
+                            label={t('ExpectedLowPrice')}
+                            value={(selectedEntry as any).condition.expectedLowPrice}
+                            valueClassName="text-red-700 font-bold"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Trading Windows */}
+                  {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
+                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+                      <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <Clock size={16} className="text-amber-600" />
+                        {t('TradingWindows')}
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {(selectedEntry as any).condition.plannedWindows.map((window: any, index: number) => (
+                          <div
+                            key={index}
+                            className="flex items-center justify-between bg-white p-4 rounded-lg border border-amber-200 shadow-sm hover:shadow-md transition-shadow"
+                          >
+                            <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                              <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                              {window.label}
+                            </span>
+                            <span className="text-sm font-bold text-gray-900 font-mono bg-amber-100 px-3 py-1 rounded">
+                              {window.start} - {window.end}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                // Journal Entry Details
+                <div className="space-y-6">
+                  {/* Entry Details Section */}
+                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 border border-purple-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                      <Layers size={16} className="text-purple-600" />
+                      {t('EntryDetails')}
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow
+                        icon={<Calendar size={16} className="text-gray-500" />}
+                        label={t(' ')}
+                        value={new Date(selectedEntry.createdAt).toLocaleString()}
+                      />
+                      <InfoRow
+                        icon={<ArrowRightCircle size={16} className="text-blue-500" />}
+                        label={t("Entry")}
+                        value={selectedEntry.entry}
+                        valueClassName="font-bold text-blue-700"
+                      />
+                      <InfoRow
+                        icon={<Shield size={16} className="text-red-500" />}
+                        label={t('StopLoss')}
+                        value={selectedEntry.sl}
+                        valueClassName="font-bold text-red-600"
+                      />
+                      <InfoRow
+                        icon={<Package size={16} className="text-indigo-500" />}
+                        label={t("Lots")}
+                        value={selectedEntry.lots}
+                        valueClassName="font-bold text-indigo-700"
+                      />
+                      <InfoRow
+                        icon={<TrendingUp size={16} className="text-amber-500" />}
+                        label={t("RRRatio")}
+                        value={selectedEntry.rr}
+                        valueClassName="font-bold text-[#E9B460]"
+                      />
+                      <InfoRow
+                        icon={<DollarSign size={16} className="text-gray-500" />}
+                        label={t('ValuePerPoint')}
+                        value={selectedEntry.valuePerPoint}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Risk & Profit Section */}
+                  <div className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-6 border border-slate-200">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                      <Activity size={16} className="text-slate-600" />
+                      {t('RiskAndProfit')}
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <InfoRow
+                        icon={<AlertTriangle size={16} className="text-orange-500" />}
+                        label={t('Risk_Cash')}
+                        value={(selectedEntry.riskCash ?? 0).toFixed(2)}
+                        valueClassName="font-bold text-orange-600"
+                      />
+                      <InfoRow
+                        icon={<Percent size={16} className="text-orange-500" />}
+                        label={`${t("Risk")} (%)`}
+                        value={`${(selectedEntry.riskPct ?? 0).toFixed(2)}%`}
+                        valueClassName="font-bold text-orange-600"
+                      />
+                      <InfoRow
+                        icon={<TrendingUp size={16} className="text-green-500" />}
+                        label="TP P/L"
+                        value={(selectedEntry.profitAtTP ?? 0).toFixed(2)}
+                        valueClassName="font-bold text-green-600"
+                      />
+                      <InfoRow
+                        icon={<TrendingDown size={16} className="text-red-500" />}
+                        label="SL P/L"
+                        value={(selectedEntry.lossAtSL ?? 0).toFixed(2)}
+                        valueClassName="font-bold text-red-600"
+                      />
+                      <InfoRow
+                        icon={<Wallet size={16} className="text-blue-500" />}
+                        label={t('EquityatEntry')}
+                        value={selectedEntry.equityAtEntry ?? "N/A"}
+                        valueClassName="font-bold text-blue-700"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Conditions Section */}
+                  {(selectedEntry?.conditions && Array.isArray(selectedEntry?.conditions) && selectedEntry?.conditions?.length > 0) && (
+                    <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-6 border border-cyan-200">
+                      <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <CheckCircle size={16} className="text-cyan-600" />
+                        {t('Conditions')}
+                      </h4>
+                      <div className="space-y-2">
+                        {selectedEntry?.conditions?.map((condition: any, index: number) => (
+                          condition.active && (
+                            <div
+                              key={index}
+                              className="flex items-start gap-3 bg-white p-3 rounded-lg border border-cyan-200"
+                            >
+                              <div className="mt-1">
+                                <CheckCircle size={16} className="text-cyan-600" />
+                              </div>
+                              <span className="text-sm text-gray-700 flex-1">
+                                {condition?.content}
+                              </span>
+                            </div>
+                          )
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </Modal>
       {/* CURRENT DAY */}
       {/* <div className="space-y-3">
           {settings.requireFirstTradeGoal && !planForFocus && (

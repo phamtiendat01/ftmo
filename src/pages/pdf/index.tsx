@@ -7,60 +7,189 @@ import "./pdf.css";
 import TestimonialCard from "./TestimonialCard";
 import TriangleChart from "./TriangleChart";
 import { QRCode } from "antd";
-
+import jsPDF from "jspdf";
+import html2canvas from 'html2canvas-oklch';
+import { PDFDocument } from "pdf-lib";
+import React, { useRef } from "react";
 
 const name = "Phan Cao Huân"
 const dob = "15/07/1987"
 const PdfCustomPage = () => {
-  return <div
-    style={{
-      backgroundColor: "white",
-      color: "black",
-      display: "flex",
-      flexDirection: "column",
-      alignContent: "center",
-      justifyContent: "center",
-      alignItems: "center",
-      fontSize: "16px",
-      fontWeight: 400,
-      lineHeight: 1.35,
-    }}
-  >
-    <Page1 />
-    <Page2 />
-    <Page3 />
-    <Page4 />
-    <Page5 />
-    <Page6 />
-    <Page7 />
-    <Page8 />
-    <Page9 />
-    <Page10 />
-    <Page11 />
-    <Page12 />
-    <Page13 />
-    <Page14 />
-    <Page15 />
-    <Page16 />
-    <Page17 />
-    <Page18 />
-    <Page19 />
-    <Page20 />
-    <Page21 />
-    <Page22 />
-    <Page23 />
-    <Page24 />
-    <Page25 />
-    <Page26 />
-    <Page27 />
-    <Page28 />
-    <Page29 />
-    <Page30 />
-    <Page31 />
-    <Page32 />
-    <Page33 />
-    <Page34 />
-  </div>;
+  const ref = useRef<HTMLDivElement>(null);
+
+  const trimCanvas = (canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext("2d");
+    const { width, height } = canvas;
+    const imageData = ctx!.getImageData(0, 0, width, height);
+    const pixels = imageData.data;
+
+    let top = null;
+    let bottom = null;
+
+    // tìm vùng pixel thực sự có nội dung (alpha > 0)
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const alpha = pixels[(y * width + x) * 4 + 3];
+        if (alpha > 0) {
+          top = y;
+          break;
+        }
+      }
+      if (top !== null) break;
+    }
+
+    for (let y = height - 1; y >= 0; y--) {
+      for (let x = 0; x < width; x++) {
+        const alpha = pixels[(y * width + x) * 4 + 3];
+        if (alpha > 0) {
+          bottom = y;
+          break;
+        }
+      }
+      if (bottom !== null) break;
+    }
+
+    const trimmedHeight = bottom! - top! + 1;
+    const newCanvas = document.createElement("canvas");
+    newCanvas.width = width;
+    newCanvas.height = trimmedHeight;
+
+    newCanvas.getContext("2d")!.putImageData(
+      ctx!.getImageData(0, top!, width, trimmedHeight),
+      0,
+      0
+    );
+
+    return newCanvas;
+  };
+
+
+  // nhóm 8 trang
+  const generatePdfPart = async (pages: HTMLElement[], partIndex: number) => {
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const canvas = await html2canvas(page, { scale: 1, useCORS: true });
+      const imgData = trimCanvas(canvas).toDataURL("image/png");
+
+      const imgWidth = 210; // A4 width
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+    }
+
+    const pdfBytes = pdf.output("arraybuffer");
+    console.log(`Xuất xong phần ${partIndex + 1} (${pages.length} trang)`);
+    return pdfBytes;
+  };
+
+  //  gộp tất cả PDF lại
+  const mergePdfs = async (pdfBuffers: ArrayBuffer[]) => {
+    const mergedPdf = await PDFDocument.create();
+
+    for (const buffer of pdfBuffers) {
+      const pdf = await PDFDocument.load(buffer);
+      const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+      copiedPages.forEach((p) => mergedPdf.addPage(p));
+    }
+
+    const mergedBytes = await mergedPdf.save();
+    // Ensure blob receives a proper ArrayBuffer/ArrayBufferView (not ArrayBufferLike)
+    const arrayBuffer = new Uint8Array(mergedBytes).buffer;
+    const blob = new Blob([arrayBuffer], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Final_Merged_PDF.pdf";
+    a.click();
+  };
+
+  // tổng hợp (chia 8 trang / lần)
+  const generatePdf = async () => {
+    const container = ref.current;
+    if (!container) return;
+
+    const allPages = Array.from(container.children) as HTMLElement[];
+    const chunkSize = 8;
+    const pdfBuffers: ArrayBuffer[] = [];
+
+    for (let i = 0; i < allPages.length; i += chunkSize) {
+      const chunk = allPages.slice(i, i + chunkSize);
+      const pdfPart = await generatePdfPart(chunk, i / chunkSize);
+      pdfBuffers.push(pdfPart);
+    }
+
+    await mergePdfs(pdfBuffers);
+  };
+
+  return (
+    <div style={{ textAlign: "start" }}>
+      <div
+        ref={ref}
+        style={{
+          backgroundColor: "white",
+          color: "black",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          fontSize: "16px",
+          fontWeight: 400,
+        }}
+      >
+        <Page1 />
+        <Page2 />
+        <Page3 />
+        <Page4 />
+        <Page5 />
+        <Page6 />
+        <Page7 />
+        <Page8 />
+        <Page9 />
+        <Page10 />
+        <Page11 /> 
+        <Page12 /> 
+        <Page13 /> 
+        <Page14 /> 
+        <Page15 /> 
+        <Page16 />
+        <Page17 />
+        <Page18 />
+        <Page19 /> 
+        <Page20 /> 
+        <Page21 /> 
+        <Page22 /> 
+        <Page23 /> 
+        <Page24 />
+        <Page25 />
+        <Page26 />
+        <Page27 /> 
+        <Page28 /> 
+        <Page29 /> 
+        <Page30 /> 
+        <Page31 /> 
+        <Page32 />
+        <Page33 />
+        <Page34 /> 
+
+      </div>
+
+      <button
+        onClick={generatePdf}
+        style={{
+          padding: "10px 20px",
+          background: "#1976d2",
+          color: "white",
+          border: "none",
+          borderRadius: "8px",
+        }}
+      >
+        Tải PDF
+      </button>
+    </div>
+  );
 };
 
 export default PdfCustomPage;
@@ -83,7 +212,7 @@ const Page1 = () => {
     }} />
     <h1 className="" style={{
       position: "absolute",
-      bottom: "32px",
+      bottom: "38px",
       left: "50%",
       transform: "translate(-50%, -50%)",
       color: "#fff",
@@ -146,7 +275,7 @@ const Page2 = () => {
         THẤU HIỂU BẢN THÂN - LÀM CHỦ CUỘC ĐỜI
       </h4>
     </div>
-    <div  style={{
+    <div style={{
       position: "absolute",
       bottom: "42px",
       left: "50%",
@@ -158,8 +287,8 @@ const Page2 = () => {
       fontSize: "1rem",
       transform: "translate(-50%, -50%)",
     }}>
-      <h2 className="blueColorText" style={{ margin: 0, fontSize: '2rem' , letterSpacing: '3px', fontWeight: 400 }}>{name.toUpperCase()}</h2>
-      <h3 className="blueColorText" style={{ margin: 0, fontSize: '1.85rem', letterSpacing: '3px' , fontWeight: 400}}>{dob}</h3>
+      <h2 className="blueColorText" style={{ margin: 0, fontSize: '2rem', letterSpacing: '3px', fontWeight: 400 }}>{name.toUpperCase()}</h2>
+      <h3 className="blueColorText" style={{ margin: 0, fontSize: '1.85rem', letterSpacing: '3px', fontWeight: 400 }}>{dob}</h3>
     </div>
   </div>
 };
@@ -299,14 +428,14 @@ const Page5 = () => {
     <h2 className="blueColorText" style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>KHÁCH HÀNG NÓI GÌ VỀ MAP FOR SUCCESS</h2>
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", gap: "64px" }}>
       <TestimonialCard
-        avatarUrl="/images/alok.jpg"
+        avatarUrl="/channels4_profile.jpg"
         name="Dr. Alok Bharadwaj"
         title="Phó chủ tịch Canon Châu Á"
         reverse={false}
         content={content1}
       />
       <TestimonialCard
-        avatarUrl="/images/Ms.SylviaFernandez.jpg"
+        avatarUrl="/channels4_profile.jpg"
         name="Ms. Sylvia Fernandez"
         title="Chuyên gia Coaching quốc tế"
         reverse={true}
@@ -492,9 +621,12 @@ const Page7 = () => {
 
     <Header name={name} dob={dob} />
     <Footer pageNumber={7} />
-    <div className="px-6 " style={{ width: "100%" }}>
-      <h1 className="!text-4xl !text-[#33348B] font-extrabold mb-0">MỤC LỤC</h1>
-      <div className="text-sm text-gray-700 mb-2 space-y-1">
+    <div style={{ width: "100%", paddingLeft: "1.5rem", paddingRight: "1.5rem" }}>
+      <h1 style={{ fontSize: "2.25rem", color: "#33348B", fontWeight: 800, margin: 0 }}>
+        MỤC LỤC
+      </h1>
+
+      <div style={{ fontSize: "0.875rem", color: "#4a5568", marginTop: "0.5rem", marginBottom: "0.5rem", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
         <p style={{ margin: 0 }}>Thư gửi từ nhà sáng lập</p>
         <p style={{ margin: 0 }}>Lời giới thiệu</p>
         <p style={{ margin: 0 }}>Khách hàng nói gì về Map for Success</p>
@@ -502,15 +634,15 @@ const Page7 = () => {
       </div>
 
       {sections.map((section, index) => (
-        <div key={index} className="mb-4">
-          <div className="bg-[#F7C97F] text-[#33348B] font-bold px-4 py-1 rounded-md">
+        <div key={index} style={{ marginBottom: "1rem", width: "100%" }}>
+          <div style={{ backgroundColor: "#F7C97F", width: '100%', color: "#33348B", fontWeight: 700, padding: "0.25rem 1rem", borderRadius: "6px", display: "inline-block" }}>
             {section.title}
           </div>
 
           {section.items.length > 0 && (
-            <ol className="list-decimal ml-4 mt-3 space-y-1 text-black">
+            <ol style={{ listStyleType: "decimal", marginLeft: "4rem", marginTop: "0.75rem", color: "#000", paddingLeft: 0, textAlign: "start" }}>
               {section.items.map((item, i) => (
-                <li style={{ margin: '2px' }} key={i}>{item}</li>
+                <li key={i} style={{ margin: "2px 0" }}>{item}</li>
               ))}
             </ol>
           )}
@@ -659,7 +791,7 @@ const Page8 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     borderBottom: "1px solid #000000",
@@ -756,7 +888,7 @@ const Page9 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     position: "relative",
@@ -833,7 +965,7 @@ const Page10 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "flex-start",
     borderBottom: "1px solid #000000",
@@ -887,17 +1019,19 @@ const Page11 = () => {
     position: "relative",
     gap: "8px",
   }}>
-    <Header name={name} dob={dob} />
-    <Footer pageNumber={11} />
-    <h2 className="blueColorText " style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TAM GIÁC VÀNG CUỘC ĐỜI</h2>
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
-      <p>Tam giác vàng cuộc đời bao gồm 04 chỉ số, trong đó: </p>
-      <ul style={{ listStyleType: 'disc', paddingLeft: '20px', marginBottom: '16px' }}>
-        <li><strong>Đường đời</strong> là chỉ số quan trọng nhất, là viên ngọc bên trong của mỗi người cần được kích hoạt để phát sáng.</li>
-        <li><strong>Sứ mệnh</strong>  là chỉ số hướng nghiệp. Bạn cần tận dụng năng lực Đường đời để hoàn thành Sứ mệnh của mình.</li>
-        <li><strong>Liên kết Đường đời - Sứ mệnh</strong>  là chỉ số giúp bạn nhận thức được mình cần làm gì để phát huy năng lực Đường đời và thực hiện Sứ mệnh.</li>
-        <li><strong>Linh hồn</strong> là chỉ số tiết lộ những khát khao và ước mơ sâu thẳm trong con người bạn. Từ đó, bạn sẽ tìm kiếm được công việc phù hợp, thỏa mãn được linh hồn của mình một cách trọn vẹn</li>
-      </ul>
+    <div style={{ display: "flex", flexDirection: "column", padding: "0 30px", width: "100%" }}>
+      <Header name={name} dob={dob} />
+      <Footer pageNumber={11} />
+      <h2 className="blueColorText " style={{ alignSelf: "center", marginBottom: "32px", fontSize: "2rem", fontWeight: 600 }}>TAM GIÁC VÀNG CUỘC ĐỜI</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
+        <p>Tam giác vàng cuộc đời bao gồm 04 chỉ số, trong đó: </p>
+        <ul style={{ listStyleType: 'disc', paddingLeft: '20px', marginBottom: '16px' }}>
+          <li><strong>Đường đời</strong> là chỉ số quan trọng nhất, là viên ngọc bên trong của mỗi người cần được kích hoạt để phát sáng.</li>
+          <li><strong>Sứ mệnh</strong>  là chỉ số hướng nghiệp. Bạn cần tận dụng năng lực Đường đời để hoàn thành Sứ mệnh của mình.</li>
+          <li><strong>Liên kết Đường đời - Sứ mệnh</strong>  là chỉ số giúp bạn nhận thức được mình cần làm gì để phát huy năng lực Đường đời và thực hiện Sứ mệnh.</li>
+          <li><strong>Linh hồn</strong> là chỉ số tiết lộ những khát khao và ước mơ sâu thẳm trong con người bạn. Từ đó, bạn sẽ tìm kiếm được công việc phù hợp, thỏa mãn được linh hồn của mình một cách trọn vẹn</li>
+        </ul>
+      </div>
     </div>
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', position: 'relative' }}>
       {/* Biểu đồ tam giác */}
@@ -1055,7 +1189,7 @@ const Page12 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1193,7 +1327,7 @@ const Page13 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1275,7 +1409,7 @@ const Page14 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1333,7 +1467,7 @@ const Page15 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1389,7 +1523,7 @@ const Page16 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "flex-start",
     alignItems: "center",
     position: "relative",
@@ -1453,7 +1587,7 @@ const Page17 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -1556,7 +1690,7 @@ const Page18 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1566,14 +1700,13 @@ const Page18 = () => {
     <Footer pageNumber={18} />
     <div style={{
       width: "100%",
-      height: "100%",
+      height: "80%",
       display: "grid",
       gridTemplateColumns: "250px 1fr"
     }}
     >
       <div style={{
         display: "flex",
-        justifyContent: "center",
         alignItems: "center",
         flexDirection: "column",
         gap: "16px",
@@ -1657,7 +1790,7 @@ const Page19 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 4  2px",
+    padding: "12px 42px",
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
@@ -1720,7 +1853,7 @@ const Page20 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "22px 12px",
+    padding: "22px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1776,6 +1909,7 @@ const Page20 = () => {
           width: "290px",
           borderRadius: "8px",
           objectFit: "cover",
+          zIndex: 100,
         }} />
       </div>
     </div>
@@ -1793,6 +1927,7 @@ const Page20 = () => {
           width: "290px",
           borderRadius: "8px",
           objectFit: "cover",
+          zIndex: 100,
         }} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "16px", justifyContent: "flex-start" }}>
@@ -1846,7 +1981,7 @@ const Page21 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "center",
     position: "relative",
@@ -1969,7 +2104,7 @@ const Page22 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
@@ -2066,7 +2201,7 @@ const Page23 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2165,7 +2300,7 @@ const Page24 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2271,7 +2406,7 @@ const Page25 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2342,7 +2477,7 @@ const Page26 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2445,7 +2580,7 @@ const Page27 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2547,7 +2682,7 @@ const Page28 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2645,7 +2780,7 @@ const Page29 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2724,7 +2859,7 @@ const Page30 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2838,7 +2973,7 @@ const Page31 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
@@ -2966,11 +3101,11 @@ const Page32 = () => {
     height: "1123px",
     display: "flex",
     flexDirection: "column",
-    padding: "12px 12px",
+    padding: "12px 42px",
     justifyContent: "start",
     alignItems: "start",
     position: "relative",
-    gap: "16px",
+    gap: "8px",
   }}>
     <Header name={name} dob={dob} />
     <Footer pageNumber={32} />
@@ -2981,7 +3116,7 @@ const Page32 = () => {
       gap: "12px",
       width: "100%",
     }}>
-      <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify' }}>
+      <p style={{ fontSize: "16px", color: "#33348B", fontWeight: "normal", margin: 0, paddingLeft: '8px', textAlign: 'justify', lineHeight: 1.2 }}>
         Chỉ số Thế hệ giúp bạn nhận biết những yêu cầu và kỳ vọng bạn cần làm để phù hợp với thời
         đại của mình. Khi bạn nhận thức được mối liên kết giữa bản thân với thế giới xung quanh, bạn
         sẽ có sự điều chỉnh hành vi của mình để giảm thiểu xung đột với những người khác.
@@ -3007,7 +3142,7 @@ const Page32 = () => {
         </p>
         <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
           {content1.map((item, index) => (
-            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.2, padding: "2px 8px" }}>{item}</li>
           ))}
         </ul>
       </div>
@@ -3026,7 +3161,7 @@ const Page32 = () => {
         </p>
         <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
           {content2.map((item, index) => (
-            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.2, padding: "2px 8px" }}>{item}</li>
           ))}
         </ul>
       </div>
@@ -3045,7 +3180,7 @@ const Page32 = () => {
         </p>
         <ul style={{ width: '100%', listStyleType: "disc", paddingLeft: "20px", margin: 0 }}>
           {content3.map((item, index) => (
-            <li key={index} style={{ fontSize: "15px", lineHeight: 1.5, padding: "2px 8px" }}>{item}</li>
+            <li key={index} style={{ fontSize: "15px", lineHeight: 1.2, padding: "2px 8px" }}>{item}</li>
           ))}
         </ul>
       </div>

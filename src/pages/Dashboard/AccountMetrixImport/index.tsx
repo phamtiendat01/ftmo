@@ -516,6 +516,7 @@ const AccountLiveMetriX: React.FC = () => {
         balance: item.balancebalance,
         created_at: item.created_at,
         equity: item.equity,
+        current_equity: item.current_equity,
         id: item.id,
         order: item.order,
         order_id: item.order_id,
@@ -530,7 +531,7 @@ const AccountLiveMetriX: React.FC = () => {
     }
 
     // Build API URL with conditional date_from parameter
-    let apiUrl = `/api/v1/be/trade-history-import/reports?account_number=${id}&date_to=${closeTimeTo}`
+    let apiUrl = `/api/v1/be/trade-history/reports?account_number=${id}&date_to=${closeTimeTo}`
     if (closeTimeFrom && closeTimeFrom !== '') {
       apiUrl += `&date_from=${closeTimeFrom}`
     }
@@ -1365,9 +1366,9 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
                           {listData && !isNaN(listData.today_balance) ? (
-                            <span>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span>
+                            <span className='text-metrix-withdraw'>${listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}</span>
                           ) : (
-                            <span>{t('NoData')}</span>
+                            <span className='text-metrix-withdraw'>{t('NoData')}</span>
                           )}
                         </div>
                       </div>
@@ -1395,7 +1396,7 @@ const AccountLiveMetriX: React.FC = () => {
                         </div>
                         <div className="rounded-lg bg-background-tertiary p-2 text-center" data-sentry-component="GreyBox" data-sentry-source-file="StatisticCard.tsx">
                           <span className="text-buttons-large text-functional-success" style={{ color: listData2?.profit && !isNaN(Number(listData2?.profit)) && Number(listData2?.profit) < 0 ? '#FD3647' : '' }}>
-                            ${listData2?.equity ? Number(listData2.equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
+                            ${listData2?.current_equity ? Number(listData2.current_equity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : listData ? Number(listData.today_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-'}
                           </span>
                         </div>
                       </div>
@@ -3286,7 +3287,7 @@ const AccountLiveMetriX: React.FC = () => {
               </div>
             </div>
 
-            <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section hide-mod">
+            {/* <div className="_sectionHeaderItem_1aplf_3 _statsTitle_12n6c_62 px-6 sm:px-0 bg-background-secondary mt-4 pdf-section hide-mod">
               <div className="_mainSectionContainer_1aplf_56">
                 <div className="_itemTitleWrapper_1aplf_32"><h6 className="_itemTitle_1aplf_17 text-headings-h6 px-6">{t('EconomicCalendar')}</h6></div>
                 <div></div>
@@ -3295,7 +3296,7 @@ const AccountLiveMetriX: React.FC = () => {
 
             <div className="pdf-section hide-mod">
               <CalanderApi />
-            </div>
+            </div> */}
           </div>
 
           <div className="_portlet_pkebm_3 mt-6 p-6 text-center text-labels-medium uppercase text-content-tertiary pdf-section hide-mod">

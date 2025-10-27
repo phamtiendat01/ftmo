@@ -57,7 +57,7 @@ const Academy: React.FC = () => {
     <Layout>
       
         {haveContent ? (
-          <div className="flex flex-col gap-4 p-4  items-center bg-white min-h-[90vh] rounded-[6px]">
+          <div className="flex flex-col gap-4 p-4  items-center academy-container min-h-[90vh] rounded-[6px]">
             {content ? (
               <div className="academy-content-text" dangerouslySetInnerHTML={{ __html: content }} />
             ) : (
@@ -68,7 +68,7 @@ const Academy: React.FC = () => {
           <>
             <div className=" text-gray-800 dark:text-gray-100 antialiased">
               <main className="container w-full mx-auto">
-                <section className="mx-auto bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-lg p-10 flex flex-col items-center gap-8">
+                <section className="mx-auto academy-container border border-gray-100 dark:border-gray-700 rounded-2xl shadow-lg p-10 flex flex-col items-center gap-8">
                   {/* Illustration */}
                   <div className="flex-shrink-0 w-full flex items-center justify-center">
                     <svg

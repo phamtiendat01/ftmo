@@ -21,7 +21,7 @@ const ProductContent = ({ data, typeC }: any) => {
 	const [phone, setPhone] = useState<string>('')
 	const [tag, setTag] = useState<string>('overview')
 	const { t } = useTranslation();
-	const [langSetting, setLangSetting] = useState<string>('en')
+	const [langSetting, setLangSetting] = useState<string>('')
 
 	useEffect(() => {
 		const data = localStorage.getItem('i18nextLng')

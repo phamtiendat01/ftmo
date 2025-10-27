@@ -1,0 +1,94 @@
+// Store container wraper styles
+.theme-dark .store-container {
+    background-color: #01253C;
+    color: white;
+}
+.store-container {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+}
+
+// Product card styles
+.theme-dark .product-card {
+    background-color: #001f33;
+    color: white;
+}
+
+.product-card {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    color: black;
+}
+
+// Product info section
+.theme-dark .product-info {
+    background-color: #001f33;
+    border-top: #aeb0b4a4 1px solid;
+}
+
+.product-info {
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+    border-top: #e5e7eb 1px solid;
+    cursor: pointer;
+}
+
+// Text colors
+.theme-dark .product-text {
+    color: white;
+}
+
+.product-text {
+    transition: color 0.3s;
+    color: black;
+}
+
+// Button styles
+.btn-product-text {
+    transition: color 0.3s;
+    color: black;
+}
+
+// product detail page styles
+
+// Tabs styles
+.theme-dark .store-container .ant-tabs-nav {
+    color: #9ca3af;
+    background: #01253C;
+}
+.theme-dark .store-container .ant-tabs-nav::before {
+    border-color: #9ca3af !important;
+}
+
+// Tab text styles
+.btn-product-detail-text {
+    transition: color 0.3s;
+    color: #9ca3af;
+}
+.theme-dark .ant-tabs-tab-active .btn-product-detail-text {
+    color: #E9B460 !important;
+}
+.ant-tabs-tab-active .btn-product-detail-text {
+    color: #E9B460 !important;
+}
+
+// Tab container styles
+
+// Detail feature tab styles
+.theme-dark .store-container .detail-feature-tab-text {
+    color: rgb(223, 221, 221);
+}
+.store-container .detail-feature-tab-text{
+    transition: color 0.3s;
+    color: black;
+}
+
+.theme-dark .guild-card:hover {
+    background-color: #013453;
+}
+
+.theme-dark .guild-card-support {
+    color: #9ca3af;
+    background-color: #01253C;
+}

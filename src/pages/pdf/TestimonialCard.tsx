@@ -30,7 +30,9 @@ const TestimonialCard: React.FC<Props> = ({
             {/* Nội dung chính */}
             <div className={styles.header}>
                 <div className={styles.avatarWrap}>
-                    <img src={avatarUrl} alt={`${name} avatar`} className={styles.avatar} />
+                    <img src={avatarUrl} alt={`${name} avatar`} className={styles.avatar} style={{
+                        maxWidth: '120px',maxHeight: '120px', borderRadius: '50%'
+                    }} />
                 </div>
 
                 <div className={styles.meta}>

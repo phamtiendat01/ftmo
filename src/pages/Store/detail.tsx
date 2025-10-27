@@ -1,7 +1,7 @@
 import Layout from "Layout";
 import { Tabs, Modal, ConfigProvider } from 'antd';
 import type { TabsProps } from 'antd';
-import { useParams } from "react-router-dom";
+import { Router, useNavigate, useParams, useRoutes } from "react-router-dom";
 import DetailProductInfo from "./component/detailProductInfo";
 import DetailStats from "./component/detailStats";
 import DetailProductFeature from "./component/detailFeatureTab";
@@ -16,7 +16,12 @@ import { API_URL } from "env";
 import { toast, ToastContainer } from "react-toastify";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { mixPostV1 } from "services/mixin";
-import { log } from "console";
+
+// @ts-ignore: Allow importing SCSS modules without type declarations
+import 'pages/Store/store.scss';
+import { Helmet } from "react-helmet-async";
+
+
 
 const platformDetailData: { en: platformDetail[], vi: platformDetail[] } = {
     vi: [
@@ -143,7 +148,30 @@ const StoreProductDetail = () => {
     const [userId, setUserId] = useState<number>()
     const [orderId, setOrderId] = useState<string>('')
     const [paymentId, setPaymentId] = useState<number>()
+    const [isProductIsPurchased, setIsProductIsPurchased] = useState<boolean>(false);
+    const [purchasedId, setPurchasedId] = useState<number | null>(null);
 
+    async function checkProductIsPurchased(userId: number, productId: string) {
+        try {
+            const response = await fetch(`${API_URL}/api/v1/be/orders?user_id=${userId}&tool_id=${productId}&status=paid`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
+            const resData = await response.json();
+            if (resData.status) {
+                setPurchasedId(resData.data.items.length > 0 ? resData.data.items[0].id : null);
+                return resData.data.total > 0;
+            } else {
+                return false;
+            }
+        } catch (error) {
+            console.error("Error checking product purchase status:", error);
+            return false;
+        }
+    }
 
     async function fetchProductById(productId: string) {
         try {
@@ -161,7 +189,7 @@ const StoreProductDetail = () => {
                 const lang = i18n.language;
                 const mappedProduct: StoreProductDetailtype = {
                     id: data.id,
-                    image: data.image_url || "images/bot-store/mt5_auto_pips.png",
+                    image: data.image_url || "",
                     platform: data.platform,
                     indicator: data.featured ? "New" : "",
                     name: data.title && data.title[lang] ? data.title[lang] : 'No Title',
@@ -211,11 +239,16 @@ const StoreProductDetail = () => {
     useEffect(() => {
         if (id) {
             fetchProductById(id);
+            if (userId) {
+                checkProductIsPurchased(userId, id).then((isPurchased) => {
+                    setIsProductIsPurchased(isPurchased);
+                });
+            }
         }
-    }, [id, i18n.language]);
+    }, [id, i18n.language, userId]);
+
     useEffect(() => {
         const localeData = localStorage.getItem('user')
-
         if (localeData) {
             const idData = JSON.parse(localeData).id
             setUserId(idData)
@@ -228,7 +261,7 @@ const StoreProductDetail = () => {
             key: '1',
             style: { width: '100%' },
             label: (
-                <div className="flex items-center justify-center gap-2 py-1 px-16">
+                <div className="flex items-center justify-center gap-2 py-1 px-16 btn-product-detail-text">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-zap h-5 w-5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                     {t('store_detail_tab_1')}
                 </div>
@@ -242,7 +275,7 @@ const StoreProductDetail = () => {
             key: '2',
             style: { width: '100%' },
             label: (
-                <div className="flex items-center justify-center gap-2 py-1 px-16">
+                <div className="flex items-center justify-center gap-2 py-1 px-16 btn-product-detail-text">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-file-text h-5 w-5"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                     {t('store_detail_tab_2')}
                 </div>
@@ -255,6 +288,10 @@ const StoreProductDetail = () => {
     ];
     return (
         <Layout>
+            <Helmet>
+                <title>{product ? product.name : 'Store Product Detail'}</title>
+                <meta name="description" content={product ? product.description : 'Store Product Detail'} />
+            </Helmet>
             <ConfigProvider
                 theme={{
                     token: {
@@ -268,13 +305,14 @@ const StoreProductDetail = () => {
                             colorText: '#374151',
                             itemSelectedColor: '#E9B460',
                             itemHoverColor: '#E9B460',
+                            margin: 0,
                         }
                     }
                 }}
             >
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left column  */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="lg:col-span-2 space-y-8 ">
                         {
                             product && status === 'success' &&
                             <>
@@ -290,6 +328,7 @@ const StoreProductDetail = () => {
                                     defaultActiveKey="1"
                                     centered
                                     items={items}
+                                    className="store-container"
                                     style={{
                                         background: 'white', borderRadius: '3px', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
                                     }} />
@@ -307,7 +346,7 @@ const StoreProductDetail = () => {
                     {/* Right column  */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-24 space-y-6">
-                            <div className="bg-white rounded-[3px] shadow-lg p-6">
+                            <div className="rounded-[3px] shadow-lg p-6 store-container">
                                 <div className="text-center mb-6">
                                     {/* <div className="flex items-center justify-center gap-3 mb-2">
                                         <span className="text-3xl font-bold text-gray-900">
@@ -332,38 +371,145 @@ const StoreProductDetail = () => {
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-credit-card h-5 w-5"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
                                     {t('store_detail_buy_buyNowWithPaypal')}
                                 </button> */}
-                                <PayPalScriptProvider options={initialOptions}>
-                                    <PayPalButtons
-                                        style={{
-                                            shape: "rect",
-                                            layout: "vertical",
-                                            color: "gold",
-                                            label: "paypal",
-                                        }}
-                                        createOrder={async () => {
-                                            try {
-                                                const orderData = await mixPostV1('/api/v1/be/order-tools/paypal/create', {
-                                                    user_id: userId,
-                                                    tool_id: Number(id),
-                                                    return_url: `${window.location.origin}/stores`,
-                                                    cancel_url: `${window.location.origin}/stores/${id}`,
-                                                    quantity: 1
-                                                });
 
-                                                // const orderData = await mixPostV1('/api/v1/be/orders/paypal/create', {
-                                                //     user_id: userId,
-                                                //     product_id: 205,
-                                                //     return_url: `${window.location.origin}/stores`,
-                                                //     cancel_url: `${window.location.origin}/stores/${id}`,
-                                                //     quantity: 1
-                                                // });
-                                                if (orderData?.status) {
-                                                    setOrderId(orderData.data.order_id);
-                                                    setPaymentId(orderData.data.payment_id);
-                                                    return orderData.data.order_id;
-                                                } else {
-                                                    if (!orderData.status && orderData.error.already_purchased) {
-                                                        toast.error(orderData.error.already_purchased, {
+                                {isProductIsPurchased ? (
+                                    <div className="text-center text-green-600 font-semibold">
+                                        {t('product_tool_alreadyPurchased')}
+                                        <div className="flex flex-col">
+                                            <button 
+                                            onClick={() => {
+                                                window.location.href = `/profile/inventory/${purchasedId}`;
+                                            }}
+                                            className="w-full flex items-center justify-center gap-2 bg-gray-200 text-gray-900 px-6 py-3 !rounded-lg hover:bg-gray-300 transition duration-300 font-semibold text-lg my-4">
+                                                {t('product_tool_buy_reciept')}
+                                            </button>
+                                            <button className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg">
+                                                {t('product_tool_download')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <PayPalScriptProvider options={initialOptions}>
+                                            <PayPalButtons
+                                                style={{
+                                                    shape: "rect",
+                                                    layout: "vertical",
+                                                    color: "gold",
+                                                    label: "paypal",
+                                                }}
+                                                createOrder={async () => {
+                                                    try {
+                                                        const orderData = await mixPostV1('/api/v1/be/order-tools/paypal/create', {
+                                                            user_id: userId,
+                                                            tool_id: Number(id),
+                                                            return_url: `${window.location.origin}/stores`,
+                                                            cancel_url: `${window.location.origin}/stores/${id}`,
+                                                            quantity: 1
+                                                        });
+
+                                                        // const orderData = await mixPostV1('/api/v1/be/orders/paypal/create', {
+                                                        //     user_id: userId,
+                                                        //     product_id: 205,
+                                                        //     return_url: `${window.location.origin}/stores`,
+                                                        //     cancel_url: `${window.location.origin}/stores/${id}`,
+                                                        //     quantity: 1
+                                                        // });
+                                                        if (orderData?.status) {
+                                                            setOrderId(orderData.data.order_id);
+                                                            setPaymentId(orderData.data.payment_id);
+                                                            return orderData.data.order_id;
+                                                        } else {
+                                                            if (!orderData.status && orderData.error.already_purchased) {
+                                                                toast.error(orderData.error.already_purchased, {
+                                                                    position: "top-right",
+                                                                    autoClose: 3000,
+                                                                    hideProgressBar: false,
+                                                                    closeOnClick: false,
+                                                                    pauseOnHover: true,
+                                                                    draggable: true,
+                                                                    progress: undefined,
+                                                                    theme: "light",
+                                                                });
+                                                            }
+                                                            // const errorDetail = orderData?.details?.[0];
+                                                            // const errorMessage = errorDetail
+                                                            //     ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})`
+                                                            //     : JSON.stringify(orderData);
+                                                            // throw new Error(errorMessage);
+                                                        }
+                                                    } catch (error: any) {
+                                                        toast.error('There is an error, please try again', {
+                                                            position: "top-right",
+                                                            autoClose: 3000,
+                                                            hideProgressBar: false,
+                                                            closeOnClick: false,
+                                                            pauseOnHover: true,
+                                                            draggable: true,
+                                                            progress: undefined,
+                                                            theme: "light",
+                                                        });
+                                                        throw error;
+                                                    }
+                                                }}
+                                                onApprove={async (data, actions) => {
+                                                    try {
+                                                        // Sử dụng data.orderID trực tiếp, không dùng state
+                                                        const orderData = await mixPostV1('/api/v1/be/order-tools/paypal/capture', {
+                                                            paypal_order_id: orderId,
+                                                            payment_id: paymentId,
+                                                        });
+
+                                                        // const orderData = await mixPostV1('/api/v1/be/orders/paypal/capture', {
+                                                        //     paypal_order_id: orderId,
+                                                        //     payment_id: paymentId,
+                                                        // });
+
+                                                        if (!orderData || typeof orderData !== 'object') {
+                                                            throw new Error('Invalid response from server');
+                                                        }
+
+                                                        const errorDetail = orderData?.data;
+                                                        if (orderData && orderData.status) {
+                                                            toast.success('Payment successfully', {
+                                                                position: "top-right",
+                                                                autoClose: 3000,
+                                                                hideProgressBar: false,
+                                                                closeOnClick: false,
+                                                                pauseOnHover: true,
+                                                                draggable: true,
+                                                                progress: undefined,
+                                                                theme: "light",
+                                                            });
+                                                        }
+
+                                                        console.log(errorDetail);
+
+                                                        if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
+                                                            return actions.restart();
+                                                        } else if (errorDetail) {
+                                                            // throw new Error(`${errorDetail.description} (${orderData.debug_id})`);
+                                                            return
+                                                        } else if (orderData && orderData.data) {
+                                                            const transaction =
+                                                                orderData.data;
+
+                                                            toast.error(`Transaction ${transaction.status}: ${transaction.capture_id}.`, {
+                                                                position: "top-right",
+                                                                autoClose: 3000,
+                                                                hideProgressBar: false,
+                                                                closeOnClick: false,
+                                                                pauseOnHover: true,
+                                                                draggable: true,
+                                                                progress: undefined,
+                                                                theme: "light",
+                                                            });
+
+                                                            console.log("Capture result", orderData);
+                                                        }
+                                                    } catch (error) {
+                                                        console.error(error);
+                                                        toast.error(`Sorry, your transaction could not be processed...${error}`, {
                                                             position: "top-right",
                                                             autoClose: 3000,
                                                             hideProgressBar: false,
@@ -374,97 +520,24 @@ const StoreProductDetail = () => {
                                                             theme: "light",
                                                         });
                                                     }
-                                                    // const errorDetail = orderData?.details?.[0];
-                                                    // const errorMessage = errorDetail
-                                                    //     ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})`
-                                                    //     : JSON.stringify(orderData);
-                                                    // throw new Error(errorMessage);
-                                                }
-                                            } catch (error: any) {
-                                                toast.error('There is an error, please try again', {
-                                                    position: "top-right",
-                                                    autoClose: 3000,
-                                                    hideProgressBar: false,
-                                                    closeOnClick: false,
-                                                    pauseOnHover: true,
-                                                    draggable: true,
-                                                    progress: undefined,
-                                                    theme: "light",
-                                                });
-                                                throw error;
-                                            }
-                                        }}
-                                        onApprove={async (data, actions) => {
-                                            try {
-                                                // Sử dụng data.orderID trực tiếp, không dùng state
-                                                const orderData = await mixPostV1('/api/v1/be/order-tools/paypal/capture', {
-                                                    paypal_order_id: orderId,
-                                                    payment_id: paymentId,
-                                                });
+                                                }}
+                                            />
+                                        </PayPalScriptProvider>
+                                        <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
+                                        <div className="space-y-2 text-sm">
+                                            <div className="flex items-center gap-2 text-green-600">
+                                                <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-green-600">
+                                                <span>✓</span><span>{t('store_detail_buy_section_desc3')}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2 text-green-600">
+                                                <span>✓</span><span>{t('store_detail_buy_section_desc4')}</span>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
 
-                                                // const orderData = await mixPostV1('/api/v1/be/orders/paypal/capture', {
-                                                //     paypal_order_id: orderId,
-                                                //     payment_id: paymentId,
-                                                // });
-
-                                                if (!orderData || typeof orderData !== 'object') {
-                                                    throw new Error('Invalid response from server');
-                                                }
-
-                                                const errorDetail = orderData?.data;
-                                                if (orderData && orderData.status) {
-                                                    toast.success('Payment successfully', {
-                                                        position: "top-right",
-                                                        autoClose: 3000,
-                                                        hideProgressBar: false,
-                                                        closeOnClick: false,
-                                                        pauseOnHover: true,
-                                                        draggable: true,
-                                                        progress: undefined,
-                                                        theme: "light",
-                                                    });
-                                                }
-
-                                                console.log(errorDetail);
-
-                                                if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
-                                                    return actions.restart();
-                                                } else if (errorDetail) {
-                                                    // throw new Error(`${errorDetail.description} (${orderData.debug_id})`);
-                                                    return
-                                                } else if (orderData && orderData.data) {
-                                                    const transaction =
-                                                        orderData.data;
-
-                                                    toast.error(`Transaction ${transaction.status}: ${transaction.capture_id}.`, {
-                                                        position: "top-right",
-                                                        autoClose: 3000,
-                                                        hideProgressBar: false,
-                                                        closeOnClick: false,
-                                                        pauseOnHover: true,
-                                                        draggable: true,
-                                                        progress: undefined,
-                                                        theme: "light",
-                                                    });
-
-                                                    console.log("Capture result", orderData);
-                                                }
-                                            } catch (error) {
-                                                console.error(error);
-                                                toast.error(`Sorry, your transaction could not be processed...${error}`, {
-                                                    position: "top-right",
-                                                    autoClose: 3000,
-                                                    hideProgressBar: false,
-                                                    closeOnClick: false,
-                                                    pauseOnHover: true,
-                                                    draggable: true,
-                                                    progress: undefined,
-                                                    theme: "light",
-                                                });
-                                            }
-                                        }}
-                                    />
-                                </PayPalScriptProvider>
                                 <Modal
                                     title={
                                         <div className="flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
@@ -497,18 +570,7 @@ const StoreProductDetail = () => {
                                     {product && <BuyProductPopUp {...product} id={product.id ?? 0} />}
                                 </Modal>
 
-                                <div className="text-xs text-gray-500 text-center mb-4">🔒 {t('store_detail_buy_section_title')}</div>
-                                <div className="space-y-2 text-sm">
-                                    <div className="flex items-center gap-2 text-green-600">
-                                        <span>✓</span><span>{t('store_detail_buy_section_desc2')}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-green-600">
-                                        <span>✓</span><span>{t('store_detail_buy_section_desc3')}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-green-600">
-                                        <span>✓</span><span>{t('store_detail_buy_section_desc4')}</span>
-                                    </div>
-                                </div>
+
                             </div>
                             {
                                 product &&
@@ -522,12 +584,12 @@ const StoreProductDetail = () => {
                                 />
                             }
                             <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-[3px] p-6">
-                                <h3 className="font-semibold text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>
-                                <p className="text-sm text-gray-600 mb-4">{t('store_detail_support_desc')}</p>
+                                <h3 className="font-semibold !text-gray-900 mb-2 !text-xl">{t('store_detail_support_title')}</h3>
+                                <p className="text-sm !text-gray-600 mb-4">{t('store_detail_support_desc')}</p>
                                 <div className="space-y-2 text-sm">
-                                    <div>📧 support@lumir.finance</div>
-                                    <div>📱 +84 123 456 789</div>
-                                    <div>💬 {t('store_detail_support_web')}</div>
+                                    <div className="!text-black">📧 support@lumir.finance</div>
+                                    <div className="!text-black">📱 +84 123 456 789</div>
+                                    <div className="!text-black">💬 {t('store_detail_support_web')}</div>
                                 </div>
                             </div>
                         </div>

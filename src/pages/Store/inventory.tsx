@@ -7,9 +7,10 @@ import StoreInventoryItem from "./component/inventoryItemList";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import InventoryBuyHistory from "./component/inventoryBuyHistoryItem";
-import { useSearchParams } from "react-router-dom";
-import { API_URL } from "env";
-import { toast } from "react-toastify";
+import { t } from "i18next";
+
+// @ts-ignore: Allow importing SCSS modules without type declarations
+import './inventory.scss';
 
 interface OrderItemType {
     id: number;
@@ -27,10 +28,6 @@ interface OrderItemType {
 }
 
 
-const options: CheckboxGroupProps<string>['options'] = [
-    { label: "My Products", value: 'MyProducts' },
-    { label: "Purchase History", value: 'PurchaseHistory' },
-];
 
 const StoreUserInventory = () => {
     const { t } = useTranslation();
@@ -38,18 +35,21 @@ const StoreUserInventory = () => {
     const handleTabChange = (key: string) => {
         setSelectedTab(key);
     };
-    const [purchasedItems, setPurchasedItems] = useState<OrderItemType[]>([]);
-    const [inventoryItems, setInventoryItems] = useState<any[]>([]);
 
+
+    const options: CheckboxGroupProps<string>['options'] = [
+        { label: t('my_products'), value: 'MyProducts' },
+        { label: t('purchase_history'), value: 'PurchaseHistory' },
+    ];
 
     const user = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null;
 
-    
+
 
     return (
         <Layout>
             <Helmet>
-                <title>Store - Inventory</title>
+                <title>Profile - Inventory</title>
                 <meta name="description" content="User inventory of purchased products from the store." />
                 <link rel="canonical" href="/stores/inventory" />
                 <meta name="keywords" content="Store Inventory, Purchased Products, User Store, Trading Bots Inventory" />
@@ -68,10 +68,10 @@ const StoreUserInventory = () => {
                     },
                     components: {
                         Radio: {
-                            buttonSolidCheckedActiveBg: '#E9B460',
-                            buttonSolidCheckedBg: '#E9B460',
-                            buttonSolidCheckedColor: '#fff',
-                            buttonSolidCheckedHoverBg: '#E9B460',
+                            // buttonSolidCheckedActiveBg: '#E9B460',
+                            // buttonSolidCheckedBg: '#E9B460',
+                            // buttonSolidCheckedColor: '#fff',
+                            // buttonSolidCheckedHoverBg: '#E9B460',
                         },
                     },
                 }}
@@ -149,12 +149,12 @@ const StoreUserInventory = () => {
                         </ul>
                     </div>
                 </div>
-                <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800 rounded-[3px] border border-gray-200 " >
+                <div className="container mx-auto px-4 py-8 rounded-[3px] border border-gray-200 " >
                     <p>
-                        This page is not yet available. This feature is coming soon!
+                        {t("coming_soon_notification")}
                     </p>
                 </div>
-                <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800 rounded-[3px] border border-gray-200 ">
+                <div className="container inventory-container mx-auto px-4 py-8 rounded-[3px] border border-gray-200 ">
                     <Radio.Group
                         block
                         options={options}
@@ -165,7 +165,7 @@ const StoreUserInventory = () => {
 
                     />
                     <div className="mt-6">
-                        {selectedTab === 'MyProducts' && <StoreInventoryItem/>}
+                        {selectedTab === 'MyProducts' && <StoreInventoryItem />}
                         {selectedTab === 'PurchaseHistory' && <InventoryBuyHistory />}
                     </div>
                 </div>

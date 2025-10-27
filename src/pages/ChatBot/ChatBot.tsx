@@ -13,7 +13,7 @@ const ChatBot = () => {
   const accountNumber = urlParams.get('account_number') || '';
   
   // Build iframe src với theme từ localStorage
-  const src = `https://lumir-rag-agents.wealthfarming.org/iframe/chat-with-multi-intents?user_id=${encodeURIComponent(userId)}&lang_code=${encodeURIComponent(lang)}&theme=${theme}${accountNumber ? `&account_number=${encodeURIComponent(accountNumber)}` : ''}`;
+  const src = `https://lumir-rag-agents.wealthfarming.org/iframe/chat-with-multi-intents?user_id=${encodeURIComponent(userId)}&lang_code=${encodeURIComponent(lang)}&bot_name=${encodeURIComponent('Ecmarket')}&theme=${theme}${accountNumber ? `&account_number=${encodeURIComponent(accountNumber)}` : ''}`;
   
   return (
     <Layout>
