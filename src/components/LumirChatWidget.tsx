@@ -141,7 +141,7 @@ const LumirChatWidget: React.FC<LumirChatWidgetProps> = ({
     
     // Lấy theme từ localStorage thay vì prop
     const currentTheme = localStorage.getItem('theme') || theme || 'light';
-    urlParams.set('bot_name', 'Ecmarket');
+    urlParams.set('bot_name', 'LUMIR');
     urlParams.set('theme', currentTheme);
     
     const iframeSrc = `${widgetUrl}?${urlParams.toString()}`;

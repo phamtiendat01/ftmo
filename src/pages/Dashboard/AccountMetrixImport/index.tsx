@@ -1028,7 +1028,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="mt-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
                 <Link
-                  to={`/behavioral-performance/${id}`}
+                  to={`/${tradePlatform}/behavioral-performance/${id}`}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-blue-300 no-underline max-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-8 h-8 transition-colors duration-200 flex-shrink-0">
