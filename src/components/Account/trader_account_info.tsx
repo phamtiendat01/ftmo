@@ -691,7 +691,7 @@ const AccountDetail: React.FC<AccountInfoProps> = ({
                             <div className="mt-3 flex flex-col justify-between items-center gap-4">
                                 <div className="flex flex-col md:flex-row md:justify-between w-full gap-3">
                                     <div className="flex flex-col md:!flex-row md:!gap-2 gap-3">
-                                        <Link to={`/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
+                                        <Link to={`/${platform}/behavioral-performance/${accountId}`} className="group flex items-center border-none bg-transparent p-0 no-underline" type="button" data-sentry-element="Wrapper" data-sentry-component="BorderedIconLink" data-sentry-source-file="AccountItem.tsx">
                                             <div className="_container_4x09j_3 group-hover:bg-background-hover group-active:bg-background-primary">
                                                 <div className="_button_4x09j_27 _size-extra-small_4x09j_62 _kind-with-border_4x09j_71">
                                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
