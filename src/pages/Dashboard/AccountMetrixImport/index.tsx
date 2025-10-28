@@ -531,7 +531,7 @@ const AccountLiveMetriX: React.FC = () => {
     }
 
     // Build API URL with conditional date_from parameter
-    let apiUrl = `/api/v1/be/trade-history/reports?account_number=${id}&date_to=${closeTimeTo}`
+    let apiUrl = `/api/v1/be/trade-history-import/reports?account_number=${id}&date_to=${closeTimeTo}`
     if (closeTimeFrom && closeTimeFrom !== '') {
       apiUrl += `&date_from=${closeTimeFrom}`
     }
