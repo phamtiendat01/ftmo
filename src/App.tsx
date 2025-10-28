@@ -46,6 +46,7 @@ import StoreUserInventory from 'pages/Store/inventory';
 import InventoryDetail from 'pages/Store/component/inventoryDetail';
 import ToolFrame from 'pages/Store/ToolFrame';
 import PdfCustomPage from 'pages/pdf';
+import FreePDF from 'pages/pdf/pdfFree';
 
 declare global {
   interface Window {
@@ -161,7 +162,7 @@ const App: React.FC = () => {
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
             <Route path="/stores/view/:id" element={<ToolFrame />} />
-            <Route path='/pdf' element={<PdfCustomPage/>} />
+            <Route path='/pdf' element={<FreePDF/>} />
           </Routes >
         }
 

@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Style+Script&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&family=Michroma&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Style+Script&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&family=Michroma&display=swap");
 
 .style-script-regular {
   font-family: "Style Script", cursive;
@@ -48,7 +48,6 @@
   /*#2e2f89;*/
 }
 
-
 .number-card {
   background: #fff;
   overflow: visible;
@@ -58,7 +57,7 @@
   border: 1px solid gold;
   padding: 24px;
   text-align: center;
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   color: #2e2f89;
   overflow: hidden;
   z-index: 1; /* cho phép after hiển thị bên dưới */
@@ -83,7 +82,14 @@
 }
 
 .borderGradent {
-  background-image: linear-gradient(133deg,rgba(189, 152, 30, 1) 2%, rgba(242, 197, 61, 1) 24%, rgb(173, 139, 26) 52%, rgba(217, 193, 39, 1) 68%, rgb(255, 239, 8) 100%) !important;
+  background-image: linear-gradient(
+    133deg,
+    rgba(189, 152, 30, 1) 2%,
+    rgba(242, 197, 61, 1) 24%,
+    rgb(173, 139, 26) 52%,
+    rgba(217, 193, 39, 1) 68%,
+    rgb(255, 239, 8) 100%
+  ) !important;
   padding: 4px;
   border-radius: 8px; /* tùy chọn nếu muốn bo góc */
 }
@@ -91,4 +97,22 @@
 .borderGradent > div {
   background: #fff;
   border-radius: 6px; /* khớp với border ngoài để viền mượt */
+}
+
+.pdfPage ul:not(.exclude-list),
+.pdfPage ol:not(.exclude-list) {
+  list-style: none;
+  padding-left: 12px;
+}
+
+.pdfPage li:not(.exclude-list li) {
+  position: relative;
+  padding-left: 14px;
+}
+
+.pdfPage li:not(.exclude-list li)::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #000000;
 }
