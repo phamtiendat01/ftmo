@@ -2813,9 +2813,9 @@ const AccountLiveMetriX: React.FC = () => {
                             <g className="value-text" transform="translate(111.72000000000003, 94.48000000000002)">
                               <text
                                 transform="rotate(0)"
+                                className='text-headings-headline'
                                 style={{
                                   fontSize: '15.9264px',
-                                  fill: 'rgb(54, 55, 59)',
                                   textShadow: 'none',
                                   fontWeight: 600,
                                   textAnchor: 'middle',
