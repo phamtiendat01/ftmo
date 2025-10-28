@@ -1692,7 +1692,7 @@ export default function DailyChecklistHistory() {
                 // Pre-Trade Plan Details
                 <div className="space-y-6">
                   {/* Main Info Section */}
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+                  <div className="bg-sub-container rounded-xl p-6 border border-blue-200">
                     <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Info size={16} className="text-blue-600" />
                       {t('BasicInformation')}
@@ -1729,7 +1729,7 @@ export default function DailyChecklistHistory() {
 
                   {/* Price Expectations */}
                   {((selectedEntry as any).condition.expectedHighPrice || (selectedEntry as any).condition.expectedLowPrice) && (
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+                    <div className="bg-sub-container rounded-xl p-6 border border-green-200">
                       <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                         <BarChart3 size={16} className="text-green-600" />
                         {t('PriceExpectations')}
@@ -1757,7 +1757,7 @@ export default function DailyChecklistHistory() {
 
                   {/* Trading Windows */}
                   {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
-                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+                    <div className="bg-sub-container rounded-xl p-6 border border-amber-200">
                       <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                         <Clock size={16} className="text-amber-600" />
                         {t('TradingWindows')}
@@ -1785,7 +1785,7 @@ export default function DailyChecklistHistory() {
                 // Journal Entry Details
                 <div className="space-y-6">
                   {/* Entry Details Section */}
-                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 border border-purple-200">
+                  <div className="bg-sub-container rounded-xl p-6 border border-purple-200">
                     <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Layers size={16} className="text-purple-600" />
                       {t('EntryDetails')}
@@ -1829,7 +1829,7 @@ export default function DailyChecklistHistory() {
                   </div>
 
                   {/* Risk & Profit Section */}
-                  <div className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-6 border border-slate-200">
+                  <div className="bg-sub-container rounded-xl p-6 border border-slate-200">
                     <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Activity size={16} className="text-slate-600" />
                       {t('RiskAndProfit')}
@@ -1870,7 +1870,7 @@ export default function DailyChecklistHistory() {
 
                   {/* Conditions Section */}
                   {(selectedEntry?.conditions && Array.isArray(selectedEntry?.conditions) && selectedEntry?.conditions?.length > 0) && (
-                    <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-6 border border-cyan-200">
+                    <div className="bg-sub-container rounded-xl p-6 border border-cyan-200">
                       <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                         <CheckCircle size={16} className="text-cyan-600" />
                         {t('Conditions')}

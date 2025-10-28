@@ -147,6 +147,20 @@ html, body {
       background-color: #00405a!important;
     }
   }
+
+  .bg-green-50, .bg-red-50, .bg-rose-50, .bg-gray-50 {
+    background-color: #00253c !important;
+    border: 1px solid #00668c !important;
+  }
+  .bg-white {
+    background-color: #00253c !important;
+  }
+  .bg-sub-container{
+    background-color: #00405a !important;
+  }
+  .text-gray-900, .text-gray-700, .text-gray-600, .text-gray-500 {
+    color: #ffffff !important;
+  }
 }
 
 .no-underline {
