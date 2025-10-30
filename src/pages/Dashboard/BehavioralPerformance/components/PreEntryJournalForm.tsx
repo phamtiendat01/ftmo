@@ -214,13 +214,13 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave,
                                 />
                                 <span className="flex-1">{condition.content}</span>
                                 <button
-                                    className="text-yellow-500 hover:text-yellow-600"
+                                    className="!text-yellow-500 hover:!text-yellow-600"
                                     onClick={() => handleEditCondition(index)}
                                 >
                                     <Edit2 className="w-4 h-4" />
                                 </button>
                                 <button
-                                    className="text-red-500 hover:text-red-600"
+                                    className="!text-red-500 hover:!text-red-600"
                                     onClick={() => handleDeleteCondition(index)}
                                 >
                                     <Trash2 className="w-4 h-4" />

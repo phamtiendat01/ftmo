@@ -9,7 +9,7 @@ import {
 import { Modal } from 'antd'
 import domToPdf from "dom-to-pdf";
 import { mixGetV1 } from "services/mixin";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { API_URL } from "env";
 import './style.scss'
 import Sparkline from "./components/Sparkline";
@@ -412,7 +412,7 @@ export default function DailyChecklistHistory() {
   const [theme, setTheme] = useState<string>('');
 
   const printRef = useRef<HTMLDivElement>(null);
-  const { id } = useParams();
+  const { id, tradePlatform } = useParams();
   const accountNumber = Number(id);
 
   // Computed values
@@ -1056,6 +1056,87 @@ export default function DailyChecklistHistory() {
         </div>
       </header>
 
+      {/* Utilities Buttons - Enhanced for better UX */}
+
+      <div className="mt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
+            <Link
+              to={`/${tradePlatform}/behavioral-performance/${id}`}
+              className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-blue-300 no-underline max-h-[60px]"
+            >
+              <div className="flex items-center justify-center w-8 h-8 transition-colors duration-200 flex-shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-blue-600">
+                  <g clipPath="url(#clip0_17_334)">
+                    <path
+                      d="M9.23676 12.6854L7.70405 7.23988C7.57944 6.80374 7.70405 6.34268 8.02804 6.0187L13.6978 0.348915C14.1713 -0.124606 14.9938 -0.124606 15.4548 0.348915L23.3302 8.2243C23.567 8.46106 23.6916 8.77259 23.6916 9.10904C23.6916 9.43303 23.5545 9.75702 23.3302 9.99378L17.6604 15.6636C17.4237 15.9003 17.0997 16.0249 16.7757 16.0249C16.6636 16.0249 16.5514 16.0125 16.4393 15.9751L11.0062 14.4424L7.00623 18.4424L8.3271 19.7632L6.57009 21.5203L5.23676 20.1994L4.52648 20.9097L5.84735 22.2305L4.09034 23.9875L1 20.9221L9.23676 12.6854ZM16.4143 13.3832L20.6885 9.10904L14.5826 2.99066L10.2959 7.2648L11.6417 12.0249L16.4143 13.3832Z"
+                      fill="currentColor"
+                    />
+                    <path
+                      d="M15.3551 4.99689L18.6822 8.32399C19.0435 8.68536 19.0435 9.28349 18.6822 9.64486C18.4952 9.83178 18.2585 9.91901 18.0217 9.91901C17.785 9.91901 17.5482 9.83178 17.3613 9.64486L14.0342 6.31776C13.6728 5.95639 13.6728 5.35826 14.0342 4.99689C14.3956 4.63552 14.9937 4.62306 15.3551 4.99689Z"
+                      fill="currentColor"
+                    />
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_17_334"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                  </defs>
+                </svg>
+              </div>
+              <span className="ml-2 text-sm md:!text-[15px] !no-underline font-medium text-gray-700 group-hover:text-blue-600 transition-colors duration-200">
+                {t('BehavioralPerformance')}
+              </span>
+            </Link>
+
+            <a
+              href={"/" + tradePlatform + "/account-metrix/" + id}
+              className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-green-300 no-underline max-h-[60px]"
+            >
+              <div className="flex items-center justify-center w-8 h-8 transition-colors duration-200 flex-shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-green-600">
+                  <g clipPath="url(#clip0_6_2798)">
+                    <path d="M2.59566 21.4054V0H0V24H24V21.4054H2.59566Z" fill="currentColor" />
+                    <path
+                      d="M4.94773 11.8576H6.86175C7.22307 11.8576 7.56485 11.6526 7.73087 11.3305L10.4945 6.01051C10.5628 5.88361 10.7484 5.89337 10.7679 5.89337C10.7972 5.89337 10.9534 5.91289 10.9925 6.01051L14.8596 15.8988C15.1721 16.709 15.9631 17.2361 16.881 17.2556C16.9006 17.2556 16.9103 17.2556 16.9299 17.2556C17.8283 17.2556 18.6193 16.7578 18.9611 15.9769L21.2852 10.7057H23.0235C23.5606 10.7057 24 10.2665 24 9.72959C24 9.19272 23.5606 8.75345 23.0235 8.75345H20.6505C20.2599 8.75345 19.9083 8.97796 19.7521 9.33914L17.174 15.1862C17.1252 15.3033 16.9592 15.3131 16.9201 15.3131C16.8615 15.3131 16.7248 15.3033 16.676 15.196L12.8089 5.29792C12.4964 4.50725 11.7542 3.9899 10.8656 3.94109C9.96714 3.89229 9.16638 4.34131 8.766 5.1027L6.27582 9.9053H4.94773C4.41063 9.9053 3.97119 10.3446 3.97119 10.8814C3.97119 11.4183 4.41063 11.8576 4.94773 11.8576Z"
+                      fill="currentColor"
+                    />
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_6_2798"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                  </defs>
+                </svg>
+              </div>
+              <span className="ml-4 text-sm md:!text-[15px] !no-underline font-medium text-gray-700 group-hover:text-green-600 transition-colors duration-200">
+                {t("MetriX")}
+              </span>
+            </a>
+
+            <a
+              href={"/" + tradePlatform + "/account-live-metrix/" + id}
+              className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-purple-300 no-underline max-h-[60px]"
+            >
+              <div className="flex items-center justify-center w-8 h-8 transition-colors duration-200 flex-shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-purple-600">
+                  <g clipPath="url(#clip0_17_335)">
+                    <path
+                      d="M20.2205 2.31902H15.1056L14.1985 0.650307C13.9843 0.257669 13.5559 0 13.0898 0H10.9103C10.4441 0 10.0158 0.257669 9.78901 0.650307L8.89451 2.31902H3.77954C1.70079 2.31902 0 3.97546 0 6V20.319C0 22.3436 1.70079 24 3.77954 24H20.2205C22.2993 24 24.0001 22.3436 24.0001 20.319V6C24.0001 3.97546 22.2993 2.31902 20.2205 2.31902ZM21.4804 20.3313C21.4804 21.0061 20.9134 21.5583 20.2205 21.5583H3.77954C3.08662 21.5583 2.51969 21.0061 2.51969 20.3313V6C2.51969 5.32515 3.08662 4.77301 3.77954 4.77301H20.2205C20.9134 4.77301 21.4804 5.32515 21.4804 6V20.3313Z"
+                      fill="currentColor"
+                    />
+                    <path d="M6.62686 10.1596H7.59695V15.313H9.19695V16.1719H6.62686V10.1596Z" fill="currentColor" />
+                    <path d="M9.66309 10.1596H10.6332V16.1719H9.66309V10.1596Z" fill="currentColor" />
+                    <path d="M12.7254 14.8222H12.7128L12.0829 10.1596H11.1002L12.0325 16.1719H13.3176L14.2624 10.1596H13.368L12.7254 14.8222Z" fill="currentColor" />
+                    <path d="M17.3734 16.1719H14.7277V10.1596H17.3734V11.0185H15.6978V12.6014H17.0206V13.4603H15.6978V15.313H17.3734V16.1719Z" fill="currentColor" />
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_17_335"><rect width="24" height="24" fill="currentColor"></rect></clipPath>
+                  </defs>
+                </svg>
+              </div>
+              <span className="ml-4 text-sm md:!text-[15px] !no-underline font-medium text-gray-700 group-hover:text-purple-600 transition-colors duration-200">
+                {t("LiveMetrix")}
+              </span>
+            </a>
+          </div>
+        </div>
+
       {/* RULE SETTINGS */}
       <div className="rule-card bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-4 sm:p-6 border-b border-gray-200">
@@ -1611,7 +1692,7 @@ export default function DailyChecklistHistory() {
                 // Pre-Trade Plan Details
                 <div className="space-y-6">
                   {/* Main Info Section */}
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+                  <div className="bg-sub-container rounded-xl p-6 border border-blue-200">
                     <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Info size={16} className="text-blue-600" />
                       {t('BasicInformation')}
@@ -1648,7 +1729,7 @@ export default function DailyChecklistHistory() {
 
                   {/* Price Expectations */}
                   {((selectedEntry as any).condition.expectedHighPrice || (selectedEntry as any).condition.expectedLowPrice) && (
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+                    <div className="bg-sub-container rounded-xl p-6 border border-green-200">
                       <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                         <BarChart3 size={16} className="text-green-600" />
                         {t('PriceExpectations')}
@@ -1676,7 +1757,7 @@ export default function DailyChecklistHistory() {
 
                   {/* Trading Windows */}
                   {(selectedEntry as any).condition.plannedWindows && (selectedEntry as any).condition.plannedWindows.length > 0 && (
-                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-6 border border-amber-200">
+                    <div className="bg-sub-container rounded-xl p-6 border border-amber-200">
                       <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                         <Clock size={16} className="text-amber-600" />
                         {t('TradingWindows')}
@@ -1704,7 +1785,7 @@ export default function DailyChecklistHistory() {
                 // Journal Entry Details
                 <div className="space-y-6">
                   {/* Entry Details Section */}
-                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 border border-purple-200">
+                  <div className="bg-sub-container rounded-xl p-6 border border-purple-200">
                     <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Layers size={16} className="text-purple-600" />
                       {t('EntryDetails')}
@@ -1748,7 +1829,7 @@ export default function DailyChecklistHistory() {
                   </div>
 
                   {/* Risk & Profit Section */}
-                  <div className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-6 border border-slate-200">
+                  <div className="bg-sub-container rounded-xl p-6 border border-slate-200">
                     <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                       <Activity size={16} className="text-slate-600" />
                       {t('RiskAndProfit')}
@@ -1789,7 +1870,7 @@ export default function DailyChecklistHistory() {
 
                   {/* Conditions Section */}
                   {(selectedEntry?.conditions && Array.isArray(selectedEntry?.conditions) && selectedEntry?.conditions?.length > 0) && (
-                    <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-6 border border-cyan-200">
+                    <div className="bg-sub-container rounded-xl p-6 border border-cyan-200">
                       <h4 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                         <CheckCircle size={16} className="text-cyan-600" />
                         {t('Conditions')}

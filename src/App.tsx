@@ -153,7 +153,7 @@ const App: React.FC = () => {
             <Route path="/numerologist" element={<Numerologist />} />
             <Route path="/numerologist-products" element={<NumberlogistProduct />} />
             <Route path="/numerologist-products/:id" element={<ProductDetail />} />
-            <Route path="/behavioral-performance/:id" element={<BehavioralPerformance />} />
+            <Route path=":tradePlatform/behavioral-performance/:id" element={<BehavioralPerformance />} />
             <Route path="/api/v1/telegram/callback" element={<TelegramCallback />} />
             <Route path='/callback-login' element={<CallbackLogin />} />
             <Route path='/notifications' element={<NotificationMainPage />} />

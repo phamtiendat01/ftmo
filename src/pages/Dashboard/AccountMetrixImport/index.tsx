@@ -531,7 +531,7 @@ const AccountLiveMetriX: React.FC = () => {
     }
 
     // Build API URL with conditional date_from parameter
-    let apiUrl = `/api/v1/be/trade-history/reports?account_number=${id}&date_to=${closeTimeTo}`
+    let apiUrl = `/api/v1/be/trade-history-import/reports?account_number=${id}&date_to=${closeTimeTo}`
     if (closeTimeFrom && closeTimeFrom !== '') {
       apiUrl += `&date_from=${closeTimeFrom}`
     }
@@ -1028,7 +1028,7 @@ const AccountLiveMetriX: React.FC = () => {
             <div className="mt-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
                 <Link
-                  to={`/behavioral-performance/${id}`}
+                  to={`/${tradePlatform}/behavioral-performance/${id}`}
                   className="group flex items-center justify-start bg-white hover:bg-gray-50 border border-gray-200 rounded-lg p-4 transition-all duration-200 hover:shadow-md hover:border-blue-300 no-underline max-h-[60px]"
                 >
                   <div className="flex items-center justify-center w-8 h-8 transition-colors duration-200 flex-shrink-0">
@@ -1304,7 +1304,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
                         <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountType')}:</div>
-                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Ecmarkets</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Lumir</div>
                       </div>
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
@@ -2305,9 +2305,9 @@ const AccountLiveMetriX: React.FC = () => {
                             <g className="value-text" transform="translate(111.72000000000003, 94.48000000000002)">
                               <text
                                 transform="rotate(0)"
+                                className='text-headings-headline'
                                 style={{
                                   fontSize: '15.9264px',
-                                  fill: 'rgb(54, 55, 59)',
                                   textShadow: 'none',
                                   fontWeight: 600,
                                   textAnchor: 'middle',

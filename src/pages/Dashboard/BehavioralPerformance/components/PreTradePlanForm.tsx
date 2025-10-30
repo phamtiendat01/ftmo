@@ -334,13 +334,13 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
                 />
                 <span className="flex-1">{note.content}</span>
                 <button
-                  className="text-yellow-500 hover:text-yellow-600"
+                  className="!text-yellow-500 hover:!text-yellow-600"
                   onClick={() => handleEditTodo(index)}
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
                 <button
-                  className="text-red-500 hover:text-red-600"
+                  className="!text-red-500 hover:!text-red-600"
                   onClick={() => handleDeleteTodo(index)}
                 >
                   <Trash2 className="w-4 h-4" />
