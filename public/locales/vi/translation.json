@@ -1837,5 +1837,19 @@
     "inventory_purchase_amount": "SỐ TIỀN",
     "inventory_purchase_date": "NGÀY",
     "inventory_purchase_status": "TRẠNG THÁI",
-    "inventory_purchase_payment": "PHƯƠNG THỨC THANH TOÁN"
+    "inventory_purchase_payment": "PHƯƠNG THỨC THANH TOÁN",
+    "TBIDownloadFullReport": "Tải xuống báo cáo đầy đủ",
+    "TBI_PDF_Back": "Quay lại",
+    "TBI_PDF_Download": "Tải xuống PDF",
+    "TBI_PDF_Generating": "Đang tạo báo cáo PDF...",
+    "TBI_PDF_status_complete_data": "Thu thập dữ liệu chỉ số hoàn tất.",
+    "TBI_PDF_status_ready": "Báo cáo PDF của bạn đã sẵn sàng để tải xuống.",
+    "TBI_PDF_status_not_ready": "Báo cáo PDF chưa sẵn sàng. Vui lòng thử lại sau.",
+    "TBI_PDF_status_error": "Đã xảy ra lỗi khi tạo báo cáo PDF. Vui lòng thử lại sau.",
+    "TBI_PDF_status_processing_block": "Đang xử lý khối {{block}}",
+    "TBI_PDF_status_create_page": "Đã tạo trang {{current}} / {{total}}",
+    "TBI_PDF_status_compile": "Đang biên dịch tài liệu PDF {{current}} / {{total}}",
+    "TBI_PDF_status_finalize": "Đang hoàn thiện tài liệu PDF",
+    "TBI_PDF_status_saving": "Đang lưu tệp PDF",
+    "TBI_PDF_status_completed": "Tạo PDF hoàn tất thành công."
     }

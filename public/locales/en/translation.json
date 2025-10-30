@@ -1827,5 +1827,19 @@
     "inventory_purchase_amount": "AMOUNT",
     "inventory_purchase_date": "DATE",
     "inventory_purchase_status": "STATUS",
-    "inventory_purchase_payment": "PAYMENT METHOD"
+    "inventory_purchase_payment": "PAYMENT METHOD",
+    "TBIDownloadFullReport": "Download Full Report",
+    "TBI_PDF_Back": "Back",
+    "TBI_PDF_Download": "Download PDF",
+    "TBI_PDF_Generating": "Generating PDF report...",
+    "TBI_PDF_status_complete_data": "Data collection Index complete.",
+    "TBI_PDF_status_ready": "Your PDF report is ready for download.",
+    "TBI_PDF_status_not_ready": "PDF report is not ready yet. Please try again later.",
+    "TBI_PDF_status_error": "An error occurred while generating the PDF report. Please try again later.",
+    "TBI_PDF_status_processing_block": "Processing {{block}} block",
+    "TBI_PDF_status_create_page": "Created page {{current}} / {{total}} pages",
+    "TBI_PDF_status_compile": "Compiling PDF document {{current}} / {{total}}",
+    "TBI_PDF_status_finalize": "Finalizing PDF document",
+    "TBI_PDF_status_saving": "Saving PDF file",
+    "TBI_PDF_status_completed": "PDF generation completed successfully."
 }

@@ -162,7 +162,7 @@ const App: React.FC = () => {
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
             <Route path="/stores/view/:id" element={<ToolFrame />} />
-            <Route path='/pdf' element={<FreePDF/>} />
+            <Route path='/TBI_pdf' element={<FreePDF/>} />
           </Routes >
         }
 

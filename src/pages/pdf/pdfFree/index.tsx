@@ -1,5 +1,5 @@
 import { StarNameMap } from "pages/Numerology/DetailStar";
-import { mixGetV1 } from "services/mixin";
+import { mixGetV1, mixPostV1 } from "services/mixin";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas-oklch";
 import { PDFDocument } from "pdf-lib";
@@ -10,13 +10,16 @@ import { useTranslation } from "react-i18next";
 
 const FreePDF = () => {
     const [data, setData] = useState<any>("");
+    const [user, setUser] = useState<any>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null);
+    const [name, setName] = useState<string>(user?.fullname || "");
+    const [dob, setDob] = useState<string>(user?.birthday || "");
     const [loading, setLoading] = useState(false);
     const [createStatus, setCreateStatus] = useState<string>("");
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const currentLang = i18n.language;
     const contentRef = useRef<HTMLDivElement>(null);
 
-    const documentMap = [
+    const [documentMap, setDocumentMap] = useState([
         {
             section: "Core Indices",
             section_id: "core_indices",
@@ -61,7 +64,7 @@ const FreePDF = () => {
         },
         {
             section: "Indicators of behavior, emotions, and personal discipline",
-            section_id: "supplementary_indices",
+            section_id: "behavior_emotion_discipline_index",
             section_full_name: {
                 en: "Indicators of behavior, emotions, and personal discipline",
                 vi: "Chỉ số về hành vi, cảm xúc, kỷ luật cá nhân"
@@ -212,32 +215,223 @@ const FreePDF = () => {
                 },
             ]
         }
-    ]
+    ]);
+
+    useEffect(() => {
+
+        const getIndexNumber = async () => {
+            try {
+                const formatDateDDMMYYYY = (d: Date) => {
+                    const dd = String(d.getDate()).padStart(2, "0");
+                    const mm = String(d.getMonth() + 1).padStart(2, "0");
+                    const yyyy = d.getFullYear();
+                    return `${dd}/${mm}/${yyyy}`;
+                };
+
+                const rawDob = user?.birthday || "";
+                let dateOnlyDob = "";
+                if (rawDob) {
+                    // extract the date part if there's time
+                    const datePart = rawDob.includes(" ")
+                        ? rawDob.split(" ")[0]
+                        : rawDob.includes("T")
+                            ? rawDob.split("T")[0]
+                            : rawDob;
+
+                    // normalize separators to '-' for easier parsing
+                    const normalized = datePart.replace(/\//g, "-");
+                    const parts = normalized.split("-");
+
+                    if (parts.length === 3) {
+                        // yyyy-mm-dd -> dd/mm/yyyy
+                        if (parts[0].length === 4) {
+                            const [yyyy, mm, dd] = parts;
+                            dateOnlyDob = `${dd.padStart(2, "0")}/${mm.padStart(2, "0")}/${yyyy}`;
+                        }
+                        // dd-mm-yyyy or mm-dd-yyyy -> assume dd-mm-yyyy
+                        else if (parts[2].length === 4) {
+                            const [dd, mm, yyyy] = parts;
+                            dateOnlyDob = `${dd.padStart(2, "0")}/${mm.padStart(2, "0")}/${yyyy}`;
+                        } else {
+                            dateOnlyDob = datePart;
+                        }
+                    } else {
+                        // fallback: parse with Date and format
+                        const d = new Date(datePart);
+                        if (!isNaN(d.getTime())) {
+                            const dd = String(d.getDate()).padStart(2, "0");
+                            const mm = String(d.getMonth() + 1).padStart(2, "0");
+                            const yyyy = d.getFullYear();
+                            dateOnlyDob = `${dd}/${mm}/${yyyy}`;
+                        } else {
+                            dateOnlyDob = datePart;
+                        }
+                    }
+                } else {
+                    dateOnlyDob = "";
+                }
+                setDob(dateOnlyDob);
+                const res = await mixPostV1(`/api/v1/pwi/calculate`, {
+                    full_name: user?.fullname || "",
+                    date_of_birth: dateOnlyDob,
+                    current_date: formatDateDDMMYYYY(new Date())
+                });
+                const data = res.data;
+                if (res.success) {
+                    // replace $SELECTION_PLACEHOLDER$ with this
+                    const pwi = res.data?.pwi_indices || res.data?.pwi || {};
+                    if (pwi && typeof pwi === "object") {
+                        const collectLeafValues = (v: any): string[] => {
+                            if (v == null) return [];
+                            if (Array.isArray(v)) return v.flatMap(collectLeafValues);
+                            if (typeof v === "object") return Object.values(v).flatMap(collectLeafValues);
+                            return [String(v)];
+                        };
+
+                        const getValuesFromPwiKey = (k: string) => {
+                            if (!k) return [];
+                            const raw = (pwi as any)[k];
+                            if (raw == null) return [];
+                            if (Array.isArray(raw)) return raw.map(String);
+                            if (typeof raw === "object") return collectLeafValues(raw).map(String);
+                            return [String(raw)];
+                        };
+
+                        // try to assign ids using StarNameMap first (slug -> code, pwi -> key)
+                        for (const section of documentMap) {
+                            for (const item of section.items) {
+                                let assigned = false;
+
+                                // if item represents multiple sub-items (e.g., TCI with 4 slots),
+                                // try mapping each slot to a StarNameMap entry like TCI1, TCI2...
+                                if (Array.isArray(item.id) && item.id.length > 1) {
+                                    const collected: string[] = [];
+                                    for (let i = 0; i < item.id.length; i++) {
+                                        const variantCode = `${item.slug}${i + 1}`;
+                                        const mapEntry =
+                                            (StarNameMap as any[]).find((s) => String(s.code).toLowerCase() === String(variantCode).toLowerCase()) ||
+                                            (StarNameMap as any[]).find((s) => String(s.code).toLowerCase() === String(item.slug).toLowerCase());
+                                        if (mapEntry && mapEntry.key) {
+                                            const vals = getValuesFromPwiKey(mapEntry.key);
+                                            if (vals.length) {
+                                                collected.push(...vals);
+                                                assigned = true;
+                                            }
+                                        }
+                                    }
+                                    if (collected.length > 0) {
+                                        item.id = collected;
+                                    }
+                                } else {
+                                    // single-slot item: find map entry by exact code match (case-insensitive)
+                                    const mapEntry = (StarNameMap as any[]).find(
+                                        (s) => String(s.code).toLowerCase() === String(item.slug).toLowerCase()
+                                    );
+
+                                    if (mapEntry && mapEntry.key) {
+                                        const vals = getValuesFromPwiKey(mapEntry.key);
+                                        if (vals.length) {
+                                            item.id = vals;
+                                            assigned = true;
+                                        }
+                                    }
+                                }
+
+                                // fallback: if StarNameMap didn't yield anything, attempt a best-effort match
+                                // against keys in pwi (normalizing & partial matches)
+                                if (!assigned) {
+                                    const normalize = (s: any) =>
+                                        String(s || "")
+                                            .toLowerCase()
+                                            .replace(/[^a-z0-9]/g, "");
+                                    const acronym = (s: string) =>
+                                        String(s || "")
+                                            .split(/[_\s-]+/)
+                                            .map((w) => w[0] || "")
+                                            .join("")
+                                            .toLowerCase();
+
+                                    const slugNorm = normalize(item.slug);
+                                    let matchedKey = Object.keys(pwi).find((k) => {
+                                        const kNorm = normalize(k);
+                                        return (
+                                            slugNorm === kNorm ||
+                                            slugNorm === acronym(k) ||
+                                            kNorm === acronym(item.slug) ||
+                                            kNorm.startsWith(slugNorm) ||
+                                            slugNorm.startsWith(kNorm)
+                                        );
+                                    });
+
+                                    if (!matchedKey) {
+                                        matchedKey = Object.keys(pwi).find((k) => {
+                                            const kNorm = normalize(k);
+                                            return kNorm.includes(slugNorm) || slugNorm.includes(kNorm);
+                                        });
+                                    }
+
+                                    if (matchedKey) {
+                                        const raw = (pwi as any)[matchedKey];
+                                        let ids: string[] = [];
+                                        if (Array.isArray(raw)) {
+                                            ids = raw.map(String);
+                                        } else if (typeof raw === "object" && raw !== null) {
+                                            ids = collectLeafValues(raw).filter(Boolean).map(String);
+                                        } else {
+                                            ids = [String(raw)];
+                                        }
+                                        if (ids.length > 0) {
+                                            item.id = ids;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        setDocumentMap([...documentMap]);
+                        setCreateStatus(t("TBI_PDF_status_complete_data"));
+                    } else {
+                        console.warn("No pwi_indices found in response:", res.data);
+                    }
+                }
+                else {
+                    console.error("Get index number failed:", res);
+                }
+            }
+            catch (error) {
+                console.error("Get index number failed:", error);
+            }
+        }
+
+        getIndexNumber();
+    }, [user, currentLang]);
 
     useEffect(() => {
         const fetchAllData = async () => {
             try {
                 const allRequests: Promise<string | null>[] = [];
                 let sectionIndex = 0;
+                const fontpage = `
+                        <section class="section-image exclude-list" data-section="fontPage" style="page-break-before: always; break-before: page; page-break-after: always; break-after: page; width:100%; height:100%; position:relative;">
+                            <div style="width:100%;  display:flex; align-items:center; justify-content:center; background:#000;">
+                                <img src="/TBI_pdf/${currentLang}/fontBanner.png" alt="fontBanner" style="width:100%; height:100%; object-fit:cover; display:block;" crossorigin="anonymous"/>
+                            </div>
+                            <div style="position:absolute; top:100px; width:100%; text-align:center; color:#fff; font-size:18px;">
+                               <span style= "font-size:24px; font-weight:bold;"> ${user?.fullname || ""} </span><br/>
+                                <span style ="font-size:16px;">
+                                    ${dob || ""}
+                                </span>
+                            </div>
+                        </section>
+                    `;
+                allRequests.push(Promise.resolve(fontpage));
                 for (const section of documentMap) {
                     const sectionIntro = `
-                        <section 
-                            class="section-intro exclude-list" 
-                            data-section="${section.section_id}" 
-                            style=""
-                        >
-                            <h1 style="text-align: center; font-size: 38px;">
-                            ${((section.section_full_name as Record<string, string>)[currentLang] || section.section_full_name['en'])}
-                            </h1>
-                            <ul style="padding-left: 58px; color: #00B050; font-weight: bold;">
-                            ${section.items
-                            .map((item, idx) => `
-                                <li style="font-size: 24px; line-height: 1.6;">${idx + 1}. ${item.name}</li>
-                                `)
-                            .join("")}
-                            </ul>
+                        <section class="section-image exclude-list" data-section="${section.section_id}" style="page-break-before: always; break-before: page; page-break-after: always; break-after: page; width:100%; height:100%;">
+                            <div style="width:100%;  display:flex; align-items:center; justify-content:center; background:#000;">
+                                <img src="/TBI_pdf/${currentLang}/${section.section_id}.png" alt="${section.section_id}" style="width:100%; height:100%; object-fit:cover; display:block;" crossorigin="anonymous"/>
+                            </div>
                         </section>
-                        `;
+                    `;
                     allRequests.push(Promise.resolve(sectionIntro));
                     sectionIndex++;
 
@@ -255,7 +449,7 @@ const FreePDF = () => {
                                 // create a full-page image block (forces a page break before and after)
                                 const imgPage = `
                                     <section class="section-image exclude-list" data-section="${section.section_id}" style="page-break-before: always; break-before: page; page-break-after: always; break-after: page; width:100%; height:100%;">
-                                        <div style="width:100%;  display:flex; align-items:center; justify-content:center; background:#fff;">
+                                        <div style="width:100%;  display:flex; align-items:center; justify-content:center; background:#000;">
                                             <img src="${imgSrc}" style="width:100%; height:100%; object-fit:cover; display:block;" crossorigin="anonymous" />
                                         </div>
                                     </section>
@@ -301,10 +495,9 @@ const FreePDF = () => {
                     }
                 }
 
-                // Chờ tất cả API hoàn tất
+                // Await all requests
                 const results = await Promise.all(allRequests);
-
-                // Gộp kết quả hợp lệ
+                // Merge all HTML parts into one
                 const mergedHTML = results.filter(Boolean).join("");
 
                 setData(mergedHTML);
@@ -312,12 +505,11 @@ const FreePDF = () => {
                 console.error("Fetch all data failed:", error);
             }
             finally {
-                setCreateStatus("Ready");
+                setCreateStatus(t("TBI_PDF_status_ready"));
             }
         };
-
         fetchAllData();
-    }, []);
+    }, [documentMap, currentLang]);
 
 
     const handleExportPdf = async () => {
@@ -327,7 +519,7 @@ const FreePDF = () => {
         const container = contentRef.current;
         if (!container || !data) {
             alert("Dữ liệu chưa sẵn sàng");
-            setCreateStatus("Data not ready");
+            setCreateStatus(t("TBI_PDF_status_not_ready"));
             setLoading(false);
             return;
         }
@@ -338,12 +530,12 @@ const FreePDF = () => {
         const pdfWidth = 210;
         const pdfHeight = 297;
 
-        const pageMargin = 0; // lề
+        const pageMargin = 0;
         const usableHeight = pdfHeight - pageMargin * 2;
 
         const topLevelBlocks = Array.from(container.children) as HTMLElement[];
 
-        // container tạm để đo chiều cao từng trang
+        // create a temporary off-screen page to measure content height
         const tempPage = document.createElement("div");
         tempPage.style.width = "794px";
         tempPage.style.padding = "100px 42px";
@@ -357,7 +549,6 @@ const FreePDF = () => {
         let currentHeight = 0;
         let currentGroup: HTMLElement[] = [];
         const groupedPages: HTMLElement[][] = [];
-        let banner_page = [];
         let page_count = 0;
         for (const block of topLevelBlocks) {
             const clone = block.cloneNode(true) as HTMLElement;
@@ -425,7 +616,6 @@ const FreePDF = () => {
                         tempPage.appendChild(prevClone);
                         const prevHeight = prevClone.offsetHeight;
 
-                        // ✅ chỉ push 1 lần
                         groupedPages.push(currentGroup);
                         currentGroup = [prev, block];
                         currentHeight = prevHeight + blockHeight;
@@ -455,10 +645,10 @@ const FreePDF = () => {
                 currentHeight += blockHeight;
             }
             page_count++;
-            setCreateStatus(`Processing block...  ${groupedPages.length + 1}`);
+            setCreateStatus(t('TBI_PDF_status_processing_block', { block: groupedPages.length + 1 }));
         }
 
-        // cuối vòng lặp nhớ push trang cuối
+        // push remaining blocks
         if (currentGroup.length > 0) groupedPages.push(currentGroup);
 
         document.body.removeChild(tempPage);
@@ -512,7 +702,7 @@ const FreePDF = () => {
             document.body.appendChild(pageContainer);
 
             const canvas = await html2canvas(pageContainer, {
-                scale: 0.9,
+                scale: 1,
                 useCORS: true,
                 backgroundColor: "#ffffff",
             });
@@ -527,19 +717,21 @@ const FreePDF = () => {
             pagePdf.addImage(imgData, "jpg", 0, 0, pdfWidth, imgHeight);
             const blob = pagePdf.output("blob");
             pdfBlobs.push(blob);
-            setCreateStatus(`Created page ${pageIndex + 1} of ${groupedPages.length}`);
+            setCreateStatus(t('TBI_PDF_status_create_page', { current: pageIndex + 1, total: groupedPages.length }));
         }
 
         // Gộp lại
         const mergedPdf = await PDFDocument.create();
+        let pageNumber = 0;
+
+        setCreateStatus(t('TBI_PDF_status_finalize'));
         for (const blob of pdfBlobs) {
-            setCreateStatus("Merging pages...");
             const pdfBytes = await blob.arrayBuffer();
             const pdf = await PDFDocument.load(pdfBytes);
             const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
             copiedPages.forEach((page) => mergedPdf.addPage(page));
+            pageNumber += pdf.getPageCount();
         }
-        setCreateStatus("Finalizing PDF...");
 
         const mergedPdfFile = await mergedPdf.save();
         const final8Array = new Uint8Array(mergedPdfFile);
@@ -548,40 +740,21 @@ const FreePDF = () => {
 
         const link = document.createElement("a");
         link.href = url;
-        link.download = "FreePDF_Result.pdf";
+        link.download = `TBI_TradingDNA_${user.fullname}.pdf`;
+        setCreateStatus(t('TBI_PDF_status_saving'));
         link.click();
-        setCreateStatus("Done!");
+        setCreateStatus(t('TBI_PDF_status_completed'));
         setLoading(false);
     };
 
     return (
         <div style={{ padding: 20 }}>
-            <div style={{
-                width: 768,
-                background: 'white'
-            }}>
-                <div style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    width: '100%',
-                    justifyContent: 'space-between',
-                    padding: '0px 32px',
-                    gap: 4
-                }}>
-                    <img src="/images/lumir-logo-login.png" alt="Lumir Logo" style={{ width: 60, height: 'auto' }} />
-                    <div style={{ textAlign: 'right', fontSize: 14, color: '#01253C', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }}>
-                        <p style={{ margin: 0, fontSize: 18, color: '#01253C' }}> Đỗ Nguyễn Tùng Dương </p>
-                        <p style={{ margin: 0, color: '#01253C' }}>10/01/1999</p>
-                    </div>
-
-                </div>
-            </div>
             <button
                 onClick={handleExportPdf}
                 disabled={loading}
                 style={{
                     padding: "8px 16px",
-                    background: "#2563eb",
+                    background: "#E9B460",
                     color: "white",
                     borderRadius: "8px",
                     border: "none",
@@ -593,10 +766,38 @@ const FreePDF = () => {
                     zIndex: 1000,
                 }}
             >
-                {loading ? "Đang tạo PDF..." : "Tải PDF"}
+                {loading ? "Đang tạo PDF..." : t('TBI_PDF_Download')}
             </button>
-            <div style={{ marginBottom: 16 }}>{createStatus}</div>
-
+            <button
+                onClick={() => window.history.back()}
+                style={{
+                    padding: "8px 16px",
+                    background: "#6b7280",
+                    color: "white",
+                    borderRadius: "8px",
+                    border: "none",
+                    cursor: "pointer",
+                    marginLeft: "12px",
+                    position: "fixed",
+                    top: "20px",
+                    left: "20px",
+                    zIndex: 1000,
+                }}
+            >
+                {t('TBI_PDF_Back')}
+            </button>
+            <div style={{
+                marginBottom: 16,
+                position: "fixed",
+                top: "80px",
+                right: "20px",
+                background: "rgba(0,0,0,0.7)",
+                color: "white",
+                padding: "8px 12px",
+                borderRadius: "8px",
+                zIndex: 1000,
+            }}>{createStatus}</div>
+            <Footer page={1} />
             <div
                 ref={contentRef}
                 className="pdfPage"
@@ -644,7 +845,7 @@ export const createHeaderElement = (name: string, dob: string) => {
         height: "auto",
     });
 
-    // 👤 Thông tin người dùng
+    // 👤 User info
     const infoDiv = document.createElement("div");
     Object.assign(infoDiv.style, {
         textAlign: "right",
@@ -723,10 +924,10 @@ export const Footer = ({ page }: { page: number }) => (
     <div
         style={{
             width: "100%",
+            display: "flex",
+            justifyContent: "center",
             textAlign: "center",
             fontSize: "12px",
-            padding: "8px 0",
-            borderTop: "1px solid #ddd",
             color: "#777",
             position: "absolute",
             bottom: 0,
@@ -735,9 +936,30 @@ export const Footer = ({ page }: { page: number }) => (
             zIndex: 10,
         }}
     >
-        Page {page} — © 2025 Lumir
+        <div style={{
+            width: '80%',
+            padding: "12px 0",
+            borderTop: "1px solid #ddd",
+            display: "flex",
+            justifyContent: "space-between",
+        }}>
+            <div style={{ display: "flex", flexDirection: "row", alignItems: "center" }}>
+                <img src="/images/lumir-logo-login.png" alt="Lumir Logo" style={{ width: "50px", height: "auto" }} />
+                <div style={{ display: "flex", flexDirection: "row", alignItems: "center", marginLeft: "12px" }}>
+                    <p style={{ margin: 0, fontSize: "18px", color: "#777" }}>BEQ OPS LUMIR</p>
+                    <p style={{ margin: "0 8px", fontSize: "24px", color: "#E9B460" }}>|</p>
+                    <p style={{ margin: 0, fontSize: "18px", color: "#E9B460" }}>Trader DNA Profile</p>
+                </div>
+            </div>
+            <div style={{ fontSize: "16px",gap: 12 , color: "#777" , display: "flex", alignItems: "center" , justifyContent: "center"}}>
+                Page <span style={{
+                    color: "#E9B460"
+                }}>{page} </span>
+            </div>
+        </div>
     </div>
 );
+
 
 export const SectionPage = ({ sectionTitle, sectionItem }: { sectionTitle: string; sectionItem: string[] }) => {
     return (
