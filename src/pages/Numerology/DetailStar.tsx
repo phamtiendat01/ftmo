@@ -22,11 +22,12 @@ export const StarNameMap = [
     { code: "TCI2",   key: "milestone_2",                     short: "mile2" },
     { code: "TCI3",   key: "milestone_3",                     short: "mile3" },
     { code: "TCI4",   key: "milestone_4",                     short: "mile4" },
-    { code: "BCI1",  key: "challenge_1",                     short: "chall1" },
-    { code: "BCI2",  key: "challenge_2",                     short: "chall2" },
-    { code: "BCI3",  key: "challenge_3",                     short: "chall3" },
-    { code: "BCI4",  key: "challenge_4",                     short: "chall4" },
-    { code: "AMI",    key: "alignment_signals",               short: "align_pyear" }
+    { code: "BCI1",   key: "challenge_1",                     short: "chall1" },
+    { code: "BCI2",   key: "challenge_2",                     short: "chall2" },
+    { code: "BCI3",   key: "challenge_3",                     short: "chall3" },
+    { code: "BCI4",   key: "challenge_4",                     short: "chall4" },
+    { code: "AMI",    key: "alignment_signals",               short: "align_pyear" },
+    { code: "CII",    key: "societal_adaptability_index",     short: "soc_adapt" },
   ]
 
 const DetailStar = () => {
