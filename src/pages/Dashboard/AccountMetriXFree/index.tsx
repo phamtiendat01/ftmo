@@ -1662,7 +1662,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
                         <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountType')}:</div>
-                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Ecmarkets</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Lumir</div>
                       </div>
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
@@ -3916,7 +3916,7 @@ const AccountLiveMetriX: React.FC = () => {
             <HeaderPart />
             <div style={{ height: '1384px', overflow: 'hidden' }}>
               <div className="my-12 pt-0 flex flex-col items-center">
-                <p className='m-0 font-bold text-5xl yellow-color whitespace-nowrap'>BeQ Ops Ecmarkets</p>
+                <p className='m-0 font-bold text-5xl yellow-color whitespace-nowrap'>BeQ Ops Lumir</p>
                 <p className='m-0 font-bold text-4xl pt-10 bold-blue-color whitespace-nowrap'>Metrix Rule Report / Playbook – v1</p>
                 <p className='m-0 text-2xl pt-12 whitespace-nowrap text-black-normal'>
                   <strong>{t('Metrix Rule Report')}</strong> – {t('The playbook for a sustainable trading journey')}.
@@ -4137,7 +4137,7 @@ const AccountLiveMetriX: React.FC = () => {
                         <div className="h-px bg-separators-primary"></div>
                         <div className="_infoItem_1fok4_3 flex justify-start">
                           <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium flex justify-start">{t('AccountType')}:</div>
-                          <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium flex justify-start">Ecmarkets</div>
+                          <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium flex justify-start">Lumir</div>
                         </div>
                         <div className="h-px bg-separators-primary"></div>
                         <div className="_infoItem_1fok4_3 flex justify-start">
@@ -8686,7 +8686,7 @@ const AccountLiveMetriX: React.FC = () => {
                 {t('hoàn chỉnh – nơi dữ liệu dẫn đường, và hành động tạo ra kết quả.')}
               </p>
               <p className="pt-3 text-2xl text-black-normal" style={{ lineHeight: '34px' }}>
-                {t('Hãy cập nhật tại')} https://ecmarkets.lumir.finance {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
+                {t('Hãy cập nhật tại')} https://lumir.finance {t('để theo dõi và thực thi từng rule. Từng bước nhỏ kỷ luật hôm nay sẽ tạo nên thành quả lớn ngày mai.')}
               </p>
               {listData?.behavioral_analysis && (
                 <div className="grid grid-cols-2 mt-6 gap-6">
@@ -9252,7 +9252,7 @@ const HeaderPart = () => {
         <img src="/downPdf/logo.png" className='w-24 h-24' alt="" />
       </div>
       <div className="px-20">
-        <p className='text-center yellow-color text-xl pt-8'>https://ecmarkets.lumir.finance</p>
+        <p className='text-center yellow-color text-xl pt-8'>https://lumir.finance</p>
         {/* <p className='w-full h-0.5 mt-2 mb-8 bg-black-cts' /> */}
       </div>
     </div>
@@ -9270,7 +9270,7 @@ const FooterPart = (props: any) => {
         <div className="flex gap-3 items-center">
           <img src="/downPdf/genIcon.svg" className='w-10 h-10' style={{ transform: 'translateY(8px)' }} alt="" />
           <div className="flex gap-6 items-center">
-            <p className='m-0 whitespace-nowrap font-bold text-2xl text-black-normal'>BeQ Ops Ecmarkets</p>
+            <p className='m-0 whitespace-nowrap font-bold text-2xl text-black-normal'>BeQ Ops Lumir</p>
             <p className='m-0 w-0.5 h-8 bg-yellow-color' style={{ transform: 'translateY(8px)' }} />
             <p className='m-0 whitespace-nowrap font-bold text-2xl yellow-color'>Metrix Rules Report</p>
           </div>

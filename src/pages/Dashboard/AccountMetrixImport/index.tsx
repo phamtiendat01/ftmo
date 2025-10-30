@@ -1304,7 +1304,7 @@ const AccountLiveMetriX: React.FC = () => {
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">
                         <div className="_infoValue_1fok4_18 mb-1 text-labels-small text-content-tertiary lg:mb-0 lg:text-left lg:text-body-medium">{t('AccountType')}:</div>
-                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Ecmarkets</div>
+                        <div className="_infoValue_1fok4_18 flex justify-center text-buttons-large text-content-primary lg:justify-end lg:text-body-medium">Lumir</div>
                       </div>
                       <div className="h-px bg-separators-primary"></div>
                       <div className="_infoItem_1fok4_3">

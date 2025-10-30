@@ -575,7 +575,7 @@ const AccountMetriX: React.FC = () => {
                     <tr>
                       <td>{t('AccountType')}</td>
                       <td className="text-end">
-                        Ecmarkets
+                        Lumir
                       </td>
                     </tr>
 
