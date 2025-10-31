@@ -8,6 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import './../pdf.css';
 import { useTranslation } from "react-i18next";
 
+const innerContentPaddingX = '48px';
+const spaceBreakError = 400;
+
 const FreePDF = () => {
     const [data, setData] = useState<any>("");
     const [user, setUser] = useState<any>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null);
@@ -538,6 +541,7 @@ const FreePDF = () => {
         // create a temporary off-screen page to measure content height
         const tempPage = document.createElement("div");
         tempPage.style.width = "794px";
+        tempPage.style.minHeight = "1122px";
         tempPage.style.padding = "100px 42px";
         tempPage.style.boxSizing = "border-box";
         tempPage.style.background = "white";
@@ -603,7 +607,7 @@ const FreePDF = () => {
                 continue;
             }
 
-            if (currentHeight + blockHeight > 1122 - 300) {
+            if (currentHeight + blockHeight > 1122 - spaceBreakError) {
                 const tag = block.tagName?.toLowerCase();
                 const blockStyles = window.getComputedStyle(block);
 
@@ -674,7 +678,7 @@ const FreePDF = () => {
                 pageContainer.style.padding = "0";
             } else {
                 // account for header/footer on normal pages
-                pageContainer.style.padding = "80px 42px";
+                pageContainer.style.padding = `80px 5% 60px 5%`;
             }
             pageContainer.style.boxSizing = "border-box";
             pageContainer.style.position = "relative";
@@ -690,7 +694,7 @@ const FreePDF = () => {
 
             if (!containsSectionImage) {
                 if (typeof createHeaderElement === "function") {
-                    const headerEl = createHeaderElement('Đỗ Nguyễn Tùng Dương', '10/01/1999');
+                    const headerEl = createHeaderElement({name,dob});
                     pageContainer.appendChild(headerEl);
                 }
                 if (typeof createFooterElement === "function") {
@@ -766,7 +770,7 @@ const FreePDF = () => {
                     zIndex: 1000,
                 }}
             >
-                {loading ? "Đang tạo PDF..." : t('TBI_PDF_Download')}
+                {loading ? t('TBI_PDF_Generating') : t('TBI_PDF_Download')}
             </button>
             <button
                 onClick={() => window.history.back()}
@@ -797,7 +801,6 @@ const FreePDF = () => {
                 borderRadius: "8px",
                 zIndex: 1000,
             }}>{createStatus}</div>
-            <Footer page={1} />
             <div
                 ref={contentRef}
                 className="pdfPage"
@@ -815,18 +818,15 @@ const FreePDF = () => {
 
 export default FreePDF;
 
-
-// Header.tsx
-export const createHeaderElement = (name: string, dob: string) => {
+// Header.tsx DOM factory for PDF pages
+export const createHeaderElement = ({ name, dob }: { name?: string; dob?: string; }) => {
     const el = document.createElement("div");
     Object.assign(el.style, {
         width: "100%",
         display: "flex",
-        flexDirection: "row",
-        justifyContent: "space-between",
+        justifyContent: "center",
         alignItems: "center",
-        padding: "8px 32px",
-        borderBottom: "1px solid #ddd",
+        padding: "8px 0 0 0",
         color: "#01253C",
         position: "absolute",
         top: "0",
@@ -836,18 +836,29 @@ export const createHeaderElement = (name: string, dob: string) => {
         boxSizing: "border-box",
     });
 
-    // 🖼️ Logo
-    const img = document.createElement("img");
-    img.src = "/images/lumir-logo-login.png";
-    img.alt = "Lumir Logo";
-    Object.assign(img.style, {
-        width: "60px",
-        height: "auto",
+    const inner = document.createElement("div");
+    Object.assign(inner.style, {
+        width: "80%",
+        display: "flex",
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: `0 0 8px`,
+        borderBottom: "1px solid #ddd",
+        boxSizing: "border-box",
     });
 
-    // 👤 User info
-    const infoDiv = document.createElement("div");
-    Object.assign(infoDiv.style, {
+    const left = document.createElement("p");
+    left.textContent = "https://lumir.finance/TBI";
+    Object.assign(left.style, {
+        color: "#E9B460",
+        fontSize: "18px",
+        fontWeight: "600",
+        margin: "0",
+    });
+
+    const right = document.createElement("div");
+    Object.assign(right.style, {
         textAlign: "right",
         display: "flex",
         flexDirection: "column",
@@ -856,25 +867,29 @@ export const createHeaderElement = (name: string, dob: string) => {
         gap: "2px",
     });
 
-    const nameP = document.createElement("p");
-    nameP.textContent = name || "";
-    Object.assign(nameP.style, {
+    const nameEl = document.createElement("p");
+    nameEl.textContent = name || "";
+    Object.assign(nameEl.style, {
         margin: "0",
         fontSize: "16px",
         fontWeight: "600",
         color: "#01253C",
     });
 
-    const dobP = document.createElement("p");
-    dobP.textContent = dob || "";
-    Object.assign(dobP.style, {
+    const dobEl = document.createElement("p");
+    dobEl.textContent = dob || "";
+    Object.assign(dobEl.style, {
         margin: "0",
         fontSize: "13px",
         color: "#01253C",
     });
 
-    infoDiv.append(nameP, dobP);
-    el.append(img, infoDiv);
+    right.appendChild(nameEl);
+    right.appendChild(dobEl);
+
+    inner.appendChild(left);
+    inner.appendChild(right);
+    el.appendChild(inner);
 
     return el;
 };
@@ -882,42 +897,148 @@ export const createHeaderElement = (name: string, dob: string) => {
 // Footer.tsx
 export const createFooterElement = (page: number) => {
     const el = document.createElement("div");
-    el.style.width = "100%";
-    el.style.textAlign = "center";
-    el.style.fontSize = "12px";
-    el.style.padding = "8px 0";
-    el.style.borderTop = "1px solid #ddd";
-    el.style.color = "#777";
-    el.style.position = "absolute";
-    el.style.bottom = "0";
-    el.style.left = "0";
-    el.style.background = "white";
-    el.style.zIndex = "10";
-    el.textContent = `Page ${page} — © 2025 Lumir`;
+    Object.assign(el.style, {
+        width: "100%",
+        display: "flex",
+        justifyContent: "center",
+        textAlign: "center",
+        fontSize: "12px",
+        color: "#777",
+        position: "absolute",
+        bottom: "0",
+        left: "0",
+        background: "white",
+        zIndex: "10",
+    });
+
+    const inner = document.createElement("div");
+    Object.assign(inner.style, {
+        width: "80%",
+        padding: "12px 0",
+        borderTop: "1px solid #ddd",
+        display: "flex",
+        justifyContent: "space-between",
+        boxSizing: "border-box",
+        alignItems: "center",
+    });
+
+    // left block: logo + texts
+    const left = document.createElement("div");
+    Object.assign(left.style, { display: "flex", flexDirection: "row", alignItems: "center" });
+
+    const img = document.createElement("img");
+    img.src = "/images/lumir-logo-login.png";
+    img.alt = "Lumir Logo";
+    Object.assign(img.style, { width: "50px", height: "auto" });
+
+    const textWrap = document.createElement("div");
+    Object.assign(textWrap.style, { display: "flex", flexDirection: "row", alignItems: "center", marginLeft: "12px" });
+
+    const p1 = document.createElement("p");
+    p1.textContent = "BEQ OPS LUMIR";
+    Object.assign(p1.style, { margin: "0", fontSize: "18px", color: "#777" });
+
+    const sep = document.createElement("p");
+    sep.textContent = "|";
+    Object.assign(sep.style, { margin: "0 8px", fontSize: "24px", color: "#E9B460" });
+
+    const p2 = document.createElement("p");
+    p2.textContent = "Trader DNA Profile";
+    Object.assign(p2.style, { margin: "0", fontSize: "18px", color: "#E9B460" });
+
+    textWrap.appendChild(p1);
+    textWrap.appendChild(sep);
+    textWrap.appendChild(p2);
+
+    left.appendChild(img);
+    left.appendChild(textWrap);
+
+    // right block: page number
+    const right = document.createElement("div");
+    Object.assign(right.style, {
+        fontSize: "16px",
+        gap: "12px",
+        color: "#777",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+    });
+    right.textContent = "Page ";
+
+    const pageSpan = document.createElement("span");
+    pageSpan.textContent = String(page);
+    Object.assign(pageSpan.style, { color: "#E9B460", marginLeft: "6px" });
+
+    right.appendChild(pageSpan);
+
+    inner.appendChild(left);
+    inner.appendChild(right);
+    el.appendChild(inner);
+
     return el;
 };
 
 
 // Header.tsx
-export const Header = () => (
-    <div
-        style={{
-            width: "100%",
-            textAlign: "center",
-            fontSize: "14px",
-            padding: "8px 0",
-            borderBottom: "1px solid #ddd",
-            color: "#333",
-            position: "absolute",
-            top: 0,
-            left: 0,
-            background: "white",
-            zIndex: 10,
-        }}
-    >
-        Lumir Free PDF Report
-    </div>
-);
+export const Header = () => {
+    const user =
+        typeof window !== "undefined" && localStorage.getItem("user")
+            ? JSON.parse(localStorage.getItem("user") || "{}")
+            : null;
+    const name = user?.fullname || "";
+    const dob = user?.birthday || "";
+
+    return (
+        <div
+            style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                padding: "8px 32px 0",
+                color: "#01253C",
+                position: "absolute",
+                top: 0,
+                left: 0,
+                background: "white",
+                zIndex: 10,
+                boxSizing: "border-box",
+            }}
+        >
+            <div style={{
+                width: '100%',
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: `0 ${innerContentPaddingX} 8px`,
+                borderBottom: "1px solid #ddd",
+            }}>
+                <p style={{
+                    color: "#E9B460",
+                    fontSize: "18px",
+                    fontWeight: "600",
+                    margin: 0,
+                }}>https://lumir.finance/TBI</p>
+                <div
+                    style={{
+                        textAlign: "right",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "flex-end",
+                        justifyContent: "center",
+                        gap: "2px",
+                    }}
+                >
+                    <p style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "#01253C" }}>
+                        {name}
+                    </p>
+                    <p style={{ margin: 0, fontSize: "13px", color: "#01253C" }}>{dob}</p>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 // Footer.tsx
 export const Footer = ({ page }: { page: number }) => (
@@ -937,8 +1058,8 @@ export const Footer = ({ page }: { page: number }) => (
         }}
     >
         <div style={{
-            width: '80%',
-            padding: "12px 0",
+            width: '100%',
+            padding: `12px ${innerContentPaddingX}`,
             borderTop: "1px solid #ddd",
             display: "flex",
             justifyContent: "space-between",
@@ -951,7 +1072,7 @@ export const Footer = ({ page }: { page: number }) => (
                     <p style={{ margin: 0, fontSize: "18px", color: "#E9B460" }}>Trader DNA Profile</p>
                 </div>
             </div>
-            <div style={{ fontSize: "16px",gap: 12 , color: "#777" , display: "flex", alignItems: "center" , justifyContent: "center"}}>
+            <div style={{ fontSize: "16px", gap: 12, color: "#777", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 Page <span style={{
                     color: "#E9B460"
                 }}>{page} </span>
