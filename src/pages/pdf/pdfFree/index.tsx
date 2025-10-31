@@ -14,12 +14,14 @@ const spaceBreakError = 400;
 const FreePDF = () => {
     const [data, setData] = useState<any>("");
     const [user, setUser] = useState<any>(localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null);
-    const [name, setName] = useState<string>(user?.fullname || "");
-    const [dob, setDob] = useState<string>(user?.birthday || "");
+
     const [loading, setLoading] = useState(false);
     const [createStatus, setCreateStatus] = useState<string>("");
     const { t, i18n } = useTranslation();
+
     const currentLang = i18n.language;
+    const [name, setName] = useState<string>(currentLang == "vi" ? user.last_name + " " + user.first_name : user.first_name + " " + user.last_name);
+    const [dob, setDob] = useState<string>(user?.birthday || "");
     const contentRef = useRef<HTMLDivElement>(null);
 
     const [documentMap, setDocumentMap] = useState([
@@ -275,7 +277,7 @@ const FreePDF = () => {
                 }
                 setDob(dateOnlyDob);
                 const res = await mixPostV1(`/api/v1/pwi/calculate`, {
-                    full_name: user?.fullname || "",
+                    full_name: currentLang == "vi" ? user.last_name + " " + user.first_name : user.first_name + " " + user.last_name,
                     date_of_birth: dateOnlyDob,
                     current_date: formatDateDDMMYYYY(new Date())
                 });
@@ -419,7 +421,7 @@ const FreePDF = () => {
                                 <img src="/TBI_pdf/${currentLang}/fontBanner.png" alt="fontBanner" style="width:100%; height:100%; object-fit:cover; display:block;" crossorigin="anonymous"/>
                             </div>
                             <div style="position:absolute; top:100px; width:100%; text-align:center; color:#fff; font-size:18px;">
-                               <span style= "font-size:24px; font-weight:bold;"> ${user?.fullname || ""} </span><br/>
+                               <span style= "font-size:24px; font-weight:bold;"> ${currentLang == "vi" ? user.last_name + " " + user.first_name : user.first_name + " " + user.last_name || ""} </span><br/>
                                 <span style ="font-size:16px;">
                                     ${dob || ""}
                                 </span>
@@ -694,7 +696,7 @@ const FreePDF = () => {
 
             if (!containsSectionImage) {
                 if (typeof createHeaderElement === "function") {
-                    const headerEl = createHeaderElement({name,dob});
+                    const headerEl = createHeaderElement({ name, dob });
                     pageContainer.appendChild(headerEl);
                 }
                 if (typeof createFooterElement === "function") {
