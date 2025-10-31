@@ -549,6 +549,7 @@ const FreePDF = () => {
         tempPage.style.background = "white";
         tempPage.style.position = "relative";
         tempPage.style.left = "-9999px";
+        tempPage.style.color = "#000000";
         tempPage.className = "pdfPage";
         document.body.appendChild(tempPage);
 
@@ -668,6 +669,7 @@ const FreePDF = () => {
             pageContainer.style.width = "794px";
             pageContainer.style.minHeight = "1122px";
             pageContainer.style.background = "white";
+            pageContainer.className = "pdfPage";
             // top padding should account for header height, bottom padding for footer height
             // adjust padding: if the page contains a full-page section-image, remove padding
             const hasSectionImageForPadding = pageBlocks.some((b) =>
@@ -680,7 +682,7 @@ const FreePDF = () => {
                 pageContainer.style.padding = "0";
             } else {
                 // account for header/footer on normal pages
-                pageContainer.style.padding = `80px 5% 60px 5%`;
+                pageContainer.style.padding = `80px 80px 60px`;
             }
             pageContainer.style.boxSizing = "border-box";
             pageContainer.style.position = "relative";
@@ -845,13 +847,13 @@ export const createHeaderElement = ({ name, dob }: { name?: string; dob?: string
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: `0 0 8px`,
+        padding: `0 0 16px`,
         borderBottom: "1px solid #ddd",
         boxSizing: "border-box",
     });
 
     const left = document.createElement("p");
-    left.textContent = "https://lumir.finance/TBI";
+    left.textContent = "https://lumir.finance";
     Object.assign(left.style, {
         color: "#E9B460",
         fontSize: "18px",
@@ -934,7 +936,7 @@ export const createFooterElement = (page: number) => {
     Object.assign(img.style, { width: "50px", height: "auto" });
 
     const textWrap = document.createElement("div");
-    Object.assign(textWrap.style, { display: "flex", flexDirection: "row", alignItems: "center", marginLeft: "12px" });
+    Object.assign(textWrap.style, { display: "flex", flexDirection: "row", alignItems: "center", marginLeft: "12px" , paddingBottom: "16px" });
 
     const p1 = document.createElement("p");
     p1.textContent = "BEQ OPS LUMIR";
@@ -964,6 +966,7 @@ export const createFooterElement = (page: number) => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        paddingBottom: "16px" 
     });
     right.textContent = "Page ";
 
@@ -1043,45 +1046,75 @@ export const Header = () => {
 };
 
 // Footer.tsx
-export const Footer = ({ page }: { page: number }) => (
-    <div
-        style={{
-            width: "100%",
-            display: "flex",
-            justifyContent: "center",
-            textAlign: "center",
-            fontSize: "12px",
-            color: "#777",
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            background: "white",
-            zIndex: 10,
-        }}
-    >
-        <div style={{
-            width: '100%',
-            padding: `12px ${innerContentPaddingX}`,
-            borderTop: "1px solid #ddd",
-            display: "flex",
-            justifyContent: "space-between",
-        }}>
-            <div style={{ display: "flex", flexDirection: "row", alignItems: "center" }}>
-                <img src="/images/lumir-logo-login.png" alt="Lumir Logo" style={{ width: "50px", height: "auto" }} />
-                <div style={{ display: "flex", flexDirection: "row", alignItems: "center", marginLeft: "12px" }}>
-                    <p style={{ margin: 0, fontSize: "18px", color: "#777" }}>BEQ OPS LUMIR</p>
-                    <p style={{ margin: "0 8px", fontSize: "24px", color: "#E9B460" }}>|</p>
-                    <p style={{ margin: 0, fontSize: "18px", color: "#E9B460" }}>Trader DNA Profile</p>
+export const Footer = ({ page }: { page: number }) => {
+    return (
+        <div
+            style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "center",
+                textAlign: "center",
+                fontSize: "12px",
+                color: "#777",
+                position: "absolute",
+                bottom: 0,
+                left: 0,
+                background: "white",
+                zIndex: 10,
+            }}
+        >
+            <div
+                style={{
+                    width: "80%",
+                    padding: "12px 0",
+                    borderTop: "1px solid #ddd",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    boxSizing: "border-box",
+                    alignItems: "center",
+                }}
+            >
+                {/* Left block */}
+                <div style={{ display: "flex", flexDirection: "row", alignItems: "center" }}>
+                    <img
+                        src="/images/lumir-logo-login.png"
+                        alt="Lumir Logo"
+                        style={{ width: "50px", height: "auto" }}
+                    /> 
+
+                    <div
+                        style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            alignItems: "center",
+                            marginLeft: "12px",
+                            paddingBottom: "16px",
+                        }}
+                    >
+                        <p style={{ margin: 0, fontSize: "18px", color: "#777" }}>BEQ OPS LUMIR</p>
+                        <p style={{ margin: "0 8px", fontSize: "24px", color: "#E9B460" }}>|</p>
+                        <p style={{ margin: 0, fontSize: "18px", color: "#E9B460" }}>Trader DNA Profile</p>
+                    </div>
+                </div>
+
+                {/* Right block */}
+                <div
+                    style={{
+                        fontSize: "16px",
+                        gap: "12px",
+                        color: "#777",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingBottom: "16px",
+                    }}
+                >
+                    Page <span style={{ color: "#E9B460", marginLeft: "6px" }}>{page}</span>
                 </div>
             </div>
-            <div style={{ fontSize: "16px", gap: 12, color: "#777", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                Page <span style={{
-                    color: "#E9B460"
-                }}>{page} </span>
-            </div>
         </div>
-    </div>
-);
+    );
+};
 
 
 export const SectionPage = ({ sectionTitle, sectionItem }: { sectionTitle: string; sectionItem: string[] }) => {

@@ -1841,5 +1841,5 @@
     "TBI_PDF_status_compile": "Compiling PDF document {{current}} / {{total}}",
     "TBI_PDF_status_finalize": "Finalizing PDF document",
     "TBI_PDF_status_saving": "Saving PDF file",
-    "TBI_PDF_status_completed": "PDF generation completed successfully."
+    "TBI_PDF_status_completed": "PDF generation completed."
 }

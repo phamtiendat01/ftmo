@@ -1851,5 +1851,5 @@
     "TBI_PDF_status_compile": "Đang biên dịch tài liệu PDF {{current}} / {{total}}",
     "TBI_PDF_status_finalize": "Đang hoàn thiện tài liệu PDF",
     "TBI_PDF_status_saving": "Đang lưu tệp PDF",
-    "TBI_PDF_status_completed": "Tạo PDF hoàn tất thành công."
+    "TBI_PDF_status_completed": "Tạo PDF hoàn tất."
 }
