@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
-import { HelmetProvider, Helmet } from 'react-helmet-async';
 import 'antd/dist/reset.css'
 import 'App.scss'
 import Dashboard from 'pages/Dashboard'

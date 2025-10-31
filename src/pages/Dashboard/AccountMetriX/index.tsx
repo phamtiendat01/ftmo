@@ -454,7 +454,7 @@ const AccountMetriX: React.FC = () => {
                   } else {
                     setCloseTimeTo('*');
                   }
-                  
+
                 }
               } />
           </div>
@@ -2165,4 +2165,5 @@ const AccountMetriX: React.FC = () => {
     </Layout >
   )
 }
+
 export default AccountMetriX
