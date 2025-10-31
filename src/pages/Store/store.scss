@@ -92,3 +92,20 @@
     color: #9ca3af;
     background-color: #01253C;
 }
+
+.theme-dark {
+    .button-detail {
+        background-color: #013453 !important;
+        color: white;
+    }
+
+    .modal-header {
+        background: #013453 !important;
+    }
+    .fallback-image {
+        background-color: #013453 !important;
+    }
+    .bg-blue-50 {
+        background-color: #013453 !important;
+    }
+}

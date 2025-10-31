@@ -169,6 +169,15 @@ const Numerology = () => {
                   <LinkOutlined className="text-xl" />
                   {t('GotoRecommendation')}
                 </button>
+                <button 
+                  className="flex items-center justify-center gap-2 rounded-full border-2 border-green-400 px-6 py-3 text-lg font-semibold text-green-500 hover:bg-green-500 hover:!text-white transition-all duration-300"
+                  onClick={() => {
+                    navigate('/TBI_pdf')
+                  }}
+                >
+                  <LinkOutlined className="text-xl" />
+                  {t('TBIDownloadFullReport')}
+                </button>
               </div>
 
             </div>

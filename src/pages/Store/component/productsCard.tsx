@@ -131,7 +131,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                     <div className="flex flex-col lg:flex-row gap-2 btn-product-text">
                         <button
                             onClick={() => window.location.href = `/stores/${props.id}`}
-                            className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-[3px] hover:bg-gray-300 transition duration-300">
+                            className="button-detail flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-2 py-2 !rounded-[3px] hover:bg-gray-300 transition duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-eye h-4 w-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                             {t('store_detail')}
                         </button>
@@ -159,7 +159,7 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
                         </button>
                         <Modal
                             title={
-                                <div className="flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
+                                <div className="modal-header flex flex-col px-6 pt-4 rounded items-start bg-gradient-to-r from-blue-50 to-indigo-50">
                                     <h2 className="!text-2xl font-bold text-gray-900 !mb-0">{t('store_checkoutTitle')}</h2>
                                     <p className="text-gray-600">{t('store_checkoutDesc')}</p>
                                 </div>

@@ -31,14 +31,13 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message,
         parseTitle(title)
     }, [title])
 
-    const match = message.match(/Details:\s*(\{.*\})/);
+    const match = message.match(/Details:\s*"([^"]*)"/);
+    let detailsLines: string[] = [];
+
     if (match) {
-        try {
-            details = JSON.parse(match[1]);
-            textPart = message.split("Details:")[0].trim();
-        } catch (e) {
-            details = null;
-        }
+        const detailsContent = match[1];
+        detailsLines = detailsContent.split('\\n').map(line => line.trim()).filter(Boolean);
+        textPart = message.split("Details:")[0].trim();
     }
 
 
@@ -78,17 +77,14 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ title, id, message,
             </p>
             <div style={{ margin: 0, wordBreak: 'break-word', width: '100%' }}>
                 {/* {message} */}
-                <p>{textPart}</p>
-                {details && (
+                {detailsLines.length > 0 && (
                     <>
-                        <p>Detail:</p>
-                        <ul>
-                            {Object.entries(details).map(([key, value]) => (
-                                <li key={key}>
-                                    - {formatKey(key)}: {value ?? "N/A"}
-                                </li>
-                            ))}
-                        </ul>
+                        <p style={{ margin: '8px 0 4px', fontWeight: 'bold' }}>Details:</p>
+                        {detailsLines.map((line, index) => (
+                            <p key={index} style={{ margin: '2px 0', fontSize: '0.9em' }}>
+                                {line}
+                            </p>
+                        ))}
                     </>
                 )}
             </div>

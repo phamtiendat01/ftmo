@@ -134,7 +134,7 @@ html, body {
   }
 
   // ant Design Modal
-  :where(.css-dev-only-do-not-override-xepvsj).ant-modal  {
+  .ant-modal  {
     .ant-modal-content {
       background-color: #00253c !important;
       color: #ffffff !important;

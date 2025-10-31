@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
-import { HelmetProvider, Helmet } from 'react-helmet-async';
 import 'antd/dist/reset.css'
 import 'App.scss'
 import Dashboard from 'pages/Dashboard'
@@ -45,6 +44,8 @@ import StoreProductDetail from 'pages/Store/detail';
 import StoreUserInventory from 'pages/Store/inventory';
 import InventoryDetail from 'pages/Store/component/inventoryDetail';
 import ToolFrame from 'pages/Store/ToolFrame';
+import PdfCustomPage from 'pages/pdf';
+import FreePDF from 'pages/pdf/pdfFree';
 
 declare global {
   interface Window {
@@ -160,6 +161,7 @@ const App: React.FC = () => {
             <Route path='/stores' element={<MainStorePage />} />
             <Route path='/stores/:id' element={<StoreProductDetail />} />
             <Route path="/stores/view/:id" element={<ToolFrame />} />
+            <Route path='/TBI_pdf' element={<FreePDF/>} />
           </Routes >
         }
 

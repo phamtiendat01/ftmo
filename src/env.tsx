@@ -2,6 +2,10 @@
 export const API_URL = 'https://ftmo-real-api.buso.asia';
 
 // export const API_URL = 'https://lumir-api-dev.wealthfarming.org'
+<<<<<<< HEAD
+=======
+export const API_URL = 'https://ftmo-real-api.buso.asia'
+>>>>>>> c3946628830668294b8ad65507ec2c4648d7bf9f
 // export const API_URL = 'https://lumir-api.wealthfarming.org'
 
 // export const API_URL = 'https://0c8214ed97c8.ngrok-free.app'

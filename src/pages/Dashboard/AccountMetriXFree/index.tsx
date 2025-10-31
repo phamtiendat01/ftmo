@@ -28,10 +28,10 @@ import { toCanvas } from "html-to-image"
 import OptimizedTable from './components/PaginatedJournalClosedTradesTable';
 import PaginatedDailySummaryTable from './components/PaginatedDailySummaryTable';
 import { useTranslation } from 'react-i18next';
-import domToPdf from 'dom-to-pdf';
+// import domToPdf from 'dom-to-pdf';
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import { PDFDocument, translate } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 
 interface HtmlToPdfOptions {
   jsPDF: {
