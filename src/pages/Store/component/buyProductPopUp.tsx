@@ -72,7 +72,7 @@ const BuyProductPopUp: React.FC<BuyProductPopUpProps> = (product) => {
                   target.onerror = null;
                   target.style.display = 'none';
                   const fallback = document.createElement('div');
-                  fallback.className = "w-20 h-20 rounded-lg flex items-center justify-center bg-gray-100";
+                  fallback.className = "fallback-image w-20 h-20 rounded-lg flex items-center justify-center bg-gray-100";
                   fallback.innerHTML = `
                       <div class="flex flex-col items-center">
                           <p class="mt-2 text-sm text-gray-500">Image not available</p>
