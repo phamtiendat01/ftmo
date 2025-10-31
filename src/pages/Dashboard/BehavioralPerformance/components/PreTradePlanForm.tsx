@@ -31,11 +31,11 @@ export default function PreTradePlanForm({ settings, value, onSave }: { settings
       ? Array.isArray(value.notes)
         ? value.notes
         : value.notes.split(',').filter(Boolean).map((content: string) => ({ content, active: false }))
-      : [
-        { content: "Focus on breakout setups for US30 after 10 AM", active: false },
-        { content: "Avoid trading during high volatility news at 2 PM", active: false },
-        { content: "Set stop-loss at 1% below entry for risk management", active: true }
-      ]
+      : [ 
+          { content: t('behavioral_performance_day_plan_suggest_1'), active: false }, 
+          { content: t('behavioral_performance_day_plan_suggest_2'), active: false }, 
+          { content: t('behavioral_performance_day_plan_suggest_3'), active: true } 
+        ]
   ); const [getPreEntry, setGetPreEntry] = useState<getPreEntryProp[]>([]);
   const [preTradePlan, setPreTradePlan] = useState<PreTradePlan[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);

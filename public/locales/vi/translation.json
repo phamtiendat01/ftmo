@@ -1851,5 +1851,13 @@
     "TBI_PDF_status_compile": "Đang biên dịch tài liệu PDF {{current}} / {{total}}",
     "TBI_PDF_status_finalize": "Đang hoàn thiện tài liệu PDF",
     "TBI_PDF_status_saving": "Đang lưu tệp PDF",
-    "TBI_PDF_status_completed": "Tạo PDF hoàn tất thành công."
+    "TBI_PDF_status_completed": "Tạo PDF hoàn tất thành công.",
+
+    "behavioral_performance_day_plan_suggest_1": "Tập trung giao dịch vào các pha giá phá ngưỡng của US30 sau 10 giờ sáng (giờ Mỹ).",
+    "behavioral_performance_day_plan_suggest_2": "Tránh giao dịch trong thời gian tin tức có biến động cao vào lúc 2 giờ chiều",
+    "behavioral_performance_day_plan_suggest_3": "Đặt lệnh dừng lỗ ở mức 1% dưới mức vào lệnh để quản lý rủi ro",
+    "behavioral_performance_daily_note_1": "RSI(14): Vùng tăng giá 50–65, không có phân kỳ",
+    "behavioral_performance_daily_note_2": "Giao cắt EMA: Đường EMA 20/50 đang trong xu hướng tăng, giá nằm trên EMA 200",
+    "behavioral_performance_daily_note_3": "Cấu trúc ZigZag: Xu hướng tăng HH/HL được giữ nguyên"
+
 }

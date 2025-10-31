@@ -1841,5 +1841,14 @@
     "TBI_PDF_status_compile": "Compiling PDF document {{current}} / {{total}}",
     "TBI_PDF_status_finalize": "Finalizing PDF document",
     "TBI_PDF_status_saving": "Saving PDF file",
-    "TBI_PDF_status_completed": "PDF generation completed successfully."
+    "TBI_PDF_status_completed": "PDF generation completed successfully.",
+
+    "behavioral_performance_day_plan_suggest_1": "Focus on breakout setups for US30 after 10 AM",
+    "behavioral_performance_day_plan_suggest_2": "Avoid trading during high volatility news at 2 PM",
+    "behavioral_performance_day_plan_suggest_3": "Set stop-loss at 1% below entry for risk management",
+    "behavioral_performance_daily_note_1": "RSI(14): Bullish zone 50-65, no divergence",
+    "behavioral_performance_daily_note_2": "EMA cross: 20/50 bullish, price above 200",
+    "behavioral_performance_daily_note_3": "ZigZag structure: HH/HL uptrend intactr"
+
+
 }

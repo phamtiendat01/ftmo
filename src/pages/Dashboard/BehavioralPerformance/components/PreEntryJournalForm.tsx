@@ -10,11 +10,7 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
 }
 
 export default function PreEntryJournalForm({ dateISO, equity, settings, onSave, initial }: { dateISO: string; equity: number; settings: RuleSettings; onSave: (e: TradeJournalEntry) => void; initial?: any }) {
-    const [conditions, setConditions] = useState<{ content: string; active: boolean }[]>([
-        { content: "RSI(14): Bullish zone 50-65, no divergence", active: true },
-        { content: "EMA cross: 20/50 bullish, price above 200", active: false },
-        { content: "ZigZag structure: HH/HL uptrend intact", active: false }
-    ]);
+    
     const [entry, setEntry] = useState<number>(0);
     const [sl, setSL] = useState<number>(0);
     const [lots, setLots] = useState<number>(1);
@@ -29,6 +25,11 @@ export default function PreEntryJournalForm({ dateISO, equity, settings, onSave,
     const editInputRef = useRef<HTMLInputElement>(null);
     const editValueRef = useRef<string>('');
     const { t } = useTranslation();
+    const [conditions, setConditions] = useState<{ content: string; active: boolean }[]>([
+        { content: t('behavioral_performance_daily_note_1'), active: true },
+        { content: t('behavioral_performance_daily_note_2'), active: false },
+        { content: t('behavioral_performance_daily_note_3'), active: false }
+    ]);
 
     const riskPoints = Math.abs((entry || 0) - (sl || 0));
     const cashRisk = riskPoints * (valuePerPoint || 0) * (lots || 0);
