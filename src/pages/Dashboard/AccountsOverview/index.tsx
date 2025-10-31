@@ -1110,14 +1110,14 @@ const Footer = (props: any) => {
                               href="#"
                               onClick={(e) => {
                                 e.preventDefault();
-                                navigator.clipboard.writeText("https://lumir-api.wealthfarming.org");
+                                navigator.clipboard.writeText("https://ftmo-real-api.buso.asia");
                                 message.success(t('linkcopySuccess'));
                               }}
                               target="_blank"
                               rel="noopener noreferrer"
                               style={{ color: "#1890ff", textDecoration: "underline", marginBottom: "8px", display: "inline-block" }}
                             >
-                              https://lumir-api.wealthfarming.org
+                              https://ftmo-real-api.buso.asia
                             </a>
                           </div>
                         );
