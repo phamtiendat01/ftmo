@@ -144,7 +144,7 @@ const StoreProductDetail = () => {
     const [status, setStatus] = useState<'loading' | 'error' | 'success'>('loading');
     const [isBuyOpen, setIsBuyOpen] = useState(false);
     const platformDetail = language === 'vi' ? platformDetailData.vi : platformDetailData.en;
-    const [product, setProduct] = useState<StoreProductDetailtype | null>(null);
+    const [product, setProduct] = useState<any | null>(null);
     const [userId, setUserId] = useState<number>()
     const [orderId, setOrderId] = useState<string>('')
     const [paymentId, setPaymentId] = useState<number>()
@@ -187,7 +187,7 @@ const StoreProductDetail = () => {
             if (resData.status) {
                 const data = resData.data;
                 const lang = i18n.language;
-                const mappedProduct: StoreProductDetailtype = {
+                const mappedProduct: any = {
                     id: data.id,
                     image: data.image_url || "",
                     platform: data.platform,
@@ -199,6 +199,7 @@ const StoreProductDetail = () => {
                     price: data.price ? `$${data.price}` : '',
                     discount: data.price_discount ? `$${data.price_discount}` : undefined,
                     finalPrice: data.price_finalize ? `$${data.price_finalize}` : '',
+                    fileBot: data.file_bot_url || '',
                     numBuyer: 500,
                     features: {
                         mainFeature: data.main_feature && Array.isArray(data.main_feature[lang]) ? data.main_feature[lang] : (typeof data.main_feature[lang] === 'string' ? [data.main_feature[lang]] : []),
@@ -245,6 +246,7 @@ const StoreProductDetail = () => {
                 });
             }
         }
+        
     }, [id, i18n.language, userId]);
 
     useEffect(() => {
@@ -372,18 +374,30 @@ const StoreProductDetail = () => {
                                     {t('store_detail_buy_buyNowWithPaypal')}
                                 </button> */}
 
-                                {isProductIsPurchased ? (
-                                    <div className="text-center text-green-600 font-semibold">
-                                        {t('product_tool_alreadyPurchased')}
+                                {(isProductIsPurchased || product?.finalPrice === "") ? (
+                                    <div className="text-center text-green-600 font-semibold flex flex-col gap-4">
+                                        {product?.finalPrice === "" ? t('store_free'):t('product_tool_alreadyPurchased')}
                                         <div className="flex flex-col">
-                                            <button 
-                                            onClick={() => {
-                                                window.location.href = `/profile/inventory/${purchasedId}`;
-                                            }}
-                                            className="w-full flex items-center justify-center gap-2 bg-gray-200 text-gray-900 px-6 py-3 !rounded-lg hover:bg-gray-300 transition duration-300 font-semibold text-lg my-4">
-                                                {t('product_tool_buy_reciept')}
-                                            </button>
-                                            <button className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg">
+                                           {
+                                                product && purchasedId && (
+                                                    <button 
+                                                        onClick={() => {
+                                                            window.location.href = `/profile/inventory/${purchasedId}`;
+                                                        }}
+                                                        className="w-full flex items-center justify-center gap-2 bg-gray-200 text-gray-900 px-6 py-3 !rounded-lg hover:bg-gray-300 transition duration-300 font-semibold text-lg my-4">
+                                                            {t('product_tool_buy_reciept')}
+                                                    </button>
+                                                )
+                                           }
+                                            <button
+                                                onClick={() => {
+                                                    if (product && product.fileBot) {
+                                                        window.open(product.fileBot, '_blank');
+                                                    } else {
+                                                        console.log('No file available for download');
+                                                    }
+                                                }}
+                                            className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 !rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-lg">
                                                 {t('product_tool_download')}
                                             </button>
                                         </div>

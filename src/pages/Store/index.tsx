@@ -177,7 +177,7 @@ const MainStorePage = () => {
                                 <StoreProductCard
                                     key={product.id}
                                     fileBot={product.fileBot}
-                                    isPurchased={product.isPurcharsed}
+                                    isPurchased={product.isPurcharsed || product.finalPrice === "$0"}
                                     {...product}
                                 />
                             ))
