@@ -40,7 +40,7 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
                 </div>
             </div>
             <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
+                {/* <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-4">
                         <div className="flex items-center gap-1">
                             <svg
@@ -81,7 +81,7 @@ const DetailProductInfo = (props: DetailProductInfoProps) => {
                             <span>{props.numBuyer} {t('store_detail_product_numbuy')}</span>
                         </div>
                     </div>
-                </div>
+                </div> */}
                 <p className="text-gray-700 text-lg leading-relaxed">
                     {props.description}
                 </p>

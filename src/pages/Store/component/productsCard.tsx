@@ -36,7 +36,12 @@ const StoreProductCard: React.FC<StoreProductCardProps> = (props) => {
             } else {
                 console.log('No file available for download');
             }
-        } else {
+        }
+        else if (props.finalPrice === "$0") {
+            // For free products, directly open the buy modal
+            setIsBuyOpen(true);
+        }
+        else {
             setIsBuyOpen(true);
         }
     };
